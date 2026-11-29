@@ -45,28 +45,24 @@ object MapHtmlGenerator {
             g[role="button"] rect {
               fill: ${palette.roomFill} !important;
               stroke: ${palette.roomStroke} !important;
-              stroke-width: 1.5px !important;
-              vector-effect: non-scaling-stroke !important;
+              stroke-width: 5px !important;
               cursor: pointer;
               transition: fill 0.15s ease, stroke 0.15s ease;
             }
             .map-wall {
               fill: none !important;
               stroke: ${palette.roomStroke} !important;
-              stroke-width: 2px !important;
-              vector-effect: non-scaling-stroke !important;
+              stroke-width: 5px !important;
             }
             .map-wall-area {
-              fill: ${palette.outdoorFill} !important;
-              stroke: ${palette.outdoorStroke} !important;
-              stroke-width: 1px !important;
-              vector-effect: non-scaling-stroke !important;
+              fill: ${palette.roomStroke} !important;
+              stroke: ${palette.roomStroke} !important;
+              stroke-width: 5px !important;
             }
-            .map-detail {
+            .map-door {
               fill: none !important;
-              stroke: ${palette.onSurfaceVariant} !important;
-              stroke-width: 1.5px !important;
-              vector-effect: non-scaling-stroke !important;
+              stroke: #000000 !important;
+              stroke-width: 10px !important;
             }
             g[style*="pointer-events: none"] > path {
               fill: ${palette.outdoorFill} !important;
@@ -106,8 +102,7 @@ object MapHtmlGenerator {
             .selected-room > rect {
               fill: ${palette.selectedFill} !important;
               stroke: ${palette.selectedStroke} !important;
-              stroke-width: 3px !important;
-              vector-effect: non-scaling-stroke !important;
+              stroke-width: 7px !important;
             }
 
             /* Legacy MP-1 theme */

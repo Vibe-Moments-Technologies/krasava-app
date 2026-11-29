@@ -1,19 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="12746" height="14641" viewBox="0 0 12746 14641" fill="none">
-  <g role="button" tabindex="0" aria-label="Переход 1" data-name="Переход 1" data-comment="Переход между частями здания" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="410" data-name="410" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <path d="M1518 1455H2316V1943.65V2093H2110H1518V1455Z" fill="#FFC0C0" />
   </g>
   <mask id="stroke0_0_1" fill="white">
     <path d="M1518 1455H2316V1943.65V2093H2110H1518V1455Z" />
   </mask>
   <path d="M1518 1455H2316V1943.65V2093H2110H1518V1455Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke0_0_1)" class="map-wall" />
-  <g role="button" tabindex="0" aria-label="Помещение 1" data-name="Помещение 1" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="411" data-name="411" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <path d="M1518 2093L2316 2093L2110 2288H1518V2093Z" fill="#1E1E1E" />
   </g>
   <mask id="stroke1_0_1" fill="white">
     <path d="M1518 2093L2316 2093L2110 2288H1518V2093Z" />
   </mask>
   <path d="M1518 2093V2288H2110L2316 2093L1518 2093Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke1_0_1)" class="map-wall" />
-  <line x1="2213" y1="2093" x2="2243" y2="2093" stroke-width="10" stroke="white" class="map-detail" />
-  <g id="room-labels" />
+  <line x1="2213" y1="2093" x2="2243" y2="2093" stroke-width="10" stroke="black" class="map-door" />
+  <g id="room-labels">
+    <text x="1917.0" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">410</text>
+    <text x="1917.0" y="2190.5" font-size="88" class="room-label" text-anchor="middle" dominant-baseline="central">411</text>
+  </g>
   <g id="markers" />
 </svg>
