@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="12746" height="14641" viewBox="0 0 12746 14641" fill="none">
-  <g role="button" tabindex="0" aria-label="Помещение 1" data-name="Помещение 1" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 428" data-name="Помещение 428" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="6290.5" y="1457.5" width="458" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 2" data-name="Помещение 2" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 402" data-name="Помещение 402" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="1520.5" y="7247.5" width="587" height="467" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 3" data-name="Помещение 3" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 402" data-name="Помещение 402" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="1520.5" y="6866.5" width="587" height="376" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="Переход 1" data-name="Переход 1" data-comment="Переход между частями здания" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <path d="M10552.5 12259.5H11244.5V12901.5H10552.5V12259.5Z" fill="#FFC0C0" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 4" data-name="Помещение 4" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 429" data-name="Помещение 429" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="1546.5" y="476.5" width="1553" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <path d="M1214 8604.5V1154V474H1544V1154H8669V1455L1518 1455V8604.5H1214Z" fill="#595959" class="map-wall-area" />
@@ -27,26 +27,26 @@
   <g role="button" tabindex="0" aria-label="Помещение 5" data-name="Помещение 5" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="1520.5" y="8997.5" width="587" height="366" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 6" data-name="Помещение 6" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 407" data-name="Помещение 407" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect opacity="0.4" x="1757.5" y="8607.5" width="350" height="385" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 7" data-name="Помещение 7" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 405" data-name="Помещение 405" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="1520.5" y="8607.5" width="232" height="252" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 8" data-name="Помещение 8" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 401" data-name="Помещение 401" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <path d="M1214 8605H1518V8862H1755V8995H1518V9179H1214V8605Z" fill="#141414" />
   </g>
   <mask id="stroke2_0_1" fill="white">
     <path d="M1214 8605H1518V8862H1755V8995H1518V9179H1214V8605Z" />
   </mask>
   <path d="M1214 8605H1518V8862H1755V8995H1518V9179H1214V8605Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke2_0_1)" class="map-wall" />
-  <g role="button" tabindex="0" aria-label="Помещение 9" data-name="Помещение 9" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 06а" data-name="Помещение 06а" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="1216.5" y="9181.5" width="299" height="182" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 10" data-name="Помещение 10" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 401" data-name="Помещение 401" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="584.5" y="8607.5" width="627" height="385" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 11" data-name="Помещение 11" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 06а" data-name="Помещение 06а" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="584.5" y="8997.5" width="627" height="366" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <line x1="1214" y1="8921" x2="1214" y2="8951" stroke-width="10" stroke="black" class="map-detail" />
@@ -59,31 +59,31 @@
   <g role="button" tabindex="0" aria-label="Переход 2" data-name="Переход 2" data-comment="Переход между частями здания" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="1520.5" y="7719.5" width="587" height="883" fill="#FFC0C0" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 12" data-name="Помещение 12" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 419" data-name="Помещение 419" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="589.5" y="2804.5" width="622" height="410" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 13" data-name="Помещение 13" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 421" data-name="Помещение 421" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="589.5" y="2426.5" width="622" height="373" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 14" data-name="Помещение 14" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 423" data-name="Помещение 423" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="589.5" y="2015.5" width="622" height="406" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 15" data-name="Помещение 15" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 425" data-name="Помещение 425" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="589.5" y="1215.5" width="622" height="795" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 16" data-name="Помещение 16" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 427" data-name="Помещение 427" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="589.5" y="845.5" width="622" height="365" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 17" data-name="Помещение 17" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 427а" data-name="Помещение 427а" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="589.5" y="476.5" width="622" height="365" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 18" data-name="Помещение 18" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 414" data-name="Помещение 414" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="1520.5" y="2893.5" width="587" height="365" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 19" data-name="Помещение 19" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 412" data-name="Помещение 412" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="1520.5" y="3263.5" width="587" height="584" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 20" data-name="Помещение 20" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 416" data-name="Помещение 416" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="1520.5" y="2290.5" width="587" height="598" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="Выход 1" data-name="Выход 1" data-comment="Выход из здания" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
@@ -100,87 +100,87 @@
   </mask>
   <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke3_0_1)" class="map-wall" />
   <line x1="1518" y1="2145" x2="1518" y2="2175" stroke-width="10" stroke="black" class="map-detail" />
-  <g role="button" tabindex="0" aria-label="Помещение 21" data-name="Помещение 21" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 410" data-name="Помещение 410" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="1520.5" y="3852.5" width="587" height="618" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 22" data-name="Помещение 22" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 408" data-name="Помещение 408" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="1520.5" y="4475.5" width="587" height="1196" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 23" data-name="Помещение 23" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 406а" data-name="Помещение 406а" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="1520.5" y="5676.5" width="587" height="401" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 24" data-name="Помещение 24" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 406" data-name="Помещение 406" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="1520.5" y="6082.5" width="587" height="779" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <line x1="1518" y1="7496" x2="1518" y2="7466" stroke-width="10" stroke="black" class="map-detail" />
   <line x1="1518" y1="7070" x2="1518" y2="7040" stroke-width="10" stroke="black" class="map-detail" />
-  <g role="button" tabindex="0" aria-label="Помещение 25" data-name="Помещение 25" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 405" data-name="Помещение 405" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="584.5" y="7343.5" width="627" height="371" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="Лифт 1" data-name="Лифт 1" data-comment="Лифт" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="584.5" y="7719.5" width="627" height="883" fill="#3AC03A" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 26" data-name="Помещение 26" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 409" data-name="Помещение 409" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="584.5" y="5676.5" width="627" height="835" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 27" data-name="Помещение 27" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 407" data-name="Помещение 407" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <path d="M584.5 6516.5H1211.5V7338.5H584.5V6516.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 28" data-name="Помещение 28" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 411" data-name="Помещение 411" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="584.5" y="5310.5" width="627" height="361" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 29" data-name="Помещение 29" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 413" data-name="Помещение 413" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="584.5" y="4907.5" width="627" height="398" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 30" data-name="Помещение 30" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 415" data-name="Помещение 415" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="584.5" y="4048.5" width="627" height="854" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 31" data-name="Помещение 31" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 417" data-name="Помещение 417" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="584.5" y="3219.5" width="627" height="824" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 32" data-name="Помещение 32" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение WC" data-name="Помещение WC" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="3327.5" y="1457.5" width="335" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 33" data-name="Помещение 33" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 431" data-name="Помещение 431" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="3104.5" y="476.5" width="401" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 34" data-name="Помещение 34" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 433" data-name="Помещение 433" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="3510.5" y="476.5" width="356" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 35" data-name="Помещение 35" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 435" data-name="Помещение 435" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="3871.5" y="476.5" width="396" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 36" data-name="Помещение 36" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 439" data-name="Помещение 439" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="4272.5" y="476.5" width="768" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 37" data-name="Помещение 37" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 441" data-name="Помещение 441" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="5045.5" y="476.5" width="548" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 38" data-name="Помещение 38" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 441" data-name="Помещение 441" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="5598.5" y="476.5" width="600" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 39" data-name="Помещение 39" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 443" data-name="Помещение 443" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="6203.5" y="476.5" width="364" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 40" data-name="Помещение 40" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 443" data-name="Помещение 443" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="6572.5" y="476.5" width="428" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 41" data-name="Помещение 41" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 447" data-name="Помещение 447" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="7005.5" y="476.5" width="338" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 42" data-name="Помещение 42" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 451" data-name="Помещение 451" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="7348.5" y="476.5" width="771" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 43" data-name="Помещение 43" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 453" data-name="Помещение 453" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="8124.5" y="476.5" width="542" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 44" data-name="Помещение 44" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение ЗЗУС" data-name="Помещение ЗЗУС" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <path d="M11607.5 12906.5H12238.5V13472.5H11607.5V12906.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 45" data-name="Помещение 45" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 455" data-name="Помещение 455" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <path d="M10983.5 13477.5H12238.5V14492.5H10983.5V13477.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 46" data-name="Помещение 46" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 442" data-name="Помещение 442" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <path d="M9541.5 13044.5H9916.5V13675.5H9541.5V13044.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="Лифт 2" data-name="Лифт 2" data-comment="Лифт" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
@@ -190,38 +190,38 @@
     <path d="M9919 13042H10167H10550V12904H10734L10733.5 13177H10167V13678H9919V13042Z" />
   </mask>
   <path d="M9919 13042H10167H10550V12904H10734L10733.5 13177H10167V13678H9919V13042Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke4_0_1)" class="map-wall" />
-  <g role="button" tabindex="0" aria-label="Помещение 47" data-name="Помещение 47" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 446" data-name="Помещение 446" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <path d="M8998 13042H9539V13678H9268.5H8998V13042Z" fill="black" />
   </g>
   <mask id="stroke5_0_1" fill="white">
     <path d="M8998 13042H9539V13678H9268.5H8998V13042Z" />
   </mask>
   <path d="M8998 13042H9539V13678H9268.5H8998V13042Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke5_0_1)" class="map-wall" />
-  <g role="button" tabindex="0" aria-label="Помещение 48" data-name="Помещение 48" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 444" data-name="Помещение 444" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <path d="M8555.5 13044.5H8995.5V13675.5H8555.5V13044.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 49" data-name="Помещение 49" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 444" data-name="Помещение 444" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <path d="M8083.5 13044.5H8550.5V13675.5H8083.5V13044.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 50" data-name="Помещение 50" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 446" data-name="Помещение 446" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <path d="M7557.5 13044.5H8078.5V13675.5H7557.5V13044.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 51" data-name="Помещение 51" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 457" data-name="Помещение 457" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <path d="M10477.5 13477.5H10978.5V14492.5H10477.5V13477.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 52" data-name="Помещение 52" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 459" data-name="Помещение 459" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <path d="M9094.5 13849.5H10472.5V14493.5H9094.5V13849.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 53" data-name="Помещение 53" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 1326" data-name="Помещение 1326" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <path d="M7806.5 13849.5H8028.5V14493.5H7806.5V13849.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 54" data-name="Помещение 54" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 1325" data-name="Помещение 1325" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <path d="M8817.5 13849.5H9089.5V14493.5H8817.5V13849.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 55" data-name="Помещение 55" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 1326" data-name="Помещение 1326" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <path d="M8033.5 13849.5H8812.5V14493.5H8033.5V13849.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 56" data-name="Помещение 56" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 1325" data-name="Помещение 1325" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <path d="M7559.5 13849.5H7801.5V14493.5H7559.5V13849.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <line x1="2955" y1="1455" x2="2925" y2="1455" stroke-width="10" stroke="black" class="map-detail" />
@@ -250,14 +250,14 @@
   <line x1="3320" y1="1154" x2="3290" y2="1154" stroke-width="10" stroke="black" class="map-detail" />
   <line x1="2925" y1="1154" x2="2895" y2="1154" stroke-width="10" stroke="black" class="map-detail" />
   <line x1="3524" y1="1455" x2="3494" y2="1455" stroke-width="10" stroke="black" class="map-detail" />
-  <g role="button" tabindex="0" aria-label="Помещение 57" data-name="Помещение 57" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 418" data-name="Помещение 418" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="3667.5" y="1457.5" width="345" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 58" data-name="Помещение 58" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 424" data-name="Помещение 424" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="4695.5" y="1457.5" width="387" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <line x1="3898" y1="1455" x2="3868" y2="1455" stroke-width="10" stroke="black" class="map-detail" />
-  <g role="button" tabindex="0" aria-label="Помещение 59" data-name="Помещение 59" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 420" data-name="Помещение 420" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="4017.5" y="1457.5" width="673" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <line x1="4196" y1="1455" x2="4166" y2="1455" stroke-width="10" stroke="black" class="map-detail" />
@@ -286,22 +286,22 @@
   <line x1="7933" y1="13847" x2="7903" y2="13847" stroke-width="10" stroke="black" class="map-detail" />
   <line x1="7696" y1="13847" x2="7666" y2="13847" stroke-width="10" stroke="black" class="map-detail" />
   <line x1="7808" y1="13678" x2="7778" y2="13678" stroke-width="10" stroke="black" class="map-detail" />
-  <g role="button" tabindex="0" aria-label="Помещение 60" data-name="Помещение 60" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 426" data-name="Помещение 426" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="5087.5" y="1457.5" width="384" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 61" data-name="Помещение 61" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 426а" data-name="Помещение 426а" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="5476.5" y="1457.5" width="809" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 62" data-name="Помещение 62" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 430" data-name="Помещение 430" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="6753.5" y="1457.5" width="883" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 63" data-name="Помещение 63" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 432" data-name="Помещение 432" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="7641.5" y="1457.5" width="389" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 64" data-name="Помещение 64" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 436" data-name="Помещение 436" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="8035.5" y="1457.5" width="382" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Помещение 65" data-name="Помещение 65" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Помещение 434" data-name="Помещение 434" data-comment="Помещение на карте" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
     <rect x="8422.5" y="1457.5" width="244" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <line x1="6535" y1="1455" x2="6505" y2="1455" stroke-width="10" stroke="black" class="map-detail" />
