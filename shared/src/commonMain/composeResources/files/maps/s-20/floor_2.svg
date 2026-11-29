@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="12746" height="14641" viewBox="0 0 12746 14641" fill="none">
+  <g id="corridors" />
   <g role="button" tabindex="0" aria-label="97" data-name="97" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="97">
     <path d="M11447.5 1431.5H12238.5V2018.5H11447.5V1431.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
@@ -44,11 +45,6 @@
   <g role="button" tabindex="0" aria-label="108" data-name="108" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="108">
     <rect x="584.5" y="8607.5" width="628" height="756" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <line x1="1215" y1="8956" x2="1215" y2="8986" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="1518" y1="9117" x2="1518" y2="9147" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="1518" y1="8833" x2="1518" y2="8863" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="1381" y1="9179" x2="1351" y2="9179" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="1381" y1="8605" x2="1351" y2="8605" stroke-width="10" stroke="black" class="map-door" />
   <g role="button" tabindex="0" aria-label="109" data-name="109" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="109">
     <rect x="584.5" y="7955.5" width="627" height="647" fill="#FFC0C0" stroke-width="5" stroke="#7E7E7E" />
   </g>
@@ -77,7 +73,6 @@
     <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" />
   </mask>
   <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke2_0_1)" class="map-wall" />
-  <line x1="1518" y1="2145" x2="1518" y2="2175" stroke-width="10" stroke="black" class="map-door" />
   <g role="button" tabindex="0" aria-label="117" data-name="117" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="117">
     <rect x="1520.5" y="2920.5" width="587" height="525" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
@@ -259,11 +254,9 @@
   <g role="button" tabindex="0" aria-label="175" data-name="175" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="175">
     <path d="M10552.5 7500.5H11258.5V8444.5H10552.5V7500.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <line x1="11261" y1="8191" x2="11261" y2="8221" stroke-width="10" stroke="black" class="map-door" />
   <g role="button" tabindex="0" aria-label="176" data-name="176" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="176">
     <path d="M10552.5 8449.5H11258.5V9811.5H10552.5V8449.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <line x1="11261" y1="9179" x2="11261" y2="9209" stroke-width="10" stroke="black" class="map-door" />
   <g role="button" tabindex="0" aria-label="177" data-name="177" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="177">
     <path d="M10552.5 9816.5H11258.5V10119.5H10552.5V9816.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
@@ -381,121 +374,131 @@
   <g role="button" tabindex="0" aria-label="215" data-name="215" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="215">
     <path d="M7682.5 13849.5H8251.5V14493.5H7682.5V13849.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <line x1="1214" y1="7656" x2="1214" y2="7686" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11074" y1="13108" x2="11074" y2="13138" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11074" y1="13495" x2="11074" y2="13525" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="1518" y1="3342" x2="1518" y2="3372" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="1518" y1="3752" x2="1518" y2="3782" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="1518" y1="4322" x2="1518" y2="4352" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="1518" y1="5460" x2="1518" y2="5490" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="1518" y1="5960" x2="1518" y2="5990" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="1214" y1="1291" x2="1214" y2="1261" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="1214" y1="3168" x2="1214" y2="3198" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="1214" y1="2691" x2="1214" y2="2721" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="1214" y1="2365" x2="1214" y2="2395" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="1214" y1="3925" x2="1214" y2="3955" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="1214" y1="4322" x2="1214" y2="4352" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="1214" y1="4717" x2="1214" y2="4747" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="1214" y1="5303" x2="1214" y2="5333" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="1214" y1="6034" x2="1214" y2="6064" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="1518" y1="6423" x2="1518" y2="6453" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="1518" y1="7000" x2="1518" y2="7030" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="1518" y1="7607" x2="1518" y2="7637" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="1214" y1="6695" x2="1214" y2="6725" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="10660" y1="13678" x2="10630" y2="13678" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="2933" y1="1154" x2="2903" y2="1154" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="2955" y1="1455" x2="2925" y2="1455" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="2461" y1="1455" x2="2431" y2="1455" stroke-width="10" stroke="black" class="map-door" />
   <line x1="1658.5" y1="3052" x2="1658.5" y2="3082" stroke-width="5" stroke="black" class="map-wall" />
-  <line x1="1518" y1="2396" x2="1518" y2="2426" stroke-width="10" stroke="black" class="map-door" />
   <line x1="1609.99" y1="2532.51" x2="1579.99" y2="2532.51" stroke-width="5" stroke="black" class="map-wall" />
   <line x1="1760" y1="2532.5" x2="1730" y2="2532.5" stroke-width="5" stroke="black" class="map-wall" />
-  <line x1="1941" y1="1154" x2="1911" y2="1154" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="3564" y1="1455" x2="3534" y2="1455" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="3951" y1="1455" x2="3921" y2="1455" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="4604" y1="1455" x2="4574" y2="1455" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="4892" y1="1455" x2="4862" y2="1455" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="5101" y1="1455" x2="5071" y2="1455" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="5624" y1="1455" x2="5594" y2="1455" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="6102" y1="1455" x2="6072" y2="1455" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="6594" y1="1455" x2="6564" y2="1455" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="6890" y1="1455" x2="6860" y2="1455" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="7385" y1="1455" x2="7355" y2="1455" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="7835" y1="1455" x2="7805" y2="1455" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="8270" y1="1455" x2="8240" y2="1455" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="9299" y1="1657" x2="9269" y2="1657" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="9633" y1="1657" x2="9603" y2="1657" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="10256" y1="1657" x2="10226" y2="1657" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="10477" y1="1657" x2="10447" y2="1657" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="10985" y1="1740" x2="10985" y2="1770" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11191" y1="1843" x2="11161" y2="1843" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="3888" y1="1154" x2="3858" y2="1154" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="4259" y1="1154" x2="4229" y2="1154" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="4606" y1="1154" x2="4576" y2="1154" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="4963" y1="1154" x2="4933" y2="1154" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="6557" y1="1154" x2="6527" y2="1154" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="6941" y1="1154" x2="6911" y2="1154" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="7453" y1="1154" x2="7423" y2="1154" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="7901" y1="1154" x2="7871" y2="1154" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="9040" y1="1154" x2="9010" y2="1154" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="9299" y1="1154" x2="9269" y2="1154" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="9558" y1="1400" x2="9528" y2="1400" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="10074" y1="1400" x2="10044" y2="1400" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="10410" y1="1400" x2="10380" y2="1400" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="10676" y1="1200" x2="10646" y2="1200" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="10843" y1="1285" x2="10843" y2="1315" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11445" y1="1184" x2="11445" y2="1214" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11445" y1="1710" x2="11445" y2="1740" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11445" y1="2184" x2="11445" y2="2214" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11445" y1="3532" x2="11445" y2="3562" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11445" y1="4761" x2="11445" y2="4791" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11445" y1="5381" x2="11445" y2="5411" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11445" y1="6029" x2="11445" y2="6059" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11445" y1="6694" x2="11445" y2="6724" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11445" y1="8191" x2="11445" y2="8221" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11445" y1="8650" x2="11445" y2="8680" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11445" y1="9597" x2="11445" y2="9627" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11445" y1="9924" x2="11445" y2="9954" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11445" y1="9924" x2="11445" y2="9954" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11445" y1="10346" x2="11445" y2="10376" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11445" y1="10829" x2="11445" y2="10859" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11445" y1="11267" x2="11445" y2="11297" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11445" y1="11700" x2="11445" y2="11730" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11445" y1="12141" x2="11445" y2="12171" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11445" y1="12624" x2="11445" y2="12654" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11605" y1="13534" x2="11605" y2="13564" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11605" y1="13744" x2="11605" y2="13774" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11261" y1="2632" x2="11261" y2="2662" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11261" y1="3248" x2="11261" y2="3278" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11261" y1="3941" x2="11261" y2="3971" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11261" y1="5288" x2="11261" y2="5318" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11261" y1="5827" x2="11261" y2="5857" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11261" y1="6511" x2="11261" y2="6541" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11261" y1="7344" x2="11261" y2="7374" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11261" y1="7076" x2="11261" y2="7106" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11261" y1="9953" x2="11261" y2="9983" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11261" y1="10417" x2="11261" y2="10447" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11261" y1="11162" x2="11261" y2="11192" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11261" y1="11700" x2="11261" y2="11730" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11226" y1="12904" x2="11196" y2="12904" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="10381" y1="13678" x2="10351" y2="13678" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="10042" y1="13678" x2="10012" y2="13678" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="9772" y1="13678" x2="9742" y2="13678" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="9489" y1="13678" x2="9459" y2="13678" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="9062" y1="13678" x2="9032" y2="13678" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="8668" y1="13678" x2="8638" y2="13678" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="8400" y1="13678" x2="8370" y2="13678" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="7918" y1="13678" x2="7888" y2="13678" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="11327" y1="13847" x2="11297" y2="13847" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="10741" y1="13847" x2="10711" y2="13847" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="10172" y1="13847" x2="10142" y2="13847" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="9549" y1="13847" x2="9519" y2="13847" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="9065" y1="13847" x2="9035" y2="13847" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="8702" y1="13847" x2="8672" y2="13847" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="8418" y1="13847" x2="8388" y2="13847" stroke-width="10" stroke="black" class="map-door" />
-  <line x1="7982" y1="13847" x2="7952" y2="13847" stroke-width="10" stroke="black" class="map-door" />
   <g role="button" tabindex="0" aria-label="216" data-name="216" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="216">
     <path d="M7557.5 13849.5H7677.5V14493.5H7557.5V13849.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g id="doors">
+    <line x1="1215" y1="8956" x2="1215" y2="8986" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="9117" x2="1518" y2="9147" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="8833" x2="1518" y2="8863" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1381" y1="9179" x2="1351" y2="9179" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1381" y1="8605" x2="1351" y2="8605" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="2145" x2="1518" y2="2175" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11261" y1="8191" x2="11261" y2="8221" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11261" y1="9179" x2="11261" y2="9209" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="7656" x2="1214" y2="7686" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11074" y1="13108" x2="11074" y2="13138" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11074" y1="13495" x2="11074" y2="13525" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="3342" x2="1518" y2="3372" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="3752" x2="1518" y2="3782" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="4322" x2="1518" y2="4352" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="5460" x2="1518" y2="5490" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="5960" x2="1518" y2="5990" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="1291" x2="1214" y2="1261" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="3168" x2="1214" y2="3198" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="2691" x2="1214" y2="2721" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="2365" x2="1214" y2="2395" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="3925" x2="1214" y2="3955" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="4322" x2="1214" y2="4352" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="4717" x2="1214" y2="4747" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="5303" x2="1214" y2="5333" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="6034" x2="1214" y2="6064" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="6423" x2="1518" y2="6453" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="7000" x2="1518" y2="7030" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="7607" x2="1518" y2="7637" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="6695" x2="1214" y2="6725" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="10660" y1="13678" x2="10630" y2="13678" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="2933" y1="1154" x2="2903" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="2955" y1="1455" x2="2925" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="2461" y1="1455" x2="2431" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="2396" x2="1518" y2="2426" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1941" y1="1154" x2="1911" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="3564" y1="1455" x2="3534" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="3951" y1="1455" x2="3921" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="4604" y1="1455" x2="4574" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="4892" y1="1455" x2="4862" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="5101" y1="1455" x2="5071" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="5624" y1="1455" x2="5594" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="6102" y1="1455" x2="6072" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="6594" y1="1455" x2="6564" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="6890" y1="1455" x2="6860" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="7385" y1="1455" x2="7355" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="7835" y1="1455" x2="7805" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="8270" y1="1455" x2="8240" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="9299" y1="1657" x2="9269" y2="1657" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="9633" y1="1657" x2="9603" y2="1657" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="10256" y1="1657" x2="10226" y2="1657" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="10477" y1="1657" x2="10447" y2="1657" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="10985" y1="1740" x2="10985" y2="1770" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11191" y1="1843" x2="11161" y2="1843" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="3888" y1="1154" x2="3858" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="4259" y1="1154" x2="4229" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="4606" y1="1154" x2="4576" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="4963" y1="1154" x2="4933" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="6557" y1="1154" x2="6527" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="6941" y1="1154" x2="6911" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="7453" y1="1154" x2="7423" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="7901" y1="1154" x2="7871" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="9040" y1="1154" x2="9010" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="9299" y1="1154" x2="9269" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="9558" y1="1400" x2="9528" y2="1400" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="10074" y1="1400" x2="10044" y2="1400" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="10410" y1="1400" x2="10380" y2="1400" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="10676" y1="1200" x2="10646" y2="1200" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="10843" y1="1285" x2="10843" y2="1315" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11445" y1="1184" x2="11445" y2="1214" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11445" y1="1710" x2="11445" y2="1740" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11445" y1="2184" x2="11445" y2="2214" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11445" y1="3532" x2="11445" y2="3562" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11445" y1="4761" x2="11445" y2="4791" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11445" y1="5381" x2="11445" y2="5411" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11445" y1="6029" x2="11445" y2="6059" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11445" y1="6694" x2="11445" y2="6724" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11445" y1="8191" x2="11445" y2="8221" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11445" y1="8650" x2="11445" y2="8680" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11445" y1="9597" x2="11445" y2="9627" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11445" y1="9924" x2="11445" y2="9954" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11445" y1="9924" x2="11445" y2="9954" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11445" y1="10346" x2="11445" y2="10376" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11445" y1="10829" x2="11445" y2="10859" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11445" y1="11267" x2="11445" y2="11297" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11445" y1="11700" x2="11445" y2="11730" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11445" y1="12141" x2="11445" y2="12171" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11445" y1="12624" x2="11445" y2="12654" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11605" y1="13534" x2="11605" y2="13564" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11605" y1="13744" x2="11605" y2="13774" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11261" y1="2632" x2="11261" y2="2662" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11261" y1="3248" x2="11261" y2="3278" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11261" y1="3941" x2="11261" y2="3971" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11261" y1="5288" x2="11261" y2="5318" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11261" y1="5827" x2="11261" y2="5857" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11261" y1="6511" x2="11261" y2="6541" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11261" y1="7344" x2="11261" y2="7374" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11261" y1="7076" x2="11261" y2="7106" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11261" y1="9953" x2="11261" y2="9983" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11261" y1="10417" x2="11261" y2="10447" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11261" y1="11162" x2="11261" y2="11192" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11261" y1="11700" x2="11261" y2="11730" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11226" y1="12904" x2="11196" y2="12904" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="10381" y1="13678" x2="10351" y2="13678" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="10042" y1="13678" x2="10012" y2="13678" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="9772" y1="13678" x2="9742" y2="13678" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="9489" y1="13678" x2="9459" y2="13678" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="9062" y1="13678" x2="9032" y2="13678" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="8668" y1="13678" x2="8638" y2="13678" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="8400" y1="13678" x2="8370" y2="13678" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="7918" y1="13678" x2="7888" y2="13678" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11327" y1="13847" x2="11297" y2="13847" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="10741" y1="13847" x2="10711" y2="13847" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="10172" y1="13847" x2="10142" y2="13847" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="9549" y1="13847" x2="9519" y2="13847" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="9065" y1="13847" x2="9035" y2="13847" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="8702" y1="13847" x2="8672" y2="13847" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="8418" y1="13847" x2="8388" y2="13847" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="7982" y1="13847" x2="7952" y2="13847" stroke-width="10" stroke="black" class="map-door" />
   </g>
   <g id="room-labels">
     <text x="11843.0" y="1725.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">97</text>

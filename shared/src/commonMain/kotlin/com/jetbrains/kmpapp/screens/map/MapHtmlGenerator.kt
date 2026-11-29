@@ -41,10 +41,22 @@ object MapHtmlGenerator {
 
         val themeStyles = """
             /* Map colors follow the active app theme */
+            .map-wall-area {
+              fill: ${palette.background} !important;
+              stroke: ${palette.wallColor} !important;
+              stroke-width: 5px !important;
+            }
+            .map-corridor-zone {
+              fill: ${palette.background} !important;
+              stroke: ${palette.wallColor} !important;
+              stroke-width: 5px !important;
+              cursor: pointer;
+              transition: fill 0.15s ease, stroke 0.15s ease;
+            }
             g[role="button"] path,
             g[role="button"] rect {
               fill: ${palette.roomFill} !important;
-              stroke: ${palette.roomStroke} !important;
+              stroke: ${palette.wallColor} !important;
               stroke-width: 5px !important;
               cursor: pointer;
               transition: fill 0.15s ease, stroke 0.15s ease;
@@ -54,21 +66,15 @@ object MapHtmlGenerator {
               stroke: ${palette.wallColor} !important;
               stroke-width: 5px !important;
             }
-            .map-wall-area {
-              fill: ${palette.wallColor} !important;
-              stroke: ${palette.wallColor} !important;
-              stroke-width: 5px !important;
-            }
             .map-door {
               fill: none !important;
               stroke: #000000 !important;
               stroke-width: 10px !important;
             }
             g[style*="pointer-events: none"] > path {
-              fill: ${palette.outdoorFill} !important;
-              stroke: ${palette.outdoorStroke} !important;
-              stroke-width: 1px !important;
-              vector-effect: non-scaling-stroke !important;
+              fill: ${palette.background} !important;
+              stroke: ${palette.wallColor} !important;
+              stroke-width: 5px !important;
             }
             .room-label {
               fill: ${palette.labelFill} !important;

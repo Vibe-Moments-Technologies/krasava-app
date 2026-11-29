@@ -1,4 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="12746" height="14641" viewBox="0 0 12746 14641" fill="none">
+  <g id="corridors">
+    <g role="button" tabindex="0" aria-label="5" data-name="5" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="5" data-kind="corridor">
+      <rect x="425.5" y="8815.5" width="154" height="464" fill="#EA07FB" stroke-width="5" stroke="#7E7E7E" class="map-corridor-zone" />
+    </g>
+    <g role="button" tabindex="0" aria-label="412" data-name="412" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="412" data-kind="corridor">
+      <rect x="2109.5" y="7960.5" width="154" height="464" fill="#EA07FB" stroke-width="5" stroke="#7E7E7E" class="map-corridor-zone" />
+    </g>
+    <g role="button" tabindex="0" aria-label="413" data-name="413" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="413" data-kind="corridor">
+      <rect x="10393.5" y="12334.5" width="154" height="329" fill="#EA07FB" stroke-width="5" stroke="#7E7E7E" class="map-corridor-zone" />
+    </g>
+    <g role="button" tabindex="0" aria-label="414" data-name="414" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="414" data-kind="corridor">
+      <rect x="10393.5" y="5296.5" width="154" height="329" fill="#EA07FB" stroke-width="5" stroke="#7E7E7E" class="map-corridor-zone" />
+    </g>
+    <g role="button" tabindex="0" aria-label="6" data-name="6" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="6" data-kind="corridor">
+      <rect x="10393.5" y="2095.5" width="154" height="450" fill="#EA07FB" stroke-width="5" stroke="#7E7E7E" class="map-corridor-zone" />
+    </g>
+    <g role="button" tabindex="0" aria-label="7" data-name="7" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="7" data-kind="corridor">
+      <path d="M2316 2093C2316 2093 2410.5 2167.5 2316 2275C2221.5 2382.5 2110 2288 2110 2288L2316 2093Z" fill="#EA07FB" class="map-corridor-zone" />
+    </g>
+    <g role="button" tabindex="0" aria-label="9" data-name="9" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="9" data-kind="corridor">
+      <rect x="1216.5" y="8541.5" width="400" height="166" fill="#2A2AD5" stroke-width="5" stroke="#7E7E7E" class="map-corridor-zone" />
+    </g>
+    <g role="button" tabindex="0" aria-label="68" data-name="68" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="68" data-kind="corridor">
+      <rect x="2062.5" y="401.5" width="236" height="65" fill="#EA07FB" stroke-width="5" stroke="#7E7E7E" class="map-corridor-zone" />
+    </g>
+    <g role="button" tabindex="0" aria-label="69" data-name="69" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="69" data-kind="corridor">
+      <rect x="2155.5" y="471.5" width="143" height="204" fill="#FFC0C0" stroke-width="5" stroke="#7E7E7E" class="map-corridor-zone" />
+    </g>
+  </g>
   <g role="button" tabindex="0" aria-label="1" data-name="1" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="1">
     <path d="M10549 12904H10935V13373H11126V14495L10550 14495L10549 12904Z" fill="black" />
   </g>
@@ -29,24 +58,6 @@
     <g role="button" tabindex="0" aria-label="4" data-name="4" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="4">
       <rect x="1621.5" y="9092.5" width="483" height="271" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
     </g>
-    <g role="button" tabindex="0" aria-label="5" data-name="5" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="5">
-      <rect x="425.5" y="8815.5" width="154" height="464" fill="#EA07FB" stroke-width="5" stroke="#7E7E7E" />
-    </g>
-    <g role="button" tabindex="0" aria-label="412" data-name="412" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="412">
-      <rect x="2109.5" y="7960.5" width="154" height="464" fill="#EA07FB" stroke-width="5" stroke="#7E7E7E" />
-    </g>
-    <g role="button" tabindex="0" aria-label="413" data-name="413" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="413">
-      <rect x="10393.5" y="12334.5" width="154" height="329" fill="#EA07FB" stroke-width="5" stroke="#7E7E7E" />
-    </g>
-    <g role="button" tabindex="0" aria-label="414" data-name="414" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="414">
-      <rect x="10393.5" y="5296.5" width="154" height="329" fill="#EA07FB" stroke-width="5" stroke="#7E7E7E" />
-    </g>
-    <g role="button" tabindex="0" aria-label="6" data-name="6" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="6">
-      <rect x="10393.5" y="2095.5" width="154" height="450" fill="#EA07FB" stroke-width="5" stroke="#7E7E7E" />
-    </g>
-    <g role="button" tabindex="0" aria-label="7" data-name="7" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="7">
-      <path d="M2316 2093C2316 2093 2410.5 2167.5 2316 2275C2221.5 2382.5 2110 2288 2110 2288L2316 2093Z" fill="#EA07FB" />
-    </g>
     <mask id="stroke4_0_1" fill="white">
       <path d="M2316 2093C2316 2093 2410.5 2167.5 2316 2275C2221.5 2382.5 2110 2288 2110 2288L2316 2093Z" />
     </mask>
@@ -55,13 +66,6 @@
       <rect x="1621.5" y="8880.5" width="483" height="207" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
     </g>
     <rect x="584.5" y="8712.5" width="1032" height="651" fill="#595959" stroke-width="5" stroke="#7E7E7E" class="map-wall-area" />
-    <g role="button" tabindex="0" aria-label="9" data-name="9" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="9">
-      <rect x="1216.5" y="8541.5" width="400" height="166" fill="#2A2AD5" stroke-width="5" stroke="#7E7E7E" />
-    </g>
-    <line x1="1619" y1="8969" x2="1619" y2="8999" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="582" y1="8986" x2="582" y2="9016" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="582" y1="9048" x2="582" y2="9078" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1619" y1="9213" x2="1619" y2="9243" stroke-width="10" stroke="black" class="map-door" />
     <g role="button" tabindex="0" aria-label="10" data-name="10" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="10">
       <rect x="1621.5" y="8541.5" width="483" height="334" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
     </g>
@@ -72,8 +76,6 @@
       <path d="M1518 7317H1827V6996.5H1518V6263H2110L2107 7802H1518V7317Z" />
     </mask>
     <path d="M1518 7317V7802H2107L2110 6263H1518V6996.5H1827V7317H1518Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke5_0_1)" class="map-wall" />
-    <line x1="1391" y1="758" x2="1361" y2="758" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="2007" y1="8539" x2="1977" y2="8539" stroke-width="10" stroke="black" class="map-door" />
     <g role="button" tabindex="0" aria-label="12" data-name="12" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="12">
       <rect x="584.5" y="7955.5" width="627" height="410" fill="#FFC0C0" stroke-width="5" stroke="#7E7E7E" />
     </g>
@@ -267,12 +269,6 @@
       <path d="M2060 678H2462.5H2585V799.487V1074.43H2462V1154H2132L2132.5 1020.79H2060V678Z" />
     </mask>
     <path d="M2060 678H2462.5H2585V799.487V1074.43H2462V1154H2132L2132.5 1020.79H2060V678Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke11_0_1)" class="map-wall" />
-    <g role="button" tabindex="0" aria-label="68" data-name="68" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="68">
-      <rect x="2062.5" y="401.5" width="236" height="65" fill="#EA07FB" stroke-width="5" stroke="#7E7E7E" />
-    </g>
-    <g role="button" tabindex="0" aria-label="69" data-name="69" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="69">
-      <rect x="2155.5" y="471.5" width="143" height="204" fill="#FFC0C0" stroke-width="5" stroke="#7E7E7E" />
-    </g>
     <g role="button" tabindex="0" aria-label="70" data-name="70" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="70">
       <rect x="1934.5" y="680.5" width="123" height="205" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
     </g>
@@ -286,54 +282,14 @@
     <g role="button" tabindex="0" aria-label="72" data-name="72" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="72">
       <rect x="1520.5" y="6998.5" width="304" height="316" fill="#FF0000" stroke-width="5" stroke="#7E7E7E" />
     </g>
-    <line x1="1518" y1="7163" x2="1518" y2="7193" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1518" y1="7373" x2="1518" y2="7403" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1518" y1="6350" x2="1518" y2="6380" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1518" y1="5611" x2="1518" y2="5641" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1214" y1="5933" x2="1214" y2="5963" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1209" y1="6717" x2="1209" y2="6747" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1214" y1="7627" x2="1214" y2="7657" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1214" y1="7363" x2="1214" y2="7393" stroke-width="10" stroke="black" class="map-door" />
     <path d="M1214 7958L1214 8363" stroke-width="10" stroke="#595959" class="map-wall" />
-    <line x1="884" y1="7160" x2="884" y2="7190" stroke-width="10" stroke="black" class="map-door" />
     <path d="M1007.5 7241L1007.5 7005" stroke-width="5" stroke="#7E7E7E" class="map-wall" />
     <line x1="1005" y1="7006.5" x2="1209" y2="7006.5" stroke-width="5" stroke="#7E7E7E" class="map-wall" />
     <line x1="587" y1="6991.5" x2="887" y2="6991.5" stroke-width="5" stroke="#7E7E7E" class="map-wall" />
     <line x1="587" y1="6527.5" x2="1209" y2="6527.5" stroke-width="5" stroke="#7E7E7E" class="map-wall" />
     <line x1="884.5" y1="7241" x2="884.5" y2="6530" stroke-width="5" stroke="#7E7E7E" class="map-wall" />
-    <line x1="776" y1="6527" x2="746" y2="6527" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="883" y1="6661" x2="883" y2="6691" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1008" y1="7097" x2="1008" y2="7127" stroke-width="10" stroke="black" class="map-door" />
     <line x1="1826" y1="7148.5" x2="2105" y2="7148.5" stroke-width="5" stroke="#7E7E7E" class="map-wall" />
-    <line x1="2004" y1="7149" x2="1974" y2="7149" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1518" y1="5375" x2="1518" y2="5405" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1214" y1="5512" x2="1214" y2="5542" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1214" y1="5099" x2="1214" y2="5129" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1518" y1="3845" x2="1518" y2="3875" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1214" y1="3362" x2="1214" y2="3392" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1214" y1="2976" x2="1214" y2="3006" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1518" y1="2976" x2="1518" y2="3006" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1214" y1="2522" x2="1214" y2="2552" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1214" y1="2216" x2="1214" y2="2246" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1214" y1="1792" x2="1214" y2="1822" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1518" y1="2448" x2="1518" y2="2478" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1518" y1="2145" x2="1518" y2="2175" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="2234.14" y1="2170.61" x2="2212.45" y2="2191.34" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1518" y1="1570" x2="1518" y2="1600" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="5564" y1="1788" x2="5564" y2="1818" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1214" y1="1217" x2="1214" y2="1247" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1214" y1="886" x2="1214" y2="916" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1518" y1="3362" x2="1518" y2="3392" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1518" y1="4374" x2="1518" y2="4404" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1214" y1="4535" x2="1214" y2="4565" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="1214" y1="4280" x2="1214" y2="4310" stroke-width="10" stroke="black" class="map-door" />
     <path d="M7566 1002L7395.5 1002L7203 1002" stroke-width="5" stroke="#7E7E7E" class="map-wall" />
-    <line x1="7399" y1="1002" x2="7369" y2="1002" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="8607" y1="1319" x2="8607" y2="1289" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="10550" y1="2429" x2="10550" y2="2399" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="10550" y1="1012" x2="10550" y2="985" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="5740" y1="1645" x2="5740" y2="1615" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="10550" y1="580" x2="10550" y2="553" stroke-width="10" stroke="black" class="map-door" />
     <g role="button" tabindex="0" aria-label="73" data-name="73" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="73">
       <path d="M10550 3921L12241 3921V5327H10550L10550 3921Z" fill="#141414" />
     </g>
@@ -456,16 +412,70 @@
     <path d="M10935 13197H11422V12904H11249V12470H11507V12909H11811V12708H11941V12909H12241V13373H10935V13197Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke21_0_1)" class="map-wall" />
     <line x1="11965.5" y1="12909" x2="11965.5" y2="13373" stroke-width="5" stroke="#7E7E7E" class="map-wall" />
     <path d="M7555 14490L5188.5 14490L2373.5 10355L2102 9361" stroke-width="5" stroke="black" class="map-wall" />
+    <line x1="11965.5" y1="13182" x2="11965.5" y2="13212" stroke-width="5" stroke="black" class="map-wall" />
+    <line x1="2137" y1="1154" x2="2457" y2="1154" stroke-width="10" stroke="#595959" class="map-wall" />
+    <line x1="11327" y1="6868" x2="11577" y2="6868" stroke-width="10" stroke="#595959" class="map-wall" />
+  </g>
+  <defs>
+    <clipPath id="clip0_0_1">
+      <rect width="12745.4" height="14640.6" fill="white" />
+    </clipPath>
+  </defs>
+  <g id="doors">
+    <line x1="1619" y1="8969" x2="1619" y2="8999" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="582" y1="8986" x2="582" y2="9016" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="582" y1="9048" x2="582" y2="9078" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1619" y1="9213" x2="1619" y2="9243" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1391" y1="758" x2="1361" y2="758" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="2007" y1="8539" x2="1977" y2="8539" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="7163" x2="1518" y2="7193" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="7373" x2="1518" y2="7403" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="6350" x2="1518" y2="6380" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="5611" x2="1518" y2="5641" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="5933" x2="1214" y2="5963" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1209" y1="6717" x2="1209" y2="6747" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="7627" x2="1214" y2="7657" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="7363" x2="1214" y2="7393" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="884" y1="7160" x2="884" y2="7190" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="776" y1="6527" x2="746" y2="6527" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="883" y1="6661" x2="883" y2="6691" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1008" y1="7097" x2="1008" y2="7127" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="2004" y1="7149" x2="1974" y2="7149" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="5375" x2="1518" y2="5405" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="5512" x2="1214" y2="5542" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="5099" x2="1214" y2="5129" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="3845" x2="1518" y2="3875" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="3362" x2="1214" y2="3392" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="2976" x2="1214" y2="3006" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="2976" x2="1518" y2="3006" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="2522" x2="1214" y2="2552" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="2216" x2="1214" y2="2246" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="1792" x2="1214" y2="1822" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="2448" x2="1518" y2="2478" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="2145" x2="1518" y2="2175" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="2234.14" y1="2170.61" x2="2212.45" y2="2191.34" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="1570" x2="1518" y2="1600" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="5564" y1="1788" x2="5564" y2="1818" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="1217" x2="1214" y2="1247" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="886" x2="1214" y2="916" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="3362" x2="1518" y2="3392" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="4374" x2="1518" y2="4404" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="4535" x2="1214" y2="4565" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="4280" x2="1214" y2="4310" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="7399" y1="1002" x2="7369" y2="1002" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="8607" y1="1319" x2="8607" y2="1289" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="10550" y1="2429" x2="10550" y2="2399" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="10550" y1="1012" x2="10550" y2="985" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="5740" y1="1645" x2="5740" y2="1615" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="10550" y1="580" x2="10550" y2="553" stroke-width="10" stroke="black" class="map-door" />
     <line x1="11422" y1="12962" x2="11422" y2="12992" stroke-width="10" stroke="black" class="map-door" />
     <line x1="11249" y1="12537" x2="11249" y2="12567" stroke-width="10" stroke="black" class="map-door" />
     <line x1="10550" y1="12484" x2="10550" y2="12514" stroke-width="10" stroke="black" class="map-door" />
     <line x1="10550" y1="5442" x2="10550" y2="5472" stroke-width="10" stroke="black" class="map-door" />
     <line x1="11422" y1="13109" x2="11422" y2="13139" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="11965.5" y1="13182" x2="11965.5" y2="13212" stroke-width="5" stroke="black" class="map-wall" />
     <line x1="11436" y1="13373" x2="11406" y2="13373" stroke-width="10" stroke="black" class="map-door" />
     <line x1="11855" y1="13373" x2="11825" y2="13373" stroke-width="10" stroke="black" class="map-door" />
     <line x1="11895" y1="12708" x2="11865" y2="12708" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="2137" y1="1154" x2="2457" y2="1154" stroke-width="10" stroke="#595959" class="map-wall" />
     <line x1="2507" y1="1455" x2="2477" y2="1455" stroke-width="10" stroke="black" class="map-door" />
     <line x1="2783" y1="1455" x2="2753" y2="1455" stroke-width="10" stroke="black" class="map-door" />
     <line x1="3801" y1="1388" x2="3771" y2="1388" stroke-width="10" stroke="black" class="map-door" />
@@ -504,7 +514,6 @@
     <line x1="2107" y1="8208" x2="2107" y2="8178" stroke-width="10" stroke="black" class="map-door" />
     <line x1="11261" y1="824" x2="11261" y2="797" stroke-width="10" stroke="black" class="map-door" />
     <line x1="11534" y1="5589" x2="11504" y2="5589" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="11327" y1="6868" x2="11577" y2="6868" stroke-width="10" stroke="#595959" class="map-wall" />
     <line x1="11437" y1="8423" x2="11467" y2="8423" stroke-width="10" stroke="black" class="map-door" />
     <line x1="11238" y1="8423" x2="11268" y2="8423" stroke-width="10" stroke="black" class="map-door" />
     <line x1="11322" y1="7326" x2="11322" y2="7356" stroke-width="10" stroke="black" class="map-door" />
@@ -519,11 +528,6 @@
     <line x1="9016" y1="13046" x2="9046" y2="13046" stroke-width="10" stroke="black" class="map-door" />
     <line x1="10935" y1="13274" x2="10935" y2="13304" stroke-width="10" stroke="black" class="map-door" />
   </g>
-  <defs>
-    <clipPath id="clip0_0_1">
-      <rect width="12745.4" height="14640.6" fill="white" />
-    </clipPath>
-  </defs>
   <g id="room-labels">
     <text x="10837.5" y="13699.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">1</text>
     <text x="11395.5" y="12257.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">2</text>

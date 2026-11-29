@@ -91,19 +91,20 @@ fun MapScreen(
 
     val colorScheme = MaterialTheme.colorScheme
     val mapPalette = remember(colorScheme) {
-        val roomFillColor = colorScheme.surfaceContainer
+        val roomFillColor = colorScheme.surfaceContainerHigh
         val roomStrokeColor = colorScheme.outlineVariant
-        val wallColor = colorScheme.background.mixWith(roomStrokeColor, 0.12f).toMapHex()
+        val wallColor = colorScheme.outlineVariant.toMapHex()
+        val corridorColor = colorScheme.surfaceContainer
         val primaryColor = colorScheme.primary
         MapThemePalette(
-            background = colorScheme.background.toMapHex(),
+            background = corridorColor.toMapHex(),
             roomFill = roomFillColor.toMapHex(),
             roomStroke = roomStrokeColor.toMapHex(),
             wallColor = wallColor,
-            outdoorFill = colorScheme.surfaceContainerHigh.toMapHex(),
-            outdoorStroke = colorScheme.outline.toMapHex(),
+            outdoorFill = corridorColor.toMapHex(),
+            outdoorStroke = wallColor,
             labelFill = colorScheme.onSurface.toMapHex(),
-            labelHalo = colorScheme.background.toMapHex(),
+            labelHalo = corridorColor.toMapHex(),
             markerText = colorScheme.onPrimaryContainer.toMapHex(),
             markerBg = colorScheme.primaryContainer.toMapHex(),
             markerStroke = primaryColor.toMapHex(),
