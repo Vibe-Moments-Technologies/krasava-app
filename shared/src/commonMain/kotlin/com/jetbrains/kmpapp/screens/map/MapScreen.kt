@@ -91,24 +91,27 @@ fun MapScreen(
 
     val colorScheme = MaterialTheme.colorScheme
     val mapPalette = remember(colorScheme) {
+        val roomFillColor = colorScheme.surfaceContainer
+        val roomStrokeColor = colorScheme.outlineVariant
+        val primaryColor = colorScheme.primary
         MapThemePalette(
             background = colorScheme.background.toMapHex(),
-            roomFill = colorScheme.surfaceContainer.toMapHex(),
-            roomStroke = colorScheme.outlineVariant.toMapHex(),
+            roomFill = roomFillColor.toMapHex(),
+            roomStroke = roomStrokeColor.toMapHex(),
             outdoorFill = colorScheme.surfaceContainerHigh.toMapHex(),
             outdoorStroke = colorScheme.outline.toMapHex(),
             labelFill = colorScheme.onSurface.toMapHex(),
             labelHalo = colorScheme.background.toMapHex(),
             markerText = colorScheme.onPrimaryContainer.toMapHex(),
             markerBg = colorScheme.primaryContainer.toMapHex(),
-            markerStroke = colorScheme.primary.toMapHex(),
-            selectedFill = colorScheme.primaryContainer.toMapHex(),
-            selectedStroke = colorScheme.primary.toMapHex(),
+            markerStroke = primaryColor.toMapHex(),
+            selectedFill = roomFillColor.mixWith(primaryColor, 0.18f).toMapHex(),
+            selectedStroke = roomStrokeColor.mixWith(primaryColor, 0.35f).toMapHex(),
             surface = colorScheme.surfaceContainer.toMapHex(),
             onSurface = colorScheme.onSurface.toMapHex(),
             onSurfaceVariant = colorScheme.onSurfaceVariant.toMapHex(),
             outlineVariant = colorScheme.outlineVariant.toMapHex(),
-            primary = colorScheme.primary.toMapHex(),
+            primary = primaryColor.toMapHex(),
             secondary = colorScheme.secondary.toMapHex()
         )
     }
@@ -590,6 +593,15 @@ private fun MapFilterRow(
             )
         },
         onClick = { onCheckedChange(!checked) }
+    )
+}
+
+private fun Color.mixWith(other: Color, amount: Float): Color {
+    val t = amount.coerceIn(0f, 1f)
+    return copy(
+        red = red + (other.red - red) * t,
+        green = green + (other.green - green) * t,
+        blue = blue + (other.blue - blue) * t
     )
 }
 

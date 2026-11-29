@@ -98,8 +98,10 @@ object MapHtmlGenerator {
               stroke: ${palette.markerStroke} !important;
               vector-effect: non-scaling-stroke !important;
             }
-            .selected-room > path,
-            .selected-room > rect {
+            g[role="button"].selected-room > path,
+            g[role="button"].selected-room > rect,
+            .Room.selected-room > path,
+            .Room.selected-room > rect {
               fill: ${palette.selectedFill} !important;
               stroke: ${palette.selectedStroke} !important;
               stroke-width: 7px !important;
