@@ -93,11 +93,13 @@ fun MapScreen(
     val mapPalette = remember(colorScheme) {
         val roomFillColor = colorScheme.surfaceContainer
         val roomStrokeColor = colorScheme.outlineVariant
+        val wallColor = colorScheme.background.mixWith(roomStrokeColor, 0.12f).toMapHex()
         val primaryColor = colorScheme.primary
         MapThemePalette(
             background = colorScheme.background.toMapHex(),
             roomFill = roomFillColor.toMapHex(),
             roomStroke = roomStrokeColor.toMapHex(),
+            wallColor = wallColor,
             outdoorFill = colorScheme.surfaceContainerHigh.toMapHex(),
             outdoorStroke = colorScheme.outline.toMapHex(),
             labelFill = colorScheme.onSurface.toMapHex(),

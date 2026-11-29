@@ -28,6 +28,7 @@ data class MapThemePalette(
     val background: String,
     val roomFill: String,
     val roomStroke: String,
+    val wallColor: String,
     val outdoorFill: String,
     val outdoorStroke: String,
     val labelFill: String,

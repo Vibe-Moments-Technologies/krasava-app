@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="12746" height="14641" viewBox="0 0 12746 14641" fill="none">
-  <g role="button" tabindex="0" aria-label="338" data-name="338" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="338" data-name="338" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="338">
     <rect x="6290.5" y="1457.5" width="458" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="339" data-name="339" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="339" data-name="339" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="339">
     <rect x="1520.5" y="7247.5" width="587" height="467" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="340" data-name="340" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="340" data-name="340" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="340">
     <rect x="1520.5" y="6866.5" width="587" height="376" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="341" data-name="341" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="341" data-name="341" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="341">
     <path d="M10552.5 12259.5H11244.5V12901.5H10552.5V12259.5Z" fill="#FFC0C0" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="342" data-name="342" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="342" data-name="342" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="342">
     <rect x="1546.5" y="476.5" width="1553" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <path d="M1214 8604.5V1154V474H1544V1154H8669V1455L1518 1455V8604.5H1214Z" fill="#595959" class="map-wall-area" />
@@ -24,29 +24,29 @@
     <path d="M11607 12904V13475H10475V13847H7557V13678H10166.5L10167 13177H10734V12904H11020H11607Z" />
   </mask>
   <path d="M11607 12904V13475H10475V13847H7557V13678H10166.5L10167 13177H10734V12904H11020H11607Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke1_0_1)" class="map-wall" />
-  <g role="button" tabindex="0" aria-label="343" data-name="343" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="401 (Подразделения)" data-name="401 (Подразделения)" data-comment="Подразделения Студенческого союза РТУ МИРЭА" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="343" data-icon="👥">
     <rect x="1520.5" y="8997.5" width="587" height="366" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="344" data-name="344" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
-    <rect opacity="0.4" x="1757.5" y="8607.5" width="350" height="385" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  <g role="button" tabindex="0" aria-label="401 (Переговорная)" data-name="401 (Переговорная)" data-comment="Переговорная" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="344" data-icon="🗣️">
+    <rect x="1757.5" y="8607.5" width="350" height="385" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="345" data-name="345" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="401 (Склад)" data-name="401 (Склад)" data-comment="Склад ССМ" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="345" data-icon="📦">
     <rect x="1520.5" y="8607.5" width="232" height="252" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="346" data-name="346" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="401" data-name="401" data-comment="Кабинет Студенческого союза РТУ МИРЭА" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="346" data-icon="👥">
     <path d="M1214 8605H1518V8862H1755V8995H1518V9179H1214V8605Z" fill="#141414" />
   </g>
   <mask id="stroke2_0_1" fill="white">
     <path d="M1214 8605H1518V8862H1755V8995H1518V9179H1214V8605Z" />
   </mask>
   <path d="M1214 8605H1518V8862H1755V8995H1518V9179H1214V8605Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke2_0_1)" class="map-wall" />
-  <g role="button" tabindex="0" aria-label="347" data-name="347" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="401 (250)" data-name="401 (250)" data-comment="Кабинет заместителя председателя ССМ" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="347">
     <rect x="1216.5" y="9181.5" width="299" height="182" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="348" data-name="348" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="401(ИКБ)" data-name="401(ИКБ)" data-comment="Отделение Студенческого союза РТУ МИРЭА в ИКБ" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="348" data-icon="🐘">
     <rect x="584.5" y="8607.5" width="627" height="385" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="349" data-name="349" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="401 (ЦКТ)" data-name="401 (ЦКТ)" data-comment="Центр культуры и творчества" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="349" data-icon="🎵">
     <rect x="584.5" y="8997.5" width="627" height="366" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <line x1="1214" y1="8921" x2="1214" y2="8951" stroke-width="10" stroke="black" class="map-door" />
@@ -56,43 +56,43 @@
   <line x1="1381" y1="9179" x2="1351" y2="9179" stroke-width="10" stroke="black" class="map-door" />
   <line x1="1691" y1="8861" x2="1661" y2="8861" stroke-width="10" stroke="black" class="map-door" />
   <line x1="1381" y1="8605" x2="1351" y2="8605" stroke-width="10" stroke="black" class="map-door" />
-  <g role="button" tabindex="0" aria-label="350" data-name="350" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Альфа лестница (1-4 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="350" data-icon="🪜">
     <rect x="1520.5" y="7719.5" width="587" height="883" fill="#FFC0C0" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="351" data-name="351" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="351" data-name="351" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="351">
     <rect x="589.5" y="2804.5" width="622" height="410" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="352" data-name="352" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="352" data-name="352" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="352">
     <rect x="589.5" y="2426.5" width="622" height="373" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="353" data-name="353" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="353" data-name="353" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="353">
     <rect x="589.5" y="2015.5" width="622" height="406" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="354" data-name="354" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="354" data-name="354" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="354">
     <rect x="589.5" y="1215.5" width="622" height="795" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="355" data-name="355" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="355" data-name="355" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="355">
     <rect x="589.5" y="845.5" width="622" height="365" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="356" data-name="356" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="356" data-name="356" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="356">
     <rect x="589.5" y="476.5" width="622" height="365" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="357" data-name="357" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="357" data-name="357" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="357">
     <rect x="1520.5" y="2893.5" width="587" height="365" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="358" data-name="358" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="358" data-name="358" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="358">
     <rect x="1520.5" y="3263.5" width="587" height="584" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="359" data-name="359" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="359" data-name="359" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="359">
     <rect x="1520.5" y="2290.5" width="587" height="598" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="360" data-name="360" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="360" data-name="360" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="360">
     <rect x="2318.5" y="1457.5" width="482" height="633" fill="#FF0000" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="361" data-name="361" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="361" data-name="361" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="361">
     <rect x="2805.5" y="1457.5" width="517" height="633" fill="#FF0000" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="362" data-name="362" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="362" data-name="362" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="362">
     <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" fill="#FFC0C0" />
   </g>
   <mask id="stroke3_0_1" fill="white">
@@ -100,128 +100,128 @@
   </mask>
   <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke3_0_1)" class="map-wall" />
   <line x1="1518" y1="2145" x2="1518" y2="2175" stroke-width="10" stroke="black" class="map-door" />
-  <g role="button" tabindex="0" aria-label="363" data-name="363" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="363" data-name="363" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="363">
     <rect x="1520.5" y="3852.5" width="587" height="618" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="364" data-name="364" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="364" data-name="364" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="364">
     <rect x="1520.5" y="4475.5" width="587" height="1196" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="365" data-name="365" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="365" data-name="365" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="365">
     <rect x="1520.5" y="5676.5" width="587" height="401" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="366" data-name="366" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="366" data-name="366" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="366">
     <rect x="1520.5" y="6082.5" width="587" height="779" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <line x1="1518" y1="7496" x2="1518" y2="7466" stroke-width="10" stroke="black" class="map-door" />
   <line x1="1518" y1="7070" x2="1518" y2="7040" stroke-width="10" stroke="black" class="map-door" />
-  <g role="button" tabindex="0" aria-label="367" data-name="367" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="405" data-name="405" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="367">
     <rect x="584.5" y="7343.5" width="627" height="371" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="368" data-name="368" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="Коворкинг" data-name="Коворкинг" data-comment="Зона отдыха для студентов" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="368" data-icon="💻">
     <rect x="584.5" y="7719.5" width="627" height="883" fill="#3AC03A" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="369" data-name="369" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="369" data-name="369" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="369">
     <rect x="584.5" y="5676.5" width="627" height="835" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="370" data-name="370" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="370" data-name="370" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="370">
     <path d="M584.5 6516.5H1211.5V7338.5H584.5V6516.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="371" data-name="371" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="371" data-name="371" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="371">
     <rect x="584.5" y="5310.5" width="627" height="361" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="372" data-name="372" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="372" data-name="372" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="372">
     <rect x="584.5" y="4907.5" width="627" height="398" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="373" data-name="373" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="373" data-name="373" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="373">
     <rect x="584.5" y="4048.5" width="627" height="854" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="374" data-name="374" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="374" data-name="374" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="374">
     <rect x="584.5" y="3219.5" width="627" height="824" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="375" data-name="375" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="375" data-name="375" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="375">
     <rect x="3327.5" y="1457.5" width="335" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="376" data-name="376" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="376" data-name="376" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="376">
     <rect x="3104.5" y="476.5" width="401" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="377" data-name="377" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="377" data-name="377" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="377">
     <rect x="3510.5" y="476.5" width="356" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="378" data-name="378" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="378" data-name="378" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="378">
     <rect x="3871.5" y="476.5" width="396" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="379" data-name="379" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="379" data-name="379" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="379">
     <rect x="4272.5" y="476.5" width="768" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="380" data-name="380" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="380" data-name="380" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="380">
     <rect x="5045.5" y="476.5" width="548" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="381" data-name="381" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="381" data-name="381" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="381">
     <rect x="5598.5" y="476.5" width="600" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="382" data-name="382" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="382" data-name="382" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="382">
     <rect x="6203.5" y="476.5" width="364" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="383" data-name="383" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="383" data-name="383" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="383">
     <rect x="6572.5" y="476.5" width="428" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="384" data-name="384" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="384" data-name="384" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="384">
     <rect x="7005.5" y="476.5" width="338" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="385" data-name="385" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="385" data-name="385" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="385">
     <rect x="7348.5" y="476.5" width="771" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="386" data-name="386" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="386" data-name="386" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="386">
     <rect x="8124.5" y="476.5" width="542" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="387" data-name="387" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="387" data-name="387" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="387">
     <path d="M11607.5 12906.5H12238.5V13472.5H11607.5V12906.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="388" data-name="388" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="388" data-name="388" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="388">
     <path d="M10983.5 13477.5H12238.5V14492.5H10983.5V13477.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="389" data-name="389" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="389" data-name="389" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="389">
     <path d="M9541.5 13044.5H9916.5V13675.5H9541.5V13044.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="390" data-name="390" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="390" data-name="390" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="390">
     <path d="M9919 13042H10167H10550V12904H10734L10733.5 13177H10167V13678H9919V13042Z" fill="#3AC03A" />
   </g>
   <mask id="stroke4_0_1" fill="white">
     <path d="M9919 13042H10167H10550V12904H10734L10733.5 13177H10167V13678H9919V13042Z" />
   </mask>
   <path d="M9919 13042H10167H10550V12904H10734L10733.5 13177H10167V13678H9919V13042Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke4_0_1)" class="map-wall" />
-  <g role="button" tabindex="0" aria-label="391" data-name="391" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="391" data-name="391" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="391">
     <path d="M8998 13042H9539V13678H9268.5H8998V13042Z" fill="black" />
   </g>
   <mask id="stroke5_0_1" fill="white">
     <path d="M8998 13042H9539V13678H9268.5H8998V13042Z" />
   </mask>
   <path d="M8998 13042H9539V13678H9268.5H8998V13042Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke5_0_1)" class="map-wall" />
-  <g role="button" tabindex="0" aria-label="392" data-name="392" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="392" data-name="392" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="392">
     <path d="M8555.5 13044.5H8995.5V13675.5H8555.5V13044.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="393" data-name="393" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="393" data-name="393" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="393">
     <path d="M8083.5 13044.5H8550.5V13675.5H8083.5V13044.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="394" data-name="394" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="394" data-name="394" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="394">
     <path d="M7557.5 13044.5H8078.5V13675.5H7557.5V13044.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="395" data-name="395" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="395" data-name="395" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="395">
     <path d="M10477.5 13477.5H10978.5V14492.5H10477.5V13477.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="396" data-name="396" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="396" data-name="396" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="396">
     <path d="M9094.5 13849.5H10472.5V14493.5H9094.5V13849.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="397" data-name="397" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="397" data-name="397" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="397">
     <path d="M7806.5 13849.5H8028.5V14493.5H7806.5V13849.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="398" data-name="398" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="398" data-name="398" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="398">
     <path d="M8817.5 13849.5H9089.5V14493.5H8817.5V13849.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="399" data-name="399" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="399" data-name="399" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="399">
     <path d="M8033.5 13849.5H8812.5V14493.5H8033.5V13849.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="400" data-name="400" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="400" data-name="400" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="400">
     <path d="M7559.5 13849.5H7801.5V14493.5H7559.5V13849.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <line x1="2955" y1="1455" x2="2925" y2="1455" stroke-width="10" stroke="black" class="map-door" />
@@ -250,14 +250,14 @@
   <line x1="3320" y1="1154" x2="3290" y2="1154" stroke-width="10" stroke="black" class="map-door" />
   <line x1="2925" y1="1154" x2="2895" y2="1154" stroke-width="10" stroke="black" class="map-door" />
   <line x1="3524" y1="1455" x2="3494" y2="1455" stroke-width="10" stroke="black" class="map-door" />
-  <g role="button" tabindex="0" aria-label="401" data-name="401" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="401" data-name="401" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="401">
     <rect x="3667.5" y="1457.5" width="345" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="402" data-name="402" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="402" data-name="402" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="402">
     <rect x="4695.5" y="1457.5" width="387" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <line x1="3898" y1="1455" x2="3868" y2="1455" stroke-width="10" stroke="black" class="map-door" />
-  <g role="button" tabindex="0" aria-label="403" data-name="403" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="403" data-name="403" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="403">
     <rect x="4017.5" y="1457.5" width="673" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <line x1="4196" y1="1455" x2="4166" y2="1455" stroke-width="10" stroke="black" class="map-door" />
@@ -286,22 +286,22 @@
   <line x1="7933" y1="13847" x2="7903" y2="13847" stroke-width="10" stroke="black" class="map-door" />
   <line x1="7696" y1="13847" x2="7666" y2="13847" stroke-width="10" stroke="black" class="map-door" />
   <line x1="7808" y1="13678" x2="7778" y2="13678" stroke-width="10" stroke="black" class="map-door" />
-  <g role="button" tabindex="0" aria-label="404" data-name="404" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="404" data-name="404" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="404">
     <rect x="5087.5" y="1457.5" width="384" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="405" data-name="405" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="405" data-name="405" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="405">
     <rect x="5476.5" y="1457.5" width="809" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="406" data-name="406" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="406" data-name="406" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="406">
     <rect x="6753.5" y="1457.5" width="883" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="407" data-name="407" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="407" data-name="407" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="407">
     <rect x="7641.5" y="1457.5" width="389" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="408" data-name="408" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="408" data-name="408" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="408">
     <rect x="8035.5" y="1457.5" width="382" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="409" data-name="409" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;">
+  <g role="button" tabindex="0" aria-label="409" data-name="409" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="409">
     <rect x="8422.5" y="1457.5" width="244" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <line x1="6535" y1="1455" x2="6505" y2="1455" stroke-width="10" stroke="black" class="map-door" />
@@ -318,14 +318,14 @@
     <text x="1814.0" y="7054.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">340</text>
     <text x="10898.5" y="12580.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">341</text>
     <text x="2323.0" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">342</text>
-    <text x="1814.0" y="9180.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">343</text>
-    <text x="1932.5" y="8800.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">344</text>
-    <text x="1636.5" y="8733.5" font-size="104" class="room-label" text-anchor="middle" dominant-baseline="central">345</text>
-    <text x="1484.5" y="8892.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">346</text>
-    <text x="1366.0" y="9272.5" font-size="82" class="room-label" text-anchor="middle" dominant-baseline="central">347</text>
-    <text x="898.0" y="8800.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">348</text>
-    <text x="898.0" y="9180.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">349</text>
-    <text x="1814.0" y="8161.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">350</text>
+    <text x="1814.0" y="9180.5" font-size="44" class="room-label" text-anchor="middle" dominant-baseline="central">401 (Подразделения)</text>
+    <text x="1932.5" y="8800.0" font-size="28" class="room-label" text-anchor="middle" dominant-baseline="central">401 (Переговорная)</text>
+    <text x="1636.5" y="8733.5" font-size="30" class="room-label" text-anchor="middle" dominant-baseline="central">401 (Склад)</text>
+    <text x="1484.5" y="8892.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">401</text>
+    <text x="1366.0" y="9272.5" font-size="47" class="room-label" text-anchor="middle" dominant-baseline="central">401 (250)</text>
+    <text x="898.0" y="8800.0" font-size="111" class="room-label" text-anchor="middle" dominant-baseline="central">401(ИКБ)</text>
+    <text x="898.0" y="9180.5" font-size="99" class="room-label" text-anchor="middle" dominant-baseline="central">401 (ЦКТ)</text>
+    <text x="1814.0" y="8161.0" font-size="104" class="room-label" text-anchor="middle" dominant-baseline="central">Лестница</text>
     <text x="900.5" y="3009.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">351</text>
     <text x="900.5" y="2613.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">352</text>
     <text x="900.5" y="2218.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">353</text>
@@ -342,8 +342,8 @@
     <text x="1814.0" y="5073.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">364</text>
     <text x="1814.0" y="5877.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">365</text>
     <text x="1814.0" y="6472.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">366</text>
-    <text x="898.0" y="7529.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">367</text>
-    <text x="898.0" y="8161.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">368</text>
+    <text x="898.0" y="7529.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">405</text>
+    <text x="898.0" y="8161.0" font-size="99" class="room-label" text-anchor="middle" dominant-baseline="central">Коворкинг</text>
     <text x="898.0" y="6094.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">369</text>
     <text x="898.0" y="6927.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">370</text>
     <text x="898.0" y="5491.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">371</text>

@@ -51,12 +51,12 @@ object MapHtmlGenerator {
             }
             .map-wall {
               fill: none !important;
-              stroke: ${palette.roomStroke} !important;
+              stroke: ${palette.wallColor} !important;
               stroke-width: 5px !important;
             }
             .map-wall-area {
-              fill: ${palette.roomStroke} !important;
-              stroke: ${palette.roomStroke} !important;
+              fill: ${palette.wallColor} !important;
+              stroke: ${palette.wallColor} !important;
               stroke-width: 5px !important;
             }
             .map-door {
@@ -685,6 +685,8 @@ object MapHtmlGenerator {
     selectedElement = el;
     el.classList.add('selected-room');
 
+    const customIcon = el.getAttribute('data-icon') || '';
+    const customDescription = el.getAttribute('data-comment') || '';
     const label = el.getAttribute('aria-label') || '';
     let title = label;
     let subtitle = 'Помещение';
@@ -739,6 +741,9 @@ object MapHtmlGenerator {
       title = label;
       subtitle = 'Лифт';
     }
+
+    if (customIcon) icon = customIcon;
+    if (customDescription) subtitle = customDescription;
 
     roomTitle.textContent = title;
     roomSubtitle.textContent = subtitle;
