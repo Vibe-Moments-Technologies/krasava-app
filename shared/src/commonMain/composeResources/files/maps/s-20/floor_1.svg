@@ -32,6 +32,15 @@
     <g role="button" tabindex="0" aria-label="5" data-name="5" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="5">
       <rect x="425.5" y="8815.5" width="154" height="464" fill="#EA07FB" stroke-width="5" stroke="#7E7E7E" />
     </g>
+    <g role="button" tabindex="0" aria-label="412" data-name="412" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="412">
+      <rect x="2109.5" y="7960.5" width="154" height="464" fill="#EA07FB" stroke-width="5" stroke="#7E7E7E" />
+    </g>
+    <g role="button" tabindex="0" aria-label="413" data-name="413" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="413">
+      <rect x="10393.5" y="12334.5" width="154" height="329" fill="#EA07FB" stroke-width="5" stroke="#7E7E7E" />
+    </g>
+    <g role="button" tabindex="0" aria-label="414" data-name="414" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="414">
+      <rect x="10393.5" y="5296.5" width="154" height="329" fill="#EA07FB" stroke-width="5" stroke="#7E7E7E" />
+    </g>
     <g role="button" tabindex="0" aria-label="6" data-name="6" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="6">
       <rect x="10393.5" y="2095.5" width="154" height="450" fill="#EA07FB" stroke-width="5" stroke="#7E7E7E" />
     </g>
@@ -309,18 +318,17 @@
     <line x1="1214" y1="1792" x2="1214" y2="1822" stroke-width="10" stroke="black" class="map-door" />
     <line x1="1518" y1="2448" x2="1518" y2="2478" stroke-width="10" stroke="black" class="map-door" />
     <line x1="1518" y1="2145" x2="1518" y2="2175" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="2234.14" y1="2170.61" x2="2212.45" y2="2191.34" stroke-width="10" stroke="black" class="map-door" />
     <line x1="1518" y1="1570" x2="1518" y2="1600" stroke-width="10" stroke="black" class="map-door" />
     <line x1="5564" y1="1788" x2="5564" y2="1818" stroke-width="10" stroke="black" class="map-door" />
     <line x1="1214" y1="1217" x2="1214" y2="1247" stroke-width="10" stroke="black" class="map-door" />
     <line x1="1214" y1="886" x2="1214" y2="916" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="2227.73" y1="2172.81" x2="2205.73" y2="2193.81" stroke-width="5" stroke="black" class="map-wall" />
     <line x1="1518" y1="3362" x2="1518" y2="3392" stroke-width="10" stroke="black" class="map-door" />
     <line x1="1518" y1="4374" x2="1518" y2="4404" stroke-width="10" stroke="black" class="map-door" />
     <line x1="1214" y1="4535" x2="1214" y2="4565" stroke-width="10" stroke="black" class="map-door" />
     <line x1="1214" y1="4280" x2="1214" y2="4310" stroke-width="10" stroke="black" class="map-door" />
     <path d="M7566 1002L7395.5 1002L7203 1002" stroke-width="5" stroke="#7E7E7E" class="map-wall" />
     <line x1="7399" y1="1002" x2="7369" y2="1002" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="5669" y1="2090.5" x2="5639" y2="2090.5" stroke-width="5" stroke="black" class="map-wall" />
     <line x1="8607" y1="1319" x2="8607" y2="1289" stroke-width="10" stroke="black" class="map-door" />
     <line x1="10550" y1="2429" x2="10550" y2="2399" stroke-width="10" stroke="black" class="map-door" />
     <line x1="10550" y1="1012" x2="10550" y2="985" stroke-width="10" stroke="black" class="map-door" />
@@ -450,6 +458,8 @@
     <path d="M7555 14490L5188.5 14490L2373.5 10355L2102 9361" stroke-width="5" stroke="black" class="map-wall" />
     <line x1="11422" y1="12962" x2="11422" y2="12992" stroke-width="10" stroke="black" class="map-door" />
     <line x1="11249" y1="12537" x2="11249" y2="12567" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="10550" y1="12484" x2="10550" y2="12514" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="10550" y1="5442" x2="10550" y2="5472" stroke-width="10" stroke="black" class="map-door" />
     <line x1="11422" y1="13109" x2="11422" y2="13139" stroke-width="10" stroke="black" class="map-door" />
     <line x1="11965.5" y1="13182" x2="11965.5" y2="13212" stroke-width="5" stroke="black" class="map-wall" />
     <line x1="11436" y1="13373" x2="11406" y2="13373" stroke-width="10" stroke="black" class="map-door" />
@@ -464,6 +474,7 @@
     <line x1="5000" y1="1222" x2="4970" y2="1222" stroke-width="10" stroke="black" class="map-door" />
     <line x1="5364" y1="1222" x2="5334" y2="1222" stroke-width="10" stroke="black" class="map-door" />
     <line x1="5731" y1="1222" x2="5701" y2="1222" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="5667" y1="2088" x2="5637" y2="2088" stroke-width="10" stroke="black" class="map-door" />
     <line x1="6049" y1="1222" x2="6019" y2="1222" stroke-width="10" stroke="black" class="map-door" />
     <line x1="6567" y1="1222" x2="6537" y2="1222" stroke-width="10" stroke="black" class="map-door" />
     <line x1="6692" y1="1388" x2="6662" y2="1388" stroke-width="10" stroke="black" class="map-door" />
@@ -490,9 +501,9 @@
     <line x1="11540" y1="9377" x2="11540" y2="9347" stroke-width="10" stroke="black" class="map-door" />
     <line x1="11540" y1="8742" x2="11540" y2="8712" stroke-width="10" stroke="black" class="map-door" />
     <line x1="1214" y1="8433" x2="1214" y2="8403" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="2107" y1="8208" x2="2107" y2="8178" stroke-width="10" stroke="black" class="map-door" />
     <line x1="11261" y1="824" x2="11261" y2="797" stroke-width="10" stroke="black" class="map-door" />
     <line x1="11534" y1="5589" x2="11504" y2="5589" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="10552.5" y1="5476" x2="10552.5" y2="5446" stroke-width="5" stroke="black" class="map-wall" />
     <line x1="11327" y1="6868" x2="11577" y2="6868" stroke-width="10" stroke="#595959" class="map-wall" />
     <line x1="11437" y1="8423" x2="11467" y2="8423" stroke-width="10" stroke="black" class="map-door" />
     <line x1="11238" y1="8423" x2="11268" y2="8423" stroke-width="10" stroke="black" class="map-door" />
@@ -504,7 +515,6 @@
     <line x1="11302" y1="10886" x2="11302" y2="10916" stroke-width="10" stroke="black" class="map-door" />
     <line x1="11564" y1="10886" x2="11564" y2="10916" stroke-width="10" stroke="black" class="map-door" />
     <line x1="11302" y1="9919" x2="11302" y2="9949" stroke-width="10" stroke="black" class="map-door" />
-    <line x1="10552.5" y1="12432" x2="10552.5" y2="12462" stroke-width="5" stroke="black" class="map-wall" />
     <line x1="11069" y1="12368" x2="11099" y2="12368" stroke-width="10" stroke="black" class="map-door" />
     <line x1="9016" y1="13046" x2="9046" y2="13046" stroke-width="10" stroke="black" class="map-door" />
     <line x1="10935" y1="13274" x2="10935" y2="13304" stroke-width="10" stroke="black" class="map-door" />
@@ -520,6 +530,9 @@
     <text x="1367.5" y="811.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">3</text>
     <text x="1863.0" y="9228.0" font-size="122" class="room-label" text-anchor="middle" dominant-baseline="central">4</text>
     <text x="502.5" y="9047.5" font-size="69" class="room-label" text-anchor="middle" dominant-baseline="central">5</text>
+    <text x="2186.5" y="8192.5" font-size="69" class="room-label" text-anchor="middle" dominant-baseline="central">412</text>
+    <text x="10470.5" y="12499.0" font-size="69" class="room-label" text-anchor="middle" dominant-baseline="central">413</text>
+    <text x="10470.5" y="5461.0" font-size="69" class="room-label" text-anchor="middle" dominant-baseline="central">414</text>
     <text x="10470.5" y="2320.5" font-size="69" class="room-label" text-anchor="middle" dominant-baseline="central">6</text>
     <text x="2260.2" y="2237.8" font-size="130" class="room-label" text-anchor="middle" dominant-baseline="central">7</text>
     <text x="1863.0" y="8984.0" font-size="93" class="room-label" text-anchor="middle" dominant-baseline="central">8</text>
