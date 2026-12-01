@@ -1,85 +1,393 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4305.3 -9719.9 12745.400000000001 14640.599999999999" width="3482" height="4000" preserveAspectRatio="xMidYMid meet">
-  <g id="geometry">
-    <g role="button" tabindex="0" aria-label="Помещение 1325" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M3812.8,3806.9L3812,4543.3L4068.6,4540.7L4059.4,3807.3Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 1326" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M3558.7,4545.9L3812,4543.3L3812.8,3806.9L3566,3809.9Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 410" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-3150.1,-5596.7L-2497.4,-5596.7L-2483.4,-5005.4L-3157.6,-5003.4Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 432" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M2890.0,-7606.8L2883.5,-7925.8L3277.5,-7925.5L3286.4,-7235.4L2892.4,-7236.2L2469.5,-7233.0L2469.5,-7607.1L2890.0,-7606.8Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 427а" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-4205.3,-8867.4L-3533.3,-8864.7L-3534.4,-8506.1L-4199.5,-8507.9Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 401" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-4199.1,-1064.1L-4204.0,-645.3L-4200.6,-237.2L-3536.7,-236.0L-3536.2,-443.5L-3249.9,-441.7L-3249.5,-488.3L-3091.8,-484.7L-3094.6,-235.5L-2495.9,-226.3L-2490.7,-651.1L-2491.1,-1060.8L-2933.8,-1059.1L-3243.2,-1057.5L-3530.6,-1060.8L-3520.8,-1824.5L-4195.8,-1822.8L-4199.1,-1064.1Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 434" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M3277.5,-7925.5L3664.3,-7931L3676.1,-7235.7L3286.4,-7235.4Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 422" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-62.9,-7231.4L-64.3,-7770.9L-64.6,-7901.5L-458.1,-7900.3L-464.6,-7225.7Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g style="pointer-events: none;"><path d="M-3530.6,-1060.8L-3243.2,-1057.5L-2933.8,-1059.1L-2491.1,-1060.8L-2502.6,-1816.3L-3141.7,-1821.4L-3520.8,-1824.5Z" fill-rule="evenodd" fill="rgb(29, 29, 29)" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 407" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-3523.9,-2192.2L-3533.1,-2590.6L-3539.6,-2982.5L-4201.1,-2985.6L-4193.0,-2585.2L-4188.5,-2195.4L-3523.9,-2192.2Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 446" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M3988.8,2858.2L4390.1,2854L4395.8,3569.3L3998.7,3566.9Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 424" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M328.1,-7904.4L325.9,-7777.0L329.2,-7232.8L142.0,-7230.7L-62.9,-7231.4L-64.3,-7770.9L-64.6,-7901.5L328.1,-7904.4Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g style="pointer-events: none;"><path d="M-4185.1,-7360.7L-3683.3,-7360.7L-3681.6,-7186.6L-4182.8,-7184.3Z" fill-rule="evenodd" fill="rgb(29, 29, 29)" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g style="pointer-events: none;"><path d="M6427.9,2177.8L7237.5,2178.5L7234.6,2655.9L6429.3,2653Z" fill-rule="evenodd" fill="rgb(29, 29, 29)" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g style="pointer-events: none;"><path d="M-3542.1,-6590.7L-3541.6,-6190.6L-3537.3,-5387.4L-3543.5,-4549L-3540.5,-4164.5L-3535.9,-3790.7L-3539.6,-2982.5L-3533.1,-2590.6L-3523.9,-2192.2L-3520.8,-1824.5L-3141.7,-1821.4L-3151.7,-2649.8L-3151.4,-3426.9L-3149.4,-3824.1L-3157.6,-5003.4L-3150.1,-5596.7L-3150.1,-5777.1L-3153.3,-6173.2L-3152.5,-6545.8L-3167.8,-7124.1L-3179.2,-7870.5L-3177.7,-8211.1L-3178.5,-8294.5L-3542.6,-8296.5L-3543.3,-8123L-3538.8,-7359.5L-3536.6,-6950Z" fill-rule="evenodd" fill="rgb(29, 29, 29)" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение Туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M5223.5,2857.5L4759.0,2855.4L4768.9,3567.9L5229.3,3569.3L5545.5,3567.3L5551.3,2861.0L5223.5,2857.5Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 431" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-1214.7,-8864.9L-1415.8,-8866.3L-1620.3,-8864.0L-1614.1,-8359.0L-1612.2,-8210.5L-1216.0,-8214.3L-1216.0,-8361.6L-1214.7,-8864.9Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 411" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-4187.8,-4159L-3540.5,-4164.5L-3535.9,-3790.7L-4193.1,-3795.4Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 412" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-2497.4,-5777.1L-2497.4,-5596.7L-3150.1,-5596.7L-3150.1,-5777.1L-3153.3,-6173.2L-2500.6,-6173.2L-2497.4,-5777.1Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 441" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M320.1,-8863.5L1459,-8870.2L1459.4,-8219.5L320.1,-8217.9Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 418" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-848.6,-7224.3L-841.8,-7851.6L-1224.7,-7851.6L-1231.7,-7215.1Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g style="pointer-events: none;"><path d="M-3179.2,-7870.5L-2439.7,-7858.3L-2075.2,-7857.2L-1816.8,-7856.8L-1571.1,-7855.8L-1224.7,-7851.6L-841.8,-7851.6L-841.3,-7905.2L-458.1,-7900.3L-64.6,-7901.5L328.1,-7904.4L718.5,-7906.1L943.8,-7905.6L942.6,-7963.7L1535,-7960.4L1534.9,-7926.2L1995,-7923.3L2469.5,-7925.1L2883.5,-7925.8L3277.5,-7925.5L3664.3,-7931L3899.5,-7930.6L3889.6,-8225.5L3405,-8227.4L2623.4,-8219.7L1852.6,-8223.8L1459.4,-8219.5L320.1,-8217.9L-449.2,-8212.8L-850.3,-8215.6L-1216,-8214.3L-1612.2,-8210.5L-2002.1,-8208.8L-3177.7,-8211.1Z" fill-rule="evenodd" fill="rgb(29, 29, 29)" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 433" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-1216,-8361.6L-1216,-8214.3L-850.3,-8215.6L-853.7,-8867L-1214.7,-8864.9Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 405" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-4188.5,-2195.4L-3523.9,-2192.2L-3520.8,-1824.5L-4195.8,-1822.8Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 429" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-2002.1,-8208.8L-3177.7,-8211.1L-3178.5,-8294.5L-3159.1,-8864L-2002.1,-8865.9L-1620.3,-8864L-1614.1,-8359L-1612.2,-8210.5Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 447" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M1847,-8874.8L1852.6,-8223.8L2623.4,-8219.7L2621.5,-8874.9Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 425" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-4185.1,-7360.7L-3683.3,-7360.7L-3538.8,-7359.5L-3543.3,-8123L-4196.2,-8122.5Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g style="pointer-events: none;"><path d="M-3542.6,-8296.5L-3178.5,-8294.5L-3159.1,-8864L-3533.3,-8864.7L-3534.4,-8506.1Z" fill-rule="evenodd" fill="rgb(29, 29, 29)" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 439" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-452.1,-8867.6L320.1,-8863.5L320.1,-8217.9L-449.2,-8212.8Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 436" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M3664.3,-7931L3899.5,-7930.6L3898.4,-7239.5L3676.1,-7235.7Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 453" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M3399.2,-8873L3889.6,-8874.9L3889.6,-8225.5L3405,-8227.4Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 428" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M1534.9,-7926.2L1995,-7923.3L1990.8,-7234.6L1532,-7231.8Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 414" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-3152.5,-6545.8L-2499.8,-6545.8L-2500.6,-6173.2L-3153.3,-6173.2Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 416" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-3167.8,-7124.1L-2496.7,-7104.3L-2499.8,-6545.8L-3152.5,-6545.8Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 415" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-4176.9,-5387.4L-3537.3,-5387.4L-3543.5,-4549L-4184.8,-4546.8Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 413" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-4184.8,-4546.8L-3543.5,-4549L-3540.5,-4164.5L-4187.8,-4159Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 402" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-3151.7,-2649.8L-2495.7,-2649.8L-2502.6,-1816.3L-3141.7,-1821.4Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 455" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M7067,3192.5L6471.2,3193.4L6472.9,3809.9L6489.8,4521.7L7076.2,4514.5Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 444" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M3543.9,2858.2L3988.8,2858.2L3998.7,3566.9L3559.4,3564.1Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 409" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-4193.1,-3795.4L-3535.9,-3790.7L-3539.6,-2982.5L-4201.1,-2985.6Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 419" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-4181.7,-6590.7L-3542.1,-6590.7L-3541.6,-6190.6L-4181.7,-6189.8Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 417" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-4181.7,-6189.8L-3541.6,-6190.6L-3537.3,-5387.4L-4176.9,-5387.4Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 455а" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M7431.7,3189.3L7429,2660.1L8337.8,2664.6L8329.9,3182.6Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 426а" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M1534.9,-7926.2L1535,-7960.4L942.6,-7963.7L943.8,-7905.6L718.5,-7906.1L721.9,-7232.1L1532,-7231.8Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 442" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M4390.1,2854L4759,2855.4L4768.9,3567.9L4395.8,3569.3Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 423" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-3681.6,-7186.6L-4182.8,-7184.3L-4181.5,-6952.7L-3675.4,-6950.6L-3536.6,-6950.0L-3538.8,-7359.5L-3683.3,-7360.7L-3681.6,-7186.6Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g style="pointer-events: none;"><path d="M-3249.9,-441.7L-3255.4,-237.2L-3094.6,-235.5L-3091.8,-484.7L-3249.5,-488.3Z" fill-rule="evenodd" fill="rgb(29, 29, 29)" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 451" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M2621.5,-8874.9L3399.2,-8873L3405,-8227.4L2623.4,-8219.7Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение ЗЗУС" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M7067,3192.5L7076.2,4514.5L8340.1,4516.3L8329.9,3182.6L7431.7,3189.3Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 420" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-848.6,-7224.3L-464.6,-7225.7L-458.1,-7900.3L-841.3,-7905.2L-841.8,-7851.6Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 443" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M1459,-8870.2L1847,-8874.8L1852.6,-8223.8L1459.4,-8219.5Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 430-а" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M2469.5,-7925.1L2883.5,-7925.8L2890,-7606.8L2469.5,-7607.1Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g style="pointer-events: none;"><path d="M-3179.2,-7870.5L-3167.8,-7124.1L-2496.7,-7104.3L-2322.8,-7218.2L-2432.5,-7353.8L-2439.7,-7858.3Z" fill-rule="evenodd" fill="rgb(29, 29, 29)" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 421" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-4181.7,-6590.7L-3542.1,-6590.7L-3536.6,-6950L-3675.4,-6950.6L-4181.5,-6952.7Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение Туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-1816.8,-7856.8L-2075.2,-7857.2L-2069.2,-7211.0L-1814.9,-7212.8L-1571.1,-7209.5L-1231.7,-7215.1L-1224.7,-7851.6L-1571.1,-7855.8L-1816.8,-7856.8Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 426" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M328.1,-7904.4L325.9,-7777L329.2,-7232.8L721.9,-7232.1L718.5,-7906.1Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 430" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M1990.8,-7234.6L2469.5,-7233L2469.5,-7607.1L2469.5,-7925.1L1995,-7923.3Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g style="pointer-events: none;"><path d="M-2432.5,-7353.8L-2322.8,-7218.2L-2069.2,-7211L-2075.2,-7857.2L-2439.7,-7858.3Z" fill-rule="evenodd" fill="rgb(29, 29, 29)" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 427" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-4196.2,-8122.5L-3543.3,-8123L-3542.6,-8296.5L-3534.4,-8506.1L-4199.5,-8507.9Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 406" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-3151.4,-3426.9L-2480.3,-3416.5L-2495.7,-2649.8L-3151.7,-2649.8Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 457" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M4830.6,3803.3L6472.9,3809.9L6489.8,4521.7L4836.4,4539.7Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 435" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-853.7,-8867L-452.1,-8867.6L-449.2,-8212.8L-850.3,-8215.6Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 459" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M4830.6,3803.3L4059.4,3807.3L4068.6,4540.7L4836.4,4539.7Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 408" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-3157.6,-5003.4L-2483.4,-5005.4L-2480.3,-3813.4L-3149.4,-3824.1Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g style="pointer-events: none;"><path d="M7429,2660.1L7234.6,2655.9L6429.3,2653L6427.9,2837L5551.3,2861L5545.5,3567.3L5229.3,3569.3L4768.9,3567.9L4395.8,3569.3L3998.7,3566.9L3559.4,3564.1L3566,3809.9L3812.8,3806.9L4059.4,3807.3L4830.6,3803.3L6472.9,3809.9L6471.2,3193.4L7067,3192.5L7431.7,3189.3Z" fill-rule="evenodd" fill="rgb(29, 29, 29)" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 406а" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-3149.4,-3824.1L-2480.3,-3813.4L-2480.3,-3416.5L-3151.4,-3426.9Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><g role="button" tabindex="0" aria-label="Помещение 06а" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;"><path d="M-3536.2,-443.5L-3249.9,-441.7L-3255.4,-237.2L-3536.7,-236Z" fill-rule="evenodd" fill="#141414" stroke="rgb(126, 126, 126)" stroke-width="5" stroke-linejoin="round"></path></g><line x1="-3537.778186556858" y1="-7169.303361378853" x2="-3537.563293443142" y2="-7129.303938621147" stroke="#141414" stroke-width="7"></line><line x1="-3523.6144241516654" y1="-1605.1759464666518" x2="-3523.101175848335" y2="-1645.1726535333485" stroke="#141414" stroke-width="7"></line><line x1="7232.6695398451075" y1="3191.0463599465193" x2="7272.668000154893" y2="3190.6954000534806" stroke="#141414" stroke-width="7"></line><line x1="1635.4567768755899" y1="-8221.425341150978" x2="1665.45498312441" y2="-8221.753398849021" stroke="#141414" stroke-width="7"></line><line x1="2983.4124078501927" y1="-8223.24669337314" x2="3013.4109521498076" y2="-8223.54222662686" stroke="#141414" stroke-width="7"></line><line x1="1765.6397079475735" y1="-7924.745652786246" x2="1795.6391120524265" y2="-7924.556567213754" stroke="#141414" stroke-width="7"></line><line x1="-3540.3899801787957" y1="-5964.579553397367" x2="-3540.175839821204" y2="-5924.580126602634" stroke="#141414" stroke-width="7"></line><line x1="-3528.165544151665" y1="-1250.5136664666516" x2="-3527.6522958483347" y2="-1290.5103735333482" stroke="#141414" stroke-width="7"></line><line x1="-1030.2537" y1="-7851.6" x2="-1000.2537" y2="-7851.6" stroke="#141414" stroke-width="7"></line><line x1="4578.281510799459" y1="3568.615266375987" x2="4618.28122920054" y2="3568.4651736240135" stroke="#141414" stroke-width="7"></line><line x1="-3161.1685520344226" y1="-6873.448604020039" x2="-3160.1106479655773" y2="-6833.462595979961" stroke="#141414" stroke-width="7"></line><line x1="637.5477547919147" y1="-8218.345814454196" x2="667.5477252080855" y2="-8218.387945545803" stroke="#141414" stroke-width="7"></line><line x1="6737.6010828183" y1="3192.9975814458935" x2="6777.6010371817" y2="3192.937158554106" stroke="#141414" stroke-width="7"></line><line x1="108.23645960655178" y1="-8216.49547113479" x2="138.23580039344813" y2="-8216.69434886521" stroke="#141414" stroke-width="7"></line><line x1="-3522.754829727209" y1="-2056.368029256368" x2="-3522.417610272791" y2="-2016.3694507436314" stroke="#141414" stroke-width="7"></line><line x1="-3175.1916706155" y1="-7608.0599076674835" x2="-3174.5808093845" y2="-7568.064572332517" stroke="#141414" stroke-width="7"></line><line x1="6088.145331501895" y1="3808.3537655653126" x2="6128.145008498104" y2="3808.514514434688" stroke="#141414" stroke-width="7"></line><line x1="-3537.3061705351865" y1="-3483.546749584388" x2="-3537.1230494648134" y2="-3523.5463304156115" stroke="#141414" stroke-width="7"></line><line x1="-3529.2469242969873" y1="-2423.7450695564985" x2="-3528.3234757030123" y2="-2383.7557304435013" stroke="#141414" stroke-width="7"></line><line x1="2469.5" y1="-7749.033" x2="2469.5" y2="-7779.033" stroke="#141414" stroke-width="7"></line><line x1="-3538.67426228627" y1="-4016.138965784296" x2="-3538.18205771373" y2="-3976.141994215704" stroke="#141414" stroke-width="7"></line><line x1="-306.72813025208126" y1="-7900.761616883602" x2="-276.7282697479188" y2="-7900.8531031163975" stroke="#141414" stroke-width="7"></line><line x1="-3541.8876437320455" y1="-6420.772514382828" x2="-3541.8376562679546" y2="-6380.772545617172" stroke="#141414" stroke-width="7"></line><line x1="-3353.713481357405" y1="-1823.1336897710578" x2="-3313.7148186425948" y2="-1822.8066102289424" stroke="#141414" stroke-width="7"></line><line x1="-3178.6264290049235" y1="-8000.738853948718" x2="-3178.450270995076" y2="-8040.738466051282" stroke="#141414" stroke-width="7"></line><line x1="-678.2667045263004" y1="-8214.399069490584" x2="-648.2674354736996" y2="-8214.189650509416" stroke="#141414" stroke-width="7"></line><line x1="-3542.2318167194303" y1="-4720.491106843467" x2="-3541.9360232805698" y2="-4760.490013156534" stroke="#141414" stroke-width="7"></line><line x1="6748.734079681007" y1="2654.150327618372" x2="6788.733820318993" y2="2654.294372381628" stroke="#141414" stroke-width="7"></line><line x1="-3542.3750420644674" y1="-4404.817891262589" x2="-3542.0629579355327" y2="-4364.819108737412" stroke="#141414" stroke-width="7"></line><line x1="3056.2410043482164" y1="-7925.668471316486" x2="3086.2409956517836" y2="-7925.645628683514" stroke="#141414" stroke-width="7"></line><line x1="-3151.630231013451" y1="-2830.5249314903513" x2="-3151.6147889865483" y2="-2870.524928509649" stroke="#141414" stroke-width="7"></line><line x1="1017.1711127281602" y1="-7963.284597110056" x2="1047.17064727184" y2="-7963.117482889944" stroke="#141414" stroke-width="7"></line><line x1="-1809.9162298986591" y1="-8209.637938982232" x2="-1769.916610101341" y2="-8209.812341017769" stroke="#141414" stroke-width="7"></line><line x1="3756.9745816923037" y1="-7930.84239016719" x2="3786.9745383076965" y2="-7930.79136983281" stroke="#141414" stroke-width="7"></line><line x1="-3541.3847761451516" y1="-7798.050352627343" x2="-3541.1490238548486" y2="-7758.051047372656" stroke="#141414" stroke-width="7"></line><line x1="-1400.7863700758217" y1="-7853.734996403922" x2="-1360.7893099241783" y2="-7853.250043596079" stroke="#141414" stroke-width="7"></line><line x1="-3104.601292582" y1="-1058.2167353971197" x2="-3064.601827418" y2="-1058.4235846028803" stroke="#141414" stroke-width="7"></line><line x1="-3539.9195649864105" y1="-6733.141872796839" x2="-3539.307335013589" y2="-6773.13718720316" stroke="#141414" stroke-width="7"></line><line x1="-3151.7598100872874" y1="-5982.553367367024" x2="-3151.436669912713" y2="-5942.554672632977" stroke="#141414" stroke-width="7"></line><line x1="-3543.010110985916" y1="-8194.851062776543" x2="-3542.848729014084" y2="-8234.850737223456" stroke="#141414" stroke-width="7"></line><line x1="-673.7806138342855" y1="-7903.057920166461" x2="-643.7830661657144" y2="-7902.674339833539" stroke="#141414" stroke-width="7"></line><line x1="-3394.34908827673" y1="-8295.685658271226" x2="-3354.3496917232696" y2="-8295.465941728775" stroke="#141414" stroke-width="7"></line><line x1="2236.7204521955878" y1="-8221.756806105343" x2="2266.7200278044124" y2="-8221.597233894656" stroke="#141414" stroke-width="7"></line><line x1="5022.101452466076" y1="3568.669943600027" x2="5062.101267533923" y2="3568.7915763999727" stroke="#141414" stroke-width="7"></line><line x1="-3152.9611013932386" y1="-6331.042026099134" x2="-3152.875218606762" y2="-6371.041933900866" stroke="#141414" stroke-width="7"></line><line x1="-3921.059570409239" y1="-2587.425304318518" x2="-3881.0609095907607" y2="-2587.752615681482" stroke="#141414" stroke-width="7"></line><line x1="-1973.7649420280397" y1="-7857.042979786421" x2="-1943.7649779719602" y2="-7856.9965402135795" stroke="#141414" stroke-width="7"></line><line x1="-3151.1561021857055" y1="-4076.657476536869" x2="-3150.877977814295" y2="-4036.658443463131" stroke="#141414" stroke-width="7"></line><line x1="-3154.3278029942985" y1="-5262.252597797671" x2="-3153.822197005701" y2="-5302.2494022023275" stroke="#141414" stroke-width="7"></line><line x1="-292.1841903934482" y1="-8213.840921134788" x2="-262.18484960655184" y2="-8214.03979886521" stroke="#141414" stroke-width="7"></line><line x1="132.458408994713" y1="-7902.955231438973" x2="162.4575910052871" y2="-7903.176768561027" stroke="#141414" stroke-width="7"></line><line x1="7430.2506605117505" y1="2905.2294603031232" x2="7430.454739488248" y2="2945.228939696877" stroke="#141414" stroke-width="7"></line><line x1="-1030.12089522497" y1="-8214.960767941504" x2="-1000.1210847750301" y2="-8215.067412058497" stroke="#141414" stroke-width="7"></line><line x1="-3150.6569036579444" y1="-3574.4789335322753" x2="-3150.4554963420555" y2="-3614.478426467725" stroke="#141414" stroke-width="7"></line><line x1="3607.827815291327" y1="-8226.604760938808" x2="3637.8275847086725" y2="-8226.487139061192" stroke="#141414" stroke-width="7"></line><line x1="3454.625076169868" y1="-7928.018583037576" x2="3484.622043830132" y2="-7928.445116962424" stroke="#141414" stroke-width="7"></line><line x1="2890.916142263538" y1="-7465.332365472042" x2="2891.1104177364623" y2="-7435.332994527959" stroke="#141414" stroke-width="7"></line><line x1="-3533.9461094046196" y1="-8654.068334093958" x2="-3533.82341059538" y2="-8694.068145906043" stroke="#141414" stroke-width="7"></line><line x1="-3146.4644116725863" y1="-2216.0838629570344" x2="-3145.9815883274136" y2="-2176.086777042966" stroke="#141414" stroke-width="7"></line><line x1="5403.383960058249" y1="3568.198899683376" x2="5443.383159941752" y2="3567.945900316624" stroke="#141414" stroke-width="7"></line><line x1="2221.520607926763" y1="-7924.159298407309" x2="2251.520392073237" y2="-7924.273101592691" stroke="#141414" stroke-width="7"></line><line x1="525.7900622110398" y1="-7905.2608429963075" x2="555.7897777889601" y2="-7905.391477003692" stroke="#141414" stroke-width="7"></line>
+<svg xmlns="http://www.w3.org/2000/svg" width="12746" height="14641" viewBox="0 0 12746 14641" fill="none">
+  <g id="corridors" />
+  <g role="button" tabindex="0" aria-label="428" data-name="428" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="338">
+    <rect x="6290.5" y="1457.5" width="458" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="402" data-name="402" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="339">
+    <rect x="1520.5" y="7247.5" width="587" height="467" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="х2" data-name="х2" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="340" data-icon="❓">
+    <rect x="1520.5" y="6866.5" width="587" height="376" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Бета лестница (1-4 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="341" data-icon="🪜">
+    <path d="M10552.5 12259.5H11244.5V12901.5H10552.5V12259.5Z" fill="#FFC0C0" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="429" data-name="429" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="342">
+    <rect x="1546.5" y="476.5" width="1553" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <path d="M1214 8604.5V1154V474H1544V1154H8669V1455L1518 1455V8604.5H1214Z" fill="#595959" class="map-wall-area" />
+  <mask id="stroke0_0_1" fill="white">
+    <path d="M1214 8604.5V1154V474H1544V1154H8669V1455L1518 1455V8604.5H1214Z" />
+  </mask>
+  <path d="M1518 8604.5H1214V1154V474H1544V1154H8669V1455L1518 1455V8604.5Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke0_0_1)" class="map-wall" />
+  <path d="M11607 12904V13475H10475V13847H7557V13678H10166.5L10167 13177H10734V12904H11020H11607Z" fill="#595959" class="map-wall-area" />
+  <mask id="stroke1_0_1" fill="white">
+    <path d="M11607 12904V13475H10475V13847H7557V13678H10166.5L10167 13177H10734V12904H11020H11607Z" />
+  </mask>
+  <path d="M11607 12904V13475H10475V13847H7557V13678H10166.5L10167 13177H10734V12904H11020H11607Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke1_0_1)" class="map-wall" />
+  <g role="button" tabindex="0" aria-label="401 (Подразделения)" data-name="401 (Подразделения)" data-comment="Подразделения Студенческого союза РТУ МИРЭА" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="343" data-icon="👥">
+    <rect x="1520.5" y="8997.5" width="587" height="366" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="401 (Переговорная)" data-name="401 (Переговорная)" data-comment="Переговорная" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="344" data-icon="🗣️">
+    <rect x="1757.5" y="8607.5" width="350" height="385" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="401 (Склад)" data-name="401 (Склад)" data-comment="Склад ССМ" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="345" data-icon="📦">
+    <rect x="1520.5" y="8607.5" width="232" height="252" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="401" data-name="401" data-comment="Кабинет Студенческого союза РТУ МИРЭА" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="346" data-icon="👥">
+    <path d="M1214 8605H1518V8862H1755V8995H1518V9179H1214V8605Z" fill="#141414" />
+  </g>
+  <mask id="stroke2_0_1" fill="white">
+    <path d="M1214 8605H1518V8862H1755V8995H1518V9179H1214V8605Z" />
+  </mask>
+  <path d="M1214 8605H1518V8862H1755V8995H1518V9179H1214V8605Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke2_0_1)" class="map-wall" />
+  <g role="button" tabindex="0" aria-label="401 (250)" data-name="401 (250)" data-comment="Кабинет заместителя председателя ССМ" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="347">
+    <rect x="1216.5" y="9181.5" width="299" height="182" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="401(ИКБ)" data-name="401(ИКБ)" data-comment="Отделение Студенческого союза РТУ МИРЭА в ИКБ" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="348" data-icon="🐘">
+    <rect x="584.5" y="8607.5" width="627" height="385" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="401 (ЦКТ)" data-name="401 (ЦКТ)" data-comment="Центр культуры и творчества" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="349" data-icon="🎵">
+    <rect x="584.5" y="8997.5" width="627" height="366" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Альфа лестница (1-4 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="350" data-icon="🪜">
+    <rect x="1520.5" y="7719.5" width="587" height="883" fill="#FFC0C0" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="419" data-name="419" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="351">
+    <rect x="589.5" y="2804.5" width="622" height="410" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="421" data-name="421" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="352">
+    <rect x="589.5" y="2426.5" width="622" height="373" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="423" data-name="423" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="353">
+    <rect x="589.5" y="2015.5" width="622" height="406" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="425" data-name="425" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="354">
+    <rect x="589.5" y="1215.5" width="622" height="795" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="427" data-name="427" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="355">
+    <rect x="589.5" y="845.5" width="622" height="365" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="427а" data-name="427а" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="356">
+    <rect x="589.5" y="476.5" width="622" height="365" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="414" data-name="414" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="357">
+    <rect x="1520.5" y="2893.5" width="587" height="365" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="412" data-name="412" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="358">
+    <rect x="1520.5" y="3263.5" width="587" height="584" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="416" data-name="416" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="359">
+    <rect x="1520.5" y="2290.5" width="587" height="598" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="WC М" data-name="WC М" data-comment="Мужской туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="360" data-icon="🚻">
+    <rect x="2318.5" y="1457.5" width="482" height="633" fill="#FF0000" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="WC Ж" data-name="WC Ж" data-comment="Женский туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="361" data-icon="🚻">
+    <rect x="2805.5" y="1457.5" width="517" height="633" fill="#FF0000" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Ректорская лестница (1-5 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="362" data-icon="🪜">
+    <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" fill="#FFC0C0" />
+  </g>
+  <mask id="stroke3_0_1" fill="white">
+    <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" />
+  </mask>
+  <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke3_0_1)" class="map-wall" />
+  <g role="button" tabindex="0" aria-label="410" data-name="410" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="363">
+    <rect x="1520.5" y="3852.5" width="587" height="618" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="408" data-name="408" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="364">
+    <rect x="1520.5" y="4475.5" width="587" height="1196" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="406а" data-name="406а" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="365">
+    <rect x="1520.5" y="5676.5" width="587" height="401" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="406" data-name="406" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="366">
+    <rect x="1520.5" y="6082.5" width="587" height="779" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="405" data-name="405" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="367">
+    <rect x="584.5" y="7343.5" width="627" height="371" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="Коворкинг" data-name="Коворкинг" data-comment="Зона отдыха для студентов" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="368" data-icon="💻">
+    <rect x="584.5" y="7719.5" width="627" height="883" fill="#3AC03A" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="409" data-name="409" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="369">
+    <rect x="584.5" y="5676.5" width="627" height="835" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="407" data-name="407" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="370">
+    <path d="M584.5 6516.5H1211.5V7338.5H584.5V6516.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="411" data-name="411" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="371">
+    <rect x="584.5" y="5310.5" width="627" height="361" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="413" data-name="413" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="372">
+    <rect x="584.5" y="4907.5" width="627" height="398" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="415" data-name="415" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="373">
+    <rect x="584.5" y="4048.5" width="627" height="854" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="417" data-name="417" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="374">
+    <rect x="584.5" y="3219.5" width="627" height="824" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="418" data-name="418" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="375">
+    <rect x="3327.5" y="1457.5" width="335" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="431" data-name="431" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="376">
+    <rect x="3104.5" y="476.5" width="401" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="433" data-name="433" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="377">
+    <rect x="3510.5" y="476.5" width="356" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="435" data-name="435" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="378">
+    <rect x="3871.5" y="476.5" width="396" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="437" data-name="437" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="379">
+    <rect x="4272.5" y="476.5" width="768" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="439" data-name="439" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="380">
+    <rect x="5045.5" y="476.5" width="548" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="441" data-name="441" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="381">
+    <rect x="5598.5" y="476.5" width="600" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="443" data-name="443" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="382">
+    <rect x="6203.5" y="476.5" width="364" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="447" data-name="447" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="383">
+    <rect x="6572.5" y="476.5" width="428" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="х3" data-name="х3" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="384" data-icon="❓">
+    <rect x="7005.5" y="476.5" width="338" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="451" data-name="451" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="385">
+    <rect x="7348.5" y="476.5" width="771" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="453" data-name="453" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="386">
+    <rect x="8124.5" y="476.5" width="542" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="455а" data-name="455а" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="387">
+    <path d="M11607.5 12906.5H12238.5V13472.5H11607.5V12906.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="ЗЗУС" data-name="ЗЗУС" data-comment="Зал Заседания Ученого Совета" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="388" data-icon="🏛️">
+    <path d="M10983.5 13477.5H12238.5V14492.5H10983.5V13477.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="438" data-name="438" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="389">
+    <path d="M9541.5 13044.5H9916.5V13675.5H9541.5V13044.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="Коворкинг" data-name="Коворкинг" data-comment="Зона отдыха для студентов" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="390" data-icon="💻">
+    <path d="M9919 13042H10167H10550V12904H10734L10733.5 13177H10167V13678H9919V13042Z" fill="#3AC03A" />
+  </g>
+  <mask id="stroke4_0_1" fill="white">
+    <path d="M9919 13042H10167H10550V12904H10734L10733.5 13177H10167V13678H9919V13042Z" />
+  </mask>
+  <path d="M9919 13042H10167H10550V12904H10734L10733.5 13177H10167V13678H9919V13042Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke4_0_1)" class="map-wall" />
+  <g role="button" tabindex="0" aria-label="440" data-name="440" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="391">
+    <path d="M8998 13042H9539V13678H9268.5H8998V13042Z" fill="black" />
+  </g>
+  <mask id="stroke5_0_1" fill="white">
+    <path d="M8998 13042H9539V13678H9268.5H8998V13042Z" />
+  </mask>
+  <path d="M8998 13042H9539V13678H9268.5H8998V13042Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke5_0_1)" class="map-wall" />
+  <g role="button" tabindex="0" aria-label="442" data-name="442" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="392">
+    <path d="M8555.5 13044.5H8995.5V13675.5H8555.5V13044.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="446" data-name="446" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="393">
+    <path d="M8083.5 13044.5H8550.5V13675.5H8083.5V13044.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="444" data-name="444" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="394">
+    <path d="M7557.5 13044.5H8078.5V13675.5H7557.5V13044.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="455" data-name="455" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="395">
+    <path d="M10477.5 13477.5H10978.5V14492.5H10477.5V13477.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="457" data-name="457" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="396">
+    <path d="M9094.5 13849.5H10472.5V14493.5H9094.5V13849.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="Удалено" data-name="Удалено" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="397" data-icon="❓">
+    <path d="M7806.5 13849.5H8028.5V14493.5H7806.5V13849.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="398" data-icon="❓">
+    <path d="M8817.5 13849.5H9089.5V14493.5H8817.5V13849.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="459" data-name="459" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="399">
+    <path d="M8033.5 13849.5H8812.5V14493.5H8033.5V13849.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="400" data-icon="❓">
+    <path d="M7559.5 13849.5H7801.5V14493.5H7559.5V13849.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="420" data-name="420" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="401">
+    <rect x="3667.5" y="1457.5" width="345" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="424" data-name="424" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="402">
+    <rect x="4695.5" y="1457.5" width="387" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="ООТ" data-name="ООТ" data-comment="Отдел охраны труда" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="403" data-icon="🛡️">
+    <rect x="4017.5" y="1457.5" width="673" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="426" data-name="426" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="404">
+    <rect x="5087.5" y="1457.5" width="384" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="426а" data-name="426а" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="405">
+    <rect x="5476.5" y="1457.5" width="809" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="430" data-name="430" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="406">
+    <rect x="6753.5" y="1457.5" width="883" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="432" data-name="432" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="407">
+    <rect x="7641.5" y="1457.5" width="389" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="434" data-name="434" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="408">
+    <rect x="8035.5" y="1457.5" width="382" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g role="button" tabindex="0" aria-label="436" data-name="436" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="409">
+    <rect x="8422.5" y="1457.5" width="244" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
+  </g>
+  <g id="doors">
+    <line x1="1214" y1="8921" x2="1214" y2="8951" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="9117" x2="1518" y2="9147" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="9095" x2="1214" y2="9125" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1755" y1="8909" x2="1755" y2="8939" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1381" y1="9179" x2="1351" y2="9179" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1691" y1="8861" x2="1661" y2="8861" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1381" y1="8605" x2="1351" y2="8605" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="2145" x2="1518" y2="2175" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="7496" x2="1518" y2="7466" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="7070" x2="1518" y2="7040" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="2955" y1="1455" x2="2925" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="2461" y1="1455" x2="2431" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="7475" x2="1214" y2="7505" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="6731" x2="1214" y2="6701" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="6487" x2="1518" y2="6457" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="6136" x2="1214" y2="6106" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="5523" x2="1214" y2="5493" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="5508" x2="1518" y2="5478" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="5892" x2="1518" y2="5862" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="5122" x2="1214" y2="5092" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="4715" x2="1214" y2="4685" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1209" y1="3463" x2="1209" y2="3433" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="4239" x2="1518" y2="4209" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="3091" x2="1518" y2="3061" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="3571" x2="1518" y2="3541" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="3013" x2="1214" y2="2983" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1518" y1="2612" x2="1518" y2="2582" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="2628" x2="1214" y2="2598" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="2234" x2="1214" y2="2204" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="1587" x2="1214" y2="1557" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="8664" y1="1314" x2="8664" y2="1284" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="1139" x2="1214" y2="1109" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="1214" y1="790" x2="1214" y2="760" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="3320" y1="1154" x2="3290" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="2925" y1="1154" x2="2895" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="3524" y1="1455" x2="3494" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="3898" y1="1455" x2="3868" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="4196" y1="1455" x2="4166" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="3704" y1="1154" x2="3674" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="4085" y1="1154" x2="4055" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="4812" y1="1154" x2="4782" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="5250" y1="1154" x2="5220" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="6038" y1="1154" x2="6008" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="6388" y1="1154" x2="6358" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="6855" y1="1154" x2="6825" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="7888" y1="1154" x2="7858" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="7190" y1="1154" x2="7160" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="8556" y1="1154" x2="8526" y2="1154" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11310" y1="13475" x2="11280" y2="13475" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11439" y1="12906" x2="11409" y2="12906" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11189" y1="12904" x2="11219" y2="12904" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="11605" y1="13151" x2="11605" y2="13121" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="10637" y1="13475" x2="10607" y2="13475" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="10281" y1="13847" x2="10251" y2="13847" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="9744" y1="13678" x2="9714" y2="13678" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="9192" y1="13678" x2="9162" y2="13678" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="8620" y1="13847" x2="8590" y2="13847" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="8906" y1="13678" x2="8876" y2="13678" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="8969" y1="13847" x2="8939" y2="13847" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="8188" y1="13678" x2="8158" y2="13678" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="7933" y1="13847" x2="7903" y2="13847" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="7696" y1="13847" x2="7666" y2="13847" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="7808" y1="13678" x2="7778" y2="13678" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="6535" y1="1455" x2="6505" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="5896" y1="1455" x2="5866" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="4904" y1="1455" x2="4874" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="5295" y1="1455" x2="5265" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="7003" y1="1455" x2="6973" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="7851" y1="1455" x2="7821" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="8242" y1="1455" x2="8212" y2="1455" stroke-width="10" stroke="black" class="map-door" />
+    <line x1="8560" y1="1455" x2="8530" y2="1455" stroke-width="10" stroke="black" class="map-door" />
   </g>
   <g id="room-labels">
-    <text x="3938.1" y="4177.0" font-size="30" class="room-label" text-anchor="middle" dominant-baseline="central">1325</text>
-    <text x="3687.4" y="4178.1" font-size="30" class="room-label" text-anchor="middle" dominant-baseline="central">1326</text>
-    <text x="-2822.3" y="-5298.9" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">410</text>
-    <text x="2936.78" y="-7521.96" font-size="38.0" class="room-label" text-anchor="middle" dominant-baseline="central">432</text>
-    <text x="-3868.3" y="-8686.8" font-size="30" class="room-label" text-anchor="middle" dominant-baseline="central">427а</text>
-    <text x="-3492.7" y="-886.75" font-size="38.0" class="room-label" text-anchor="middle" dominant-baseline="central">401</text>
-    <text x="3476.3" y="-7581.5" font-size="30" class="room-label" text-anchor="middle" dominant-baseline="central">434</text>
-    <text x="-262.8" y="-7563.6" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">422</text>
-    
-    <text x="4193.7" y="3211.5" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">446</text>
-    
-    <text x="5155.65" y="3211.85" font-size="38.0" class="room-label" text-anchor="middle" dominant-baseline="central">WC</text>
-    <text x="-1416.05" y="-8540.18" font-size="24.0" class="room-label" text-anchor="middle" dominant-baseline="central">431</text>
-    <text x="-3862.8" y="-3976.9" font-size="30" class="room-label" text-anchor="middle" dominant-baseline="central">411</text>
-    
-    <text x="-3863.16" y="-2588.62" font-size="38.0" class="room-label" text-anchor="middle" dominant-baseline="central">407</text>
-    
-    <text x="890.4" y="-8542.8" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">441</text>
-    <text x="-1037.2" y="-7535.6" font-size="30" class="room-label" text-anchor="middle" dominant-baseline="central">418</text>
-    <text x="-1033.7" y="-8539.7" font-size="30" class="room-label" text-anchor="middle" dominant-baseline="central">433</text>
-    <text x="-3858.0" y="-2008.2" font-size="30" class="room-label" text-anchor="middle" dominant-baseline="central">405</text>
-    
-    <text x="-2392.7" y="-8536.4" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">429</text>
-    <text x="2236.5" y="-8548.6" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">447</text>
-    <text x="-3865.8" y="-7742.3" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">425</text>
-    <text x="-66.2" y="-8540.7" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">439</text>
-    <text x="3784.4" y="-7587.4" font-size="24" class="room-label" text-anchor="middle" dominant-baseline="central">436</text>
-    <text x="3646.1" y="-8550.8" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">453</text>
-    <text x="1762.9" y="-7579.1" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">428</text>
-    <text x="-2826.6" y="-6359.5" font-size="30" class="room-label" text-anchor="middle" dominant-baseline="central">414</text>
-    <text x="-2831.1" y="-6831.3" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">416</text>
-    <text x="-3860.8" y="-4967.5" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">415</text>
-    <text x="-3864.6" y="-4354.5" font-size="30" class="room-label" text-anchor="middle" dominant-baseline="central">413</text>
-    <text x="-2822.6" y="-2236.1" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">402</text>
-    <text x="6774.1" y="3853.7" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">455</text>
-    <text x="3772.8" y="3211.1" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">444</text>
-    <text x="-3867.5" y="-3388.1" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">409</text>
-    
-    <text x="-3861.9" y="-6390.4" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">419</text>
-    <text x="-3859.3" y="-5788.9" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">417</text>
-    <text x="7880.5" y="2923.6" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">455а</text>
-    <text x="1133.1" y="-7590.2" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">426а</text>
-    
-    
-    <text x="4578.3" y="3212.3" font-size="30" class="room-label" text-anchor="middle" dominant-baseline="central">442</text>
-    
-    <text x="131.92" y="-7567.04" font-size="24.0" class="room-label" text-anchor="middle" dominant-baseline="central">424</text>
-    <text x="-3823.28" y="-7097.62" font-size="24.0" class="room-label" text-anchor="middle" dominant-baseline="central">423</text>
-    <text x="3011.3" y="-8548.5" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">451</text>
-    <text x="7704.2" y="3851.5" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">ЗЗУС</text>
-    <text x="-653.4" y="-7563.8" font-size="30" class="room-label" text-anchor="middle" dominant-baseline="central">420</text>
-    
-    
-    
-    <text x="1654.5" y="-8546.4" font-size="30" class="room-label" text-anchor="middle" dominant-baseline="central">443</text>
-    <text x="2678.2" y="-7765.8" font-size="30" class="room-label" text-anchor="middle" dominant-baseline="central">430-а</text>
-    
-    <text x="-2824.85" y="-5884.95" font-size="30.0" class="room-label" text-anchor="middle" dominant-baseline="central">412</text>
-    <text x="-3860.9" y="-6771.3" font-size="30" class="room-label" text-anchor="middle" dominant-baseline="central">421</text>
-    <text x="-1650.97" y="-7534.48" font-size="38.0" class="room-label" text-anchor="middle" dominant-baseline="central">WC</text>
-    <text x="523.9" y="-7568.7" font-size="30" class="room-label" text-anchor="middle" dominant-baseline="central">426</text>
-    <text x="2231.4" y="-7578.5" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">430</text>
-    <text x="-3869.5" y="-8315.5" font-size="30" class="room-label" text-anchor="middle" dominant-baseline="central">427</text>
-    <text x="-2820.5" y="-3037.2" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">406</text>
-    <text x="5652.8" y="4169.1" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">457</text>
-    <text x="-651.2" y="-8540.8" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">435</text>
-    
-    
-    <text x="4449.0" y="4172.5" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">459</text>
-    <text x="-2817.1" y="-4412.3" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">408</text>
-    <text x="-2815.4" y="-3620.1" font-size="38" class="room-label" text-anchor="middle" dominant-baseline="central">406а</text>
-    
-    <text x="-3394.9" y="-339.9" font-size="24" class="room-label" text-anchor="middle" dominant-baseline="central">06а</text>
+    <text x="6519.5" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">428</text>
+    <text x="1814.0" y="7481.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">402</text>
+    <text x="1814.0" y="7054.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">х2</text>
+    <text x="10898.5" y="12580.5" font-size="130" class="room-label" text-anchor="middle" dominant-baseline="central">Лестница</text>
+    <text x="2323.0" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">429</text>
+    <text x="1814.0" y="9180.5" font-size="44" class="room-label" text-anchor="middle" dominant-baseline="central">401 (Подразделения)</text>
+    <text x="1932.5" y="8800.0" font-size="28" class="room-label" text-anchor="middle" dominant-baseline="central">401 (Переговорная)</text>
+    <text x="1636.5" y="8733.5" font-size="30" class="room-label" text-anchor="middle" dominant-baseline="central">401 (Склад)</text>
+    <text x="1484.5" y="8892.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">401</text>
+    <text x="1366.0" y="9272.5" font-size="47" class="room-label" text-anchor="middle" dominant-baseline="central">401 (250)</text>
+    <text x="898.0" y="8800.0" font-size="111" class="room-label" text-anchor="middle" dominant-baseline="central">401(ИКБ)</text>
+    <text x="898.0" y="9180.5" font-size="99" class="room-label" text-anchor="middle" dominant-baseline="central">401 (ЦКТ)</text>
+    <text x="1814.0" y="8161.0" font-size="104" class="room-label" text-anchor="middle" dominant-baseline="central">Лестница</text>
+    <text x="900.5" y="3009.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">419</text>
+    <text x="900.5" y="2613.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">421</text>
+    <text x="900.5" y="2218.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">423</text>
+    <text x="900.5" y="1613.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">425</text>
+    <text x="900.5" y="1028.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">427</text>
+    <text x="900.5" y="659.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">427а</text>
+    <text x="1814.0" y="3076.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">414</text>
+    <text x="1814.0" y="3555.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">412</text>
+    <text x="1814.0" y="2589.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">416</text>
+    <text x="2559.5" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">WC М</text>
+    <text x="3064.0" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">WC Ж</text>
+    <text x="1917.0" y="1871.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">Лестница</text>
+    <text x="1814.0" y="4161.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">410</text>
+    <text x="1814.0" y="5073.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">408</text>
+    <text x="1814.0" y="5877.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">406а</text>
+    <text x="1814.0" y="6472.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">406</text>
+    <text x="898.0" y="7529.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">405</text>
+    <text x="898.0" y="8161.0" font-size="99" class="room-label" text-anchor="middle" dominant-baseline="central">Коворкинг</text>
+    <text x="898.0" y="6094.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">409</text>
+    <text x="898.0" y="6927.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">407</text>
+    <text x="898.0" y="5491.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">411</text>
+    <text x="898.0" y="5106.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">413</text>
+    <text x="898.0" y="4475.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">415</text>
+    <text x="898.0" y="3631.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">417</text>
+    <text x="3495.0" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">418</text>
+    <text x="3305.0" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">431</text>
+    <text x="3688.5" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">433</text>
+    <text x="4069.5" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">435</text>
+    <text x="4656.5" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">437</text>
+    <text x="5319.5" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">439</text>
+    <text x="5898.5" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">441</text>
+    <text x="6385.5" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">443</text>
+    <text x="6786.5" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">447</text>
+    <text x="7174.5" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">х3</text>
+    <text x="7734.0" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">451</text>
+    <text x="8395.5" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">453</text>
+    <text x="11923.0" y="13189.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">455а</text>
+    <text x="11611.0" y="13985.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">ЗЗУС</text>
+    <text x="9729.0" y="13360.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">438</text>
+    <text x="10326.5" y="13291.0" font-size="136" class="room-label" text-anchor="middle" dominant-baseline="central">Коворкинг</text>
+    <text x="9268.5" y="13360.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">440</text>
+    <text x="8775.5" y="13360.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">442</text>
+    <text x="8317.0" y="13360.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">446</text>
+    <text x="7818.0" y="13360.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">444</text>
+    <text x="10728.0" y="13985.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">455</text>
+    <text x="9783.5" y="14171.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">457</text>
+    <text x="7917.5" y="14171.5" font-size="48" class="room-label" text-anchor="middle" dominant-baseline="central">Удалено</text>
+    <text x="8953.5" y="14171.5" font-size="68" class="room-label" text-anchor="middle" dominant-baseline="central">Нарния</text>
+    <text x="8423.0" y="14171.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">459</text>
+    <text x="7680.5" y="14171.5" font-size="61" class="room-label" text-anchor="middle" dominant-baseline="central">Нарния</text>
+    <text x="3840.0" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">420</text>
+    <text x="4889.0" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">424</text>
+    <text x="4354.0" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">ООТ</text>
+    <text x="5279.5" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">426</text>
+    <text x="5881.0" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">426а</text>
+    <text x="7195.0" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">430</text>
+    <text x="7836.0" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">432</text>
+    <text x="8226.5" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">434</text>
+    <text x="8544.5" y="1774.0" font-size="110" class="room-label" text-anchor="middle" dominant-baseline="central">436</text>
   </g>
-  <g id="markers">
-    
-<g role="button" tabindex="0" aria-label="Лестница на Этаж 3" style="cursor: pointer; pointer-events: auto;" data-name="Главная лестница" data-comment="Перемещение между 1, 2, 3 и 4 этажами"><g transform="translate(-2820.0 -1500.0) rotate(0)"><rect x="-27.5" y="-27.5" width="55" height="55" rx="4.4" fill="#15325b" stroke="#1668dc" stroke-width="2.75"></rect><path d="M -27.5 -16.5 L 27.5 -16.5 M -27.5 -5.5 L 27.5 -5.5 M -27.5 5.5 L 27.5 5.5 M -27.5 16.5 L 27.5 16.5" stroke="#1668dc" stroke-width="1.9249999999999998"></path><path d="M 0 13.75 L 8.8 -2.75 L -8.8 -2.75 Z" fill="#1668dc"></path></g><text x="-2820.0" y="-1441.7" font-size="30.800000000000004" text-anchor="middle" fill="#1668dc" stroke="#141414" stroke-width="5.5440000000000005" paint-order="stroke" style="pointer-events: none;">↓ Этаж 3</text></g>
-<g role="button" tabindex="0" aria-label="Лестница на Этаж 3" style="cursor: pointer; pointer-events: auto;" data-name="Ректорская лестница" data-comment="Перемещение между 1, 2, 3 и 4 этажами"><g transform="translate(-2902.6 -7672.2) rotate(0)"><rect x="-27.5" y="-27.5" width="55" height="55" rx="4.4" fill="#15325b" stroke="#1668dc" stroke-width="2.75"></rect><path d="M -27.5 -16.5 L 27.5 -16.5 M -27.5 -5.5 L 27.5 -5.5 M -27.5 5.5 L 27.5 5.5 M -27.5 16.5 L 27.5 16.5" stroke="#1668dc" stroke-width="1.9249999999999998"></path><path d="M 0 13.75 L 8.8 -2.75 L -8.8 -2.75 Z" fill="#1668dc"></path></g><text x="-2902.6" y="-7613.9" font-size="30.800000000000004" text-anchor="middle" fill="#1668dc" stroke="#141414" stroke-width="5.5440000000000005" paint-order="stroke" style="pointer-events: none;">↓ Этаж 3</text></g><g role="button" tabindex="0" aria-label="Лестница на Этаж 3" style="cursor: pointer; pointer-events: auto;" data-name="Бета лестница" data-comment="Перемещение между 1, 2, 3 и 4 этажами"><g transform="translate(6567.9 2310.2) rotate(0)"><rect x="-27.5" y="-27.5" width="55" height="55" rx="4.4" fill="#15325b" stroke="#1668dc" stroke-width="2.75"></rect><path d="M -27.5 -16.5 L 27.5 -16.5 M -27.5 -5.5 L 27.5 -5.5 M -27.5 5.5 L 27.5 5.5 M -27.5 16.5 L 27.5 16.5" stroke="#1668dc" stroke-width="1.9249999999999998"></path><path d="M 0 13.75 L 8.8 -2.75 L -8.8 -2.75 Z" fill="#1668dc"></path></g><text x="6567.9" y="2368.5" font-size="30.800000000000004" text-anchor="middle" fill="#1668dc" stroke="#141414" stroke-width="5.5440000000000005" paint-order="stroke" style="pointer-events: none;">↓ Этаж 3</text></g>
-  </g>
+  <g id="markers" />
 </svg>

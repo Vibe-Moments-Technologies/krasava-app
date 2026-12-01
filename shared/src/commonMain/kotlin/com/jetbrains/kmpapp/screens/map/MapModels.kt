@@ -28,6 +28,7 @@ data class MapThemePalette(
     val background: String,
     val roomFill: String,
     val roomStroke: String,
+    val wallColor: String,
     val outdoorFill: String,
     val outdoorStroke: String,
     val labelFill: String,
@@ -60,7 +61,7 @@ val CAMPUSES = listOf(
         name = "Стромынка 20",
         shortName = "С-20",
         address = "ул. Стромынка, 20",
-        floors = listOf(4, 3, 2, 1),
+        floors = listOf(5, 4, 3, 2, 1),
         defaultFloor = 1
     ),
     Campus(

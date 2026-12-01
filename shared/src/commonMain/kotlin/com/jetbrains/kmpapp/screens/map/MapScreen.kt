@@ -91,24 +91,30 @@ fun MapScreen(
 
     val colorScheme = MaterialTheme.colorScheme
     val mapPalette = remember(colorScheme) {
+        val roomFillColor = colorScheme.surfaceContainerHigh
+        val roomStrokeColor = colorScheme.outlineVariant
+        val wallColor = colorScheme.outlineVariant.toMapHex()
+        val corridorColor = colorScheme.surfaceContainer
+        val primaryColor = colorScheme.primary
         MapThemePalette(
-            background = colorScheme.background.toMapHex(),
-            roomFill = colorScheme.surfaceContainer.toMapHex(),
-            roomStroke = colorScheme.outlineVariant.toMapHex(),
-            outdoorFill = colorScheme.surfaceContainerHigh.toMapHex(),
-            outdoorStroke = colorScheme.outline.toMapHex(),
+            background = corridorColor.toMapHex(),
+            roomFill = roomFillColor.toMapHex(),
+            roomStroke = roomStrokeColor.toMapHex(),
+            wallColor = wallColor,
+            outdoorFill = corridorColor.toMapHex(),
+            outdoorStroke = wallColor,
             labelFill = colorScheme.onSurface.toMapHex(),
-            labelHalo = colorScheme.background.toMapHex(),
+            labelHalo = corridorColor.toMapHex(),
             markerText = colorScheme.onPrimaryContainer.toMapHex(),
             markerBg = colorScheme.primaryContainer.toMapHex(),
-            markerStroke = colorScheme.primary.toMapHex(),
-            selectedFill = colorScheme.primaryContainer.toMapHex(),
-            selectedStroke = colorScheme.primary.toMapHex(),
+            markerStroke = primaryColor.toMapHex(),
+            selectedFill = roomFillColor.mixWith(primaryColor, 0.18f).toMapHex(),
+            selectedStroke = roomStrokeColor.mixWith(primaryColor, 0.35f).toMapHex(),
             surface = colorScheme.surfaceContainer.toMapHex(),
             onSurface = colorScheme.onSurface.toMapHex(),
             onSurfaceVariant = colorScheme.onSurfaceVariant.toMapHex(),
             outlineVariant = colorScheme.outlineVariant.toMapHex(),
-            primary = colorScheme.primary.toMapHex(),
+            primary = primaryColor.toMapHex(),
             secondary = colorScheme.secondary.toMapHex()
         )
     }
@@ -117,20 +123,41 @@ fun MapScreen(
         mutableStateOf(platformStorage.getString("krasava_map_disclaimer_seen") != "true")
     }
 
-    var selectedCampus by remember { mutableStateOf(CAMPUSES.first()) }
+    val initialFilters = remember { loadMapFilterSettings(platformStorage) }
+    var selectedCampus by remember {
+        mutableStateOf(
+            CAMPUSES.firstOrNull { it.id == platformStorage.getString(KEY_MAP_LAST_CAMPUS) }
+                ?: CAMPUSES.first()
+        )
+    }
     var selectedFloor by remember { mutableStateOf(selectedCampus.defaultFloor) }
     var svgContent by remember { mutableStateOf<String?>(null) }
     var isLoading by remember { mutableStateOf(true) }
     var campusDropdownExpanded by remember { mutableStateOf(false) }
     var mapMenuExpanded by remember { mutableStateOf(false) }
-    var showStairs by remember { mutableStateOf(true) }
-    var showRoomNumbers by remember { mutableStateOf(true) }
-    var showWaterCoolers by remember { mutableStateOf(false) }
-    var showAtms by remember { mutableStateOf(false) }
-    var showVending by remember { mutableStateOf(false) }
-    var showCopiers by remember { mutableStateOf(false) }
-    var showChillZones by remember { mutableStateOf(false) }
+    var showStairs by remember { mutableStateOf(initialFilters.showStairs) }
+    var showRoomNumbers by remember { mutableStateOf(initialFilters.showRoomNumbers) }
+    var showWaterCoolers by remember { mutableStateOf(initialFilters.showWaterCoolers) }
+    var showAtms by remember { mutableStateOf(initialFilters.showAtms) }
+    var showVending by remember { mutableStateOf(initialFilters.showVending) }
+    var showCopiers by remember { mutableStateOf(initialFilters.showCopiers) }
+    var showChillZones by remember { mutableStateOf(initialFilters.showChillZones) }
     val mapCoordinatePlane by DebugConfig.isMapCoordinatePlaneEnabled.collectAsState()
+
+    fun saveMapFilters() {
+        platformStorage.saveString(
+            KEY_MAP_FILTERS,
+            MapFilterSettings(
+                showStairs = showStairs,
+                showRoomNumbers = showRoomNumbers,
+                showWaterCoolers = showWaterCoolers,
+                showAtms = showAtms,
+                showVending = showVending,
+                showCopiers = showCopiers,
+                showChillZones = showChillZones
+            ).encoded()
+        )
+    }
 
     LaunchedEffect(mapCoordinatePlane) {
         controller.setCoordinatePlane(mapCoordinatePlane)
@@ -142,6 +169,16 @@ fun MapScreen(
         val svg = MapRepository.loadFloorSvg(selectedCampus.id, selectedFloor)
         svgContent = svg
         isLoading = false
+    }
+
+    LaunchedEffect(svgContent, selectedCampus.id) {
+        controller.toggleLayer("stairs", showStairs)
+        controller.toggleLayer("labels", showRoomNumbers)
+        controller.toggleLayer("water-coolers", showWaterCoolers)
+        controller.toggleLayer("atms", showAtms)
+        controller.toggleLayer("vending", showVending)
+        controller.toggleLayer("copiers", showCopiers)
+        controller.toggleLayer("chill-zones", showChillZones)
     }
 
     Scaffold(
@@ -270,6 +307,7 @@ fun MapScreen(
                                 onClick = {
                                     selectedCampus = campus
                                     selectedFloor = campus.defaultFloor
+                                    platformStorage.saveString(KEY_MAP_LAST_CAMPUS, campus.id)
                                     campusDropdownExpanded = false
                                 }
                             )
@@ -307,31 +345,38 @@ fun MapScreen(
                     ) {
                         MapFilterRow("Лестницы", showStairs) {
                             showStairs = it
+                            saveMapFilters()
                             controller.toggleLayer("stairs", it)
                         }
                         MapFilterRow("Номера аудиторий", showRoomNumbers) {
                             showRoomNumbers = it
+                            saveMapFilters()
                             controller.toggleLayer("labels", it)
                         }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                         MapFilterRow("Куллеры", showWaterCoolers) {
                             showWaterCoolers = it
+                            saveMapFilters()
                             controller.toggleLayer("water-coolers", it)
                         }
                         MapFilterRow("Банкоматы", showAtms) {
                             showAtms = it
+                            saveMapFilters()
                             controller.toggleLayer("atms", it)
                         }
                         MapFilterRow("Автоматы", showVending) {
                             showVending = it
+                            saveMapFilters()
                             controller.toggleLayer("vending", it)
                         }
                         MapFilterRow("Копирки", showCopiers) {
                             showCopiers = it
+                            saveMapFilters()
                             controller.toggleLayer("copiers", it)
                         }
                         MapFilterRow("Чил-зоны", showChillZones) {
                             showChillZones = it
+                            saveMapFilters()
                             controller.toggleLayer("chill-zones", it)
                         }
                     }
@@ -554,6 +599,15 @@ private fun MapFilterRow(
     )
 }
 
+private fun Color.mixWith(other: Color, amount: Float): Color {
+    val t = amount.coerceIn(0f, 1f)
+    return copy(
+        red = red + (other.red - red) * t,
+        green = green + (other.green - green) * t,
+        blue = blue + (other.blue - blue) * t
+    )
+}
+
 private fun Color.toMapHex(): String {
     val r = (red * 255f).roundToInt().coerceIn(0, 255)
     val g = (green * 255f).roundToInt().coerceIn(0, 255)
@@ -564,4 +618,43 @@ private fun Color.toMapHex(): String {
 private fun Int.toHexByte(): String {
     val hex = toString(16)
     return if (hex.length == 1) "0$hex" else hex
+}
+
+private const val KEY_MAP_LAST_CAMPUS = "krasava_map_last_campus"
+private const val KEY_MAP_FILTERS = "krasava_map_filters"
+
+private data class MapFilterSettings(
+    val showStairs: Boolean = true,
+    val showRoomNumbers: Boolean = true,
+    val showWaterCoolers: Boolean = false,
+    val showAtms: Boolean = false,
+    val showVending: Boolean = false,
+    val showCopiers: Boolean = false,
+    val showChillZones: Boolean = false
+) {
+    fun encoded(): String {
+        val enabled = mutableListOf<String>()
+        if (showStairs) enabled += "stairs"
+        if (showRoomNumbers) enabled += "room-numbers"
+        if (showWaterCoolers) enabled += "water-coolers"
+        if (showAtms) enabled += "atms"
+        if (showVending) enabled += "vending"
+        if (showCopiers) enabled += "copiers"
+        if (showChillZones) enabled += "chill-zones"
+        return enabled.joinToString(",")
+    }
+}
+
+private fun loadMapFilterSettings(platformStorage: PlatformStorage): MapFilterSettings {
+    val raw = platformStorage.getString(KEY_MAP_FILTERS) ?: return MapFilterSettings()
+    val enabled = raw.split(',').toSet()
+    return MapFilterSettings(
+        showStairs = "stairs" in enabled,
+        showRoomNumbers = "room-numbers" in enabled,
+        showWaterCoolers = "water-coolers" in enabled,
+        showAtms = "atms" in enabled,
+        showVending = "vending" in enabled,
+        showCopiers = "copiers" in enabled,
+        showChillZones = "chill-zones" in enabled
+    )
 }
