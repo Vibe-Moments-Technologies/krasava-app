@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="12746" height="14641" viewBox="0 0 12746 14641" fill="none">
   <g id="corridors" />
-  <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Ректорская лестница (1-5 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="410" data-icon="🪜">
+  <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Ректорская лестница (1-5 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="410" data-icon="??">
     <path d="M1518 1455H2316V1943.65V2093H2110H1518V1455Z" fill="#FFC0C0" />
   </g>
   <clipPath id="stroke0_0_1">
@@ -18,7 +18,7 @@
     <line x1="2213" y1="2093" x2="2243" y2="2093" stroke-width="10" stroke="black" class="map-door" />
   </g>
   <g id="room-labels">
-    <text x="1917.0" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">Лестница</text>
+    <text x="1917.0" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">??</text>
     <text x="1917.0" y="2190.5" font-size="75" class="room-label" text-anchor="middle" dominant-baseline="central">Настоящая Нарния</text>
   </g>
   <g id="markers" />
