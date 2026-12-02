@@ -60,16 +60,17 @@ enum class HeaderButton(val id: String) {
 /**
  * Все кнопки, применимые сейчас.
  *
- * QR всегда доступен: владелец попросил убрать отдельный внешний тумблер и
- * сделать кнопку обычным пунктом в настройках шапки.
+ * USER_LESSON доступна всегда (репорт владельца: «Свою пару» нельзя было
+ * добавить ни в шапку, ни в меню). Если расписание ещё не выбрано, нажатие
+ * открывает выбор расписания. QR всегда доступен: отдельного тумблера больше
+ * нет. Кружок дня имеет смысл только при свёрнутой ленте календаря.
  */
 internal fun availableHeaderButtons(
     hasTarget: Boolean,
-    userLessonsEnabled: Boolean,
     calendarCollapsed: Boolean
 ): List<HeaderButton> = buildList {
     add(HeaderButton.ADD)
-    if (hasTarget && userLessonsEnabled) add(HeaderButton.USER_LESSON)
+    add(HeaderButton.USER_LESSON)
     add(HeaderButton.QR)
     if (hasTarget && calendarCollapsed) add(HeaderButton.DAY_BADGE)
     add(HeaderButton.MENU)

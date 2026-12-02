@@ -96,6 +96,13 @@ class HeaderButtonSlotTest {
 
     @Test
     fun qrIsAlwaysAvailable() {
-        assertTrue(HeaderButton.QR in availableHeaderButtons(false, false, false))
+        assertTrue(HeaderButton.QR in availableHeaderButtons(false, false))
+    }
+
+    @Test
+    fun userLessonIsAlwaysAvailable() {
+        // Репорт владельца: «Свою пару» нельзя было добавить ни в шапку, ни в меню.
+        assertTrue(HeaderButton.USER_LESSON in availableHeaderButtons(false, false))
+        assertTrue(HeaderButton.USER_LESSON in availableHeaderButtons(true, false))
     }
 }

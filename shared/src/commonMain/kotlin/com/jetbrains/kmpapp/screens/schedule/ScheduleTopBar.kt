@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.MoreVert
@@ -72,12 +73,16 @@ internal fun HeaderButton.title(): String = when (this) {
     HeaderButton.MENU -> "Меню"
 }
 
-/** Иконка кнопки; у кружка дня иконки нет — там число. */
-internal fun HeaderButton.icon(): ImageVector? = when (this) {
+/**
+ * Иконка кнопки для списков настроек. В самой шапке кружок дня рисуется
+ * числом (см. [HeaderActionButton]), но в настройках нужна иконка —
+ * владелец репортил, что у опции «Кружок дня» её не было.
+ */
+internal fun HeaderButton.icon(): ImageVector = when (this) {
     HeaderButton.ADD -> Icons.Default.Add
     HeaderButton.USER_LESSON -> Icons.Default.EditCalendar
     HeaderButton.QR -> Icons.Default.QrCodeScanner
-    HeaderButton.DAY_BADGE -> null
+    HeaderButton.DAY_BADGE -> Icons.Default.CalendarToday
     HeaderButton.MENU -> Icons.Default.MoreVert
 }
 
@@ -121,7 +126,7 @@ internal fun HeaderActionButton(
     } else {
         FilledTonalIconButton(onClick = onClick, modifier = boxModifier) {
             Icon(
-                imageVector = button.icon() ?: Icons.Default.CalendarMonth,
+                imageVector = button.icon(),
                 contentDescription = button.title(),
                 modifier = Modifier.size(22.dp)
             )
@@ -152,7 +157,6 @@ fun ScheduleTopBar(
 
     val available = availableHeaderButtons(
         hasTarget = selectedTarget != null,
-        userLessonsEnabled = onAddUserLessonClick != null,
         calendarCollapsed = calendarBadgeDay != null
     )
     val visibleButtons = normalizeHeaderSelection(headerButtons, available)
@@ -415,12 +419,11 @@ fun HeaderButtonBubble(
 @Composable
 internal fun rememberBubbleHeaderButtons(
     hasTarget: Boolean,
-    userLessonsEnabled: Boolean,
     calendarCollapsed: Boolean,
     selectedButtons: List<HeaderButton>
 ): List<HeaderButton> = remember(
-    hasTarget, userLessonsEnabled, calendarCollapsed, selectedButtons
+    hasTarget, calendarCollapsed, selectedButtons
 ) {
-    val available = availableHeaderButtons(hasTarget, userLessonsEnabled, calendarCollapsed)
+    val available = availableHeaderButtons(hasTarget, calendarCollapsed)
     available.filterNot { it in selectedButtons || it == HeaderButton.MENU }
 }

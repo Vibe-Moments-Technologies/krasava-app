@@ -238,12 +238,16 @@ private fun ScheduleMainContent(
                 onSelectTarget = { viewModel.selectTarget(it) },
                 onDiffClick = { showDiffSheet = true },
                 onAddClick = { showAddSheet = true },
-                onAddUserLessonClick = if (selectedTarget != null && userLessonsEnabled) {
-                    {
+                // «Своя пара» доступна всегда: если расписание ещё не выбрано,
+                // открываем выбор расписания, а не молча глотаем нажатие.
+                onAddUserLessonClick = {
+                    if (selectedTarget != null) {
                         userLessonForm = UserLessonForm(date = selectedDate)
                         showUserLessonSheet = true
+                    } else {
+                        showAddSheet = true
                     }
-                } else null,
+                },
                 calendarBadgeDay = if (selectedTarget != null && calendarCollapsed) selectedDate.day else null,
                 onCalendarBadgeClick = { viewModel.setCalendarCollapsed(false) },
                 onCalendarBadgeLongClick = { showMonthPicker = true },
@@ -443,7 +447,6 @@ private fun ScheduleMainContent(
         // значит до неё должно быть можно добраться в любом состоянии.
         val bubbleButtons = rememberBubbleHeaderButtons(
             hasTarget = selectedTarget != null,
-            userLessonsEnabled = userLessonsEnabled,
             calendarCollapsed = calendarCollapsed,
             selectedButtons = headerButtons
         )
