@@ -1,44 +1,57 @@
 package com.jetbrains.kmpapp.screens.other
 import com.jetbrains.kmpapp.theme.GlitchText
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jetbrains.kmpapp.data.model.HeaderButton
+import com.jetbrains.kmpapp.screens.components.PlatformBackHandler
 import com.jetbrains.kmpapp.screens.schedule.icon
 
 /**
- * Подстраница «Кнопки шапки» — по образцу настройки нижней панели (док):
- * активные кнопки можно двигать вверх/вниз и убирать, доступные — добавлять.
+ * «Кнопки шапки» — один в один по визуалу и механике с «Интерфейс и
+ * навигация» (нижняя панель): карточки с иконкой в кружке, позицией,
+ * стрелками вверх/вниз и минусом; скрытые кнопки — карточками с плюсом.
  *
- * Владелец: до ТРЁХ любых кнопок, включая меню; по умолчанию «плюс + меню».
+ * Владелец: до ТРЁХ любых кнопок, включая меню; дефолт «плюс + меню».
  * В пузырьке показываются все НЕ выбранные кнопки.
  */
 @Composable
@@ -47,73 +60,150 @@ fun HeaderButtonsSettingsPage(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    PlatformBackHandler(onBack = onBack)
+
     val selected by viewModel.headerButtons.collectAsState()
-    val availableToAdd = HeaderButton.entries.filterNot { it in selected }
+    val hiddenButtons = HeaderButton.entries.filterNot { it in selected }
     val isFull = selected.size >= HeaderButton.MAX_VISIBLE
 
-    SettingsPageScaffold(
-        title = "Кнопки шапки",
-        onBack = onBack,
-        modifier = modifier,
-        scrollKey = "header_buttons"
-    ) {
-        SettingsGroup(title = "В шапке расписания (${selected.size}/${HeaderButton.MAX_VISIBLE})") {
-            if (selected.isEmpty()) {
+    Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Назад"
+                    )
+                }
+                Spacer(modifier = Modifier.width(4.dp))
                 GlitchText(
-                    text = "В шапке нет кнопок. Добавьте хотя бы одну ниже.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    text = "Кнопки шапки",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
                 )
             }
-            selected.forEachIndexed { index, button ->
-                if (index > 0) SettingsRowDivider()
-                ActiveHeaderButtonRow(
-                    button = button,
-                    position = index + 1,
-                    canMoveUp = index > 0,
-                    canMoveDown = index < selected.lastIndex,
-                    onMoveUp = { viewModel.setHeaderButtons(selected.swap(index, index - 1)) },
-                    onMoveDown = { viewModel.setHeaderButtons(selected.swap(index, index + 1)) },
-                    onRemove = { viewModel.setHeaderButtons(selected - button) }
-                )
-            }
-            Spacer(modifier = Modifier.height(14.dp))
-            TextButton(onClick = { viewModel.setHeaderButtons(HeaderButton.DEFAULT_SELECTION) }) {
-                Icon(
-                    imageVector = Icons.Default.Restore,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                GlitchText("Сбросить на «Добавить + Меню»")
-            }
-        }
+        },
+        modifier = modifier.fillMaxSize()
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // Заголовок раздела — как «НИЖНЯЯ ПАНЕЛЬ» в интерфейсе.
+            GlitchText(
+                text = "ШАПКА РАСПИСАНИЯ",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 4.dp)
+            )
 
-        SettingsGroup(title = "Доступные кнопки (${availableToAdd.size})") {
-            if (isFull && availableToAdd.isNotEmpty()) {
+            Card(
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 GlitchText(
-                    text = "В шапке максимум ${HeaderButton.MAX_VISIBLE} кнопки. Уберите одну, чтобы добавить другую.",
+                    text = "Настройте состав и порядок кнопок в шапке расписания. Можно выбрать до ${HeaderButton.MAX_VISIBLE} любых кнопок, включая меню. Не выбранные кнопки появятся в пузырьке меню.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(16.dp)
                 )
-                Spacer(modifier = Modifier.height(10.dp))
             }
-            if (availableToAdd.isEmpty()) {
+
+            // Раздел 1: активные кнопки.
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 GlitchText(
-                    text = "Все кнопки уже добавлены в шапку.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    text = "Отображаются в шапке (${selected.size})",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)
                 )
-            } else {
-                availableToAdd.forEachIndexed { index, button ->
-                    if (index > 0) SettingsRowDivider()
-                    AvailableHeaderButtonRow(
+
+                selected.forEachIndexed { index, button ->
+                    ActiveHeaderButtonCard(
                         button = button,
-                        canAdd = !isFull,
-                        onAdd = { viewModel.setHeaderButtons(selected + button) }
+                        position = index + 1,
+                        canMoveUp = index > 0,
+                        canMoveDown = index < selected.lastIndex,
+                        onMoveUp = { viewModel.setHeaderButtons(selected.swap(index, index - 1)) },
+                        onMoveDown = { viewModel.setHeaderButtons(selected.swap(index, index + 1)) },
+                        onRemove = { viewModel.setHeaderButtons(selected - button) }
                     )
                 }
             }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Раздел 2: скрытые кнопки.
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                GlitchText(
+                    text = "Скрытые кнопки (${hiddenButtons.size})",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)
+                )
+
+                if (isFull && hiddenButtons.isNotEmpty()) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        GlitchText(
+                            text = "В шапке может быть максимум ${HeaderButton.MAX_VISIBLE} кнопки. Чтобы добавить кнопку, сначала уберите одну из текущих.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(12.dp)
+                        )
+                    }
+                }
+
+                if (hiddenButtons.isEmpty()) {
+                    Card(
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            GlitchText(
+                                text = "Все доступные кнопки уже добавлены в шапку",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                } else {
+                    hiddenButtons.forEach { button ->
+                        HiddenHeaderButtonCard(
+                            button = button,
+                            canAdd = !isFull,
+                            onAdd = { viewModel.setHeaderButtons(selected + button) }
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(80.dp))
         }
     }
 }
@@ -126,7 +216,7 @@ private fun List<HeaderButton>.swap(from: Int, to: Int): List<HeaderButton> =
     }
 
 @Composable
-private fun ActiveHeaderButtonRow(
+private fun ActiveHeaderButtonCard(
     button: HeaderButton,
     position: Int,
     canMoveUp: Boolean,
@@ -135,118 +225,175 @@ private fun ActiveHeaderButtonRow(
     onMoveDown: () -> Unit,
     onRemove: () -> Unit
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
+    Card(
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Card(
-            shape = RoundedCornerShape(8.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-            modifier = Modifier.size(26.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(2.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
             ) {
-                GlitchText(
-                    text = position.toString(),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = button.icon(),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Column {
+                    GlitchText(
+                        text = button.settingsTitle(),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    GlitchText(
+                        text = "Позиция $position",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(
+                    onClick = onMoveUp,
+                    enabled = canMoveUp,
+                    modifier = Modifier.size(34.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.ArrowUpward,
+                        contentDescription = "Вверх",
+                        tint = if (canMoveUp) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+
+                IconButton(
+                    onClick = onMoveDown,
+                    enabled = canMoveDown,
+                    modifier = Modifier.size(34.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.ArrowDownward,
+                        contentDescription = "Вниз",
+                        tint = if (canMoveDown) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(4.dp))
+
+                FilledIconButton(
+                    onClick = onRemove,
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    ),
+                    modifier = Modifier.size(34.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Remove,
+                        contentDescription = "Убрать из шапки",
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
         }
-        Spacer(modifier = Modifier.width(10.dp))
-        HeaderButtonLabel(button = button, modifier = Modifier.weight(1f))
-        IconButton(onClick = onMoveUp, enabled = canMoveUp) {
-            Icon(
-                imageVector = Icons.Default.ArrowUpward,
-                contentDescription = "Выше",
-                modifier = Modifier.size(20.dp),
-                tint = if (canMoveUp) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
-            )
-        }
-        IconButton(onClick = onMoveDown, enabled = canMoveDown) {
-            Icon(
-                imageVector = Icons.Default.ArrowDownward,
-                contentDescription = "Ниже",
-                modifier = Modifier.size(20.dp),
-                tint = if (canMoveDown) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
-            )
-        }
-        IconButton(
-            onClick = onRemove,
-            colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.error)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Remove,
-                contentDescription = "Убрать из шапки",
-                modifier = Modifier.size(20.dp)
-            )
-        }
     }
 }
 
 @Composable
-private fun AvailableHeaderButtonRow(
+private fun HiddenHeaderButtonCard(
     button: HeaderButton,
-    canAdd: Boolean,
+    canAdd: Boolean = true,
     onAdd: () -> Unit
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
+    Card(
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.fillMaxWidth()
     ) {
-        HeaderButtonLabel(
-            button = button,
-            modifier = Modifier.weight(1f),
-            alpha = if (canAdd) 1f else 0.45f
-        )
-        IconButton(onClick = onAdd, enabled = canAdd) {
-            Icon(
-                imageVector = Icons.Default.Add,
-                contentDescription = "Добавить в шапку",
-                modifier = Modifier.size(22.dp),
-                tint = if (canAdd) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
-            )
-        }
-    }
-}
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = button.icon(),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
 
-@Composable
-private fun HeaderButtonLabel(
-    button: HeaderButton,
-    modifier: Modifier = Modifier,
-    alpha: Float = 1f
-) {
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        val icon = button.icon()
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = alpha),
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(modifier = Modifier.width(10.dp))
-        }
-        Column {
-            GlitchText(
-                text = button.settingsTitle(),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha)
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            GlitchText(
-                text = button.settingsSubtitle(available = true),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha)
-            )
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Column {
+                    GlitchText(
+                        text = button.settingsTitle(),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    GlitchText(
+                        text = if (canAdd) "Нажмите +, чтобы добавить в шапку"
+                        else "Лимит ${HeaderButton.MAX_VISIBLE} кнопок достигнут",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (canAdd) MaterialTheme.colorScheme.onSurfaceVariant
+                        else MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+
+            FilledIconButton(
+                onClick = onAdd,
+                enabled = canAdd,
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                ),
+                modifier = Modifier.size(34.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "Добавить в шапку",
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
     }
 }
