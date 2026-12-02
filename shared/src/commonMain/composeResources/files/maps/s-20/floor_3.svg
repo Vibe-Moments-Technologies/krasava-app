@@ -13,10 +13,10 @@
     <rect x="1546.5" y="476.5" width="501" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <path d="M1214 1154V992.5H1544V1154H11573V12904H11605V13678V13847H7555V13678H11018V12904H11247V1843H10852V1455H1518V8604.5H1214V1154Z" fill="#595959" class="map-wall-area" />
-  <mask id="stroke0_0_1" fill="white">
+  <clipPath id="stroke0_0_1">
     <path d="M1214 1154V992.5H1544V1154H11573V12904H11605V13678V13847H7555V13678H11018V12904H11247V1843H10852V1455H1518V8604.5H1214V1154Z" />
-  </mask>
-  <path d="M1214 1154V8604.5H1518V1455H10852V1843H11247V12904H11018V13678H7555V13847H11605V13678V12904H11573V1154H1544V992.5H1214V1154Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke0_0_1)" class="map-wall" />
+  </clipPath>
+  <path d="M1214 1154V8604.5H1518V1455H10852V1843H11247V12904H11018V13678H7555V13847H11605V13678V12904H11573V1154H1544V992.5H1214V1154Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke0_0_1)" class="map-wall" />
   <g role="button" tabindex="0" aria-label="300(х4)" data-name="300(х4)" data-comment="Учебный отдел" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="221" data-icon="🎓">
     <rect x="1520.5" y="8997.5" width="587" height="366" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
@@ -77,10 +77,10 @@
   <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Ректорская лестница (1-5 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="240" data-icon="🪜">
     <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" fill="#FFC0C0" />
   </g>
-  <mask id="stroke1_0_1" fill="white">
+  <clipPath id="stroke1_0_1">
     <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" />
-  </mask>
-  <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke1_0_1)" class="map-wall" />
+  </clipPath>
+  <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke1_0_1)" class="map-wall" />
   <g role="button" tabindex="0" aria-label="310" data-name="310" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="241">
     <rect x="1520.5" y="3511.5" width="587" height="1425" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
@@ -358,10 +358,10 @@
     <g role="button" tabindex="0" aria-label="399в" data-name="399в" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="333">
       <path d="M7746 13847H8201V14496H7555V14163H7746V13847Z" fill="#141414" />
     </g>
-    <mask id="stroke2_0_1" fill="white">
+    <clipPath id="stroke2_0_1">
       <path d="M7746 13847H8201V14496H7555V14163H7746V13847Z" />
-    </mask>
-    <path d="M7746 13847H8201V14496H7555V14163H7746V13847Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke2_0_1)" class="map-wall" />
+    </clipPath>
+    <path d="M7746 13847H8201V14496H7555V14163H7746V13847Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke2_0_1)" class="map-wall" />
   </g>
   <g role="button" tabindex="0" aria-label="351" data-name="351" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="334">
     <rect x="10080.5" y="476.5" width="389" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />

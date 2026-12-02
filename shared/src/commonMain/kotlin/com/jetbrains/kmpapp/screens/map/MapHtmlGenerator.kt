@@ -51,7 +51,6 @@ object MapHtmlGenerator {
               stroke: ${palette.wallColor} !important;
               stroke-width: 5px !important;
               cursor: pointer;
-              transition: fill 0.15s ease, stroke 0.15s ease;
             }
             g[role="button"] path,
             g[role="button"] rect {
@@ -59,7 +58,6 @@ object MapHtmlGenerator {
               stroke: ${palette.wallColor} !important;
               stroke-width: 5px !important;
               cursor: pointer;
-              transition: fill 0.15s ease, stroke 0.15s ease;
             }
             .map-wall {
               fill: none !important;
@@ -168,20 +166,17 @@ object MapHtmlGenerator {
   }
   $themeStyles
   
-  .Room rect, .Room path {
-    cursor: pointer;
-    transition: fill 0.15s ease, stroke 0.15s ease;
-  }
+            .Room rect, .Room path {
+              cursor: pointer;
+            }
 
-  /* Floating Info Card */
-  .room-card {
-    position: absolute;
-    top: 140px;
-    left: 50%;
-    transform: translateX(-50%) translateY(0);
-    background: $cardBg;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+            /* Floating Info Card */
+            .room-card {
+              position: absolute;
+              top: 140px;
+              left: 50%;
+              transform: translateX(-50%) translateY(0);
+              background: $cardBg;
     border: 1px solid $cardBorder;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
     border-radius: 18px;
@@ -244,15 +239,13 @@ object MapHtmlGenerator {
     flex-shrink: 0;
   }
 
-  /* Coordinate Plane HUD */
-  .coord-hud {
-    position: absolute;
-    bottom: 92px;
-    right: 14px;
-    z-index: 900;
-    background: $cardBg;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+            /* Coordinate Plane HUD */
+            .coord-hud {
+              position: absolute;
+              bottom: 92px;
+              right: 14px;
+              z-index: 900;
+              background: $cardBg;
     border: 1px solid $cardBorder;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
     border-radius: 12px;
@@ -491,15 +484,63 @@ object MapHtmlGenerator {
     }
   }
 
-  window.setCoordinatePlane = function(show) {
-    coordPlaneEnabled = !!show;
-    const g = document.getElementById('coord-plane');
-    if (g) { g.style.display = coordPlaneEnabled ? '' : 'none'; }
-    const hud = document.getElementById('coord-hud');
-    if (hud) { hud.classList.toggle('hidden', !coordPlaneEnabled); }
-    if (!coordPlaneEnabled) ptrActive = false;
-    if (coordPlaneEnabled) { renderGrid(); renderHud(); }
-  };
+            window.setCoordinatePlane = function(show) {
+              coordPlaneEnabled = !!show;
+              const g = document.getElementById('coord-plane');
+              if (g) { g.style.display = coordPlaneEnabled ? '' : 'none'; }
+              const hud = document.getElementById('coord-hud');
+              if (hud) { hud.classList.toggle('hidden', !coordPlaneEnabled); }
+              if (!coordPlaneEnabled) ptrActive = false;
+              if (coordPlaneEnabled) { renderGrid(); renderHud(); }
+            };
+
+            function hexToRgba(hex, alpha) {
+              const h = (hex || '').replace('#', '');
+              if (h.length < 6) return hex;
+              const r = parseInt(h.substring(0, 2), 16);
+              const g = parseInt(h.substring(2, 4), 16);
+              const b = parseInt(h.substring(4, 6), 16);
+              return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + alpha + ')';
+            }
+
+            window.setThemePalette = function(p) {
+              if (!p) return;
+              let style = document.getElementById('theme-style');
+              if (!style) {
+                style = document.createElement('style');
+                style.id = 'theme-style';
+                document.head.appendChild(style);
+              }
+              style.textContent =
+                '.map-wall-area { fill: ' + p.background + ' !important; stroke: ' + p.wallColor + ' !important; stroke-width: 5px !important; }' +
+                '.map-corridor-zone { fill: ' + p.background + ' !important; stroke: ' + p.wallColor + ' !important; stroke-width: 5px !important; cursor: pointer; }' +
+                'g[role="button"] path, g[role="button"] rect { fill: ' + p.roomFill + ' !important; stroke: ' + p.wallColor + ' !important; stroke-width: 5px !important; cursor: pointer; }' +
+                '.map-wall { fill: none !important; stroke: ' + p.wallColor + ' !important; stroke-width: 5px !important; }' +
+                '.map-door { fill: none !important; stroke: #000000 !important; stroke-width: 10px !important; }' +
+                'g[style*="pointer-events: none"] > path { fill: ' + p.background + ' !important; stroke: ' + p.wallColor + ' !important; stroke-width: 5px !important; }' +
+                '.room-label { fill: ' + p.labelFill + ' !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; font-weight: 700 !important; letter-spacing: 0.25px; stroke: ' + p.labelHalo + ' !important; stroke-width: 3px !important; paint-order: stroke fill !important; pointer-events: none; }' +
+                '#markers text { fill: ' + p.markerText + ' !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; stroke: ' + p.labelHalo + ' !important; stroke-width: 3.5px !important; paint-order: stroke fill !important; font-weight: 700 !important; pointer-events: none; }' +
+                '#markers rect { fill: ' + p.markerBg + ' !important; stroke: ' + p.markerStroke + ' !important; vector-effect: non-scaling-stroke !important; }' +
+                '#markers path { stroke: ' + p.markerStroke + ' !important; vector-effect: non-scaling-stroke !important; }' +
+                'g[role="button"].selected-room > path, g[role="button"].selected-room > rect, .Room.selected-room > path, .Room.selected-room > rect { fill: ' + p.selectedFill + ' !important; stroke: ' + p.selectedStroke + ' !important; stroke-width: 7px !important; }' +
+                '.BigAreaPath { fill: ' + p.outdoorFill + ' !important; stroke: ' + p.outdoorStroke + ' !important; vector-effect: non-scaling-stroke !important; }' +
+                'rect[fill="#F8F8F8"] { fill: ' + p.outdoorFill + ' !important; stroke: ' + p.outdoorStroke + ' !important; vector-effect: non-scaling-stroke !important; }' +
+                'rect[fill="#fff"], rect[fill="#FFFFFF"] { fill: ' + p.roomFill + ' !important; stroke: ' + p.roomStroke + ' !important; vector-effect: non-scaling-stroke !important; }' +
+                'path[fill="#262A34"] { fill: ' + p.labelFill + ' !important; }' +
+                'path[fill="#000"], path[fill="#000000"] { fill: ' + p.onSurface + ' !important; }' +
+                '.Room:hover rect, .Room:active rect { fill: ' + p.selectedFill + ' !important; }';
+              document.body.style.backgroundColor = p.background || '';
+              const cardBg = hexToRgba(p.surface, 0.92);
+              const cardBorder = hexToRgba(p.outlineVariant, 0.6);
+              document.querySelectorAll('.room-card, .coord-hud').forEach(el => {
+                el.style.background = cardBg;
+                el.style.borderColor = cardBorder;
+              });
+              document.querySelectorAll('.room-card-title').forEach(el => { el.style.color = p.onSurface; });
+              document.querySelectorAll('.room-card-subtitle, .room-card-close').forEach(el => { el.style.color = p.onSurfaceVariant; });
+              document.querySelectorAll('.coord-hud').forEach(el => { el.style.color = p.onSurface; });
+              document.querySelectorAll('.coord-hud .hud-sub').forEach(el => { el.style.color = p.onSurfaceVariant; });
+            };
 
   function coordStep(raw) {
     if (!(raw > 0)) return 1;

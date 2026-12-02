@@ -19,17 +19,17 @@
     <rect x="2119.5" y="476.5" width="1597" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <path d="M1214 1154H9423V1400H11445V12904H11605V13847H7555V13678H11074V12904H11261V1843H10985V1657H9145V1455H1518V8605H1214V1154Z" fill="#595959" class="map-wall-area" />
-  <mask id="stroke0_0_1" fill="white">
+  <clipPath id="stroke0_0_1">
     <path d="M1214 1154H9423V1400H11445V12904H11605V13847H7555V13678H11074V12904H11261V1843H10985V1657H9145V1455H1518V8605H1214V1154Z" />
-  </mask>
-  <path d="M1214 1154V8605H1518V1455H9145V1657H10985V1843H11261V12904H11074V13678H7555V13847H11605V12904H11445V1400H9423V1154H1214Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke0_0_1)" class="map-wall" />
+  </clipPath>
+  <path d="M1214 1154V8605H1518V1455H9145V1657H10985V1843H11261V12904H11074V13678H7555V13847H11605V12904H11445V1400H9423V1154H1214Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke0_0_1)" class="map-wall" />
   <g role="button" tabindex="0" aria-label="225" data-name="225" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="103">
     <path d="M582 474H1511V1154H1214V2102H582V474Z" fill="#141414" />
   </g>
-  <mask id="stroke1_0_1" fill="white">
+  <clipPath id="stroke1_0_1">
     <path d="M582 474H1511V1154H1214V2102H582V474Z" />
-  </mask>
-  <path d="M582 474H1511V1154H1214V2102H582V474Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke1_0_1)" class="map-wall" />
+  </clipPath>
+  <path d="M582 474H1511V1154H1214V2102H582V474Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke1_0_1)" class="map-wall" />
   <g role="button" tabindex="0" aria-label="200Б" data-name="200Б" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="104">
     <rect x="1520.5" y="9092.5" width="587" height="271" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
@@ -69,10 +69,10 @@
   <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Ректорская лестница (1-5 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="116" data-icon="🪜">
     <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" fill="#FFC0C0" />
   </g>
-  <mask id="stroke2_0_1" fill="white">
+  <clipPath id="stroke2_0_1">
     <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" />
-  </mask>
-  <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke2_0_1)" class="map-wall" />
+  </clipPath>
+  <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke2_0_1)" class="map-wall" />
   <g role="button" tabindex="0" aria-label="216" data-name="216" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="117">
     <rect x="1520.5" y="2920.5" width="587" height="525" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>

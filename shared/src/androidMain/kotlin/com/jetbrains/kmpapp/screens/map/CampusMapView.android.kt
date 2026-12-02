@@ -97,6 +97,7 @@ actual fun CampusMapView(
                     ctrl.onSetCoordinatePlane = { show ->
                         evaluateJavascript("window.setCoordinatePlane && window.setCoordinatePlane($show);", null)
                     }
+                    ctrl.onSetTheme = { json -> evaluateJavascript("window.setThemePalette && window.setThemePalette($json);", null) }
                 }
                 webViewRef = this
             }
@@ -112,6 +113,7 @@ actual fun CampusMapView(
                 ctrl.onSetCoordinatePlane = { show ->
                     webView.evaluateJavascript("window.setCoordinatePlane && window.setCoordinatePlane($show);", null)
                 }
+                ctrl.onSetTheme = { json -> webView.evaluateJavascript("window.setThemePalette && window.setThemePalette($json);", null) }
             }
             if (loadedHtml != htmlContent) {
                 loadedHtml = htmlContent

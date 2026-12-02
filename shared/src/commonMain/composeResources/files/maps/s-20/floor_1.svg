@@ -31,37 +31,37 @@
   <g role="button" tabindex="0" aria-label="Лаборатория 3" data-name="Лаборатория 3" data-comment="Лаборатория" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="1" data-icon="🔬">
     <path d="M10549 12904H10935V13373H11126V14495L10550 14495L10549 12904Z" fill="black" />
   </g>
-  <mask id="stroke0_0_1" fill="white">
+  <clipPath id="stroke0_0_1">
     <path d="M10549 12904H10935V13373H11126V14495L10550 14495L10549 12904Z" />
-  </mask>
-  <path d="M10549 12904L10550 14495L11126 14495V13373H10935V12904H10549Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke0_0_1)" class="map-wall" />
+  </clipPath>
+  <path d="M10549 12904L10550 14495L11126 14495V13373H10935V12904H10549Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke0_0_1)" class="map-wall" />
   <g role="button" tabindex="0" aria-label="186" data-name="186" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="2">
     <path d="M10550 11605H12241V12909H11941V12708H11811V12909H11507V12470H11249V12368H10550V11605Z" fill="black" />
   </g>
-  <mask id="stroke1_0_1" fill="white">
+  <clipPath id="stroke1_0_1">
     <path d="M10550 11605H12241V12909H11941V12708H11811V12909H11507V12470H11249V12368H10550V11605Z" />
-  </mask>
-  <path d="M10550 11605H12241V12909H11941V12708H11811V12909H11507V12470H11249V12368H10550V11605Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke1_0_1)" class="map-wall" />
+  </clipPath>
+  <path d="M10550 11605H12241V12909H11941V12708H11811V12909H11507V12470H11249V12368H10550V11605Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke1_0_1)" class="map-wall" />
   <g clip-path="url(#clip0_0_1)">
     <g role="button" tabindex="0" aria-label="127" data-name="127" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="3">
       <path d="M582 469H2153V677.911H1932.5V887.196H2060V1020.6H2132.5V1154H2060H1518V758H582V469Z" fill="#141414" />
     </g>
-    <mask id="stroke2_0_1" fill="white">
+    <clipPath id="stroke2_0_1">
       <path d="M582 469H2153V677.911H1932.5V887.196H2060V1020.6H2132.5V1154H2060H1518V758H582V469Z" />
-    </mask>
-    <path d="M582 469H2153V677.911H1932.5V887.196H2060V1020.6H2132.5V1154H2060H1518V758H582V469Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke2_0_1)" class="map-wall" />
+    </clipPath>
+    <path d="M582 469H2153V677.911H1932.5V887.196H2060V1020.6H2132.5V1154H2060H1518V758H582V469Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke2_0_1)" class="map-wall" />
     <path d="M1213.67 758H1518V1154H3644V1222H3871H5575H5759.5H8608V1388H5740V2093H5564V1388H3644V1455H1518.17V7802H2107.17V8539H1213.67V758Z" fill="#595959" class="map-wall-area" />
-    <mask id="stroke3_0_1" fill="white">
+    <clipPath id="stroke3_0_1">
       <path d="M1213.67 758H1518V1154H3644V1222H3871H5575H5759.5H8608V1388H5740V2093H5564V1388H3644V1455H1518.17V7802H2107.17V8539H1213.67V758Z" />
-    </mask>
-    <path d="M1213.67 758H1518V1154H3644V1222H3871H5575H5759.5H8608V1388H5740V2093H5564V1388H3644V1455H1518.17V7802H2107.17V8539H1213.67V758Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke3_0_1)" class="map-wall" />
+    </clipPath>
+    <path d="M1213.67 758H1518V1154H3644V1222H3871H5575H5759.5H8608V1388H5740V2093H5564V1388H3644V1455H1518.17V7802H2107.17V8539H1213.67V758Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke3_0_1)" class="map-wall" />
     <g role="button" tabindex="0" aria-label="100" data-name="100" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="4">
       <rect x="1621.5" y="9092.5" width="483" height="271" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
     </g>
-    <mask id="stroke4_0_1" fill="white">
+    <clipPath id="stroke4_0_1">
       <path d="M2316 2093C2316 2093 2410.5 2167.5 2316 2275C2221.5 2382.5 2110 2288 2110 2288L2316 2093Z" />
-    </mask>
-    <path d="M2316 2093C2316 2093 2410.5 2167.5 2316 2275C2221.5 2382.5 2110 2288 2110 2288L2316 2093Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke4_0_1)" class="map-wall" />
+    </clipPath>
+    <path d="M2316 2093C2316 2093 2410.5 2167.5 2316 2275C2221.5 2382.5 2110 2288 2110 2288L2316 2093Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke4_0_1)" class="map-wall" />
     <g role="button" tabindex="0" aria-label="100а" data-name="100а" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="8">
       <rect x="1621.5" y="8880.5" width="483" height="207" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
     </g>
@@ -72,10 +72,10 @@
     <g role="button" tabindex="0" aria-label="Гардероб" data-name="Гардероб" data-comment="Гардероб 2 окна" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="11" data-icon="🧥">
       <path d="M1518 7317H1827V6996.5H1518V6263H2110L2107 7802H1518V7317Z" fill="#141414" />
     </g>
-    <mask id="stroke5_0_1" fill="white">
+    <clipPath id="stroke5_0_1">
       <path d="M1518 7317H1827V6996.5H1518V6263H2110L2107 7802H1518V7317Z" />
-    </mask>
-    <path d="M1518 7317V7802H2107L2110 6263H1518V6996.5H1827V7317H1518Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke5_0_1)" class="map-wall" />
+    </clipPath>
+    <path d="M1518 7317V7802H2107L2110 6263H1518V6996.5H1827V7317H1518Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke5_0_1)" class="map-wall" />
     <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Альфа лестница (1-4 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="12" data-icon="🪜">
       <rect x="584.5" y="7955.5" width="627" height="410" fill="#FFC0C0" stroke-width="5" stroke="#7E7E7E" />
     </g>
@@ -179,10 +179,10 @@
       <rect x="7569.5" y="1390.5" width="1036" height="700" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
     </g>
     <path d="M11261 1843H11516V2605H11261V2548H10550V2281H11261V1843Z" fill="#595959" class="map-wall-area" />
-    <mask id="stroke6_0_1" fill="white">
+    <clipPath id="stroke6_0_1">
       <path d="M11261 1843H11516V2605H11261V2548H10550V2281H11261V1843Z" />
-    </mask>
-    <path d="M11261 1843H11516V2605H11261V2548H10550V2281H11261V1843Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke6_0_1)" class="map-wall" />
+    </clipPath>
+    <path d="M11261 1843H11516V2605H11261V2548H10550V2281H11261V1843Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke6_0_1)" class="map-wall" />
     <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Вкусная лестница (1-3 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="46" data-icon="🪜">
       <rect x="10552.5" y="1845.5" width="706" height="433" fill="#FFC0C0" stroke-width="5" stroke="#7E7E7E" />
     </g>
@@ -198,24 +198,24 @@
     <g role="button" tabindex="0" aria-label="Кухня" data-name="Кухня" data-comment="Кухня столовой" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="50" data-icon="🍳">
       <path d="M8608 469H9579V822H10366V695H10550V822.303V1281V2093H8608V469Z" fill="#141414" />
     </g>
-    <mask id="stroke7_0_1" fill="white">
+    <clipPath id="stroke7_0_1">
       <path d="M8608 469H9579V822H10366V695H10550V822.303V1281V2093H8608V469Z" />
-    </mask>
-    <path d="M8608 469V2093H10550V1281V822.303V695H10366V822H9579V469H8608Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke7_0_1)" class="map-wall" />
+    </clipPath>
+    <path d="M8608 469V2093H10550V1281V822.303V695H10366V822H9579V469H8608Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke7_0_1)" class="map-wall" />
     <g role="button" tabindex="0" aria-label="Столовая" data-name="Столовая" data-comment="Столовая" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="51" data-icon="🍽️">
       <path d="M10550 469H11261V1486.1H11516V992.946L12241 992.977V2826H11515V1843H10550V469Z" fill="#141414" />
     </g>
-    <mask id="stroke8_0_1" fill="white">
+    <clipPath id="stroke8_0_1">
       <path d="M10550 469H11261V1486.1H11516V992.946L12241 992.977V2826H11515V1843H10550V469Z" />
-    </mask>
-    <path d="M10550 469V1843H11515V2826H12241V992.977L11516 992.946V1486.1H11261V469H10550Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke8_0_1)" class="map-wall" />
+    </clipPath>
+    <path d="M10550 469V1843H11515V2826H12241V992.977L11516 992.946V1486.1H11261V469H10550Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke8_0_1)" class="map-wall" />
     <g role="button" tabindex="0" aria-label="Зал преподавателей" data-name="Зал преподавателей" data-comment="Обеденный зал для преподавателей" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="52" data-icon="🍽️">
       <path d="M9579 469H10550V695H10366V822H9579V469Z" fill="#141414" />
     </g>
-    <mask id="stroke9_0_1" fill="white">
+    <clipPath id="stroke9_0_1">
       <path d="M9579 469H10550V695H10366V822H9579V469Z" />
-    </mask>
-    <path d="M9579 469H10550V695H10366V822H9579V469Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke9_0_1)" class="map-wall" />
+    </clipPath>
+    <path d="M9579 469H10550V695H10366V822H9579V469Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke9_0_1)" class="map-wall" />
     <g role="button" tabindex="0" aria-label="141" data-name="141" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="53">
       <rect x="4832.5" y="471.5" width="300" height="748" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
     </g>
@@ -258,27 +258,27 @@
     <g role="button" tabindex="0" aria-label="131" data-name="131" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="66">
       <path d="M2584 469H3165V1154H2584.5H2462V1074.41H2585V799.42V677.911H2462.5H2301V469H2584Z" fill="#141414" />
     </g>
-    <mask id="stroke10_0_1" fill="white">
+    <clipPath id="stroke10_0_1">
       <path d="M2584 469H3165V1154H2584.5H2462V1074.41H2585V799.42V677.911H2462.5H2301V469H2584Z" />
-    </mask>
-    <path d="M2584 469H3165V1154H2584.5H2462V1074.41H2585V799.42V677.911H2462.5H2301V469H2584Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke10_0_1)" class="map-wall" />
+    </clipPath>
+    <path d="M2584 469H3165V1154H2584.5H2462V1074.41H2585V799.42V677.911H2462.5H2301V469H2584Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke10_0_1)" class="map-wall" />
     <g role="button" tabindex="0" aria-label="Зона буфета" data-name="Зона буфета" data-comment="Зона около буфета и коворкинг" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="67" data-icon="🍽️">
       <path d="M2060 678H2462.5H2585V799.487V1074.43H2462V1154H2132L2132.5 1020.79H2060V678Z" fill="#3AC03A" />
     </g>
-    <mask id="stroke11_0_1" fill="white">
+    <clipPath id="stroke11_0_1">
       <path d="M2060 678H2462.5H2585V799.487V1074.43H2462V1154H2132L2132.5 1020.79H2060V678Z" />
-    </mask>
-    <path d="M2060 678H2462.5H2585V799.487V1074.43H2462V1154H2132L2132.5 1020.79H2060V678Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke11_0_1)" class="map-wall" />
+    </clipPath>
+    <path d="M2060 678H2462.5H2585V799.487V1074.43H2462V1154H2132L2132.5 1020.79H2060V678Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke11_0_1)" class="map-wall" />
     <g role="button" tabindex="0" aria-label="Закрыто" data-name="Закрыто" data-comment="Буфет_картошка" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="70" data-icon="🔒">
       <rect x="1934.5" y="680.5" width="123" height="205" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
     </g>
     <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Ректорская лестница (1-5 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="71" data-icon="🪜">
       <path d="M1518 1716H2316V2093L2110 2288H1518V1716Z" fill="#FFC0C0" />
     </g>
-    <mask id="stroke12_0_1" fill="white">
+    <clipPath id="stroke12_0_1">
       <path d="M1518 1716H2316V2093L2110 2288H1518V1716Z" />
-    </mask>
-    <path d="M1518 1716H2316V2093L2110 2288H1518V1716Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke12_0_1)" class="map-wall" />
+    </clipPath>
+    <path d="M1518 1716H2316V2093L2110 2288H1518V1716Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke12_0_1)" class="map-wall" />
     <g role="button" tabindex="0" aria-label="WC" data-name="WC" data-comment="Инвалидный туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="72" data-icon="🚻">
       <rect x="1520.5" y="6998.5" width="304" height="316" fill="#FF0000" stroke-width="5" stroke="#7E7E7E" />
     </g>
@@ -293,10 +293,10 @@
     <g role="button" tabindex="0" aria-label="185" data-name="185" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="73">
       <path d="M10550 3921L12241 3921V5327H10550L10550 3921Z" fill="#141414" />
     </g>
-    <mask id="stroke13_0_1" fill="white">
+    <clipPath id="stroke13_0_1">
       <path d="M10550 3921L12241 3921V5327H10550L10550 3921Z" />
-    </mask>
-    <path d="M10550 3921L12241 3921V5327H10550L10550 3921Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke13_0_1)" class="map-wall" />
+    </clipPath>
+    <path d="M10550 3921L12241 3921V5327H10550L10550 3921Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke13_0_1)" class="map-wall" />
     <g role="button" tabindex="0" aria-label="БКЗ (Коворкинг)" data-name="БКЗ (Коворкинг)" data-comment="Большая коворкинг зона" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="74" data-icon="💻">
       <path d="M10552.5 5591.5H12238.5V6865.5H10552.5V5591.5Z" fill="#3AC03A" stroke-width="5" stroke="#7E7E7E" />
     </g>
@@ -315,43 +315,43 @@
     <g role="button" tabindex="0" aria-label="4" data-name="4" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="79">
       <path d="M10550 7461H11362L11362 8234H11091.3L11091.3 8423H10550V7461Z" fill="#141414" />
     </g>
-    <mask id="stroke14_0_1" fill="white">
+    <clipPath id="stroke14_0_1">
       <path d="M10550 7461H11362L11362 8234H11091.3L11091.3 8423H10550V7461Z" />
-    </mask>
-    <path d="M10550 7461H11362L11362 8234H11091.3L11091.3 8423H10550V7461Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke14_0_1)" class="map-wall" />
+    </clipPath>
+    <path d="M10550 7461H11362L11362 8234H11091.3L11091.3 8423H10550V7461Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke14_0_1)" class="map-wall" />
     <g role="button" tabindex="0" aria-label="5" data-name="5" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="80">
       <path d="M11542.5 7463.5H12238.5V8420.5H11542.5V7463.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
     </g>
     <g role="button" tabindex="0" aria-label="МКЗ (Коворкинг)" data-name="МКЗ (Коворкинг)" data-comment="Малая коворкинг зона" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="81" data-icon="💻">
       <path d="M10550 8423H11540L11540 9769H11302V9510H10716V9352H10550V8423Z" fill="#3AC03A" />
     </g>
-    <mask id="stroke15_0_1" fill="white">
+    <clipPath id="stroke15_0_1">
       <path d="M10550 8423H11540L11540 9769H11302V9510H10716V9352H10550V8423Z" />
-    </mask>
-    <path d="M10550 8423H11540L11540 9769H11302V9510H10716V9352H10550V8423Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke15_0_1)" class="map-wall" />
+    </clipPath>
+    <path d="M10550 8423H11540L11540 9769H11302V9510H10716V9352H10550V8423Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke15_0_1)" class="map-wall" />
     <g role="button" tabindex="0" aria-label="3" data-name="3" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="82">
       <path d="M11582 6868H12241V7461H11582.4L11582 6868Z" fill="#141414" />
     </g>
-    <mask id="stroke16_0_1" fill="white">
+    <clipPath id="stroke16_0_1">
       <path d="M11582 6868H12241V7461H11582.4L11582 6868Z" />
-    </mask>
-    <path d="M11582 6868H12241V7461H11582.4L11582 6868Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke16_0_1)" class="map-wall" />
+    </clipPath>
+    <path d="M11582 6868H12241V7461H11582.4L11582 6868Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke16_0_1)" class="map-wall" />
     <g role="button" tabindex="0" aria-label="1" data-name="1" data-comment="Складское помещение" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="83" data-icon="📦">
       <path d="M11401.5 5329.5H12238.5V5586.5H11401.5V5329.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
     </g>
     <path d="M10552.5 5329.5H11396.5V5586.5H10552.5V5329.5Z" fill="#595959" stroke-width="5" stroke="#7E7E7E" class="map-wall-area" />
     <path d="M11582 6868L11583 7461L11540 7461L11540 8423L11362 8423L11362 7461L11321.5 7461L11322 6868H11582Z" fill="#595959" class="map-wall-area" />
-    <mask id="stroke17_0_1" fill="white">
+    <clipPath id="stroke17_0_1">
       <path d="M11582 6868L11583 7461L11540 7461L11540 8423L11362 8423L11362 7461L11321.5 7461L11322 6868H11582Z" />
-    </mask>
-    <path d="M11582 6868H11322L11321.5 7461L11362 7461L11362 8423L11540 8423L11540 7461L11583 7461L11582 6868Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke17_0_1)" class="map-wall" />
+    </clipPath>
+    <path d="M11582 6868H11322L11321.5 7461L11362 7461L11362 8423L11540 8423L11540 7461L11583 7461L11582 6868Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke17_0_1)" class="map-wall" />
     <g role="button" tabindex="0" aria-label="183" data-name="183" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="84">
       <path d="M10550 2548H11261V2605H11515V2826H12241V3921H10550L10550 2548Z" fill="#141414" />
     </g>
-    <mask id="stroke18_0_1" fill="white">
+    <clipPath id="stroke18_0_1">
       <path d="M10550 2548H11261V2605H11515V2826H12241V3921H10550L10550 2548Z" />
-    </mask>
-    <path d="M10550 2548H11261V2605H11515V2826H12241V3921H10550L10550 2548Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke18_0_1)" class="map-wall" />
+    </clipPath>
+    <path d="M10550 2548H11261V2605H11515V2826H12241V3921H10550L10550 2548Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke18_0_1)" class="map-wall" />
     <line x1="11258" y1="2281" x2="11258" y2="2546" stroke-width="4" stroke="#7E7E7E" class="map-wall" />
     <path d="M11251 2284C11354.5 2284 11412.5 2284 11516 2284" stroke-width="4" stroke="#7E7E7E" class="map-wall" />
     <line x1="11264.5" y1="2435" x2="11264.5" y2="2405" stroke-width="5" stroke="black" class="map-wall" />
@@ -372,18 +372,18 @@
     <g role="button" tabindex="0" aria-label="191" data-name="191" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="89">
       <path d="M10550 9769.01L11302 9769V11141H11564V10099H12241V11605H10550V9769.01Z" fill="black" />
     </g>
-    <mask id="stroke19_0_1" fill="white">
+    <clipPath id="stroke19_0_1">
       <path d="M10550 9769.01L11302 9769V11141H11564V10099H12241V11605H10550V9769.01Z" />
-    </mask>
-    <path d="M10550 9769.01V11605H12241V10099H11564V11141H11302V9769L10550 9769.01Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke19_0_1)" class="map-wall" />
+    </clipPath>
+    <path d="M10550 9769.01V11605H12241V10099H11564V11141H11302V9769L10550 9769.01Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke19_0_1)" class="map-wall" />
     <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Коворкинг лестница (1-2 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="90" data-icon="🪜">
       <path d="M11708.5 9771.5H12238.5V10096.5H11708.5V9771.5Z" fill="#FFC0C0" stroke-width="5" stroke="#7E7E7E" />
     </g>
     <path d="M11706 9769V10099L11564 10099L11564 11141L11302 11141L11302 9769H11706Z" fill="#595959" class="map-wall-area" />
-    <mask id="stroke20_0_1" fill="white">
+    <clipPath id="stroke20_0_1">
       <path d="M11706 9769V10099L11564 10099L11564 11141L11302 11141L11302 9769H11706Z" />
-    </mask>
-    <path d="M11706 9769H11302L11302 11141L11564 11141L11564 10099L11706 10099V9769Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke20_0_1)" class="map-wall" />
+    </clipPath>
+    <path d="M11706 9769H11302L11302 11141L11564 11141L11564 10099L11706 10099V9769Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke20_0_1)" class="map-wall" />
     <g role="button" tabindex="0" aria-label="Лаборатория 2" data-name="Лаборатория 2" data-comment="Лаборатория" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="91" data-icon="🔬">
       <path d="M11128.5 13375.5H11713.5V14492.5H11128.5V13375.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
     </g>
@@ -403,10 +403,10 @@
     <g role="button" tabindex="0" aria-label="188" data-name="188" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="96">
       <path d="M10935 13197H11422V12904H11249V12470H11507V12909H11811V12708H11941V12909H12241V13373H10935V13197Z" fill="black" />
     </g>
-    <mask id="stroke21_0_1" fill="white">
+    <clipPath id="stroke21_0_1">
       <path d="M10935 13197H11422V12904H11249V12470H11507V12909H11811V12708H11941V12909H12241V13373H10935V13197Z" />
-    </mask>
-    <path d="M10935 13197H11422V12904H11249V12470H11507V12909H11811V12708H11941V12909H12241V13373H10935V13197Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke21_0_1)" class="map-wall" />
+    </clipPath>
+    <path d="M10935 13197H11422V12904H11249V12470H11507V12909H11811V12708H11941V12909H12241V13373H10935V13197Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke21_0_1)" class="map-wall" />
     <line x1="11965.5" y1="12909" x2="11965.5" y2="13373" stroke-width="5" stroke="#7E7E7E" class="map-wall" />
     <path d="M7555 14490L5188.5 14490L2373.5 10355L2102 9361" stroke-width="5" stroke="black" class="map-wall" />
     <line x1="11965.5" y1="13182" x2="11965.5" y2="13212" stroke-width="5" stroke="black" class="map-wall" />

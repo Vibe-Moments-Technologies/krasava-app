@@ -16,15 +16,15 @@
     <rect x="1546.5" y="476.5" width="1553" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <path d="M1214 8604.5V1154V474H1544V1154H8669V1455L1518 1455V8604.5H1214Z" fill="#595959" class="map-wall-area" />
-  <mask id="stroke0_0_1" fill="white">
+  <clipPath id="stroke0_0_1">
     <path d="M1214 8604.5V1154V474H1544V1154H8669V1455L1518 1455V8604.5H1214Z" />
-  </mask>
-  <path d="M1518 8604.5H1214V1154V474H1544V1154H8669V1455L1518 1455V8604.5Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke0_0_1)" class="map-wall" />
+  </clipPath>
+  <path d="M1518 8604.5H1214V1154V474H1544V1154H8669V1455L1518 1455V8604.5Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke0_0_1)" class="map-wall" />
   <path d="M11607 12904V13475H10475V13847H7557V13678H10166.5L10167 13177H10734V12904H11020H11607Z" fill="#595959" class="map-wall-area" />
-  <mask id="stroke1_0_1" fill="white">
+  <clipPath id="stroke1_0_1">
     <path d="M11607 12904V13475H10475V13847H7557V13678H10166.5L10167 13177H10734V12904H11020H11607Z" />
-  </mask>
-  <path d="M11607 12904V13475H10475V13847H7557V13678H10166.5L10167 13177H10734V12904H11020H11607Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke1_0_1)" class="map-wall" />
+  </clipPath>
+  <path d="M11607 12904V13475H10475V13847H7557V13678H10166.5L10167 13177H10734V12904H11020H11607Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke1_0_1)" class="map-wall" />
   <g role="button" tabindex="0" aria-label="401 (Подразделения)" data-name="401 (Подразделения)" data-comment="Подразделения Студенческого союза РТУ МИРЭА" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="343" data-icon="👥">
     <rect x="1520.5" y="8997.5" width="587" height="366" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
@@ -37,10 +37,10 @@
   <g role="button" tabindex="0" aria-label="401" data-name="401" data-comment="Кабинет Студенческого союза РТУ МИРЭА" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="346" data-icon="👥">
     <path d="M1214 8605H1518V8862H1755V8995H1518V9179H1214V8605Z" fill="#141414" />
   </g>
-  <mask id="stroke2_0_1" fill="white">
+  <clipPath id="stroke2_0_1">
     <path d="M1214 8605H1518V8862H1755V8995H1518V9179H1214V8605Z" />
-  </mask>
-  <path d="M1214 8605H1518V8862H1755V8995H1518V9179H1214V8605Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke2_0_1)" class="map-wall" />
+  </clipPath>
+  <path d="M1214 8605H1518V8862H1755V8995H1518V9179H1214V8605Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke2_0_1)" class="map-wall" />
   <g role="button" tabindex="0" aria-label="401 (250)" data-name="401 (250)" data-comment="Кабинет заместителя председателя ССМ" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="347">
     <rect x="1216.5" y="9181.5" width="299" height="182" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
@@ -89,10 +89,10 @@
   <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Ректорская лестница (1-5 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="362" data-icon="🪜">
     <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" fill="#FFC0C0" />
   </g>
-  <mask id="stroke3_0_1" fill="white">
+  <clipPath id="stroke3_0_1">
     <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" />
-  </mask>
-  <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke3_0_1)" class="map-wall" />
+  </clipPath>
+  <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke3_0_1)" class="map-wall" />
   <g role="button" tabindex="0" aria-label="410" data-name="410" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="363">
     <rect x="1520.5" y="3852.5" width="587" height="618" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
@@ -177,17 +177,17 @@
   <g role="button" tabindex="0" aria-label="Коворкинг" data-name="Коворкинг" data-comment="Зона отдыха для студентов" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="390" data-icon="💻">
     <path d="M9919 13042H10167H10550V12904H10734L10733.5 13177H10167V13678H9919V13042Z" fill="#3AC03A" />
   </g>
-  <mask id="stroke4_0_1" fill="white">
+  <clipPath id="stroke4_0_1">
     <path d="M9919 13042H10167H10550V12904H10734L10733.5 13177H10167V13678H9919V13042Z" />
-  </mask>
-  <path d="M9919 13042H10167H10550V12904H10734L10733.5 13177H10167V13678H9919V13042Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke4_0_1)" class="map-wall" />
+  </clipPath>
+  <path d="M9919 13042H10167H10550V12904H10734L10733.5 13177H10167V13678H9919V13042Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke4_0_1)" class="map-wall" />
   <g role="button" tabindex="0" aria-label="440" data-name="440" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="391">
     <path d="M8998 13042H9539V13678H9268.5H8998V13042Z" fill="black" />
   </g>
-  <mask id="stroke5_0_1" fill="white">
+  <clipPath id="stroke5_0_1">
     <path d="M8998 13042H9539V13678H9268.5H8998V13042Z" />
-  </mask>
-  <path d="M8998 13042H9539V13678H9268.5H8998V13042Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke5_0_1)" class="map-wall" />
+  </clipPath>
+  <path d="M8998 13042H9539V13678H9268.5H8998V13042Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke5_0_1)" class="map-wall" />
   <g role="button" tabindex="0" aria-label="442" data-name="442" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="392">
     <path d="M8555.5 13044.5H8995.5V13675.5H8555.5V13044.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
