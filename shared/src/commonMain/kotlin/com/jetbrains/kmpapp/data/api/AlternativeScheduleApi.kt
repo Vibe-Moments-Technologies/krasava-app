@@ -1,5 +1,7 @@
 package com.jetbrains.kmpapp.data.api
 
+import com.jetbrains.kmpapp.data.model.Lesson
+import com.jetbrains.kmpapp.data.model.LessonType
 import com.jetbrains.kmpapp.data.model.ScheduleTarget
 import com.jetbrains.kmpapp.data.model.ScheduleTargetType
 import io.ktor.client.HttpClient
@@ -11,7 +13,13 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
 import io.ktor.utils.io.errors.IOException
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
 /**
  * Экспериментальный альтернативный API расписания (Mirea Ninja / Supabase).
@@ -72,6 +80,128 @@ class AlternativeScheduleApi(private val client: HttpClient) {
             }
         }
         return result.distinctBy { it.id to it.scheduleTarget }
+    }
+
+    @Serializable
+    private data class ScheduleRequest(
+        val p_target_type: String,
+        val p_target: String
+    )
+
+    @Serializable
+    private data class FreeRoomsRequest(
+        val p_organization_id: String = "mirea",
+        val p_from: String,
+        val p_to: String
+    )
+
+    /**
+     * Расписание из competitive API. Сейчас RPC возвращает [] для всех целей —
+     * когда их база наполнится, конвертер ниже превратит wire-формат в Lesson.
+     */
+    suspend fun getSchedule(type: ScheduleTargetType, target: String): List<Lesson> {
+        val response = client.post("$baseUrl/get_schedule_for_target") {
+            header(HttpHeaders.Accept, "application/json")
+            header(HttpHeaders.ContentType, "application/json")
+            header("apikey", publishableKey)
+            header(HttpHeaders.Authorization, "Bearer $publishableKey")
+            setBody(ScheduleRequest(p_target_type = type.wireName(), p_target = target))
+        }
+        if (!response.status.isSuccess()) {
+            throw IOException("Alternative API get_schedule HTTP ${response.status.value}: ${response.bodyAsText()}")
+        }
+        val items: List<JsonObject> = response.body()
+        return items.mapNotNull { it.toLesson() }
+    }
+
+    /** Свободные аудитории на интервал: плоский список {room, campus}. */
+    suspend fun getFreeRooms(fromIso: String, toIso: String): List<Pair<String, String>> {
+        val response = client.post("$baseUrl/get_free_rooms_window") {
+            header(HttpHeaders.Accept, "application/json")
+            header(HttpHeaders.ContentType, "application/json")
+            header("apikey", publishableKey)
+            header(HttpHeaders.Authorization, "Bearer $publishableKey")
+            setBody(FreeRoomsRequest(p_from = fromIso, p_to = toIso))
+        }
+        if (!response.status.isSuccess()) {
+            throw IOException("Alternative API free rooms HTTP ${response.status.value}: ${response.bodyAsText()}")
+        }
+        val items: List<JsonObject> = response.body()
+        return items.mapNotNull { obj ->
+            val room = obj["room"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+            val campus = obj["campus"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+            room to campus
+        }
+    }
+
+    private fun ScheduleTargetType.wireName(): String = when (this) {
+        ScheduleTargetType.GROUP -> "group"
+        ScheduleTargetType.TEACHER -> "teacher"
+        ScheduleTargetType.AUDITORIUM -> "classroom"
+    }
+
+    private fun JsonObject.toLesson(): Lesson? {
+        if (this["type"]?.jsonPrimitive?.contentOrNull != "__lesson_schedule__") return null
+        val subject = this["subject"]?.jsonPrimitive?.contentOrNull ?: return null
+        val bell = this["lesson_bells"] as? JsonObject ?: return null
+        val number = bell["number"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: return null
+        val start = bell["start_time"]?.jsonPrimitive?.contentOrNull ?: "09:00"
+        val end = bell["end_time"]?.jsonPrimitive?.contentOrNull ?: "10:30"
+        val dates = this["dates"]?.jsonArray ?: JsonArray(emptyList())
+        val firstDate = dates.firstOrNull()?.jsonPrimitive?.contentOrNull ?: return null
+        val date = parseDate(firstDate) ?: return null
+        val lessonType = this["lesson_type"]?.jsonPrimitive?.contentOrNull
+            ?.let { mapLessonType(it) } ?: LessonType.OTHER
+        val teachers = this["teachers"].asNames()
+        val classrooms = this["classrooms"].asNames()
+        val groups = this["groups"]?.jsonArray
+            ?.mapNotNull { it.jsonPrimitive.contentOrNull } ?: emptyList()
+        return Lesson(
+            id = "${this["uid"]?.jsonPrimitive?.contentOrNull ?: subject}|$date|$number",
+            subject = subject,
+            lessonType = lessonType,
+            teachers = teachers,
+            classrooms = classrooms,
+            bellNumber = number,
+            startTime = start,
+            endTime = end,
+            date = date,
+            groups = groups
+        )
+    }
+
+    private fun Any?.asNames(): List<String> {
+        val array = this as? JsonArray ?: return emptyList()
+        return array.mapNotNull { element ->
+            val obj = element as? JsonObject ?: return@mapNotNull element.jsonPrimitive.contentOrNull
+            listOf("name", "full_name", "title", "short_name")
+                .firstNotNullOfOrNull { key -> obj[key]?.jsonPrimitive?.contentOrNull }
+        }
+    }
+
+    private fun parseDate(raw: String): LocalDate? = try {
+        val parts = raw.split("-")
+        if (parts.size != 3) null
+        else LocalDate(parts[2].toInt(), parts[1].toInt(), parts[0].toInt())
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun mapLessonType(raw: String): LessonType {
+        val v = raw.trim().lowercase().replace('ё', 'е')
+        return when {
+            v.startsWith("доп") -> LessonType.ADDITIONAL
+            v.startsWith("лекц") -> LessonType.LECTURE
+            v.startsWith("практическ") -> LessonType.PRACTICE
+            v.startsWith("лабораторн") -> LessonType.LAB
+            v.startsWith("экзамен") -> LessonType.EXAM
+            v.startsWith("зачет") -> LessonType.CREDIT
+            v.startsWith("курсов") -> LessonType.COURSE_WORK
+            v.startsWith("консультац") -> LessonType.CONSULTATION
+            v.startsWith("самостоятельн") -> LessonType.INDIVIDUAL_WORK
+            v.startsWith("мероприят") -> LessonType.EVENT
+            else -> LessonType.OTHER
+        }
     }
 
     private fun typeToId(type: String): Int? = when (type.lowercase()) {

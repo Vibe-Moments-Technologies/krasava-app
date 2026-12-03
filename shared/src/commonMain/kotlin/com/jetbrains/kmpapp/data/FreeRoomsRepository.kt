@@ -1,8 +1,12 @@
 package com.jetbrains.kmpapp.data
 
+import com.jetbrains.kmpapp.data.api.AlternativeScheduleApi
+import com.jetbrains.kmpapp.data.model.FreeRoomBellSlot
 import com.jetbrains.kmpapp.data.model.FreeRoomItem
 import com.jetbrains.kmpapp.data.model.FreeRoomsData
 import com.jetbrains.kmpapp.data.model.FreeRoomsDateRange
+import com.jetbrains.kmpapp.data.model.defaultBells
+import com.jetbrains.kmpapp.data.storage.ScheduleStorage
 import com.jetbrains.kmpapp.data.sync.CacheStrategy
 import com.jetbrains.kmpapp.data.sync.SyncResult
 import com.jetbrains.kmpapp.data.sync.UnifiedSyncManager
@@ -13,10 +17,14 @@ import kotlin.time.Duration.Companion.hours
 
 class FreeRoomsRepository(
     private val client: HttpClient,
-    private val syncManager: UnifiedSyncManager
+    private val syncManager: UnifiedSyncManager,
+    private val alternativeApi: AlternativeScheduleApi,
+    private val storage: ScheduleStorage
 ) {
     private val cdnUrl = "https://raw.githubusercontent.com/Vibe-Moments-Technologies/krasava-app/gh-pages/free_rooms.json"
     private val cacheKey = "cached_free_rooms_json"
+
+    fun isAlternativeEnabled(): Boolean = storage.alternativeScheduleApiEnabled.value
 
     /**
      * Loads free rooms data: from cache or fetches fresh copy via UnifiedSyncManager.
@@ -32,6 +40,51 @@ class FreeRoomsRepository(
         ) {
             client.get(cdnUrl).body()
         }
+    }
+
+    /**
+     * Экспериментальный fallback: свободные аудитории из публичного API
+     * Mirea Ninja на конкретный интервал (дата + пара). Работает только когда
+     * включён тумблер альтернативного источника.
+     */
+    suspend fun getAlternativeFreeRooms(
+        dateIso: String,
+        bellNumber: Int?
+    ): FreeRoomsData? {
+        if (!isAlternativeEnabled()) return null
+        val bell = bellNumber?.let { number ->
+            defaultBells.firstOrNull { it.number == number }
+        }
+        val (start, end) = if (bell != null) {
+            bell.startTime to bell.endTime
+        } else {
+            "00:00" to "23:59"
+        }
+        val pairs = alternativeApi.getFreeRooms(
+            fromIso = "${dateIso}T$start:00+03:00",
+            toIso = "${dateIso}T$end:00+03:00"
+        )
+        val campuses = pairs.map { it.second }.distinct().sorted()
+        val rooms = pairs.map { (room, campus) ->
+            FreeRoomItem(
+                id = (room + campus).hashCode(),
+                name = room,
+                fullTitle = "$room ($campus)",
+                campus = campus,
+                floor = null,
+                // API отдаёт уже свободные на интервал — занятых пар нет.
+                busy = emptyMap()
+            )
+        }
+        return FreeRoomsData(
+            updatedAt = dateIso,
+            dateRange = FreeRoomsDateRange(start = dateIso, end = dateIso),
+            campuses = campuses,
+            bellSlots = defaultBells.map {
+                FreeRoomBellSlot(bell = it.number, start = it.startTime, end = it.endTime)
+            },
+            rooms = rooms
+        )
     }
 
     /**

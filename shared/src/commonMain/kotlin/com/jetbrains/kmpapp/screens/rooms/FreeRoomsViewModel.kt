@@ -48,6 +48,8 @@ class FreeRoomsViewModel(
     private val _selectedRoomForDetail = MutableStateFlow<FreeRoomItem?>(null)
     val selectedRoomForDetail: StateFlow<FreeRoomItem?> = _selectedRoomForDetail.asStateFlow()
 
+    private var usingAlternative = false
+
     val currentDateIso: String
         get() = _selectedDate.value.toString()
 
@@ -94,6 +96,31 @@ class FreeRoomsViewModel(
         _syncStatus.value = null
     }
 
+    /**
+     * Автоматический fallback на альтернативный API, если включён тумблер
+     * в экспериментальных настройках. Данные приходят на выбранный интервал
+     * (дата + пара), поэтому показываем их как «свободно на этот момент».
+     */
+    private suspend fun tryAlternative(): Boolean {
+        if (!repository.isAlternativeEnabled()) return false
+        return try {
+            val data = repository.getAlternativeFreeRooms(
+                dateIso = _selectedDate.value.toString(),
+                bellNumber = _selectedBell.value
+            )
+            if (data == null || data.rooms.isEmpty()) return false
+            usingAlternative = true
+            _freeRoomsData.value = data
+            _syncStatus.value = com.jetbrains.kmpapp.screens.components.SyncStatusState.Success(
+                "Свободные аудитории: альтернативный источник"
+            )
+            true
+        } catch (e: Exception) {
+            println("Alternative free rooms failed: ${e.message}")
+            false
+        }
+    }
+
     fun loadFreeRooms(forceRefresh: Boolean = false) {
         viewModelScope.launch {
             if (forceRefresh) {
@@ -102,10 +129,16 @@ class FreeRoomsViewModel(
                 _isLoading.value = true
             }
 
+            var usedAlternative = false
             when (val result = repository.getFreeRooms(forceRefresh = forceRefresh)) {
                 is com.jetbrains.kmpapp.data.sync.SyncResult.Success -> {
-                    _freeRoomsData.value = result.data
-                    if (forceRefresh) {
+                    if (result.data.rooms.isNotEmpty()) {
+                        usingAlternative = false
+                        _freeRoomsData.value = result.data
+                    } else {
+                        usedAlternative = tryAlternative()
+                    }
+                    if (forceRefresh && !usedAlternative) {
                         _syncStatus.value = com.jetbrains.kmpapp.screens.components.SyncStatusState.Success("Список аудиторий обновлен")
                     }
                 }
@@ -113,7 +146,10 @@ class FreeRoomsViewModel(
                     if (result.cachedData != null) {
                         _freeRoomsData.value = result.cachedData
                     }
-                    _syncStatus.value = com.jetbrains.kmpapp.screens.components.SyncStatusState.Error(result.code, result.message)
+                    usedAlternative = tryAlternative()
+                    if (!usedAlternative) {
+                        _syncStatus.value = com.jetbrains.kmpapp.screens.components.SyncStatusState.Error(result.code, result.message)
+                    }
                 }
             }
 
@@ -133,6 +169,7 @@ class FreeRoomsViewModel(
 
     fun selectBell(bell: Int?) {
         _selectedBell.value = bell
+        if (usingAlternative) loadFreeRooms(forceRefresh = false)
     }
 
     fun setSearchQuery(query: String) {
@@ -149,6 +186,7 @@ class FreeRoomsViewModel(
         if (date.dayOfWeek == kotlinx.datetime.DayOfWeek.SUNDAY) {
             _selectedBell.value = null
         }
+        if (usingAlternative) loadFreeRooms(forceRefresh = false)
     }
 
     private companion object {

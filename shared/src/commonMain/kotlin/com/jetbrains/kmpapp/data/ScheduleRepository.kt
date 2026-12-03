@@ -599,8 +599,21 @@ class ScheduleRepository(
             _errorMessage.value = null
         }
         try {
-            val ical = api.getIcal(target.type, target.id)
-            val parsedLessons = MireaICalParser.parse(ical)
+            // Основной источник; при включённом experimental-тумблере
+            // автоматически пробуем альтернативный API, если основной упал
+            // или вернул пусто.
+            var ical: String? = null
+            var parsedLessons: List<com.jetbrains.kmpapp.data.model.Lesson> = emptyList()
+            try {
+                ical = api.getIcal(target.type, target.id)
+                parsedLessons = MireaICalParser.parse(ical)
+            } catch (e: Exception) {
+                if (!alternativeScheduleApiEnabled.value) throw e
+                println("Main schedule API failed, trying alternative: ${e.message}")
+            }
+            if (parsedLessons.isEmpty() && alternativeScheduleApiEnabled.value) {
+                parsedLessons = alternativeApi.getSchedule(target.type, target.targetTitle)
+            }
             // Защита от затирания кэша: пустой результат парсинга
             // (сервер отдал мусор/пустой iCal) не должен стирать
             // сохранённое расписание.
@@ -609,7 +622,10 @@ class ScheduleRepository(
             }
             val oldLessons = storage.getLessons(target.id)
             storage.saveLessons(target.id, parsedLessons)
-            storage.saveWeekMarkers(target.id, MireaICalParser.parseWeekMarkers(ical))
+            storage.saveWeekMarkers(
+                target.id,
+                ical?.let { MireaICalParser.parseWeekMarkers(it) } ?: emptyList()
+            )
             // Заметки к парам переживают обновление: при сдвиге пары
             // (дата/звонок изменились) заметка переезжает за ней
             // (remapLessonNotes), а не «отклеивается» навсегда.
