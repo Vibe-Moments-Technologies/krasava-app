@@ -44,6 +44,7 @@ import kotlin.time.Clock
 
 class ScheduleRepository(
     private val api: MireaScheduleApi,
+    private val alternativeApi: com.jetbrains.kmpapp.data.api.AlternativeScheduleApi,
     private val storage: ScheduleStorage,
     private val powerManager: com.jetbrains.kmpapp.data.power.PlatformPowerManager,
     private val lessonNotesStorage: com.jetbrains.kmpapp.data.storage.LessonNotesStorage
@@ -210,6 +211,8 @@ class ScheduleRepository(
     val cheatsBlocked: StateFlow<Boolean> = storage.cheatsBlocked
     val diagnosticsEnabled: StateFlow<Boolean> = storage.diagnosticsEnabled
     val fullResourcesEnabled: StateFlow<Boolean> = storage.fullResourcesEnabled
+    val experimentalWarningConfirmed: StateFlow<Boolean> = storage.experimentalWarningConfirmed
+    val alternativeScheduleApiEnabled: StateFlow<Boolean> = storage.alternativeScheduleApiEnabled
     val appIcon: StateFlow<String> = storage.appIcon
     val notificationsEnabled: StateFlow<Boolean> = storage.notificationsEnabled
     val notifyMinutesBefore: StateFlow<Int> = storage.notifyMinutesBefore
@@ -396,6 +399,9 @@ class ScheduleRepository(
     fun setCheatsBlocked(blocked: Boolean) = storage.setCheatsBlocked(blocked)
     fun setDiagnosticsEnabled(enabled: Boolean) = storage.setDiagnosticsEnabled(enabled)
     fun setFullResourcesEnabled(enabled: Boolean) = storage.setFullResourcesEnabled(enabled)
+    fun confirmExperimentalWarning() = storage.confirmExperimentalWarning()
+    fun setAlternativeScheduleApiEnabled(enabled: Boolean) =
+        storage.setAlternativeScheduleApiEnabled(enabled)
     fun setAppIcon(name: String) = storage.setAppIcon(name)
     fun setNotificationsEnabled(enabled: Boolean) = storage.setNotificationsEnabled(enabled)
     fun setNotifyMinutesBefore(minutes: Int) = storage.setNotifyMinutesBefore(minutes)
@@ -480,10 +486,21 @@ class ScheduleRepository(
     }
 
     suspend fun search(query: String): List<ScheduleTarget> {
-        return try {
+        val mainResult = try {
             api.search(query)
         } catch (e: Exception) {
             println("MireaScheduleApi.search failed: ${e.message}")
+            emptyList()
+        }
+        if (mainResult.isNotEmpty()) return mainResult
+        if (!alternativeScheduleApiEnabled.value) return emptyList()
+
+        // Экспериментальный fallback на публичный API Mirea Ninja.
+        // Включение — в «Экспериментальных настройках».
+        return try {
+            alternativeApi.search(query)
+        } catch (e: Exception) {
+            println("AlternativeScheduleApi.search failed: ${e.message}")
             emptyList()
         }
     }

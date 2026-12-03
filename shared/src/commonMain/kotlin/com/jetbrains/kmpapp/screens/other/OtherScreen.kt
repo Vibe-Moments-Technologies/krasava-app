@@ -119,6 +119,7 @@ fun OtherScreen(
                         onOpenServicesSettings = { viewModel.navigateToSubScreen(OtherSubScreen.SERVICES_SETTINGS) },
                         onOpenDataAndCache = { viewModel.navigateToSubScreen(OtherSubScreen.DATA_AND_CACHE) },
                         onOpenAdvancedSettings = { viewModel.navigateToSubScreen(OtherSubScreen.ADVANCED_SETTINGS) },
+                        onOpenExperimentalSettings = { viewModel.navigateToSubScreen(OtherSubScreen.EXPERIMENTAL_SETTINGS) },
                         onOpenIconPicker = { viewModel.navigateToSubScreen(OtherSubScreen.ICON_PICKER) },
                         onOpenThemedThemes = { viewModel.navigateToSubScreen(OtherSubScreen.THEMED_THEMES) }
                     )

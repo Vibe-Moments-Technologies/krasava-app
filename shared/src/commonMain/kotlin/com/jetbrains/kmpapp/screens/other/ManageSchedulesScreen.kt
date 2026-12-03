@@ -200,41 +200,22 @@ fun ManageSchedulesScreen(
                     )
                 }
 
-                // Капсула сортировки в стиле выборщика расписания на экране
-                // расписания: surfaceContainerHigh, скругление 20dp, стрелка,
-                // попап той же ширины со скруглением 16dp и галочкой у выбранного.
+                // Компактная кнопка сортировки в кружке — рядом с плюсом,
+                // не вытесняет его за край экрана. Попап — в стиле выборщика
+                // расписания: скругление 16dp, surfaceContainerHigh, галочка.
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(modifier = Modifier.widthIn(max = 160.dp)) {
-                        var capsuleWidth by remember { mutableStateOf(IntSize.Zero) }
-                        Row(
-                            modifier = Modifier
-                                .onSizeChanged { capsuleWidth = it }
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                                .clickable { sortMenuExpanded = true }
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                    Box {
+                        FilledIconButton(
+                            onClick = { sortMenuExpanded = true },
+                            modifier = Modifier.size(40.dp),
+                            colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            )
                         ) {
                             Icon(
                                 imageVector = SortIcon,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            GlitchText(
-                                text = sortOrder.displayName,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Icon(
-                                imageVector = Icons.Default.ArrowDropDown,
-                                contentDescription = "Сортировка расписаний",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                contentDescription = "Сортировка расписаний"
                             )
                         }
 
@@ -243,12 +224,7 @@ fun ManageSchedulesScreen(
                             onDismissRequest = { sortMenuExpanded = false },
                             shape = RoundedCornerShape(16.dp),
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            tonalElevation = 0.dp,
-                            modifier = Modifier.then(
-                                if (capsuleWidth.width > 0) {
-                                    Modifier.width(with(LocalDensity.current) { capsuleWidth.width.toDp() })
-                                } else Modifier
-                            )
+                            tonalElevation = 0.dp
                         ) {
                             TargetSortOrder.entries.forEach { order ->
                                 val isSelected = sortOrder == order

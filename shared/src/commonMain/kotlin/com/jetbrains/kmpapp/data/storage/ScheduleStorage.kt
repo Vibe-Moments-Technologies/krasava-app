@@ -304,6 +304,15 @@ class ScheduleStorage(
     private val _fullResourcesEnabled = MutableStateFlow(false)
     val fullResourcesEnabled: StateFlow<Boolean> = _fullResourcesEnabled.asStateFlow()
 
+    // Экспериментальные настройки (подстраница в корне настроек).
+    /** Показывать предупреждение при первом открытии experimental-раздела. */
+    private val _experimentalWarningConfirmed = MutableStateFlow(false)
+    val experimentalWarningConfirmed: StateFlow<Boolean> = _experimentalWarningConfirmed.asStateFlow()
+
+    /** Альтернативный API расписания (Mirea Ninja) — fallback, если основной недоступен. */
+    private val _alternativeScheduleApiEnabled = MutableStateFlow(false)
+    val alternativeScheduleApiEnabled: StateFlow<Boolean> = _alternativeScheduleApiEnabled.asStateFlow()
+
     private val _appIcon = MutableStateFlow(AppIconManager.ICON_DEFAULT)
     val appIcon: StateFlow<String> = _appIcon.asStateFlow()
 
@@ -438,6 +447,10 @@ class ScheduleStorage(
         _cheatsBlocked.value = loadBooleanFlag(KEY_CHEATS_BLOCKED, false)
         _diagnosticsEnabled.value = loadBooleanFlag(KEY_DIAGNOSTICS_ENABLED, false)
         _fullResourcesEnabled.value = loadBooleanFlag(KEY_FULL_RESOURCES_ENABLED, false)
+        _experimentalWarningConfirmed.value =
+            loadBooleanFlag(KEY_EXPERIMENTAL_WARNING_CONFIRMED, false)
+        _alternativeScheduleApiEnabled.value =
+            loadBooleanFlag(KEY_ALTERNATIVE_SCHEDULE_API_ENABLED, false)
         AppDiagnostics.setEnabled(_diagnosticsEnabled.value)
         // Миграция иконки: прошлые «Новая светлая/тёмная» и «Старая»
         // (AppIconClassic) слились в дефолт; неизвестные значения → дефолт.
@@ -1231,6 +1244,20 @@ class ScheduleStorage(
         scope.launch { platformStorage.saveString(KEY_FULL_RESOURCES_ENABLED, enabled.toString()) }
     }
 
+    fun confirmExperimentalWarning() {
+        _experimentalWarningConfirmed.value = true
+        scope.launch {
+            platformStorage.saveString(KEY_EXPERIMENTAL_WARNING_CONFIRMED, true.toString())
+        }
+    }
+
+    fun setAlternativeScheduleApiEnabled(enabled: Boolean) {
+        _alternativeScheduleApiEnabled.value = enabled
+        scope.launch {
+            platformStorage.saveString(KEY_ALTERNATIVE_SCHEDULE_API_ENABLED, enabled.toString())
+        }
+    }
+
     /** Выбор иконки приложения; применяется немедленно (iOS), хранится для UI. */
     fun setAppIcon(name: String) {
         val changed = _appIcon.value != name
@@ -1991,6 +2018,8 @@ class ScheduleStorage(
         private const val KEY_CHEATS_BLOCKED = "krasava_cheats_blocked"
         private const val KEY_DIAGNOSTICS_ENABLED = "krasava_diagnostics_enabled"
         private const val KEY_FULL_RESOURCES_ENABLED = "krasava_full_resources_enabled"
+        private const val KEY_EXPERIMENTAL_WARNING_CONFIRMED = "krasava_experimental_warning_confirmed"
+        private const val KEY_ALTERNATIVE_SCHEDULE_API_ENABLED = "krasava_alternative_schedule_api_enabled"
         private const val KEY_APP_ICON = "krasava_app_icon"
         private const val KEY_NOTIFICATIONS_ENABLED = "krasava_notifications_enabled"
         private const val KEY_NOTIFICATIONS_TARGET_ID = "krasava_notifications_target_id"

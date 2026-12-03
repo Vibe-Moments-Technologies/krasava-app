@@ -57,9 +57,9 @@ class SettingsNavigationTest {
     }
 
     @Test
-    fun experimentsStayInsideHiddenDebugMenu() {
-        // Решение владельца: не вытаскивать из отладки.
-        assertEquals(OtherSubScreen.DEBUG_SETTINGS, OtherSubScreen.EXPERIMENTAL_SETTINGS.parent())
+    fun experimentalSettingsOpenFromRootSettings() {
+        // Решение владельца: отдельная кнопка-раздел в корне настроек.
+        assertEquals(OtherSubScreen.SETTINGS, OtherSubScreen.EXPERIMENTAL_SETTINGS.parent())
         assertEquals(OtherSubScreen.ABOUT, OtherSubScreen.DEBUG_SETTINGS.parent())
     }
 

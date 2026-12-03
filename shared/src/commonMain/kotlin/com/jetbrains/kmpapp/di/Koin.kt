@@ -3,6 +3,7 @@ package com.jetbrains.kmpapp.di
 import com.jetbrains.kmpapp.data.ScheduleRepository
 import com.jetbrains.kmpapp.data.VkAvatarLoader
 import com.jetbrains.kmpapp.data.api.MireaScheduleApi
+import com.jetbrains.kmpapp.data.api.AlternativeScheduleApi
 import com.jetbrains.kmpapp.data.config.RemoteConfigLoader
 import com.jetbrains.kmpapp.data.storage.GamesStorage
 import com.jetbrains.kmpapp.data.storage.LessonNotesStorage
@@ -70,6 +71,7 @@ val dataModule = module {
     singleOf(::LessonNotesStorage)
     singleOf(::UnifiedSyncManager)
     singleOf(::MireaScheduleApi)
+    singleOf(::AlternativeScheduleApi)
     // Аватарки сообществ: URL, найденный на странице ВК, кешируется на
     // диске (KeyValueStore) с TTL — иначе при каждом запуске заново
     // скрапились все страницы.

@@ -95,7 +95,8 @@ private val SUB_SCREEN_PARENT = mapOf(
     OtherSubScreen.TEAM to OtherSubScreen.ABOUT,
     OtherSubScreen.LICENSES to OtherSubScreen.ABOUT,
     OtherSubScreen.DEBUG_SETTINGS to OtherSubScreen.ABOUT,
-    OtherSubScreen.EXPERIMENTAL_SETTINGS to OtherSubScreen.DEBUG_SETTINGS,
+    // Решение владельца: experimental — отдельная кнопка в корне настроек.
+    OtherSubScreen.EXPERIMENTAL_SETTINGS to OtherSubScreen.SETTINGS,
     OtherSubScreen.SERVICE_ROOMS to OtherSubScreen.ROOT,
     OtherSubScreen.SERVICE_TASKS to OtherSubScreen.ROOT,
     OtherSubScreen.SERVICE_MAP to OtherSubScreen.ROOT,
@@ -199,6 +200,12 @@ class OtherViewModel(
     val cheatsBlocked: StateFlow<Boolean> = repository.cheatsBlocked
     val diagnosticsEnabled: StateFlow<Boolean> = repository.diagnosticsEnabled
     val fullResourcesEnabled: StateFlow<Boolean> = repository.fullResourcesEnabled
+    val experimentalWarningConfirmed: StateFlow<Boolean> = repository.experimentalWarningConfirmed
+    val alternativeScheduleApiEnabled: StateFlow<Boolean> = repository.alternativeScheduleApiEnabled
+
+    fun confirmExperimentalWarning() = repository.confirmExperimentalWarning()
+    fun setAlternativeScheduleApiEnabled(enabled: Boolean) =
+        repository.setAlternativeScheduleApiEnabled(enabled)
 
     // Скролл подэкранов «Другое» живёт в VM: LayeredNavHost пересоздаёт экран
     // в другом слое при переходе родитель↔дочка, remember-состояния гибнут.

@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.ViewAgenda
@@ -79,6 +80,7 @@ fun SettingsScreen(
     onOpenServicesSettings: () -> Unit,
     onOpenDataAndCache: () -> Unit,
     onOpenAdvancedSettings: () -> Unit,
+    onOpenExperimentalSettings: () -> Unit,
     onOpenIconPicker: () -> Unit = {},
     onOpenThemedThemes: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -243,6 +245,15 @@ fun SettingsScreen(
                     icon = Icons.Default.Widgets
                 )
             }
+
+            // Отдельная кнопка-раздел под блоком «Разделы» (решение владельца).
+            Spacer(modifier = Modifier.height(12.dp))
+            SettingsNavigationRow(
+                title = "Экспериментальные настройки",
+                subtitle = "Функции, которые ещё тестируются",
+                onClick = onOpenExperimentalSettings,
+                icon = Icons.Default.Science
+            )
 
             Spacer(modifier = Modifier.height(80.dp))
         }
