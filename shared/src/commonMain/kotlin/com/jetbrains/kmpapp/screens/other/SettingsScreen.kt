@@ -244,16 +244,14 @@ fun SettingsScreen(
                     onClick = onOpenAdvancedSettings,
                     icon = Icons.Default.Widgets
                 )
+                SettingsSectionDivider()
+                SettingsNavigationRow(
+                    title = "Экспериментальные настройки",
+                    subtitle = "Функции, которые ещё тестируются",
+                    onClick = onOpenExperimentalSettings,
+                    icon = Icons.Default.Science
+                )
             }
-
-            // Отдельная кнопка-раздел под блоком «Разделы» (решение владельца).
-            Spacer(modifier = Modifier.height(12.dp))
-            SettingsNavigationRow(
-                title = "Экспериментальные настройки",
-                subtitle = "Функции, которые ещё тестируются",
-                onClick = onOpenExperimentalSettings,
-                icon = Icons.Default.Science
-            )
 
             Spacer(modifier = Modifier.height(80.dp))
         }

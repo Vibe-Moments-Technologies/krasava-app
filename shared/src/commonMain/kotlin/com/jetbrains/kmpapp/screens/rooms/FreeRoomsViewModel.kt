@@ -96,6 +96,12 @@ class FreeRoomsViewModel(
         _syncStatus.value = null
     }
 
+    private fun isUsable(data: FreeRoomsData, dateIso: String): Boolean {
+        if (data.rooms.isEmpty()) return false
+        val range = data.dateRange ?: return true // нет метаданных — не блокируем
+        return dateIso >= range.start && dateIso <= range.end
+    }
+
     /**
      * Автоматический fallback на альтернативный API, если включён тумблер
      * в экспериментальных настройках. Данные приходят на выбранный интервал
@@ -130,9 +136,13 @@ class FreeRoomsViewModel(
             }
 
             var usedAlternative = false
+            val selectedDateIso = _selectedDate.value.toString()
             when (val result = repository.getFreeRooms(forceRefresh = forceRefresh)) {
                 is com.jetbrains.kmpapp.data.sync.SyncResult.Success -> {
-                    if (result.data.rooms.isNotEmpty()) {
+                    // Данные с gh-pages могут быть «свежими» по HTTP, но устаревшими
+                    // по содержимому: dateRange закончился месяц назад. Тогда
+                    // фильтрация возвращает пусто — это тоже повод для fallback.
+                    if (isUsable(result.data, selectedDateIso)) {
                         usingAlternative = false
                         _freeRoomsData.value = result.data
                     } else {
