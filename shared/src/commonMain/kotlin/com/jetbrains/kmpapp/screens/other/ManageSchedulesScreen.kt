@@ -100,6 +100,7 @@ fun ManageSchedulesScreen(
     val savedTargets by viewModel.savedTargets.collectAsState()
     val filteredTargets by viewModel.filteredSavedTargets.collectAsState()
     val selectedTarget by viewModel.selectedTarget.collectAsState()
+    val sortOrder by viewModel.sortOrder.collectAsState()
 
     var showAddSheet by remember { mutableStateOf(false) }
     var showEmptyDialog by remember { mutableStateOf(false) }
@@ -110,7 +111,7 @@ fun ManageSchedulesScreen(
     var comboName by remember { mutableStateOf("") }
     var comboSelectedIds by remember { mutableStateOf(emptySet<Int>()) }
     var importLink by remember { mutableStateOf("") }
-    var actionsMenuExpanded by remember { mutableStateOf(false) }
+    var sortMenuExpanded by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -191,49 +192,38 @@ fun ManageSchedulesScreen(
                     )
                 }
 
-                // Владелец: вместо сортировки и фильтра — гамбургер рядом с
-                // плюсом. Меню в стиле выборщика групп: create empty / combo /
-                // import. Сортировка и фильтры убраны с этого экрана.
+                // Владелец: одна аккуратная кнопка сортировки в топбаре рядом с плюсом.
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box {
-                        IconButton(onClick = { actionsMenuExpanded = true }) {
+                        IconButton(onClick = { sortMenuExpanded = true }) {
                             Icon(
-                                imageVector = Icons.Default.Menu,
-                                contentDescription = "Действия с расписаниями"
+                                imageVector = SortIcon,
+                                contentDescription = "Сортировка"
                             )
                         }
                         DropdownMenu(
-                            expanded = actionsMenuExpanded,
-                            onDismissRequest = { actionsMenuExpanded = false }
+                            expanded = sortMenuExpanded,
+                            onDismissRequest = { sortMenuExpanded = false }
                         ) {
-                            DropdownMenuItem(
-                                text = { GlitchText("Создать пустое расписание") },
-                                leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) },
-                                onClick = {
-                                    actionsMenuExpanded = false
-                                    emptyName = ""
-                                    showEmptyDialog = true
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { GlitchText("Соединить расписания") },
-                                leadingIcon = { Icon(Icons.Default.Layers, contentDescription = null) },
-                                onClick = {
-                                    actionsMenuExpanded = false
-                                    comboName = ""
-                                    comboSelectedIds = emptySet()
-                                    showComboDialog = true
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { GlitchText("Импортировать по ссылке") },
-                                leadingIcon = { Icon(Icons.Default.Link, contentDescription = null) },
-                                onClick = {
-                                    actionsMenuExpanded = false
-                                    importLink = ""
-                                    showImportDialog = true
-                                }
-                            )
+                            TargetSortOrder.entries.forEach { order ->
+                                DropdownMenuItem(
+                                    text = {
+                                        GlitchText(
+                                            text = order.displayName,
+                                            fontWeight = if (sortOrder == order) FontWeight.Bold else FontWeight.Normal,
+                                            color = if (sortOrder == order) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                            fontSize = 13.sp
+                                        )
+                                    },
+                                    trailingIcon = if (sortOrder == order) {
+                                        { Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp)) }
+                                    } else null,
+                                    onClick = {
+                                        viewModel.setSortOrder(order)
+                                        sortMenuExpanded = false
+                                    }
+                                )
+                            }
                         }
                     }
 
@@ -253,6 +243,23 @@ fun ManageSchedulesScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            // Владелец: вернуть быстрые действия на экран (как было у напарника).
+            ManageScheduleActions(
+                onCreateEmpty = {
+                    emptyName = ""
+                    showEmptyDialog = true
+                },
+                onCombine = {
+                    comboName = ""
+                    comboSelectedIds = emptySet()
+                    showComboDialog = true
+                },
+                onImportLink = {
+                    importLink = ""
+                    showImportDialog = true
+                }
+            )
+
             if (savedTargets.isEmpty()) {
                 Box(
                     modifier = Modifier
