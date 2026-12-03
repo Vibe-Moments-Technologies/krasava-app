@@ -108,7 +108,9 @@ class FreeRoomsViewModel(
      * (дата + пара), поэтому показываем их как «свободно на этот момент».
      */
     private suspend fun tryAlternative(): Boolean {
-        if (!repository.isAlternativeEnabled()) return false
+        // Свободные аудитории: пробуем резервный источник всегда, когда
+        // основной feed пуст/устарел — тумблер experimental управляет только
+        // загрузкой расписания (решение владельца: «автоматом»).
         return try {
             val data = repository.getAlternativeFreeRooms(
                 dateIso = _selectedDate.value.toString(),
@@ -123,6 +125,10 @@ class FreeRoomsViewModel(
             true
         } catch (e: Exception) {
             println("Alternative free rooms failed: ${e.message}")
+            _syncStatus.value = com.jetbrains.kmpapp.screens.components.SyncStatusState.Error(
+                com.jetbrains.kmpapp.data.model.AppErrorCode.ERR_UNKNOWN,
+                "Резервный источник аудиторий недоступен: ${e.message.orEmpty()}"
+            )
             false
         }
     }

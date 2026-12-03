@@ -51,7 +51,8 @@ class FreeRoomsRepository(
         dateIso: String,
         bellNumber: Int?
     ): FreeRoomsData? {
-        if (!isAlternativeEnabled()) return null
+        // Резервный источник для аудиторий работает автоматически, когда
+        // основной фид пуст/устарел (тумблер управляет только расписанием).
         val bell = bellNumber?.let { number ->
             defaultBells.firstOrNull { it.number == number }
         }
