@@ -24,7 +24,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -42,6 +44,15 @@ fun SyncStatusBadge(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Успешные бейджи «обновлено» скрываются сами; ошибки оставляем,
+    // пока пользователь не уберёт их тапом.
+    LaunchedEffect(status) {
+        if (status is SyncStatusState.Success) {
+            delay(3_000)
+            onDismiss()
+        }
+    }
+
     Box(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.TopCenter

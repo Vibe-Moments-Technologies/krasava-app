@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -94,14 +93,12 @@ fun FreeRoomsScreen(
 ) {
     val data by viewModel.freeRoomsData.collectAsState()
     val selectedCampus by viewModel.selectedCampus.collectAsState()
-    val selectedFloor by viewModel.selectedFloor.collectAsState()
     val selectedBell by viewModel.selectedBell.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val filteredRooms by viewModel.filteredRooms.collectAsState()
     val availableCampuses by viewModel.availableCampuses.collectAsState()
-    val availableFloors by viewModel.availableFloors.collectAsState()
     val selectedRoom by viewModel.selectedRoomForDetail.collectAsState()
     val syncStatus by viewModel.syncStatus.collectAsState()
     val selectedDate by viewModel.selectedDate.collectAsState()
@@ -109,7 +106,6 @@ fun FreeRoomsScreen(
     var showDatePicker by remember { mutableStateOf(false) }
     var showCampusDialog by remember { mutableStateOf(false) }
     var showBellDialog by remember { mutableStateOf(false) }
-    var showFloorDialog by remember { mutableStateOf(false) }
     var searchActive by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
     val bellSlots = data.bellSlots.ifEmpty { DEFAULT_BELL_SLOTS }
@@ -192,40 +188,56 @@ fun FreeRoomsScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // Счётчик + поиск: поиск раскрывается по тапу, без постоянного поля.
+            // Одна компактная строка: корпус · пара · счётчик · поиск.
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    GlitchText(
-                        text = if (selectedBell != null) {
-                            "Свободно на ${selectedBell} пару"
-                        } else {
-                            "Свободно в течение дня"
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    GlitchText(
-                        text = "${filteredRooms.size}",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                FilterChipButton(
+                    icon = Icons.Default.LocationOn,
+                    label = "Корпус",
+                    value = selectedCampus,
+                    modifier = Modifier.weight(1f),
+                    onClick = { showCampusDialog = true }
+                )
+                FilterChipButton(
+                    icon = Icons.Default.AccessTime,
+                    label = "Пара",
+                    value = selectedBell?.let { "$it · ${currentSlot?.start ?: ""}" } ?: "Все",
+                    modifier = Modifier.weight(1f),
+                    onClick = { showBellDialog = true }
+                )
+                // Счётчик в таком же небольшом блоке, как фильтры.
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.weight(0.8f)
+                ) {
+                    Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
+                        GlitchText(
+                            text = "Свободно",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                        )
+                        GlitchText(
+                            text = "${filteredRooms.size}",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
                 }
                 AnimatedVisibility(visible = !searchActive && searchQuery.isEmpty()) {
                     Surface(
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clickable {
-                                searchActive = true
-                                focusManager.clearFocus()
-                            }
+                        modifier = Modifier.size(44.dp).clickable {
+                            searchActive = true
+                            focusManager.clearFocus()
+                        }
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
@@ -298,35 +310,6 @@ fun FreeRoomsScreen(
                 }
             }
 
-            // Фильтры-чипы: переносятся при нехватке места, подписи не обрезаются.
-            FlowRow(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                FilterChipButton(
-                    icon = Icons.Default.LocationOn,
-                    label = "Корпус",
-                    value = selectedCampus,
-                    onClick = { showCampusDialog = true }
-                )
-                FilterChipButton(
-                    icon = Icons.Default.AccessTime,
-                    label = "Пара",
-                    value = selectedBell?.let { "$it · ${currentSlot?.start ?: ""}" } ?: "Все",
-                    onClick = { showBellDialog = true }
-                )
-                // У основного API этажей нет — не показываем пустой выборщик.
-                if (availableFloors.isNotEmpty()) {
-                    FilterChipButton(
-                        icon = Icons.Default.Layers,
-                        label = "Этаж",
-                        value = selectedFloor?.let { "$it" } ?: "Все",
-                        onClick = { showFloorDialog = true }
-                    )
-                }
-            }
-
             if (showCampusDialog) {
                 CampusPickerDialog(
                     campuses = availableCampuses,
@@ -343,15 +326,6 @@ fun FreeRoomsScreen(
                     onDismiss = { showBellDialog = false }
                 )
             }
-            if (showFloorDialog) {
-                FloorPickerDialog(
-                    floors = availableFloors,
-                    selectedFloor = selectedFloor,
-                    onSelect = { viewModel.selectFloor(it); showFloorDialog = false },
-                    onDismiss = { showFloorDialog = false }
-                )
-            }
-
             when {
                 isLoading && filteredRooms.isEmpty() -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -443,12 +417,13 @@ private fun FilterChipButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
     value: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Surface(
         shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier
+        modifier = modifier
             .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
     ) {

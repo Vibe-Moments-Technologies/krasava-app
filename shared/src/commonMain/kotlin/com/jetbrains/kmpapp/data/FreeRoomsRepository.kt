@@ -76,6 +76,17 @@ class FreeRoomsRepository(
             toIso = "${dateIso}T$end:00+03:00"
         ).filter { it.second in allowed }
 
+        // API отдаёт аудитории, свободные ТОЛЬКО в запрошенном интервале.
+        // Если оставить busy пустым, фильтр сочтёт их свободными на ЛЮБОЙ
+        // паре и везде покажет «Весь день» — Therefore помечаем остальные
+        // пары как занятые. При «все пары» интервал целый день и busy пустой.
+        val busyForRequestedBell: Map<String, List<Int>> = if (bellNumber != null) {
+            val otherBells = defaultBells.map { it.number }.filter { it != bellNumber }
+            mapOf(dateIso to otherBells)
+        } else {
+            emptyMap()
+        }
+
         // Стабильные уникальные id: hashCode мог коллизироваться и ломать
         // LazyVerticalGrid (duplicate key).
         val rooms = pairs.mapIndexed { index, (room, campus) ->
@@ -85,8 +96,7 @@ class FreeRoomsRepository(
                 fullTitle = "$room ($campus)",
                 campus = campus,
                 floor = null,
-                // API отдаёт уже свободные на интервал — занятых пар нет.
-                busy = emptyMap()
+                busy = busyForRequestedBell
             )
         }
         val campuses = campusLabels.sorted()
