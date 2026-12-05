@@ -10,11 +10,15 @@ import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.content.TextContent
 import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
 import io.ktor.utils.io.errors.IOException
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
@@ -36,6 +40,7 @@ class AlternativeScheduleApi(private val client: HttpClient) {
 
     private val baseUrl = "https://ejzybbyjwtzbibrrwrli.supabase.co/rest/v1/rpc"
     private val publishableKey = "sb_publishable_l4qxhUYyypOh4Zqqnn7dBw_zPS_CO2y"
+
 
     @Serializable
     private data class SearchRequest(
@@ -88,15 +93,6 @@ class AlternativeScheduleApi(private val client: HttpClient) {
         val p_target: String
     )
 
-    @Serializable
-    private data class FreeRoomsRequest(
-        // Без defaultValue: Json в Koin с encodeDefaults=false выкинул бы поле,
-        // и RPC ушёл бы без organization_id → 404 → E-999.
-        val p_organization_id: String,
-        val p_from: String,
-        val p_to: String
-    )
-
     /**
      * Расписание из competitive API. Сейчас RPC возвращает [] для всех целей —
      * когда их база наполнится, конвертер ниже превратит wire-формат в Lesson.
@@ -124,10 +120,9 @@ class AlternativeScheduleApi(private val client: HttpClient) {
             header("apikey", publishableKey)
             header(HttpHeaders.Authorization, "Bearer $publishableKey")
             setBody(
-                FreeRoomsRequest(
-                    p_organization_id = "mirea",
-                    p_from = fromIso,
-                    p_to = toIso
+                TextContent(
+                    buildFreeRoomsRequestBody("mirea", fromIso, toIso),
+                    contentType = ContentType.Application.Json
                 )
             )
         }
@@ -223,3 +218,20 @@ class AlternativeScheduleApi(private val client: HttpClient) {
         val TYPES = listOf("group", "teacher", "classroom")
     }
 }
+
+@Serializable
+internal data class FreeRoomsRequest(
+    val p_organization_id: String,
+    val p_from: String,
+    val p_to: String
+)
+
+/** Тело запроса строим своим Json: общий клиентский с encodeDefaults=false
+ * выбрасывал p_organization_id → RPC отвечал 404 → E-999. */
+internal fun buildFreeRoomsRequestBody(
+    organizationId: String,
+    fromIso: String,
+    toIso: String
+): String = Json { encodeDefaults = true }.encodeToString(
+    FreeRoomsRequest(organizationId, fromIso, toIso)
+)
