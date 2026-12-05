@@ -90,7 +90,9 @@ class AlternativeScheduleApi(private val client: HttpClient) {
 
     @Serializable
     private data class FreeRoomsRequest(
-        val p_organization_id: String = "mirea",
+        // Без defaultValue: Json в Koin с encodeDefaults=false выкинул бы поле,
+        // и RPC ушёл бы без organization_id → 404 → E-999.
+        val p_organization_id: String,
         val p_from: String,
         val p_to: String
     )
@@ -121,7 +123,13 @@ class AlternativeScheduleApi(private val client: HttpClient) {
             header(HttpHeaders.ContentType, "application/json")
             header("apikey", publishableKey)
             header(HttpHeaders.Authorization, "Bearer $publishableKey")
-            setBody(FreeRoomsRequest(p_from = fromIso, p_to = toIso))
+            setBody(
+                FreeRoomsRequest(
+                    p_organization_id = "mirea",
+                    p_from = fromIso,
+                    p_to = toIso
+                )
+            )
         }
         if (!response.status.isSuccess()) {
             throw IOException("Alternative API free rooms HTTP ${response.status.value}: ${response.bodyAsText()}")
