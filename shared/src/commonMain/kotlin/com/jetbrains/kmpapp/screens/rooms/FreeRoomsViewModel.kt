@@ -119,36 +119,22 @@ class FreeRoomsViewModel(
     }
 
     /**
-     * Автоматический fallback на альтернативный API, если включён тумблер
-     * в экспериментальных настройках. Данные приходят на выбранный интервал
-     * (дата + пара), поэтому показываем их как «свободно на этот момент».
+     * Основной источник — публичный API Mirea Ninja. Отдаёт список аудиторий,
+     * свободных на выбранный интервал (дата + пара). gh-pages остаётся
+     * резервом, если этот источник недоступен.
      */
-    private suspend fun tryAlternative(): Boolean {
-        // Свободные аудитории: пробуем резервный источник всегда, когда
-        // основной feed пуст/устарел — тумблер experimental управляет только
-        // загрузкой расписания (решение владельца: «автоматом»).
-        return try {
-            val data = repository.getAlternativeFreeRooms(
-                dateIso = _selectedDate.value.toString(),
-                bellNumber = _selectedBell.value
-            )
-            if (data == null || data.rooms.isEmpty()) return false
-            usingAlternative = true
-            normalizeSelection(data)
-            _freeRoomsData.value = data
-            _syncStatus.value = com.jetbrains.kmpapp.screens.components.SyncStatusState.Success(
-                "Свободные аудитории: альтернативный источник"
-            )
-            true
-        } catch (e: Exception) {
-            println("Alternative free rooms failed: ${e.message}")
-            _syncStatus.value = com.jetbrains.kmpapp.screens.components.SyncStatusState.Error(
-                com.jetbrains.kmpapp.data.model.AppErrorCode.ERR_UNKNOWN,
-                "Резервный источник аудиторий недоступен: ${e.message.orEmpty()}"
-            )
-            false
-        }
+    private suspend fun loadPrimary(): FreeRoomsData? = try {
+        val data = repository.getAlternativeFreeRooms(
+            dateIso = _selectedDate.value.toString(),
+            bellNumber = _selectedBell.value
+        )
+        if (data.isNullOrEmpty()) null else data
+    } catch (e: Exception) {
+        println("Primary free rooms API failed: ${e.message}")
+        null
     }
+
+    private fun FreeRoomsData?.isNullOrEmpty(): Boolean = this?.rooms?.isEmpty() ?: true
 
     fun loadFreeRooms(forceRefresh: Boolean = false) {
         viewModelScope.launch {
@@ -157,39 +143,52 @@ class FreeRoomsViewModel(
             } else {
                 _isLoading.value = true
             }
+            try {
+                val primary = loadPrimary()
+                if (primary != null) {
+                    usingAlternative = true
+                    normalizeSelection(primary)
+                    _freeRoomsData.value = primary
+                    _syncStatus.value = com.jetbrains.kmpapp.screens.components.SyncStatusState.Success(
+                        "Свободные аудитории обновлены"
+                    )
+                    return@launch
+                }
 
-            var usedAlternative = false
-            val selectedDateIso = _selectedDate.value.toString()
-            when (val result = repository.getFreeRooms(forceRefresh = forceRefresh)) {
-                is com.jetbrains.kmpapp.data.sync.SyncResult.Success -> {
-                    // Данные с gh-pages могут быть «свежими» по HTTP, но устаревшими
-                    // по содержимому: dateRange закончился месяц назад. Тогда
-                    // фильтрация возвращает пусто — это тоже повод для fallback.
-                    if (isUsable(result.data, selectedDateIso)) {
-                        usingAlternative = false
-                        normalizeSelection(result.data)
-                        _freeRoomsData.value = result.data
-                    } else {
-                        usedAlternative = tryAlternative()
+                // Резерв: наш gh-pages фид (может быть устаревшим — проверяем dateRange).
+                usingAlternative = false
+                val selectedDateIso = _selectedDate.value.toString()
+                when (val result = repository.getFreeRooms(forceRefresh = forceRefresh)) {
+                    is com.jetbrains.kmpapp.data.sync.SyncResult.Success -> {
+                        if (isUsable(result.data, selectedDateIso)) {
+                            normalizeSelection(result.data)
+                            _freeRoomsData.value = result.data
+                            if (forceRefresh) {
+                                _syncStatus.value =
+                                    com.jetbrains.kmpapp.screens.components.SyncStatusState.Success("Список аудиторий обновлен")
+                            }
+                        } else {
+                            _syncStatus.value = com.jetbrains.kmpapp.screens.components.SyncStatusState.Error(
+                                com.jetbrains.kmpapp.data.model.AppErrorCode.ERR_STORAGE_READ,
+                                "Оба источника свободных аудиторий недоступны"
+                            )
+                        }
                     }
-                    if (forceRefresh && !usedAlternative) {
-                        _syncStatus.value = com.jetbrains.kmpapp.screens.components.SyncStatusState.Success("Список аудиторий обновлен")
+                    is com.jetbrains.kmpapp.data.sync.SyncResult.Error -> {
+                        if (result.cachedData != null) {
+                            normalizeSelection(result.cachedData)
+                            _freeRoomsData.value = result.cachedData
+                        }
+                        _syncStatus.value = com.jetbrains.kmpapp.screens.components.SyncStatusState.Error(
+                            result.code,
+                            result.message
+                        )
                     }
                 }
-                is com.jetbrains.kmpapp.data.sync.SyncResult.Error -> {
-                    if (result.cachedData != null) {
-                        normalizeSelection(result.cachedData)
-                        _freeRoomsData.value = result.cachedData
-                    }
-                    usedAlternative = tryAlternative()
-                    if (!usedAlternative) {
-                        _syncStatus.value = com.jetbrains.kmpapp.screens.components.SyncStatusState.Error(result.code, result.message)
-                    }
-                }
+            } finally {
+                _isLoading.value = false
+                _isRefreshing.value = false
             }
-
-            _isLoading.value = false
-            _isRefreshing.value = false
         }
     }
 
