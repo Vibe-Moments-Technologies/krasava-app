@@ -316,12 +316,15 @@ fun FreeRoomsScreen(
                     value = selectedBell?.let { "$it · ${currentSlot?.start ?: ""}" } ?: "Все",
                     onClick = { showBellDialog = true }
                 )
-                FilterChipButton(
-                    icon = Icons.Default.Layers,
-                    label = "Этаж",
-                    value = selectedFloor?.let { "$it" } ?: "Все",
-                    onClick = { showFloorDialog = true }
-                )
+                // У основного API этажей нет — не показываем пустой выборщик.
+                if (availableFloors.isNotEmpty()) {
+                    FilterChipButton(
+                        icon = Icons.Default.Layers,
+                        label = "Этаж",
+                        value = selectedFloor?.let { "$it" } ?: "Все",
+                        onClick = { showFloorDialog = true }
+                    )
+                }
             }
 
             if (showCampusDialog) {

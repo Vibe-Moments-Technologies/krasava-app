@@ -112,6 +112,31 @@ class AlternativeScheduleApi(private val client: HttpClient) {
         return items.mapNotNull { it.toLesson() }
     }
 
+    /**
+     * Реальные корпуса из каталога карт competitive API. Возвращаем метки,
+     * совпадающие с полем campus в free_rooms_window (иначе их нельзя
+     * сопоставить с аудиториями).
+     */
+    suspend fun getCampusLabels(): List<String> {
+        val response = client.post("$baseUrl/get_map_catalog") {
+            header(HttpHeaders.Accept, "application/json")
+            header(HttpHeaders.ContentType, "application/json")
+            header("apikey", publishableKey)
+            header(HttpHeaders.Authorization, "Bearer $publishableKey")
+            setBody("{}")
+        }
+        if (!response.status.isSuccess()) {
+            throw IOException("Alternative API campuses HTTP ${response.status.value}: ${response.bodyAsText()}")
+        }
+        val root: JsonObject = response.body()
+        val campuses = root["campuses"]?.jsonArray ?: return emptyList()
+        return campuses.mapNotNull { element ->
+            val obj = element as? JsonObject ?: return@mapNotNull null
+            val id = obj["id"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+            CAMPUS_LABELS[id]
+        }.distinct()
+    }
+
     /** Свободные аудитории на интервал: плоский список {room, campus}. */
     suspend fun getFreeRooms(fromIso: String, toIso: String): List<Pair<String, String>> {
         val response = client.post("$baseUrl/get_free_rooms_window") {
@@ -216,6 +241,12 @@ class AlternativeScheduleApi(private val client: HttpClient) {
 
     private companion object {
         val TYPES = listOf("group", "teacher", "classroom")
+        val CAMPUS_LABELS = mapOf(
+            "v-78" to "В-78",
+            "v-86" to "В-86",
+            "mp-1" to "МП-1",
+            "s-20" to "С-20"
+        )
     }
 }
 

@@ -61,14 +61,26 @@ class FreeRoomsRepository(
         } else {
             "00:00" to "23:59"
         }
+        // Корпуса берём из каталога карт того же API: в free_rooms_window
+        // встречаются мусорные метки («База», «Технопарк…»), часть из них
+        // вызывала падение на устройстве.
+        val campusLabels = try {
+            alternativeApi.getCampusLabels()
+        } catch (e: Exception) {
+            println("Alternative campuses failed: ${e.message}")
+            listOf("В-78", "В-86", "С-20", "МП-1")
+        }
+        val allowed = campusLabels.toSet()
         val pairs = alternativeApi.getFreeRooms(
             fromIso = "${dateIso}T$start:00+03:00",
             toIso = "${dateIso}T$end:00+03:00"
-        )
-        val campuses = pairs.map { it.second }.distinct().sorted()
-        val rooms = pairs.map { (room, campus) ->
+        ).filter { it.second in allowed }
+
+        // Стабильные уникальные id: hashCode мог коллизироваться и ломать
+        // LazyVerticalGrid (duplicate key).
+        val rooms = pairs.mapIndexed { index, (room, campus) ->
             FreeRoomItem(
-                id = (room + campus).hashCode(),
+                id = index + 1,
                 name = room,
                 fullTitle = "$room ($campus)",
                 campus = campus,
@@ -77,6 +89,7 @@ class FreeRoomsRepository(
                 busy = emptyMap()
             )
         }
+        val campuses = campusLabels.sorted()
         return FreeRoomsData(
             updatedAt = dateIso,
             dateRange = FreeRoomsDateRange(start = dateIso, end = dateIso),

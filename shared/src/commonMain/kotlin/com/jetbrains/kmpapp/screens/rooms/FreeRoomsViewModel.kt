@@ -24,7 +24,8 @@ class FreeRoomsViewModel(
     private val _freeRoomsData = MutableStateFlow(FreeRoomsData())
     val freeRoomsData: StateFlow<FreeRoomsData> = _freeRoomsData.asStateFlow()
 
-    private val _selectedCampus = MutableStateFlow("В-78")
+    // По решению владельца корпус по умолчанию — С-20.
+    private val _selectedCampus = MutableStateFlow("С-20")
     val selectedCampus: StateFlow<String> = _selectedCampus.asStateFlow()
 
     private val _selectedFloor = MutableStateFlow<Int?>(null)
@@ -55,8 +56,8 @@ class FreeRoomsViewModel(
 
     val availableCampuses: StateFlow<List<String>> = combine(_freeRoomsData) { data ->
         val list = data[0].campuses
-        if (list.isNotEmpty()) list else listOf("В-78", "В-86", "С-20", "СГ-22", "МП-1")
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), listOf("В-78", "В-86", "С-20", "СГ-22", "МП-1"))
+        if (list.isNotEmpty()) list else listOf("С-20", "В-78", "В-86", "МП-1")
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), listOf("С-20", "В-78", "В-86", "МП-1"))
 
     val availableFloors: StateFlow<List<Int>> = combine(_freeRoomsData, _selectedCampus) { data, campus ->
         data.rooms
