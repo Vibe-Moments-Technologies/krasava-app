@@ -96,6 +96,22 @@ class FreeRoomsViewModel(
         _syncStatus.value = null
     }
 
+    /**
+     * После смены набора данных выбранный kamпус/этаж могут больше не
+     * существовать (у резервного источника этажей нет вовсе). Иначе UI
+     * показывает «обновлено», но фильтр вырезает все строки.
+     */
+    private fun normalizeSelection(data: FreeRoomsData) {
+        if (data.campuses.isNotEmpty() && _selectedCampus.value !in data.campuses) {
+            _selectedCampus.value = data.campuses.first()
+        }
+        val floors = data.rooms.mapNotNull { it.floor }.distinct()
+        val selected = _selectedFloor.value
+        if (selected != null && selected !in floors) {
+            _selectedFloor.value = null
+        }
+    }
+
     private fun isUsable(data: FreeRoomsData, dateIso: String): Boolean {
         if (data.rooms.isEmpty()) return false
         val range = data.dateRange ?: return true // нет метаданных — не блокируем
@@ -118,6 +134,7 @@ class FreeRoomsViewModel(
             )
             if (data == null || data.rooms.isEmpty()) return false
             usingAlternative = true
+            normalizeSelection(data)
             _freeRoomsData.value = data
             _syncStatus.value = com.jetbrains.kmpapp.screens.components.SyncStatusState.Success(
                 "Свободные аудитории: альтернативный источник"
@@ -150,6 +167,7 @@ class FreeRoomsViewModel(
                     // фильтрация возвращает пусто — это тоже повод для fallback.
                     if (isUsable(result.data, selectedDateIso)) {
                         usingAlternative = false
+                        normalizeSelection(result.data)
                         _freeRoomsData.value = result.data
                     } else {
                         usedAlternative = tryAlternative()
@@ -160,6 +178,7 @@ class FreeRoomsViewModel(
                 }
                 is com.jetbrains.kmpapp.data.sync.SyncResult.Error -> {
                     if (result.cachedData != null) {
+                        normalizeSelection(result.cachedData)
                         _freeRoomsData.value = result.cachedData
                     }
                     usedAlternative = tryAlternative()
