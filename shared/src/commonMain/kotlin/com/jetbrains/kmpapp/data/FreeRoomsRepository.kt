@@ -54,14 +54,6 @@ class FreeRoomsRepository(
         // Резервный источник для аудиторий работает автоматически, когда
         // основной фид пуст/устарел (тумблер управляет только расписанием).
         val requestedBell = bellNumber?.takeIf { it != com.jetbrains.kmpapp.data.model.FREE_ROOMS_ALL_DAY_BELL }
-        val bell = requestedBell?.let { number ->
-            defaultBells.firstOrNull { it.number == number }
-        }
-        val (start, end) = if (bell != null) {
-            bell.startTime to bell.endTime
-        } else {
-            "00:00" to "23:59"
-        }
         // Корпуса берём из каталога карт того же API: в free_rooms_window
         // встречаются мусорные метки («База», «Технопарк…»), часть из них
         // вызывала падение на устройстве.
@@ -72,32 +64,44 @@ class FreeRoomsRepository(
             listOf("В-78", "В-86", "С-20", "МП-1")
         }
         val allowed = campusLabels.toSet()
-        val pairs = alternativeApi.getFreeRooms(
-            fromIso = "${dateIso}T$start:00+03:00",
-            toIso = "${dateIso}T$end:00+03:00"
-        ).filter { it.second in allowed }
 
-        // API отдаёт аудитории, свободные ТОЛЬКО в запрошенном интервале.
-        // Если оставить busy пустым, фильтр сочтёт их свободными на ЛЮБОЙ
-        // паре и везде покажет «Весь день» — Therefore помечаем остальные
-        // пары как занятые. При «все пары» интервал целый день и busy пустой.
-        val busyForRequestedBell: Map<String, List<Int>> = if (requestedBell != null) {
-            val otherBells = defaultBells.map { it.number }.filter { it != requestedBell }
-            mapOf(dateIso to otherBells)
-        } else {
-            emptyMap()
+        // API возвращает аудитории, свободные В ЗАПРОШЕННОМ ИНТЕРВАЛЕ.
+        // Поэтому:
+        //  - конкретная пара 1..7 → один запрос на её интервал;
+        //  - «Весь день» (0) → один запрос на весь день;
+        //  - «Все пары» (null) → запрос по каждому из 7 слотов и объединение:
+        //    так мы получаем аудитории, свободные ХОТЯ БЫ в одну пару.
+        val freeByBell: Map<Int, Set<Pair<String, String>>> = when {
+            requestedBell != null -> {
+                val slot = defaultBells.firstOrNull { it.number == requestedBell }
+                if (slot == null) emptyMap() else mapOf(
+                    requestedBell to fetchFreePairs(dateIso, slot.startTime, slot.endTime, allowed)
+                )
+            }
+            bellNumber == com.jetbrains.kmpapp.data.model.FREE_ROOMS_ALL_DAY_BELL -> {
+                mapOf(0 to fetchFreePairs(dateIso, "00:00", "23:59", allowed))
+            }
+            else -> defaultBells.associate { slot ->
+                slot.number to fetchFreePairs(dateIso, slot.startTime, slot.endTime, allowed)
+            }
         }
 
-        // Стабильные уникальные id: hashCode мог коллизироваться и ломать
-        // LazyVerticalGrid (duplicate key).
-        val rooms = pairs.mapIndexed { index, (room, campus) ->
+        val allPairs = freeByBell.values.flatten().toSet().toList()
+        val rooms = allPairs.mapIndexed { index, (room, campus) ->
+            val busyBells = when {
+                requestedBell != null -> defaultBells.map { it.number }.filter { it != requestedBell }
+                bellNumber == com.jetbrains.kmpapp.data.model.FREE_ROOMS_ALL_DAY_BELL -> emptyList()
+                else -> defaultBells.map { it.number }.filter { bell ->
+                    (room to campus) !in (freeByBell[bell] ?: emptySet())
+                }
+            }
             FreeRoomItem(
                 id = index + 1,
                 name = room,
                 fullTitle = "$room ($campus)",
                 campus = campus,
                 floor = null,
-                busy = busyForRequestedBell
+                busy = mapOf(dateIso to busyBells)
             )
         }
         val campuses = campusLabels.sorted()
@@ -111,6 +115,16 @@ class FreeRoomsRepository(
             rooms = rooms
         )
     }
+
+    private suspend fun fetchFreePairs(
+        dateIso: String,
+        startTime: String,
+        endTime: String,
+        allowedCampuses: Set<String>
+    ): Set<Pair<String, String>> = alternativeApi.getFreeRooms(
+        fromIso = "${dateIso}T$startTime:00+03:00",
+        toIso = "${dateIso}T$endTime:00+03:00"
+    ).filter { it.second in allowedCampuses }.toSet()
 
     /**
      * Filters rooms by campus, floor, day, bell number, and optional search query.
