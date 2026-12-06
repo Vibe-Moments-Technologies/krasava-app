@@ -24,7 +24,7 @@
     <g role="button" tabindex="0" aria-label="КПП3" data-name="КПП3" data-comment="КПП3 только на выход" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="68" data-kind="corridor" data-icon="🛡️">
       <rect x="2062.5" y="401.5" width="236" height="65" fill="#EA07FB" stroke-width="5" stroke="#7E7E7E" class="map-corridor-zone" />
     </g>
-    <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Лестница к КПП3" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="69" data-kind="corridor" data-icon="??">
+    <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Лестница к КПП3" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="69" data-kind="corridor" data-icon="🪜">
       <rect x="2155.5" y="471.5" width="143" height="204" fill="#FFC0C0" stroke-width="5" stroke="#7E7E7E" class="map-corridor-zone" />
     </g>
   </g>
@@ -69,20 +69,20 @@
     <g role="button" tabindex="0" aria-label="102" data-name="102" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="10">
       <rect x="1621.5" y="8541.5" width="483" height="334" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
     </g>
-    <g role="button" tabindex="0" aria-label="Гардероб" data-name="Гардероб" data-comment="Гардероб 2 окна" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="11" data-icon="??">
+    <g role="button" tabindex="0" aria-label="Гардероб" data-name="Гардероб" data-comment="Гардероб 2 окна" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="11" data-icon="🧥">
       <path d="M1518 7317H1827V6996.5H1518V6263H2110L2107 7802H1518V7317Z" fill="#141414" />
     </g>
     <clipPath id="stroke5_0_1">
       <path d="M1518 7317H1827V6996.5H1518V6263H2110L2107 7802H1518V7317Z" />
     </clipPath>
     <path d="M1518 7317V7802H2107L2110 6263H1518V6996.5H1827V7317H1518Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke5_0_1)" class="map-wall" />
-    <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Альфа лестница (1-4 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="12" data-icon="??">
+    <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Альфа лестница (1-4 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="12" data-icon="🪜">
       <rect x="584.5" y="7955.5" width="627" height="410" fill="#FFC0C0" stroke-width="5" stroke="#7E7E7E" />
     </g>
     <g role="button" tabindex="0" aria-label="99" data-name="99" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="13">
       <rect x="584.5" y="7517.5" width="627" height="433" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
     </g>
-    <g role="button" tabindex="0" aria-label="Пустота" data-name="Пустота" data-comment="По нашим данным, здесь ничего нет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="14" data-icon="❓">
+    <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="По нашим данным, здесь ничего нет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="14" data-icon="❓">
       <rect x="584.5" y="8370.5" width="627" height="337" fill="#141414" stroke-width="5" stroke="black" />
     </g>
     <g role="button" tabindex="0" aria-label="101" data-name="101" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="15">
@@ -142,7 +142,7 @@
     <g role="button" tabindex="0" aria-label="116" data-name="116" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="33">
       <rect x="1520.5" y="3140.5" width="587" height="474" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
     </g>
-    <g role="button" tabindex="0" aria-label="WC Ж" data-name="WC Ж" data-comment="Женский туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="34" data-icon="??">
+    <g role="button" tabindex="0" aria-label="WC Ж" data-name="WC Ж" data-comment="Женский туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="34" data-icon="🚺">
       <rect x="1520.5" y="2734.5" width="587" height="401" fill="#FF0000" stroke-width="5" stroke="#7E7E7E" />
     </g>
     <g role="button" tabindex="0" aria-label="118" data-name="118" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="35">
@@ -183,13 +183,13 @@
       <path d="M11261 1843H11516V2605H11261V2548H10550V2281H11261V1843Z" />
     </clipPath>
     <path d="M11261 1843H11516V2605H11261V2548H10550V2281H11261V1843Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke6_0_1)" class="map-wall" />
-    <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Вкусная лестница (1-3 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="46" data-icon="??">
+    <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Вкусная лестница (1-3 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="46" data-icon="🪜">
       <rect x="10552.5" y="1845.5" width="706" height="433" fill="#FFC0C0" stroke-width="5" stroke="#7E7E7E" />
     </g>
-    <g role="button" tabindex="0" aria-label="WC" data-name="WC" data-comment="Туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="47" data-icon="??">
+    <g role="button" tabindex="0" aria-label="WC" data-name="WC" data-comment="Туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="47" data-icon="🚻">
       <path d="M11518.5 471.5H12238.5V990.5H11518.5V471.5Z" fill="#FF0000" stroke-width="5" stroke="#7E7E7E" />
     </g>
-    <g role="button" tabindex="0" aria-label="Закрыто" data-name="Закрыто" data-comment="Буфет, переехал на 2 этаж" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="48" data-icon="🍟">
+    <g role="button" tabindex="0" aria-label="Закрыто" data-name="Закрыто" data-comment="Буфет, переехал на 2 этаж" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="48" data-icon="🔒">
       <rect x="11263.5" y="471.5" width="250" height="1015" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
     </g>
     <g role="button" tabindex="0" aria-label="2" data-name="2" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="49">
@@ -249,10 +249,10 @@
     <g role="button" tabindex="0" aria-label="139" data-name="139" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="63">
       <rect x="4346.5" y="471.5" width="487" height="748" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
     </g>
-    <g role="button" tabindex="0" aria-label="WC М" data-name="WC М" data-comment="Мужской туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="64" data-icon="??">
+    <g role="button" tabindex="0" aria-label="WC М" data-name="WC М" data-comment="Мужской туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="64" data-icon="🚹">
       <rect x="2666.5" y="1457.5" width="480" height="633" fill="#FF0000" stroke-width="5" stroke="#7E7E7E" />
     </g>
-    <g role="button" tabindex="0" aria-label="WC Ж" data-name="WC Ж" data-comment="Женский туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="65" data-icon="??">
+    <g role="button" tabindex="0" aria-label="WC Ж" data-name="WC Ж" data-comment="Женский туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="65" data-icon="🚺">
       <rect x="3151.5" y="1457.5" width="490" height="633" fill="#FF0000" stroke-width="5" stroke="#7E7E7E" />
     </g>
     <g role="button" tabindex="0" aria-label="131" data-name="131" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="66">
@@ -272,14 +272,14 @@
     <g role="button" tabindex="0" aria-label="Закрыто" data-name="Закрыто" data-comment="Буфет_картошка" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="70" data-icon="🔒">
       <rect x="1934.5" y="680.5" width="123" height="205" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
     </g>
-    <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Ректорская лестница (1-5 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="71" data-icon="??">
+    <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Ректорская лестница (1-5 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="71" data-icon="🪜">
       <path d="M1518 1716H2316V2093L2110 2288H1518V1716Z" fill="#FFC0C0" />
     </g>
     <clipPath id="stroke12_0_1">
       <path d="M1518 1716H2316V2093L2110 2288H1518V1716Z" />
     </clipPath>
     <path d="M1518 1716H2316V2093L2110 2288H1518V1716Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke12_0_1)" class="map-wall" />
-    <g role="button" tabindex="0" aria-label="WC" data-name="WC" data-comment="Инвалидный туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="72" data-icon="?">
+    <g role="button" tabindex="0" aria-label="WC" data-name="WC" data-comment="Инвалидный туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="72" data-icon="♿">
       <rect x="1520.5" y="6998.5" width="304" height="316" fill="#FF0000" stroke-width="5" stroke="#7E7E7E" />
     </g>
     <path d="M1214 7958L1214 8363" stroke-width="10" stroke="#595959" class="map-wall" />
@@ -309,7 +309,7 @@
     <g role="button" tabindex="0" aria-label="6.б" data-name="6.б" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="77">
       <path d="M10552.5 9354.5H10713.5V9507.5H10552.5V9354.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
     </g>
-    <g role="button" tabindex="0" aria-label="WC" data-name="WC" data-comment="Туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="78" data-icon="??">
+    <g role="button" tabindex="0" aria-label="WC" data-name="WC" data-comment="Туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="78" data-icon="🚻">
       <path d="M10552.5 9512.5H11299.5V9766.5H10552.5V9512.5Z" fill="#FF0000" stroke-width="5" stroke="#7E7E7E" />
     </g>
     <g role="button" tabindex="0" aria-label="4" data-name="4" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="79">
@@ -376,7 +376,7 @@
       <path d="M10550 9769.01L11302 9769V11141H11564V10099H12241V11605H10550V9769.01Z" />
     </clipPath>
     <path d="M10550 9769.01V11605H12241V10099H11564V11141H11302V9769L10550 9769.01Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke19_0_1)" class="map-wall" />
-    <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Коворкинг лестница (1-2 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="90" data-icon="??">
+    <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Коворкинг лестница (1-2 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="90" data-icon="🪜">
       <path d="M11708.5 9771.5H12238.5V10096.5H11708.5V9771.5Z" fill="#FFC0C0" stroke-width="5" stroke="#7E7E7E" />
     </g>
     <path d="M11706 9769V10099L11564 10099L11564 11141L11302 11141L11302 9769H11706Z" fill="#595959" class="map-wall-area" />
@@ -391,13 +391,13 @@
       <path d="M11718.5 13375.5H12238.5V14492.5H11718.5V13375.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
     </g>
     <path d="M10552.5 12370.5H11246.5V12634.5H10552.5V12370.5Z" fill="#595959" stroke-width="5" stroke="#7E7E7E" class="map-wall-area" />
-    <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Бета лестница (1-4 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="93" data-icon="??">
+    <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Бета лестница (1-4 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="93" data-icon="🪜">
       <path d="M10552.5 12639.5H11246.5V12901.5H10552.5V12639.5Z" fill="#FFC0C0" stroke-width="5" stroke="#7E7E7E" />
     </g>
-    <g role="button" tabindex="0" aria-label="WC М" data-name="WC М" data-comment="Мужской туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="94" data-icon="??">
+    <g role="button" tabindex="0" aria-label="WC М" data-name="WC М" data-comment="Мужской туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="94" data-icon="🚹">
       <path d="M10937.5 12906.5H11419.5V13047.5H10937.5V12906.5Z" fill="#FF0000" stroke-width="5" stroke="#7E7E7E" />
     </g>
-    <g role="button" tabindex="0" aria-label="WC Ж" data-name="WC Ж" data-comment="Женский туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="95" data-icon="??">
+    <g role="button" tabindex="0" aria-label="WC Ж" data-name="WC Ж" data-comment="Женский туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="95" data-icon="🚺">
       <path d="M10937.5 13052.5H11419.5V13194.5H10937.5V13052.5Z" fill="#FF0000" stroke-width="5" stroke="#7E7E7E" />
     </g>
     <g role="button" tabindex="0" aria-label="188" data-name="188" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="96">
@@ -527,22 +527,17 @@
   </g>
   <g id="room-labels">
     <text x="502.5" y="9047.5" font-size="19" class="room-label" text-anchor="middle" dominant-baseline="central">Главный вход</text>
-    <text x="2186.5" y="8192.5" font-size="58" class="room-label" text-anchor="middle" dominant-baseline="central">Вход</text>
-    <text x="10470.5" y="12499" font-size="58" class="room-label" text-anchor="middle" dominant-baseline="central">Вход</text>
-    <text x="10470.5" y="5461" font-size="58" class="room-label" text-anchor="middle" dominant-baseline="central">Вход</text>
-    <text x="10470.5" y="2320.5" font-size="58" class="room-label" text-anchor="middle" dominant-baseline="central">Вход</text>
-    <text x="2260.25" y="2237.75" font-size="113" class="room-label" text-anchor="middle" dominant-baseline="central">Вход</text>
     <text x="1416.5" y="8624.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">КПП1</text>
     <text x="2180.5" y="434" font-size="88" class="room-label" text-anchor="middle" dominant-baseline="central">КПП3</text>
-    <text x="2227" y="573.5" font-size="27" class="room-label" text-anchor="middle" dominant-baseline="central">??</text>
+    <text x="2227" y="573.5" font-size="27" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
     <text x="10837.5" y="13699.5" font-size="67" class="room-label" text-anchor="middle" dominant-baseline="central">Лаборатория 3</text>
     <text x="11395.5" y="12257" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">186</text>
     <text x="1367.5" y="811.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">127</text>
     <text x="1863" y="9228" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">100</text>
     <text x="1863" y="8984" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">100а</text>
     <text x="1863" y="8708.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">102</text>
-    <text x="1814" y="7032.5" font-size="111" class="room-label" text-anchor="middle" dominant-baseline="central">??</text>
-    <text x="898" y="8160.5" font-size="118" class="room-label" text-anchor="middle" dominant-baseline="central">??</text>
+    <text x="1814" y="7032.5" font-size="111" class="room-label" text-anchor="middle" dominant-baseline="central">♿</text>
+    <text x="898" y="8160.5" font-size="118" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
     <text x="898" y="7734" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">99</text>
     <text x="898" y="7378" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">101</text>
     <text x="898" y="5999.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">105</text>
@@ -563,7 +558,7 @@
     <text x="1814" y="4389" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">112</text>
     <text x="1814" y="3860.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">114</text>
     <text x="1814" y="3377.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">116</text>
-    <text x="1814" y="2935" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">??</text>
+    <text x="1814" y="2935" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🚺</text>
     <text x="1814" y="2510" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">118</text>
     <text x="1917" y="1585.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">120</text>
     <text x="2490" y="1774" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">122</text>
@@ -575,9 +570,9 @@
     <text x="6993" y="1740.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">132</text>
     <text x="7370.5" y="1740.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">134</text>
     <text x="8087.5" y="1740.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">1</text>
-    <text x="10905.5" y="2062" font-size="132" class="room-label" text-anchor="middle" dominant-baseline="central">??</text>
-    <text x="11878.5" y="731" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">??</text>
-    <text x="11388.5" y="979" font-size="54" class="room-label" text-anchor="middle" dominant-baseline="central">Закрыто</text>
+    <text x="10905.5" y="2062" font-size="132" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
+    <text x="11878.5" y="731" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🚻</text>
+    <text x="11388.5" y="979" font-size="54" class="room-label" text-anchor="middle" dominant-baseline="central">🔒</text>
     <text x="8087" y="845.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">2</text>
     <text x="9579" y="1281" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">Кухня</text>
     <text x="11395.5" y="1647.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">Столовая</text>
@@ -593,19 +588,19 @@
     <text x="3825.5" y="845.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">135</text>
     <text x="4179" y="845.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">137</text>
     <text x="4590" y="845.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">139</text>
-    <text x="2906.5" y="1774" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">??</text>
-    <text x="3396.5" y="1774" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">??</text>
+    <text x="2906.5" y="1774" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🚹</text>
+    <text x="3396.5" y="1774" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🚺</text>
     <text x="2733" y="811.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">131</text>
     <text x="2322.5" y="916" font-size="72" class="room-label" text-anchor="middle" dominant-baseline="central">Зона буфета</text>
-    <text x="1996" y="783" font-size="26" class="room-label" text-anchor="middle" dominant-baseline="central">Закрыто</text>
-    <text x="1917" y="2002" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">??</text>
-    <text x="1672.5" y="7156.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">?</text>
+    <text x="1996" y="783" font-size="26" class="room-label" text-anchor="middle" dominant-baseline="central">🔒</text>
+    <text x="1917" y="2002" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
+    <text x="1672.5" y="7156.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">♿</text>
     <text x="11395.5" y="4624" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">185</text>
     <text x="11395.5" y="6228.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">БКЗ (Коворкинг)</text>
     <text x="10936" y="7164.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">2</text>
     <text x="11226.5" y="8328.5" font-size="133" class="room-label" text-anchor="middle" dominant-baseline="central">6.а</text>
     <text x="10633" y="9431" font-size="81" class="room-label" text-anchor="middle" dominant-baseline="central">6.б</text>
-    <text x="10926" y="9639.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">??</text>
+    <text x="10926" y="9639.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🚻</text>
     <text x="10956" y="7942" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">4</text>
     <text x="11890.5" y="7942" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">5</text>
     <text x="11045" y="9096" font-size="99" class="room-label" text-anchor="middle" dominant-baseline="central">МКЗ (Коворкинг)</text>
@@ -616,12 +611,12 @@
     <text x="9052" y="13768" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">с-1-у</text>
     <text x="11890.5" y="9467.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">9</text>
     <text x="11395.5" y="10687" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">191</text>
-    <text x="11973.5" y="9934" font-size="99" class="room-label" text-anchor="middle" dominant-baseline="central">??</text>
+    <text x="11973.5" y="9934" font-size="99" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
     <text x="11421" y="13934" font-size="68" class="room-label" text-anchor="middle" dominant-baseline="central">Лаборатория 2</text>
     <text x="11978.5" y="13934" font-size="60" class="room-label" text-anchor="middle" dominant-baseline="central">Лаборатория 1</text>
-    <text x="10899.5" y="12770.5" font-size="130" class="room-label" text-anchor="middle" dominant-baseline="central">??</text>
-    <text x="11178.5" y="12977" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">??</text>
-    <text x="11178.5" y="13123.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">??</text>
+    <text x="10899.5" y="12770.5" font-size="130" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
+    <text x="11178.5" y="12977" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🚹</text>
+    <text x="11178.5" y="13123.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🚺</text>
     <text x="11588" y="12921.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">188</text>
   </g>
   <g id="markers" />
