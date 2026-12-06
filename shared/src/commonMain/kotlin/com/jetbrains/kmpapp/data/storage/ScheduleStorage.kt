@@ -379,6 +379,11 @@ class ScheduleStorage(
     )
     val notePages: StateFlow<List<com.jetbrains.kmpapp.data.model.NotePage>> = _notePages.asStateFlow()
 
+    private val _noteGroups = MutableStateFlow<List<com.jetbrains.kmpapp.data.model.NoteGroup>>(
+        com.jetbrains.kmpapp.data.model.defaultNoteGroups()
+    )
+    val noteGroups: StateFlow<List<com.jetbrains.kmpapp.data.model.NoteGroup>> = _noteGroups.asStateFlow()
+
     private val lastSyncTimes = mutableMapOf<Int, Long>()
 
     init {
@@ -602,9 +607,25 @@ class ScheduleStorage(
             } else {
                 com.jetbrains.kmpapp.data.model.defaultNotePages()
             }
-            _notePages.value = loaded
+            // Миграция: старые заметки без группы переносятся в «Мои заметки».
+            _notePages.value = loaded.map { page ->
+                if (page.groupId == null) {
+                    page.copy(groupId = com.jetbrains.kmpapp.data.model.DEFAULT_NOTE_GROUP_ID)
+                } else page
+            }
+            val groupsJson = platformStorage.getString(KEY_NOTE_GROUPS)
+            _noteGroups.value = if (!groupsJson.isNullOrBlank()) {
+                try {
+                    json.decodeFromString(groupsJson)
+                } catch (_: Throwable) {
+                    com.jetbrains.kmpapp.data.model.defaultNoteGroups()
+                }
+            } else {
+                com.jetbrains.kmpapp.data.model.defaultNoteGroups()
+            }
         } catch (_: Throwable) {
             _notePages.value = com.jetbrains.kmpapp.data.model.defaultNotePages()
+            _noteGroups.value = com.jetbrains.kmpapp.data.model.defaultNoteGroups()
         }
     }
 
@@ -616,6 +637,17 @@ class ScheduleStorage(
                 platformStorage.saveString(KEY_NOTES, json.encodeToString(pages))
             } catch (e: Exception) {
                 println("Failed to persist note pages: ${e.message}")
+            }
+        }
+    }
+
+    fun saveNoteGroups(groups: List<com.jetbrains.kmpapp.data.model.NoteGroup>) {
+        _noteGroups.value = groups
+        scope.launch {
+            try {
+                platformStorage.saveString(KEY_NOTE_GROUPS, json.encodeToString(groups))
+            } catch (e: Exception) {
+                println("Failed to persist note groups: ${e.message}")
             }
         }
     }
@@ -1891,6 +1923,7 @@ class ScheduleStorage(
         _reviewSnoozeCount.value = 0
         _reviewPromptVisible.value = false
         _notePages.value = com.jetbrains.kmpapp.data.model.defaultNotePages()
+        _noteGroups.value = com.jetbrains.kmpapp.data.model.defaultNoteGroups()
         lastSyncTimes.clear()
         com.jetbrains.kmpapp.data.model.SemesterWeeks.set(emptyList())
         scope.launch {
@@ -2035,6 +2068,7 @@ class ScheduleStorage(
         private const val KEY_REVIEW_SNOOZE_UNTIL = "krasava_review_snooze_until"
         private const val KEY_REVIEW_SNOOZE_COUNT = "krasava_review_snooze_count"
         private const val KEY_NOTES = "krasava_notes_pages"
+        private const val KEY_NOTE_GROUPS = "krasava_note_groups"
         // Дефолт дока для НОВЫХ установок (решение владельца): Существующие
         // пользователи не затрагиваются — их сохранённый док доверяется.
         val DEFAULT_DOCK_TABS = listOf(

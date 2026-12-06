@@ -85,9 +85,14 @@ class ScheduleRepository(
     val themeMode: StateFlow<ThemeMode> = storage.themeMode
     val dockTabs: StateFlow<List<com.jetbrains.kmpapp.screens.components.AppTab>> = storage.dockTabs
     val notePages: StateFlow<List<com.jetbrains.kmpapp.data.model.NotePage>> = storage.notePages
+    val noteGroups: StateFlow<List<com.jetbrains.kmpapp.data.model.NoteGroup>> = storage.noteGroups
 
     fun updateNotePages(pages: List<com.jetbrains.kmpapp.data.model.NotePage>) {
         storage.saveNotePages(pages)
+    }
+
+    fun updateNoteGroups(groups: List<com.jetbrains.kmpapp.data.model.NoteGroup>) {
+        storage.saveNoteGroups(groups)
     }
 
     fun setDockTabs(tabs: List<com.jetbrains.kmpapp.screens.components.AppTab>) {
