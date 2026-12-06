@@ -11,10 +11,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,6 +38,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,11 +73,15 @@ fun NotesScreen(viewModel: NotesViewModel) {
     var showGroupDialog by remember { mutableStateOf(false) }
     var newGroupName by remember { mutableStateOf("") }
     var confirmDeleteGroup by remember { mutableStateOf<String?>(null) }
+    var confirmDeleteNote by remember { mutableStateOf<String?>(null) }
+    val askBeforeDelete by viewModel.askBeforeNoteDelete.collectAsState()
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            // surface — непрозрачный: background в темах приложения может
+            // быть полупрозрачным, и сквозь список проступает «звёздный» фон.
+            .background(MaterialTheme.colorScheme.surface)
             .statusBarsPadding()
     ) {
         Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
@@ -88,14 +95,25 @@ fun NotesScreen(viewModel: NotesViewModel) {
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
                 )
-                IconButton(onClick = { showGroupDialog = true }) {
-                    Icon(Icons.Default.Add, contentDescription = "Новый предмет")
+                Row {
+                    if (currentGroup != null && currentGroup?.id != "group-default") {
+                        IconButton(onClick = { confirmDeleteGroup = currentGroup?.id }) {
+                            Icon(
+                                Icons.Default.Delete,
+                                contentDescription = "Удалить предмет",
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
+                    IconButton(onClick = { showGroupDialog = true }) {
+                        Icon(Icons.Default.Add, contentDescription = "Новый предмет")
+                    }
                 }
             }
 
-            // Группы по предметам — чипы, как выборщик расписания.
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                groups.forEach { group ->
+            // Группы по предметам — горизонтально скроллящиеся чипы.
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(groups, key = { it.id }) { group ->
                     FilterChip(
                         selected = group.id == currentGroup?.id,
                         onClick = { viewModel.selectGroup(group.id) },
@@ -155,18 +173,11 @@ fun NotesScreen(viewModel: NotesViewModel) {
                             title = note.title,
                             preview = note.markdown.take(160),
                             onClick = { viewModel.openNote(note.id) },
-                            onDelete = { viewModel.deleteNote(note.id) }
+                            onDelete = {
+                                if (askBeforeDelete) confirmDeleteNote = note.id
+                                else viewModel.deleteNote(note.id)
+                            }
                         )
-                    }
-                }
-            }
-
-            // Управление текущей группой (кроме базовой).
-            currentGroup?.let { group ->
-                if (group.id != "group-default") {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    TextButton(onClick = { confirmDeleteGroup = group.id }) {
-                        GlitchText("Удалить предмет «${group.title}»")
                     }
                 }
             }
@@ -176,6 +187,7 @@ fun NotesScreen(viewModel: NotesViewModel) {
         AnimatedVisibility(visible = currentNote != null) {
             currentNote?.let { note ->
                 NoteEditor(
+                    noteId = note.id,
                     title = note.title,
                     markdown = note.markdown,
                     onBack = viewModel::closeNote,
@@ -221,6 +233,23 @@ fun NotesScreen(viewModel: NotesViewModel) {
                 },
                 dismissButton = {
                     TextButton(onClick = { confirmDeleteGroup = null }) { GlitchText("Отмена") }
+                }
+            )
+        }
+
+        confirmDeleteNote?.let { id ->
+            AlertDialog(
+                onDismissRequest = { confirmDeleteNote = null },
+                title = { GlitchText("Удалить заметку?") },
+                text = { GlitchText("Текст будет удалён без возможности восстановить.") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        viewModel.deleteNote(id)
+                        confirmDeleteNote = null
+                    }) { GlitchText("Удалить") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmDeleteNote = null }) { GlitchText("Отмена") }
                 }
             )
         }
@@ -270,6 +299,7 @@ private fun NoteCard(
 
 @Composable
 private fun NoteEditor(
+    noteId: String,
     title: String,
     markdown: String,
     onBack: () -> Unit,
@@ -277,18 +307,34 @@ private fun NoteEditor(
     onMarkdownChange: (String) -> Unit
 ) {
     var preview by remember { mutableStateOf(false) }
+    // Локальный черновик: не пишем в хранилище на каждый символ (иначе
+    // курсор скачет и текст тормозит). Сохраняем при закрытии редактора.
+    var draftTitle by remember(noteId) { mutableStateOf(title) }
+    var draftText by remember(noteId) { mutableStateOf(markdown) }
+    DisposableEffect(noteId) {
+        onDispose {
+            onTitleChange(draftTitle)
+            onMarkdownChange(draftText)
+        }
+    }
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
+        color = MaterialTheme.colorScheme.surface
     ) {
-        Column(modifier = Modifier.fillMaxSize().padding(16.dp).statusBarsPadding()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+                .statusBarsPadding()
+                .imePadding()
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
                 }
                 OutlinedTextField(
-                    value = title,
-                    onValueChange = onTitleChange,
+                    value = draftTitle,
+                    onValueChange = { draftTitle = it },
                     label = { GlitchText("Название") },
                     singleLine = true,
                     modifier = Modifier.weight(1f)
@@ -311,12 +357,12 @@ private fun NoteEditor(
             Spacer(modifier = Modifier.height(10.dp))
             if (preview) {
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
-                    item { MarkdownText(markdown) }
+                    item { MarkdownText(draftText) }
                 }
             } else {
                 OutlinedTextField(
-                    value = markdown,
-                    onValueChange = onMarkdownChange,
+                    value = draftText,
+                    onValueChange = { draftText = it },
                     label = { GlitchText("Markdown-заметка") },
                     placeholder = { GlitchText("# Заголовок\n\n**Важное** и список:\n- пункт") },
                     modifier = Modifier.fillMaxSize(),
