@@ -102,6 +102,26 @@ internal fun BellPickerDialog(
                     }
                 }
 
+                // «Весь день» — только аудитории без занятий в выбранный день.
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { onSelect(com.jetbrains.kmpapp.data.model.FREE_ROOMS_ALL_DAY_BELL) }
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    GlitchText(
+                        text = "Весь день",
+                        fontWeight = if (selectedBell == com.jetbrains.kmpapp.data.model.FREE_ROOMS_ALL_DAY_BELL) FontWeight.Bold else FontWeight.Normal,
+                        color = if (selectedBell == com.jetbrains.kmpapp.data.model.FREE_ROOMS_ALL_DAY_BELL) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                    )
+                    if (selectedBell == com.jetbrains.kmpapp.data.model.FREE_ROOMS_ALL_DAY_BELL) {
+                        Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    }
+                }
+
                 bellSlots.forEach { slot ->
                     val isSelected = selectedBell == slot.bell
                     Row(

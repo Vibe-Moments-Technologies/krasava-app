@@ -166,7 +166,11 @@ fun FreeRoomsScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     GlitchText(
                         text = "${selectedDate.day} ${DateUtils.formatMonthRu(selectedDate.month)}" +
-                            if (selectedBell != null) " · ${selectedBell} пара" else " · все пары",
+                            when (selectedBell) {
+                                null -> " · все пары"
+                                com.jetbrains.kmpapp.data.model.FREE_ROOMS_ALL_DAY_BELL -> " · весь день"
+                                else -> " · $selectedBell пара"
+                            },
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -206,7 +210,11 @@ fun FreeRoomsScreen(
                 FilterChipButton(
                     icon = Icons.Default.AccessTime,
                     label = "Пара",
-                    value = selectedBell?.let { "$it · ${currentSlot?.start ?: ""}" } ?: "Все",
+                    value = when (selectedBell) {
+                        null -> "Все"
+                        com.jetbrains.kmpapp.data.model.FREE_ROOMS_ALL_DAY_BELL -> "Весь день"
+                        else -> "$selectedBell · ${currentSlot?.start ?: ""}"
+                    },
                     modifier = Modifier.weight(1f),
                     onClick = { showBellDialog = true }
                 )
@@ -279,37 +287,6 @@ fun FreeRoomsScreen(
                 )
             }
 
-            if (selectedDate.dayOfWeek == DayOfWeek.SUNDAY) {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        GlitchText("☀️", fontSize = 20.sp)
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Column {
-                            GlitchText(
-                                text = "Воскресенье — выходной",
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                            GlitchText(
-                                text = "Пар нет — аудитории свободны весь день",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
-                            )
-                        }
-                    }
-                }
-            }
-
             if (showCampusDialog) {
                 CampusPickerDialog(
                     campuses = availableCampuses,
@@ -327,6 +304,39 @@ fun FreeRoomsScreen(
                 )
             }
             when {
+                // Воскресенье: пар нет, список свободных аудиторий не показываем.
+                selectedDate.dayOfWeek == DayOfWeek.SUNDAY -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize().padding(32.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                modifier = Modifier.size(80.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    GlitchText("☀️", fontSize = 34.sp)
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(18.dp))
+                            GlitchText(
+                                text = "Сегодня воскресенье",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            GlitchText(
+                                text = "Учебные пары не проводятся — список свободных аудиторий не нужен. Выберите другой день, чтобы посмотреть расписание.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                }
                 isLoading && filteredRooms.isEmpty() -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
@@ -472,7 +482,7 @@ private fun RoomCard(
     bellSlots: List<FreeRoomBellSlot>,
     onClick: () -> Unit
 ) {
-    val status = if (currentBell != null) {
+    val status = if (currentBell != null && currentBell != com.jetbrains.kmpapp.data.model.FREE_ROOMS_ALL_DAY_BELL) {
         room.getFreeUntilDescription(dateIso, currentBell, bellSlots)
     } else {
         room.getFreeSummaryDescription(dateIso, bellSlots.size.coerceAtLeast(7))

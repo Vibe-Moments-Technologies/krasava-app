@@ -53,7 +53,8 @@ class FreeRoomsRepository(
     ): FreeRoomsData? {
         // Резервный источник для аудиторий работает автоматически, когда
         // основной фид пуст/устарел (тумблер управляет только расписанием).
-        val bell = bellNumber?.let { number ->
+        val requestedBell = bellNumber?.takeIf { it != com.jetbrains.kmpapp.data.model.FREE_ROOMS_ALL_DAY_BELL }
+        val bell = requestedBell?.let { number ->
             defaultBells.firstOrNull { it.number == number }
         }
         val (start, end) = if (bell != null) {
@@ -80,8 +81,8 @@ class FreeRoomsRepository(
         // Если оставить busy пустым, фильтр сочтёт их свободными на ЛЮБОЙ
         // паре и везде покажет «Весь день» — Therefore помечаем остальные
         // пары как занятые. При «все пары» интервал целый день и busy пустой.
-        val busyForRequestedBell: Map<String, List<Int>> = if (bellNumber != null) {
-            val otherBells = defaultBells.map { it.number }.filter { it != bellNumber }
+        val busyForRequestedBell: Map<String, List<Int>> = if (requestedBell != null) {
+            val otherBells = defaultBells.map { it.number }.filter { it != requestedBell }
             mapOf(dateIso to otherBells)
         } else {
             emptyMap()
@@ -130,7 +131,12 @@ class FreeRoomsRepository(
         return allRooms.filter { room ->
             val matchCampus = room.campus.equals(campus, ignoreCase = true)
             val matchFloor = floor == null || room.floor == floor
-            val matchFree = bellNumber == null || room.isFreeAt(dateIso, bellNumber)
+            val matchFree = when (bellNumber) {
+                null -> room.getFreeBells(dateIso, 7).isNotEmpty() // хотя бы один свободный слот
+                com.jetbrains.kmpapp.data.model.FREE_ROOMS_ALL_DAY_BELL ->
+                    room.getFreeBells(dateIso, 7).size == 7 // свободна весь день
+                else -> room.isFreeAt(dateIso, bellNumber)
+            }
             val matchQuery = query.isEmpty() || room.name.lowercase().contains(query)
             matchCampus && matchFloor && matchFree && matchQuery
         }

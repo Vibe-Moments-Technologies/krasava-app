@@ -2,6 +2,9 @@ package com.jetbrains.kmpapp.data.model
 
 import kotlinx.serialization.Serializable
 
+/** Сентенл фильтра «Весь день» (обычные пары — 1..7). */
+const val FREE_ROOMS_ALL_DAY_BELL = 0
+
 @Serializable
 data class FreeRoomsData(
     val updatedAt: String = "",
