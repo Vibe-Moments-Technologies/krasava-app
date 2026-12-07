@@ -53,6 +53,7 @@ actual fun CampusMapView(
                     ctrl.onSetCoordinatePlane = { show ->
                         evaluateJavaScript("window.setCoordinatePlane && window.setCoordinatePlane($show);", null)
                     }
+                    ctrl.onSetTheme = { json -> evaluateJavaScript("window.setThemePalette && window.setThemePalette($json);", null) }
                 }
                 webViewRef = this
             }
@@ -68,6 +69,7 @@ actual fun CampusMapView(
                 ctrl.onSetCoordinatePlane = { show ->
                     webView.evaluateJavaScript("window.setCoordinatePlane && window.setCoordinatePlane($show);", null)
                 }
+                ctrl.onSetTheme = { json -> webView.evaluateJavaScript("window.setThemePalette && window.setThemePalette($json);", null) }
             }
             // CRITICAL FIX: Only reload HTML when it actually changes, preventing 100% CPU loops on recompositions
             if (loadedHtml != htmlContent) {

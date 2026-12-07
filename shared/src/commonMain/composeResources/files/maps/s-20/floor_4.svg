@@ -16,15 +16,15 @@
     <rect x="1546.5" y="476.5" width="1553" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <path d="M1214 8604.5V1154V474H1544V1154H8669V1455L1518 1455V8604.5H1214Z" fill="#595959" class="map-wall-area" />
-  <mask id="stroke0_0_1" fill="white">
+  <clipPath id="stroke0_0_1">
     <path d="M1214 8604.5V1154V474H1544V1154H8669V1455L1518 1455V8604.5H1214Z" />
-  </mask>
-  <path d="M1518 8604.5H1214V1154V474H1544V1154H8669V1455L1518 1455V8604.5Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke0_0_1)" class="map-wall" />
+  </clipPath>
+  <path d="M1518 8604.5H1214V1154V474H1544V1154H8669V1455L1518 1455V8604.5Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke0_0_1)" class="map-wall" />
   <path d="M11607 12904V13475H10475V13847H7557V13678H10166.5L10167 13177H10734V12904H11020H11607Z" fill="#595959" class="map-wall-area" />
-  <mask id="stroke1_0_1" fill="white">
+  <clipPath id="stroke1_0_1">
     <path d="M11607 12904V13475H10475V13847H7557V13678H10166.5L10167 13177H10734V12904H11020H11607Z" />
-  </mask>
-  <path d="M11607 12904V13475H10475V13847H7557V13678H10166.5L10167 13177H10734V12904H11020H11607Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke1_0_1)" class="map-wall" />
+  </clipPath>
+  <path d="M11607 12904V13475H10475V13847H7557V13678H10166.5L10167 13177H10734V12904H11020H11607Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke1_0_1)" class="map-wall" />
   <g role="button" tabindex="0" aria-label="401 (Подразделения)" data-name="401 (Подразделения)" data-comment="Подразделения Студенческого союза РТУ МИРЭА" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="343" data-icon="👥">
     <rect x="1520.5" y="8997.5" width="587" height="366" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
@@ -37,11 +37,11 @@
   <g role="button" tabindex="0" aria-label="401" data-name="401" data-comment="Кабинет Студенческого союза РТУ МИРЭА" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="346" data-icon="👥">
     <path d="M1214 8605H1518V8862H1755V8995H1518V9179H1214V8605Z" fill="#141414" />
   </g>
-  <mask id="stroke2_0_1" fill="white">
+  <clipPath id="stroke2_0_1">
     <path d="M1214 8605H1518V8862H1755V8995H1518V9179H1214V8605Z" />
-  </mask>
-  <path d="M1214 8605H1518V8862H1755V8995H1518V9179H1214V8605Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke2_0_1)" class="map-wall" />
-  <g role="button" tabindex="0" aria-label="401 (250)" data-name="401 (250)" data-comment="Кабинет заместителя председателя ССМ" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="347">
+  </clipPath>
+  <path d="M1214 8605H1518V8862H1755V8995H1518V9179H1214V8605Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke2_0_1)" class="map-wall" />
+  <g role="button" tabindex="0" aria-label="401 (250)" data-name="401 (250)" data-comment="Кабинет заместителя председателя ССМ" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="347" data-icon="💼">
     <rect x="1216.5" y="9181.5" width="299" height="182" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="401(ИКБ)" data-name="401(ИКБ)" data-comment="Отделение Студенческого союза РТУ МИРЭА в ИКБ" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="348" data-icon="🐘">
@@ -80,19 +80,19 @@
   <g role="button" tabindex="0" aria-label="416" data-name="416" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="359">
     <rect x="1520.5" y="2290.5" width="587" height="598" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="WC М" data-name="WC М" data-comment="Мужской туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="360" data-icon="🚻">
+  <g role="button" tabindex="0" aria-label="WC М" data-name="WC М" data-comment="Мужской туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="360" data-icon="🚹">
     <rect x="2318.5" y="1457.5" width="482" height="633" fill="#FF0000" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="WC Ж" data-name="WC Ж" data-comment="Женский туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="361" data-icon="🚻">
+  <g role="button" tabindex="0" aria-label="WC Ж" data-name="WC Ж" data-comment="Женский туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="361" data-icon="🚺">
     <rect x="2805.5" y="1457.5" width="517" height="633" fill="#FF0000" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Ректорская лестница (1-5 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="362" data-icon="🪜">
     <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" fill="#FFC0C0" />
   </g>
-  <mask id="stroke3_0_1" fill="white">
+  <clipPath id="stroke3_0_1">
     <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" />
-  </mask>
-  <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke3_0_1)" class="map-wall" />
+  </clipPath>
+  <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke3_0_1)" class="map-wall" />
   <g role="button" tabindex="0" aria-label="410" data-name="410" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="363">
     <rect x="1520.5" y="3852.5" width="587" height="618" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
@@ -171,30 +171,30 @@
   <g role="button" tabindex="0" aria-label="ЗЗУС" data-name="ЗЗУС" data-comment="Зал Заседания Ученого Совета" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="388" data-icon="🏛️">
     <path d="M10983.5 13477.5H12238.5V14492.5H10983.5V13477.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="438" data-name="438" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="389">
+  <g role="button" tabindex="0" aria-label="438" data-name="438" data-comment="ИКБ КБ-3 Помещение материально-технического обеспечения серверная" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="389" data-icon="🗄️">
     <path d="M9541.5 13044.5H9916.5V13675.5H9541.5V13044.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="Коворкинг" data-name="Коворкинг" data-comment="Зона отдыха для студентов" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="390" data-icon="💻">
     <path d="M9919 13042H10167H10550V12904H10734L10733.5 13177H10167V13678H9919V13042Z" fill="#3AC03A" />
   </g>
-  <mask id="stroke4_0_1" fill="white">
+  <clipPath id="stroke4_0_1">
     <path d="M9919 13042H10167H10550V12904H10734L10733.5 13177H10167V13678H9919V13042Z" />
-  </mask>
-  <path d="M9919 13042H10167H10550V12904H10734L10733.5 13177H10167V13678H9919V13042Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke4_0_1)" class="map-wall" />
-  <g role="button" tabindex="0" aria-label="440" data-name="440" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="391">
+  </clipPath>
+  <path d="M9919 13042H10167H10550V12904H10734L10733.5 13177H10167V13678H9919V13042Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke4_0_1)" class="map-wall" />
+  <g role="button" tabindex="0" aria-label="440" data-name="440" data-comment="ИКБ КБ-3 Преподавательская" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="391" data-icon="👩‍🏫">
     <path d="M8998 13042H9539V13678H9268.5H8998V13042Z" fill="black" />
   </g>
-  <mask id="stroke5_0_1" fill="white">
+  <clipPath id="stroke5_0_1">
     <path d="M8998 13042H9539V13678H9268.5H8998V13042Z" />
-  </mask>
-  <path d="M8998 13042H9539V13678H9268.5H8998V13042Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke5_0_1)" class="map-wall" />
+  </clipPath>
+  <path d="M8998 13042H9539V13678H9268.5H8998V13042Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke5_0_1)" class="map-wall" />
   <g role="button" tabindex="0" aria-label="442" data-name="442" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="392">
     <path d="M8555.5 13044.5H8995.5V13675.5H8555.5V13044.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="446" data-name="446" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="393">
+  <g role="button" tabindex="0" aria-label="446" data-name="446" data-comment="ИКБ КБ-3 Учебный кабинет встраиваемых систем управления, Лаборатория многоагентных интеллектуальных систем" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="393" data-icon="🔬">
     <path d="M8083.5 13044.5H8550.5V13675.5H8083.5V13044.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="444" data-name="444" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="394">
+  <g role="button" tabindex="0" aria-label="444" data-name="444" data-comment="ИКБ КБ-3 Преподавательская" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="394" data-icon="👩‍🏫">
     <path d="M7557.5 13044.5H8078.5V13675.5H7557.5V13044.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="455" data-name="455" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="395">
@@ -203,13 +203,13 @@
   <g role="button" tabindex="0" aria-label="457" data-name="457" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="396">
     <path d="M9094.5 13849.5H10472.5V14493.5H9094.5V13849.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Удалено" data-name="Удалено" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="397" data-icon="❓">
+  <g role="button" tabindex="0" aria-label="Удалено" data-name="Удалено" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="397" data-icon="🔒">
     <path d="M7806.5 13849.5H8028.5V14493.5H7806.5V13849.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="398" data-icon="❓">
     <path d="M8817.5 13849.5H9089.5V14493.5H8817.5V13849.5Z" fill="black" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="459" data-name="459" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="399">
+  <g role="button" tabindex="0" aria-label="459" data-name="459" data-comment="ИКБ КБ-3 Лаборатория исследования безопасности компьютерных сетей UserGate" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="399" data-icon="🛡️">
     <path d="M8033.5 13849.5H8812.5V14493.5H8033.5V13849.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="400" data-icon="❓">
@@ -319,7 +319,7 @@
     <text x="6519.5" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">428</text>
     <text x="1814.0" y="7481.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">402</text>
     <text x="1814.0" y="7054.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">х2</text>
-    <text x="10898.5" y="12580.5" font-size="130" class="room-label" text-anchor="middle" dominant-baseline="central">Лестница</text>
+    <text x="10898.5" y="12580.5" font-size="130" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
     <text x="2323.0" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">429</text>
     <text x="1814.0" y="9180.5" font-size="44" class="room-label" text-anchor="middle" dominant-baseline="central">401 (Подразделения)</text>
     <text x="1932.5" y="8800.0" font-size="28" class="room-label" text-anchor="middle" dominant-baseline="central">401 (Переговорная)</text>
@@ -328,7 +328,7 @@
     <text x="1366.0" y="9272.5" font-size="47" class="room-label" text-anchor="middle" dominant-baseline="central">401 (250)</text>
     <text x="898.0" y="8800.0" font-size="111" class="room-label" text-anchor="middle" dominant-baseline="central">401(ИКБ)</text>
     <text x="898.0" y="9180.5" font-size="99" class="room-label" text-anchor="middle" dominant-baseline="central">401 (ЦКТ)</text>
-    <text x="1814.0" y="8161.0" font-size="104" class="room-label" text-anchor="middle" dominant-baseline="central">Лестница</text>
+    <text x="1814.0" y="8161.0" font-size="104" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
     <text x="900.5" y="3009.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">419</text>
     <text x="900.5" y="2613.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">421</text>
     <text x="900.5" y="2218.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">423</text>
@@ -338,9 +338,9 @@
     <text x="1814.0" y="3076.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">414</text>
     <text x="1814.0" y="3555.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">412</text>
     <text x="1814.0" y="2589.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">416</text>
-    <text x="2559.5" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">WC М</text>
-    <text x="3064.0" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">WC Ж</text>
-    <text x="1917.0" y="1871.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">Лестница</text>
+    <text x="2559.5" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🚹</text>
+    <text x="3064.0" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🚺</text>
+    <text x="1917.0" y="1871.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
     <text x="1814.0" y="4161.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">410</text>
     <text x="1814.0" y="5073.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">408</text>
     <text x="1814.0" y="5877.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">406а</text>
@@ -375,10 +375,10 @@
     <text x="7818.0" y="13360.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">444</text>
     <text x="10728.0" y="13985.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">455</text>
     <text x="9783.5" y="14171.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">457</text>
-    <text x="7917.5" y="14171.5" font-size="48" class="room-label" text-anchor="middle" dominant-baseline="central">Удалено</text>
-    <text x="8953.5" y="14171.5" font-size="68" class="room-label" text-anchor="middle" dominant-baseline="central">Нарния</text>
+    <text x="7917.5" y="14171.5" font-size="48" class="room-label" text-anchor="middle" dominant-baseline="central">🔒</text>
+    <text x="8953.5" y="14171.5" font-size="68" class="room-label" text-anchor="middle" dominant-baseline="central">❓</text>
     <text x="8423.0" y="14171.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">459</text>
-    <text x="7680.5" y="14171.5" font-size="61" class="room-label" text-anchor="middle" dominant-baseline="central">Нарния</text>
+    <text x="7680.5" y="14171.5" font-size="61" class="room-label" text-anchor="middle" dominant-baseline="central">❓</text>
     <text x="3840.0" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">420</text>
     <text x="4889.0" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">424</text>
     <text x="4354.0" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">ООТ</text>

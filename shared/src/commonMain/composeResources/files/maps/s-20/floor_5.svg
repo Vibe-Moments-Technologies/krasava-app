@@ -3,23 +3,23 @@
   <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Ректорская лестница (1-5 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="410" data-icon="🪜">
     <path d="M1518 1455H2316V1943.65V2093H2110H1518V1455Z" fill="#FFC0C0" />
   </g>
-  <mask id="stroke0_0_1" fill="white">
+  <clipPath id="stroke0_0_1">
     <path d="M1518 1455H2316V1943.65V2093H2110H1518V1455Z" />
-  </mask>
-  <path d="M1518 1455H2316V1943.65V2093H2110H1518V1455Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke0_0_1)" class="map-wall" />
-  <g role="button" tabindex="0" aria-label="411" data-name="411" data-comment="Пасхалка!" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="411" data-icon="❓">
+  </clipPath>
+  <path d="M1518 1455H2316V1943.65V2093H2110H1518V1455Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke0_0_1)" class="map-wall" />
+  <g role="button" tabindex="0" aria-label="Настоящая Нарния" data-name="Настоящая Нарния" data-comment="Здесь точно что-то есть!" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="411" data-icon="✨">
     <path d="M1518 2093L2316 2093L2110 2288H1518V2093Z" fill="#1E1E1E" />
   </g>
-  <mask id="stroke1_0_1" fill="white">
+  <clipPath id="stroke1_0_1">
     <path d="M1518 2093L2316 2093L2110 2288H1518V2093Z" />
-  </mask>
-  <path d="M1518 2093V2288H2110L2316 2093L1518 2093Z" stroke-width="10" stroke="#7E7E7E" mask="url(#stroke1_0_1)" class="map-wall" />
+  </clipPath>
+  <path d="M1518 2093V2288H2110L2316 2093L1518 2093Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke1_0_1)" class="map-wall" />
   <g id="doors">
     <line x1="2213" y1="2093" x2="2243" y2="2093" stroke-width="10" stroke="black" class="map-door" />
   </g>
   <g id="room-labels">
-    <text x="1917.0" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">Лестница</text>
-    <text x="1917.0" y="2190.5" font-size="88" class="room-label" text-anchor="middle" dominant-baseline="central">411</text>
+    <text x="1917.0" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
+    <text x="1917.0" y="2190.5" font-size="75" class="room-label" text-anchor="middle" dominant-baseline="central">Настоящая Нарния</text>
   </g>
   <g id="markers" />
 </svg>

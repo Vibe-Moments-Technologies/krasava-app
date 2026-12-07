@@ -181,6 +181,10 @@ fun MapScreen(
         controller.toggleLayer("chill-zones", showChillZones)
     }
 
+    LaunchedEffect(mapPalette, svgContent) {
+        if (svgContent != null) controller.setTheme(mapPalette.toJsJson())
+    }
+
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = MaterialTheme.colorScheme.background,
@@ -189,7 +193,7 @@ fun MapScreen(
         Box(modifier = Modifier.fillMaxSize()) {
             // 1. Campus Map WebView Canvas
             if (svgContent != null) {
-                val html = remember(svgContent, mapPalette, selectedCampus.id, showStairs, showRoomNumbers, mapCoordinatePlane) {
+                val html = remember(svgContent, selectedCampus.id) {
                     MapHtmlGenerator.generateHtml(
                         svgContent = svgContent ?: "",
                         palette = mapPalette,
@@ -613,6 +617,30 @@ private fun Color.toMapHex(): String {
     val g = (green * 255f).roundToInt().coerceIn(0, 255)
     val b = (blue * 255f).roundToInt().coerceIn(0, 255)
     return "#" + r.toHexByte() + g.toHexByte() + b.toHexByte()
+}
+
+private fun MapThemePalette.toJsJson(): String = buildString {
+    append('{')
+    append("\"background\":\"$background\",")
+    append("\"roomFill\":\"$roomFill\",")
+    append("\"roomStroke\":\"$roomStroke\",")
+    append("\"wallColor\":\"$wallColor\",")
+    append("\"outdoorFill\":\"$outdoorFill\",")
+    append("\"outdoorStroke\":\"$outdoorStroke\",")
+    append("\"labelFill\":\"$labelFill\",")
+    append("\"labelHalo\":\"$labelHalo\",")
+    append("\"markerText\":\"$markerText\",")
+    append("\"markerBg\":\"$markerBg\",")
+    append("\"markerStroke\":\"$markerStroke\",")
+    append("\"selectedFill\":\"$selectedFill\",")
+    append("\"selectedStroke\":\"$selectedStroke\",")
+    append("\"surface\":\"$surface\",")
+    append("\"onSurface\":\"$onSurface\",")
+    append("\"onSurfaceVariant\":\"$onSurfaceVariant\",")
+    append("\"outlineVariant\":\"$outlineVariant\",")
+    append("\"primary\":\"$primary\",")
+    append("\"secondary\":\"$secondary\"")
+    append('}')
 }
 
 private fun Int.toHexByte(): String {
