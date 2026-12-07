@@ -17,22 +17,22 @@
     <path d="M1214 1154V992.5H1544V1154H11573V12904H11605V13678V13847H7555V13678H11018V12904H11247V1843H10852V1455H1518V8604.5H1214V1154Z" />
   </clipPath>
   <path d="M1214 1154V8604.5H1518V1455H10852V1843H11247V12904H11018V13678H7555V13847H11605V13678V12904H11573V1154H1544V992.5H1214V1154Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke0_0_1)" class="map-wall" />
-  <g role="button" tabindex="0" aria-label="300(х4)" data-name="300(х4)" data-comment="Учебный отдел" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="221" data-icon="🎓">
+  <g role="button" tabindex="0" aria-label="300г" data-name="300г" data-comment="Учебный отдел" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="221" data-icon="🎓">
     <rect x="1520.5" y="8997.5" width="587" height="366" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="300(х5)" data-name="300(х5)" data-comment="Учебный отдел" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="222" data-icon="🎓">
+  <g role="button" tabindex="0" aria-label="300в" data-name="300в" data-comment="Учебный отдел" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="222" data-icon="🎓">
     <rect x="1520.5" y="8607.5" width="587" height="385" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="300" data-name="300" data-comment="Учебный отдел" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="223" data-icon="🎓">
     <rect x="1216.5" y="8607.5" width="299" height="569" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="300(х3)" data-name="300(х3)" data-comment="Учебный отдел" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="224" data-icon="🎓">
+  <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="224" data-icon="❓">
     <rect x="1216.5" y="9181.5" width="299" height="182" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="300(х1)" data-name="300(х1)" data-comment="Учебный отдел" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="225" data-icon="🎓">
+  <g role="button" tabindex="0" aria-label="300а" data-name="300а" data-comment="Учебный отдел" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="225" data-icon="🎓">
     <rect x="584.5" y="8607.5" width="627" height="385" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="300(х2)" data-name="300(х2)" data-comment="Учебный отдел" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="226" data-icon="🎓">
+  <g role="button" tabindex="0" aria-label="300Б" data-name="300Б" data-comment="Учебный отдел" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="226" data-icon="🎓">
     <rect x="584.5" y="8997.5" width="627" height="366" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Альфа лестница (1-4 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="227" data-icon="🪜">
@@ -502,12 +502,12 @@
     <text x="11907.0" y="1502.5" font-size="90" class="room-label" text-anchor="middle" dominant-baseline="central">Зона буфета</text>
     <text x="10898.5" y="12580.5" font-size="130" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
     <text x="1797.0" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">327</text>
-    <text x="1814.0" y="9180.5" font-size="126" class="room-label" text-anchor="middle" dominant-baseline="central">300(х4)</text>
-    <text x="1814.0" y="8800.0" font-size="126" class="room-label" text-anchor="middle" dominant-baseline="central">300(х5)</text>
+    <text x="1814.0" y="9180.5" font-size="126" class="room-label" text-anchor="middle" dominant-baseline="central">300г</text>
+    <text x="1814.0" y="8800.0" font-size="126" class="room-label" text-anchor="middle" dominant-baseline="central">300в</text>
     <text x="1366.0" y="8892.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">300</text>
-    <text x="1366.0" y="9272.5" font-size="64" class="room-label" text-anchor="middle" dominant-baseline="central">300(х3)</text>
-    <text x="898.0" y="8800.0" font-size="134" class="room-label" text-anchor="middle" dominant-baseline="central">300(х1)</text>
-    <text x="898.0" y="9180.5" font-size="134" class="room-label" text-anchor="middle" dominant-baseline="central">300(х2)</text>
+    <text x="1366.0" y="9272.5" font-size="64" class="room-label" text-anchor="middle" dominant-baseline="central">❓</text>
+    <text x="898.0" y="8800.0" font-size="134" class="room-label" text-anchor="middle" dominant-baseline="central">300а</text>
+    <text x="898.0" y="9180.5" font-size="134" class="room-label" text-anchor="middle" dominant-baseline="central">300Б</text>
     <text x="1814.0" y="8279.0" font-size="110" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
     <text x="900.5" y="3680.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">313</text>
     <text x="900.5" y="3282.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">315</text>
@@ -518,7 +518,7 @@
     <text x="900.5" y="896.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">325</text>
     <text x="1814.0" y="3207.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">312</text>
     <text x="1814.0" y="2597.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">314</text>
-    <text x="2559.5" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🚹</text>
+    <text x="2559.5" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central" fill="#D32F2F">🚹</text>
     <text x="10898.5" y="2073.0" font-size="130" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
     <text x="3064.0" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🚺</text>
     <text x="1917.0" y="1871.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
@@ -584,7 +584,7 @@
     <text x="10898.5" y="11888.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">360</text>
     <text x="11907.0" y="2484.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">361</text>
     <text x="11907.0" y="3540.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">363</text>
-    <text x="11907.0" y="4134.5" font-size="31" class="room-label" text-anchor="middle" dominant-baseline="central">Кафедра</text>
+    <text x="11907.0" y="4134.5" font-size="36" class="room-label" text-anchor="middle" dominant-baseline="central">Кафедра</text>
     <text x="11907.0" y="4761.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">365</text>
     <text x="11907.0" y="6498.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">369</text>
     <text x="11907.0" y="5645.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">367</text>
@@ -597,8 +597,8 @@
     <text x="11923.0" y="13136.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">385</text>
     <text x="11923.0" y="13523.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">387</text>
     <text x="11923.0" y="14087.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">389</text>
-    <text x="10784.0" y="13168.5" font-size="63" class="room-label" text-anchor="middle" dominant-baseline="central">проверить 1</text>
-    <text x="10784.0" y="13555.5" font-size="63" class="room-label" text-anchor="middle" dominant-baseline="central">проверить 2</text>
+    <text x="10784.0" y="13168.5" font-size="120" class="room-label" text-anchor="middle" dominant-baseline="central">362</text>
+    <text x="10784.0" y="13555.5" font-size="120" class="room-label" text-anchor="middle" dominant-baseline="central">?</text>
     <text x="10382.0" y="13360.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">366</text>
     <text x="10065.5" y="13360.0" font-size="110" class="room-label" text-anchor="middle" dominant-baseline="central">🚺</text>
     <text x="9779.5" y="13360.0" font-size="101" class="room-label" text-anchor="middle" dominant-baseline="central">🚹</text>

@@ -66,7 +66,7 @@
       <rect x="1621.5" y="8880.5" width="483" height="207" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
     </g>
     <rect x="584.5" y="8712.5" width="1032" height="651" fill="#595959" stroke-width="5" stroke="#7E7E7E" class="map-wall-area" />
-    <g role="button" tabindex="0" aria-label="102" data-name="102" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="10">
+    <g role="button" tabindex="0" aria-label="102" data-name="102" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="10" data-comment="Охрана" data-icon="🛡️">
       <rect x="1621.5" y="8541.5" width="483" height="334" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
     </g>
     <g role="button" tabindex="0" aria-label="Гардероб" data-name="Гардероб" data-comment="Гардероб 2 окна" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="11" data-icon="🧥">
@@ -532,11 +532,11 @@
     <text x="2227" y="573.5" font-size="27" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
     <text x="10837.5" y="13699.5" font-size="67" class="room-label" text-anchor="middle" dominant-baseline="central">Лаборатория 3</text>
     <text x="11395.5" y="12257" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">186</text>
-    <text x="1367.5" y="811.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">127</text>
+    <text x="1367.5" y="785.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">127</text>
     <text x="1863" y="9228" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">100</text>
     <text x="1863" y="8984" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">100а</text>
     <text x="1863" y="8708.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">102</text>
-    <text x="1814" y="7032.5" font-size="111" class="room-label" text-anchor="middle" dominant-baseline="central">♿</text>
+    <text x="1885" y="7032.5" font-size="111" class="room-label" text-anchor="middle" dominant-baseline="central">🧥</text>
     <text x="898" y="8160.5" font-size="118" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
     <text x="898" y="7734" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">99</text>
     <text x="898" y="7378" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">101</text>
