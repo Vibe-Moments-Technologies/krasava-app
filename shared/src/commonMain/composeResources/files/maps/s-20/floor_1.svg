@@ -84,7 +84,8 @@
     </g>
     <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="По нашим данным, здесь ничего нет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="14" data-icon="?">
       <rect x="584.5" y="8370.5" width="627" height="337" fill="#141414" stroke-width="5" stroke="black" />
-    </g>
+    
+      <text x="898.0" y="8539.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">?</text></g>
     <g role="button" tabindex="0" aria-label="101" data-name="101" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="15">
       <rect x="584.5" y="7243.5" width="627" height="269" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
     </g>
@@ -527,16 +528,16 @@
   </g>
   <g id="room-labels">
     <text x="502.5" y="9047.5" font-size="19" class="room-label" text-anchor="middle" dominant-baseline="central">Главный вход</text>
-    <text x="1416.5" y="8624.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">КПП1</text>
-    <text x="2180.5" y="434" font-size="88" class="room-label" text-anchor="middle" dominant-baseline="central">КПП3</text>
+    <text x="1416.5" y="8624.5" font-size="110" class="room-label" text-anchor="middle" dominant-baseline="central">КПП1</text>
+    <text x="2180.5" y="434" font-size="72" class="room-label" text-anchor="middle" dominant-baseline="central">КПП3</text>
     <text x="2227" y="573.5" font-size="27" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
-    <text x="10837.5" y="13699.5" font-size="67" class="room-label" text-anchor="middle" dominant-baseline="central">Лаборатория 3</text>
+    <text x="10837.5" y="13699.5" font-size="48" class="room-label" text-anchor="middle" dominant-baseline="central">Лаборатория 3</text>
     <text x="11395.5" y="12257" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">186</text>
-    <text x="1367.5" y="785.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">127</text>
+    <text x="1367.5" y="765.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">127</text>
     <text x="1863" y="9228" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">100</text>
     <text x="1863" y="8984" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">100а</text>
     <text x="1863" y="8708.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">102</text>
-    <text x="1885" y="7032.5" font-size="111" class="room-label" text-anchor="middle" dominant-baseline="central">🧥</text>
+    <text x="1885" y="7225.0" font-size="111" class="room-label" text-anchor="middle" dominant-baseline="central">🧥</text>
     <text x="898" y="8160.5" font-size="118" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
     <text x="898" y="7734" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">99</text>
     <text x="898" y="7378" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">101</text>
@@ -576,11 +577,11 @@
     <text x="8087" y="845.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">2</text>
     <text x="9579" y="1281" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">Кухня</text>
     <text x="11395.5" y="1647.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">Столовая</text>
-    <text x="10064.5" y="645.5" font-size="81" class="room-label" text-anchor="middle" dominant-baseline="central">Зал преподавателей</text>
+    <text x="10064.5" y="645.5" font-size="68" class="room-label" text-anchor="middle" dominant-baseline="central">Зал преподавателей</text>
     <text x="4982.5" y="845.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">141</text>
     <text x="5349.5" y="845.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">143</text>
-    <text x="5716.5" y="845.5" font-size="112" class="room-label" text-anchor="middle" dominant-baseline="central">145а</text>
-    <text x="6034.5" y="845.5" font-size="122" class="room-label" text-anchor="middle" dominant-baseline="central">145Б</text>
+    <text x="5716.5" y="845.5" font-size="96" class="room-label" text-anchor="middle" dominant-baseline="central">145а</text>
+    <text x="6034.5" y="845.5" font-size="100" class="room-label" text-anchor="middle" dominant-baseline="central">145Б</text>
     <text x="6452.5" y="845.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">147</text>
     <text x="6952" y="845.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">149</text>
     <text x="7382.5" y="845.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">151</text>
@@ -590,8 +591,8 @@
     <text x="4590" y="845.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">139</text>
     <text x="2906.5" y="1774" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🚹</text>
     <text x="3396.5" y="1774" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🚺</text>
-    <text x="2733" y="811.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">131</text>
-    <text x="2322.5" y="916" font-size="72" class="room-label" text-anchor="middle" dominant-baseline="central">Зона буфета</text>
+    <text x="2765" y="811.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">131</text>
+    <text x="2322.5" y="916" font-size="60" class="room-label" text-anchor="middle" dominant-baseline="central">Зона буфета</text>
     <text x="1996" y="783" font-size="26" class="room-label" text-anchor="middle" dominant-baseline="central">🔒</text>
     <text x="1917" y="2002" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
     <text x="1672.5" y="7156.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">♿</text>
@@ -603,7 +604,7 @@
     <text x="10926" y="9639.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🚻</text>
     <text x="10956" y="7942" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">4</text>
     <text x="11890.5" y="7942" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">5</text>
-    <text x="11045" y="9096" font-size="99" class="room-label" text-anchor="middle" dominant-baseline="central">МКЗ (Коворкинг)</text>
+    <text x="11045" y="9096" font-size="84" class="room-label" text-anchor="middle" dominant-baseline="central">МКЗ (Коворкинг)</text>
     <text x="11911.5" y="7164.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">3</text>
     <text x="11820" y="5458" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">1</text>
     <text x="11395.5" y="3234.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">183</text>
@@ -612,12 +613,12 @@
     <text x="11890.5" y="9467.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">9</text>
     <text x="11395.5" y="10687" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">191</text>
     <text x="11973.5" y="9934" font-size="99" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
-    <text x="11421" y="13934" font-size="68" class="room-label" text-anchor="middle" dominant-baseline="central">Лаборатория 2</text>
-    <text x="11978.5" y="13934" font-size="60" class="room-label" text-anchor="middle" dominant-baseline="central">Лаборатория 1</text>
+    <text x="11421" y="13934" font-size="48" class="room-label" text-anchor="middle" dominant-baseline="central">Лаборатория 2</text>
+    <text x="11978.5" y="13934" font-size="42" class="room-label" text-anchor="middle" dominant-baseline="central">Лаборатория 1</text>
     <text x="10899.5" y="12770.5" font-size="130" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
     <text x="11178.5" y="12977" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🚹</text>
     <text x="11178.5" y="13123.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🚺</text>
-    <text x="11588" y="12921.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">188</text>
+    <text x="11588" y="12950.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">188</text>
   </g>
   <g id="markers" />
 </svg>
