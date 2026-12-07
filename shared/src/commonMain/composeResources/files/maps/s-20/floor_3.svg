@@ -26,7 +26,7 @@
   <g role="button" tabindex="0" aria-label="300" data-name="300" data-comment="Учебный отдел" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="223" data-icon="🎓">
     <rect x="1216.5" y="8607.5" width="299" height="569" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="224" data-icon="❓">
+  <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="224" data-icon="?">
     <rect x="1216.5" y="9181.5" width="299" height="182" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="300а" data-name="300а" data-comment="Учебный отдел" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="225" data-icon="🎓">
@@ -81,7 +81,7 @@
     <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" />
   </clipPath>
   <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke1_0_1)" class="map-wall" />
-  <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="241" data-icon="❓">
+  <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="241" data-icon="?">
     <rect x="1520.5" y="3511.5" width="587" height="1142" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="308" data-name="308" data-comment="Зал заседаний" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="242" data-icon="🏛️">
@@ -114,13 +114,13 @@
   <g role="button" tabindex="0" aria-label="307а" data-name="307а" data-comment="Учебно-методическое управление" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="251" data-icon="📋">
     <rect x="584.5" y="5924.5" width="627" height="392" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="252" data-icon="❓">
+  <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="252" data-icon="?">
     <rect x="584.5" y="5095.5" width="627" height="824" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="309" data-name="309" data-comment="Кабинет заместителя первого проректора" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="253" data-icon="💼">
     <rect x="584.5" y="4689.5" width="627" height="401" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="254" data-icon="❓">
+  <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="254" data-icon="?">
     <rect x="584.5" y="4290.5" width="627" height="394" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="311" data-name="311" data-comment="ИКБ Административный отдел" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="255" data-icon="💼">
@@ -207,7 +207,7 @@
   <g role="button" tabindex="0" aria-label="349а" data-name="349а" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="282">
     <rect x="8998.5" y="476.5" width="328" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="283" data-icon="❓">
+  <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="283" data-icon="?">
     <rect x="10474.5" y="476.5" width="208" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="349" data-name="349" data-comment="Компьютерный класс" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="284" data-icon="💻">
@@ -246,7 +246,7 @@
   <g role="button" tabindex="0" aria-label="350" data-name="350" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="295">
     <path d="M10552.5 7439.5H11244.5V9194.5H10552.5V7439.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="296" data-icon="❓">
+  <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="296" data-icon="?">
     <path d="M10552.5 9199.5H11244.5V9600.5H10552.5V9199.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="354" data-name="354" data-comment="ИКБ КБ-2" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="297" data-icon="🏢">
@@ -309,7 +309,7 @@
   <g role="button" tabindex="0" aria-label="362" data-name="362" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="317">
     <path d="M10552.5 12906.5H11015.5V13430.5H10552.5V12906.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="318" data-icon="❓">
+  <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="318" data-icon="?">
     <path d="M10552.5 13435.5H11015.5V13675.5H10552.5V13435.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="366" data-name="366" data-comment="" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="319">
@@ -505,7 +505,7 @@
     <text x="1814.0" y="9180.5" font-size="126" class="room-label" text-anchor="middle" dominant-baseline="central">300г</text>
     <text x="1814.0" y="8800.0" font-size="126" class="room-label" text-anchor="middle" dominant-baseline="central">300в</text>
     <text x="1366.0" y="8892.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">300</text>
-    <text x="1366.0" y="9272.5" font-size="64" class="room-label" text-anchor="middle" dominant-baseline="central">❓</text>
+    <text x="1366.0" y="9272.5" font-size="64" class="room-label" text-anchor="middle" dominant-baseline="central">?</text>
     <text x="898.0" y="8800.0" font-size="134" class="room-label" text-anchor="middle" dominant-baseline="central">300а</text>
     <text x="898.0" y="9180.5" font-size="134" class="room-label" text-anchor="middle" dominant-baseline="central">300Б</text>
     <text x="1814.0" y="8279.0" font-size="110" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
@@ -522,7 +522,7 @@
     <text x="10898.5" y="2073.0" font-size="130" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
     <text x="3064.0" y="1774.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🚺</text>
     <text x="1917.0" y="1871.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">🪜</text>
-    <text x="1814.0" y="4082.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">❓</text>
+    <text x="1814.0" y="4082.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">?</text>
     <text x="1814.0" y="5224.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">308</text>
     <text x="1814.0" y="6109.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">306</text>
     <text x="1814.0" y="6737.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">304</text>
@@ -533,9 +533,9 @@
     <text x="898.0" y="6528.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">307</text>
     <text x="898.0" y="6931.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">305а</text>
     <text x="898.0" y="6120.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">307а</text>
-    <text x="898.0" y="5507.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">❓</text>
+    <text x="898.0" y="5507.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">?</text>
     <text x="898.0" y="4890.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">309</text>
-    <text x="898.0" y="4487.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">❓</text>
+    <text x="898.0" y="4487.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">?</text>
     <text x="898.0" y="4082.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">311</text>
     <text x="1379.0" y="733.5" font-size="54" class="room-label" text-anchor="middle" dominant-baseline="central">Коворкинг</text>
     <text x="2157.5" y="814.0" font-size="79" class="room-label" text-anchor="middle" dominant-baseline="central">327а</text>
@@ -564,7 +564,7 @@
     <text x="7872.5" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">345</text>
     <text x="8541.0" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">347</text>
     <text x="9162.5" y="814.0" font-size="123" class="room-label" text-anchor="middle" dominant-baseline="central">349а</text>
-    <text x="10578.5" y="814.0" font-size="52" class="room-label" text-anchor="middle" dominant-baseline="central">❓</text>
+    <text x="10578.5" y="814.0" font-size="52" class="room-label" text-anchor="middle" dominant-baseline="central">?</text>
     <text x="9530.5" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">349</text>
     <text x="9905.0" y="814.0" font-size="128" class="room-label" text-anchor="middle" dominant-baseline="central">349Б</text>
     <text x="10701.5" y="1649.0" font-size="89" class="room-label" text-anchor="middle" dominant-baseline="central">Буфет</text>
@@ -577,7 +577,7 @@
     <text x="10898.5" y="5732.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">346</text>
     <text x="10898.5" y="6799.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">348</text>
     <text x="10898.5" y="8317.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">350</text>
-    <text x="10898.5" y="9400.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">❓</text>
+    <text x="10898.5" y="9400.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">?</text>
     <text x="10898.5" y="10040.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">354</text>
     <text x="10898.5" y="10756.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">356</text>
     <text x="10898.5" y="11277.5" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">358</text>

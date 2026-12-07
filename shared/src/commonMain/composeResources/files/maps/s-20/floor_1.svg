@@ -82,7 +82,7 @@
     <g role="button" tabindex="0" aria-label="99" data-name="99" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="13">
       <rect x="584.5" y="7517.5" width="627" height="433" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
     </g>
-    <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="По нашим данным, здесь ничего нет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="14" data-icon="❓">
+    <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="По нашим данным, здесь ничего нет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="14" data-icon="?">
       <rect x="584.5" y="8370.5" width="627" height="337" fill="#141414" stroke-width="5" stroke="black" />
     </g>
     <g role="button" tabindex="0" aria-label="101" data-name="101" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="15">
