@@ -329,7 +329,7 @@
       <path d="M10550 8423H11540L11540 9769H11302V9510H10716V9352H10550V8423Z" />
     </clipPath>
     <path d="M10550 8423H11540L11540 9769H11302V9510H10716V9352H10550V8423Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke15_0_1)" class="map-wall" />
-    <g role="button" tabindex="0" aria-label="3" data-name="3" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="82" data-comment="Служба психологической поддержки, УВИСР">
+    <g role="button" tabindex="0" aria-label="3" data-name="3" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="82" data-comment="Служба психологической поддержки, УВИСР" data-icon="🧠">
       <path d="M11582 6868H12241V7461H11582.4L11582 6868Z" fill="#141414" />
     </g>
     <clipPath id="stroke16_0_1">

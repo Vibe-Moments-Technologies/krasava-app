@@ -15,7 +15,7 @@
   <g role="button" tabindex="0" aria-label="257" data-name="257" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="101">
     <rect x="11447.5" y="476.5" width="791" height="950" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="231" data-name="231" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="102" data-comment="Главный информационно-вычислительный центр">
+  <g role="button" tabindex="0" aria-label="231" data-name="231" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="102" data-comment="Главный информационно-вычислительный центр" data-icon="🖥️">
     <rect x="2119.5" y="476.5" width="1597" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <path d="M1214 1154H9423V1400H11445V12904H11605V13847H7555V13678H11074V12904H11261V1843H10985V1657H9145V1455H1518V8605H1214V1154Z" fill="#595959" class="map-wall-area" />
@@ -23,7 +23,7 @@
     <path d="M1214 1154H9423V1400H11445V12904H11605V13847H7555V13678H11074V12904H11261V1843H10985V1657H9145V1455H1518V8605H1214V1154Z" />
   </clipPath>
   <path d="M1214 1154V8605H1518V1455H9145V1657H10985V1843H11261V12904H11074V13678H7555V13847H11605V12904H11445V1400H9423V1154H1214Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke0_0_1)" class="map-wall" />
-  <g role="button" tabindex="0" aria-label="225" data-name="225" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="103" data-comment="Главный информационно-вычислительный центр">
+  <g role="button" tabindex="0" aria-label="225" data-name="225" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="103" data-comment="Главный информационно-вычислительный центр" data-icon="🖥️">
     <path d="M582 474H1511V1154H1214V2102H582V474Z" fill="#141414" />
   </g>
   <clipPath id="stroke1_0_1">
@@ -51,7 +51,7 @@
   <g role="button" tabindex="0" aria-label="Лестница" data-name="Лестница" data-comment="Альфа лестница (1-4 этажи)" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="110" data-icon="🪜">
     <rect x="1515.5" y="7955.5" width="592" height="647" fill="#FFC0C0" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="223" data-name="223" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="111" data-comment="Главный информационно-вычислительный центр">
+  <g role="button" tabindex="0" aria-label="223" data-name="223" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="111" data-comment="Главный информационно-вычислительный центр" data-icon="🖥️">
     <rect x="584.5" y="2104.5" width="627" height="386" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="218" data-name="218" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="112">
@@ -73,7 +73,7 @@
     <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" />
   </clipPath>
   <path d="M1518 1455H2316V2093L2110 2288H1518V1455Z" stroke-width="10" stroke="#7E7E7E" clip-path="url(#stroke2_0_1)" class="map-wall" />
-  <g role="button" tabindex="0" aria-label="216" data-name="216" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="117" data-comment="ИКБ КБ-2 Преподавательская">
+  <g role="button" tabindex="0" aria-label="216" data-name="216" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="117" data-comment="ИКБ КБ-2 Преподавательская" data-icon="👩‍🏫">
     <rect x="1520.5" y="2920.5" width="587" height="525" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="214" data-name="214" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="118">
@@ -82,7 +82,7 @@
   <g role="button" tabindex="0" aria-label="212" data-name="212" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="119">
     <rect x="1520.5" y="4087.5" width="587" height="498" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="210" data-name="210" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="120" data-comment="Главный информационно-вычислительный центр">
+  <g role="button" tabindex="0" aria-label="210" data-name="210" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="120" data-comment="Главный информационно-вычислительный центр" data-icon="🖥️">
     <rect x="1520.5" y="4590.5" width="587" height="1096" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="208" data-name="208" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="121">
@@ -91,22 +91,22 @@
   <g role="button" tabindex="0" aria-label="206" data-name="206" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="122">
     <rect x="1520.5" y="6262.5" width="587" height="560" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="204" data-name="204" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="123" data-comment="ИКБ КБ-14 Преподавательская">
+  <g role="button" tabindex="0" aria-label="204" data-name="204" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="123" data-comment="ИКБ КБ-14 Преподавательская" data-icon="👩‍🏫">
     <rect x="1520.5" y="6827.5" width="587" height="559" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="202" data-name="202" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="124">
     <rect x="1520.5" y="7391.5" width="587" height="559" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="203" data-name="203" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="125" data-comment="Отдел главного энергетика">
+  <g role="button" tabindex="0" aria-label="203" data-name="203" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="125" data-comment="Отдел главного энергетика" data-icon="⚡">
     <rect x="584.5" y="7391.5" width="627" height="559" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="207" data-name="207" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="126">
     <rect x="584.5" y="6262.5" width="627" height="1124" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="209" data-name="209" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="127" data-comment="Главный информационно-вычислительный центр">
+  <g role="button" tabindex="0" aria-label="209" data-name="209" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="127" data-comment="Главный информационно-вычислительный центр" data-icon="🖥️">
     <rect x="584.5" y="5691.5" width="627" height="566" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="211" data-name="211" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="128" data-comment="Институт довузовской подготовки, Подготовительные курсы">
+  <g role="button" tabindex="0" aria-label="211" data-name="211" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="128" data-comment="Институт довузовской подготовки, Подготовительные курсы" data-icon="🏢">
     <rect x="584.5" y="5141.5" width="627" height="545" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="213" data-name="213" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="129">
@@ -115,40 +115,40 @@
   <g role="button" tabindex="0" aria-label="215" data-name="215" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="130">
     <rect x="584.5" y="4087.5" width="627" height="498" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="217" data-name="217" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="131" data-comment="Главный информационно-вычислительный центр">
+  <g role="button" tabindex="0" aria-label="217" data-name="217" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="131" data-comment="Главный информационно-вычислительный центр" data-icon="🖥️">
     <rect x="584.5" y="3450.5" width="627" height="632" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="219" data-name="219" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="132" data-comment="Главный информационно-вычислительный центр">
+  <g role="button" tabindex="0" aria-label="219" data-name="219" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="132" data-comment="Главный информационно-вычислительный центр" data-icon="🖥️">
     <rect x="584.5" y="2920.5" width="627" height="525" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="221" data-name="221" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="133" data-comment="Главный информационно-вычислительный центр">
+  <g role="button" tabindex="0" aria-label="221" data-name="221" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="133" data-comment="Главный информационно-вычислительный центр" data-icon="🖥️">
     <rect x="584.5" y="2495.5" width="627" height="420" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="227" data-name="227" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="134" data-comment="Главный информационно-вычислительный центр">
+  <g role="button" tabindex="0" aria-label="227" data-name="227" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="134" data-comment="Главный информационно-вычислительный центр" data-icon="🖥️">
     <rect x="1513.5" y="476.5" width="601" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="233" data-name="233" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="135" data-comment="Главный информационно-вычислительный центр">
+  <g role="button" tabindex="0" aria-label="233" data-name="233" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="135" data-comment="Главный информационно-вычислительный центр" data-icon="🖥️">
     <rect x="3721.5" y="476.5" width="303" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="218а" data-name="218а" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="136">
     <rect x="3327.5" y="1457.5" width="442" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="220" data-name="220" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="137" data-comment="Главный информационно-вычислительный центр">
+  <g role="button" tabindex="0" aria-label="220" data-name="220" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="137" data-comment="Главный информационно-вычислительный центр" data-icon="🖥️">
     <rect x="3774.5" y="1457.5" width="649" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="220а" data-name="220а" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="138" data-comment="Главный информационно-вычислительный центр">
+  <g role="button" tabindex="0" aria-label="220а" data-name="220а" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="138" data-comment="Главный информационно-вычислительный центр" data-icon="🖥️">
     <rect x="4428.5" y="1457.5" width="321" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Деревянная Нарния" data-name="Деревянная Нарния" data-comment="Здесь точно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="139" data-icon="❓">
+  <g role="button" tabindex="0" aria-label="Деревянная Нарния" data-name="Деревянная Нарния" data-comment="Здесь точно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="139">
     <rect x="4754.5" y="1457.5" width="244" height="633" fill="#1E1E1E" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="220в" data-name="220в" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="140" data-comment="Главный информационно-вычислительный центр">
+  <g role="button" tabindex="0" aria-label="220в" data-name="220в" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="140" data-comment="Главный информационно-вычислительный центр" data-icon="🖥️">
     <rect x="5003.5" y="1457.5" width="239" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="ГИВЦ" data-name="ГИВЦ" data-comment="Главный информационно-вычислительный центр" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="141" data-icon="🖥️">
     <rect x="5247.5" y="1457.5" width="488" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="222" data-name="222" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="142" data-comment="Главный информационно-вычислительный центр">
+  <g role="button" tabindex="0" aria-label="222" data-name="222" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="142" data-comment="Главный информационно-вычислительный центр" data-icon="🖥️">
     <rect x="5740.5" y="1457.5" width="692" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="222а" data-name="222а" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="143">
@@ -160,7 +160,7 @@
   <g role="button" tabindex="0" aria-label="224" data-name="224" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="145">
     <rect x="7029.5" y="1457.5" width="681" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="226" data-name="226" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="146" data-comment="ИКБ КБ-4, Преподавательская">
+  <g role="button" tabindex="0" aria-label="226" data-name="226" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="146" data-comment="ИКБ КБ-4, Преподавательская" data-icon="👩‍🏫">
     <rect x="7715.5" y="1457.5" width="341" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="228" data-name="228" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="147">
@@ -175,16 +175,16 @@
   <g role="button" tabindex="0" aria-label="232" data-name="232" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="150">
     <rect x="9425.5" y="1659.5" width="680" height="431" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="236" data-name="236" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="151" data-comment="ИКБ, КБ-2">
+  <g role="button" tabindex="0" aria-label="236" data-name="236" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="151" data-comment="ИКБ, КБ-2" data-icon="🏢">
     <rect x="10376.5" y="1659.5" width="171" height="431" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="235" data-name="235" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="152" data-comment="Главный информационно-вычислительный центр">
+  <g role="button" tabindex="0" aria-label="235" data-name="235" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="152" data-comment="Главный информационно-вычислительный центр" data-icon="🖥️">
     <rect x="4029.5" y="476.5" width="429" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="237" data-name="237" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="153" data-comment="Главный информационно-вычислительный центр">
+  <g role="button" tabindex="0" aria-label="237" data-name="237" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="153" data-comment="Главный информационно-вычислительный центр" data-icon="🖥️">
     <rect x="4463.5" y="476.5" width="254" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="239а" data-name="239а" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="154" data-comment="Компьютерный класс">
+  <g role="button" tabindex="0" aria-label="239а" data-name="239а" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="154" data-comment="Компьютерный класс" data-icon="💻">
     <rect x="4722.5" y="476.5" width="1013" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="239Б" data-name="239Б" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="155">
@@ -193,7 +193,7 @@
   <g role="button" tabindex="0" aria-label="241л" data-name="241л" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="156">
     <rect x="6690.5" y="476.5" width="470" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="241" data-name="241" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="157" data-comment="ИКБ КБ-4, Преподавательская">
+  <g role="button" tabindex="0" aria-label="241" data-name="241" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="157" data-comment="ИКБ КБ-4, Преподавательская" data-icon="👩‍🏫">
     <rect x="7165.5" y="476.5" width="545" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="241а" data-name="241а" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="158">
@@ -202,7 +202,7 @@
   <g role="button" tabindex="0" aria-label="249" data-name="249" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="159">
     <rect x="8064.5" y="476.5" width="1078" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="251" data-name="251" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="160" data-comment="Компьютерный класс">
+  <g role="button" tabindex="0" aria-label="251" data-name="251" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="160" data-comment="Компьютерный класс" data-icon="💻">
     <rect x="9147.5" y="476.5" width="273" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="251а" data-name="251а" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="161">
@@ -230,7 +230,7 @@
   <g role="button" tabindex="0" aria-label="244" data-name="244" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="167">
     <path d="M10552.5 3015.5H11258.5V3509.5H10552.5V3015.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="246" data-name="246" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="168" data-comment="Компьютерный класс">
+  <g role="button" tabindex="0" aria-label="246" data-name="246" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="168" data-comment="Компьютерный класс" data-icon="💻">
     <path d="M10552.5 3514.5H11258.5V5153.5H10552.5V3514.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="248" data-name="248" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="169">
@@ -258,7 +258,7 @@
     <path d="M10552.5 8449.5H11258.5V8564.5H10552.5V8449.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
 
-  <g role="button" tabindex="0" aria-label="256" data-name="256" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="176" data-comment="Компьютерный класс">
+  <g role="button" tabindex="0" aria-label="256" data-name="256" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="176" data-comment="Компьютерный класс" data-icon="💻">
     <path d="M10552.5 8569.5H11258.5V9811.5H10552.5V8569.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="Склад" data-name="Склад" data-comment="Складское помещение" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="177" data-icon="📦">
@@ -279,7 +279,7 @@
   <g role="button" tabindex="0" aria-label="263" data-name="263" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="182">
     <path d="M11447.5 2697.5H12238.5V3712.5H11447.5V2697.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="?????????? ??????" data-name="?????????? ??????" data-comment="????? ???????? ???-?? ????" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="1821">
+  <g role="button" tabindex="0" aria-label="?????????? ??????" data-name="?????????? ??????" data-comment="????? ???????? ???-?? ????" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="1821" data-icon="❓">
     <path d="M11447.5 3717.5H12238.5V3832.5H11447.5V3717.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="265" data-name="265" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="183">
@@ -306,43 +306,43 @@
   <g role="button" tabindex="0" aria-label="??????" data-name="??????" data-comment="????? ???????? ???-?? ????" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="1881" data-icon="?">
     <path d="M11447.5 9331.5H12238.5V9446.5H11447.5V9331.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="277" data-name="277" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="189" data-comment="ИПТИП, Кафедра компьютерного дизайна">
+  <g role="button" tabindex="0" aria-label="277" data-name="277" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="189" data-comment="ИПТИП, Кафедра компьютерного дизайна" data-icon="🎨">
     <path d="M11447.5 9451.5H12238.5V9771.5H11447.5V9451.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="279" data-name="279" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="190" data-comment="ИКБ КБ-2, Лаборатория">
+  <g role="button" tabindex="0" aria-label="279" data-name="279" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="190" data-comment="ИКБ КБ-2, Лаборатория" data-icon="🔬">
     <path d="M11447.5 10106.5H12238.5V10614.5H11447.5V10106.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="279а" data-name="279а" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="191" data-comment="ИКБ КБ-1, Преподавательская">
+  <g role="button" tabindex="0" aria-label="279а" data-name="279а" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="191" data-comment="ИКБ КБ-1, Преподавательская" data-icon="👩‍🏫">
     <path d="M11447.5 10619.5H12238.5V11067.5H11447.5V10619.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="279Б" data-name="279Б" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="192" data-comment="ИКБ КБ-1 Лаборатория безопасности и вычислительных сетей">
+  <g role="button" tabindex="0" aria-label="279Б" data-name="279Б" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="192" data-comment="ИКБ КБ-1 Лаборатория безопасности и вычислительных сетей" data-icon="🛡️">
     <path d="M11447.5 11072.5H12238.5V11491.5H11447.5V11072.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="281" data-name="281" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="193" data-comment="ИКБ КБ-1 Лаборатория безопасности и вычислительных сетей">
+  <g role="button" tabindex="0" aria-label="281" data-name="281" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="193" data-comment="ИКБ КБ-1 Лаборатория безопасности и вычислительных сетей" data-icon="🛡️">
     <path d="M11447.5 11496.5H12238.5V11932.5H11447.5V11496.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="283" data-name="283" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="194" data-comment="ИКБ КБ-1 Специализированный учебный класс">
+  <g role="button" tabindex="0" aria-label="283" data-name="283" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="194" data-comment="ИКБ КБ-1 Специализированный учебный класс" data-icon="🏢">
     <path d="M11447.5 11937.5H12238.5V12373.5H11447.5V11937.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="285" data-name="285" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="195" data-comment="ИКБ КБ-1 Лаборатория технической защиты информации">
+  <g role="button" tabindex="0" aria-label="285" data-name="285" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="195" data-comment="ИКБ КБ-1 Лаборатория технической защиты информации" data-icon="🛡️">
     <path d="M11447.5 12378.5H12238.5V12901.5H11447.5V12378.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="20" data-name="20" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="196">
     <path d="M11607.5 12906.5H12238.5V13675.5H11607.5V12906.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="266-Б" data-name="266-Б" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="197" data-comment="ИКБ КБ-1 Хозяйственное помещение">
+  <g role="button" tabindex="0" aria-label="266-Б" data-name="266-Б" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="197" data-comment="ИКБ КБ-1 Хозяйственное помещение" data-icon="🧰">
     <path d="M11607.5 13680.5H12238.5V14492.5H11607.5V13680.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="264" data-name="264" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="198">
     <path d="M10552.5 12906.5H11071.5V13339.5H10552.5V12906.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="266" data-name="266" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="199" data-comment="ИКБ КБ-1 Хозяйственное помещение">
+  <g role="button" tabindex="0" aria-label="266" data-name="266" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="199" data-comment="ИКБ КБ-1 Хозяйственное помещение" data-icon="🧰">
     <path d="M10742.5 13344.5H11071.5V13675.5H10742.5V13344.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="18" data-name="18" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="200" data-comment="ИКБ КБ-1 Хозяйственное помещение">
+  <g role="button" tabindex="0" aria-label="18" data-name="18" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="200" data-comment="ИКБ КБ-1 Хозяйственное помещение" data-icon="🧰">
     <path d="M10552.5 13344.5H10737.5V13675.5H10552.5V13344.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="17" data-name="17" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="201" data-comment="ИКБ КБ-1 Преподавательская">
+  <g role="button" tabindex="0" aria-label="17" data-name="17" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="201" data-comment="ИКБ КБ-1 Преподавательская" data-icon="👩‍🏫">
     <path d="M10184.5 13044.5H10547.5V13675.5H10184.5V13044.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="WC Ж" data-name="WC Ж" data-comment="Женский туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="202" data-icon="🚺">
@@ -351,40 +351,40 @@
   <g role="button" tabindex="0" aria-label="WC М" data-name="WC М" data-comment="Мужской туалет" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="203" data-icon="🚹">
     <path d="M9644.5 13044.5H9868.5V13675.5H9644.5V13044.5Z" fill="#FF0000" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="14" data-name="14" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="204" data-comment="ИКБ КБ-1 Преподавательская">
+  <g role="button" tabindex="0" aria-label="14" data-name="14" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="204" data-comment="ИКБ КБ-1 Преподавательская" data-icon="👩‍🏫">
     <path d="M9308.5 13044.5H9639.5V13675.5H9308.5V13044.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="13" data-name="13" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="205" data-comment="ИКБ КБ-1 Лаборатория безопасности вычислительных сетей и помещение для самостоятельной работы">
+  <g role="button" tabindex="0" aria-label="13" data-name="13" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="205" data-comment="ИКБ КБ-1 Лаборатория безопасности вычислительных сетей и помещение для самостоятельной работы" data-icon="🛡️">
     <path d="M8789.5 13044.5H9303.5V13675.5H8789.5V13044.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="12" data-name="12" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="206" data-comment="ИКБ КБ-1 Преподавательская">
+  <g role="button" tabindex="0" aria-label="12" data-name="12" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="206" data-comment="ИКБ КБ-1 Преподавательская" data-icon="👩‍🏫">
     <path d="M8521.5 13044.5H8784.5V13675.5H8521.5V13044.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="11" data-name="11" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="207" data-comment="ИКБ КБ-1 Преподавательская">
+  <g role="button" tabindex="0" aria-label="11" data-name="11" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="207" data-comment="ИКБ КБ-1 Преподавательская" data-icon="👩‍🏫">
     <path d="M8252.5 13044.5H8516.5V13675.5H8252.5V13044.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="10" data-name="10" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="208" data-comment="ИКБ КБ-1 Лаборатория технической защиты информации и помещение для самостоятельной работы">
+  <g role="button" tabindex="0" aria-label="10" data-name="10" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="208" data-comment="ИКБ КБ-1 Лаборатория технической защиты информации и помещение для самостоятельной работы" data-icon="🛡️">
     <path d="M7557.5 13044.5H8247.5V13675.5H7557.5V13044.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="266-А" data-name="266-А" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="209" data-comment="ИКБ КБ-1 Помещение для самостоятельной работы">
+  <g role="button" tabindex="0" aria-label="266-А" data-name="266-А" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="209" data-comment="ИКБ КБ-1 Помещение для самостоятельной работы" data-icon="📚">
     <path d="M11020.5 13849.5H11602.5V14492.5H11020.5V13849.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="3" data-name="3" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="210" data-comment="ИКБ КБ-1 Лаборатория технической защиты информации">
+  <g role="button" tabindex="0" aria-label="3" data-name="3" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="210" data-comment="ИКБ КБ-1 Лаборатория технической защиты информации" data-icon="🛡️">
     <path d="M10434.5 13849.5H11016.5V14493.5H10434.5V13849.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="4/5" data-name="4/5" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="211" data-comment="ИКБ КБ-1 Учебно-тренировочный комплекс «ГосСОПКА»">
+  <g role="button" tabindex="0" aria-label="4/5" data-name="4/5" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="211" data-comment="ИКБ КБ-1 Учебно-тренировочный комплекс «ГосСОПКА»" data-icon="🛡️">
     <path d="M9279.5 13849.5H10429.5V14493.5H9279.5V13849.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="6" data-name="6" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="212" data-comment="ИКБ КБ-1 Лаборатория автоматизированных систем в защищённом исполнении, программно-аппаратных средств защиты информации и обеспечения информационной безопасности">
+  <g role="button" tabindex="0" aria-label="6" data-name="6" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="212" data-comment="ИКБ КБ-1 Лаборатория автоматизированных систем в защищённом исполнении, программно-аппаратных средств защиты информации и обеспечения информационной безопасности" data-icon="🛡️">
     <path d="M8824.5 13849.5H9274.5V14493.5H8824.5V13849.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="7" data-name="7" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="213" data-comment="ИКБ КБ-1 Преподавательская">
+  <g role="button" tabindex="0" aria-label="7" data-name="7" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="213" data-comment="ИКБ КБ-1 Преподавательская" data-icon="👩‍🏫">
     <path d="M8553.5 13849.5H8819.5V14493.5H8553.5V13849.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="8" data-name="8" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="214" data-comment="ИКБ КБ-1">
+  <g role="button" tabindex="0" aria-label="8" data-name="8" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="214" data-comment="ИКБ КБ-1" data-icon="🏢">
     <path d="M8256.5 13849.5H8548.5V14493.5H8256.5V13849.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="9" data-name="9" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="215" data-comment="ИКБ КБ-1 Лаборатория технической защиты информации">
+  <g role="button" tabindex="0" aria-label="9" data-name="9" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="215" data-comment="ИКБ КБ-1 Лаборатория технической защиты информации" data-icon="🛡️">
     <path d="M7682.5 13849.5H8251.5V14493.5H7682.5V13849.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <line x1="1658.5" y1="3052" x2="1658.5" y2="3082" stroke-width="5" stroke="black" class="map-wall" />
