@@ -554,7 +554,7 @@
     <text x="2630.0" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">329</text>
     <text x="3360.0" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">331</text>
     <text x="4098.0" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">333</text>
-    <text x="4649.0" y="814.0" font-size="77" class="room-label" text-anchor="middle" dominant-baseline="central">🔒</text>
+    <text x="4649.0" y="814.0" font-size="120" class="room-label" text-anchor="middle" dominant-baseline="central">333а</text>
     <text x="4990.5" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">335</text>
     <text x="5235.0" y="814.0" font-size="62" class="room-label" text-anchor="middle" dominant-baseline="central">335а</text>
     <text x="5582.0" y="814.0" font-size="140" class="room-label" text-anchor="middle" dominant-baseline="central">337</text>
