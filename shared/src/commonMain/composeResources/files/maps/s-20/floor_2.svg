@@ -139,9 +139,10 @@
   <g role="button" tabindex="0" aria-label="220а" data-name="220а" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="138" data-comment="Главный информационно-вычислительный центр" data-icon="🖥️">
     <rect x="4428.5" y="1457.5" width="321" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Деревянная Нарния" data-name="Деревянная Нарния" data-comment="Здесь точно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="139">
+  <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="139" data-icon="?">
     <rect x="4754.5" y="1457.5" width="244" height="633" fill="#1E1E1E" stroke-width="5" stroke="#7E7E7E" />
-  </g>
+  
+      <text x="4876.5" y="1774.0" font-size="120" class="room-label" text-anchor="middle" dominant-baseline="central">?</text></g>
   <g role="button" tabindex="0" aria-label="220в" data-name="220в" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="140" data-comment="Главный информационно-вычислительный центр" data-icon="🖥️">
     <rect x="5003.5" y="1457.5" width="239" height="633" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
@@ -280,7 +281,7 @@
   <g role="button" tabindex="0" aria-label="263" data-name="263" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="182">
     <path d="M11447.5 2697.5H12238.5V3712.5H11447.5V2697.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
-  <g role="button" tabindex="0" aria-label="Деревянная Нарния" data-name="Деревянная Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="1821" data-icon="?">
+  <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="1821" data-icon="?">
     <path d="M11447.5 3717.5H12238.5V3832.5H11447.5V3717.5Z" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   
       <text x="11843.0" y="3775.0" font-size="63" class="room-label" text-anchor="middle" dominant-baseline="central">?</text></g>
