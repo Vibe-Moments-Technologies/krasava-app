@@ -164,7 +164,7 @@
     <rect x="6572.5" y="476.5" width="55" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
     <text x="6600.0" y="814.0" font-size="40" class="room-label" text-anchor="middle" dominant-baseline="central">?</text>
   </g>
-  <g role="button" tabindex="0" aria-label="х3" data-name="х3" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="384" data-icon="?">
+  <g role="button" tabindex="0" aria-label="Нарния" data-name="Нарния" data-comment="Здесь возможно что-то есть" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="384" data-icon="?">
     <rect x="7005.5" y="476.5" width="338" height="675" fill="#141414" stroke-width="5" stroke="#7E7E7E" />
   </g>
   <g role="button" tabindex="0" aria-label="451" data-name="451" data-comment="Компьютерный класс" style="cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;" data-number="385" data-icon="💻">
