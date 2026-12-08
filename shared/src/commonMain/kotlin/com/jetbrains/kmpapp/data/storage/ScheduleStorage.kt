@@ -18,6 +18,7 @@ import com.jetbrains.kmpapp.data.review.ReviewPromptPolicy
 import com.jetbrains.kmpapp.screens.components.AppTab
 import com.jetbrains.kmpapp.theme.CyberpunkVariant
 import com.jetbrains.kmpapp.theme.ThemeOverlay
+import com.jetbrains.kmpapp.theme.shouldOfferSeasonalTheme
 import com.jetbrains.kmpapp.theme.isThemeAvailable
 import com.jetbrains.kmpapp.theme.themeReturnTarget
 import com.jetbrains.kmpapp.theme.addCoffeeRepositoryVisit
@@ -152,7 +153,7 @@ class ScheduleStorage(
     val isHalloweenTheme: StateFlow<Boolean> = themeOverlay.map { it == ThemeOverlay.HALLOWEEN }
         .stateIn(scope, SharingStarted.Eagerly, false)
 
-    /** Новогодняя тема включена вручную или автоматически. */
+    /** Новогодняя тема включена пользователем. */
     val isNewYearTheme: StateFlow<Boolean> = themeOverlay.map { it == ThemeOverlay.NEW_YEAR }
         .stateIn(scope, SharingStarted.Eagerly, false)
     val isCoffeeTheme: StateFlow<Boolean> = themeOverlay.map { it == ThemeOverlay.COFFEE }
@@ -204,9 +205,8 @@ class ScheduleStorage(
     /**
      * Год сезона, от которого пользователь отказался вручную.
      *
-     * Хэллоуин включается автоматически 28 октября — 3 ноября, и одного
-     * выключения оверлея мало: правило включило бы его снова при следующей
-     * рекомпозиции. Поэтому «выключить» = запомнить отказ на текущий сезон.
+     * «Не предлагать» запоминается на весь сезон, а «Позже» получает редкие
+     * повторные предложения. Отказ не мешает ручному включению темы.
      * Смена года сбрасывает отказ естественным образом, отдельной чистки не
      * нужно.
      */
@@ -218,6 +218,10 @@ class ScheduleStorage(
      * сезон, поэтому выключение 30 декабря не должно сбрасываться 1 января.
      */
     private val _newYearDismissedYear = MutableStateFlow<Int?>(null)
+    private val _halloweenPromptCount = MutableStateFlow(0)
+    private val _halloweenPromptAt = MutableStateFlow<Long?>(null)
+    private val _newYearPromptCount = MutableStateFlow(0)
+    private val _newYearPromptAt = MutableStateFlow<Long?>(null)
 
     /**
      * Текущая дата как поток: сезонные правила должны переключаться сами,
@@ -246,13 +250,34 @@ class ScheduleStorage(
      * ручное выключение в сезон запоминается как отказ до конца сезона.
      */
     val isHalloweenActive: StateFlow<Boolean> =
-        combine(themeOverlay, _halloweenDismissedYear, todayFlow) { overlay, dismissedYear, today ->
-            when {
-                overlay == ThemeOverlay.HALLOWEEN -> true
-                DateUtils.isHalloweenSeason(today) && dismissedYear != today.year -> true
-                else -> false
-            }
-        }.stateIn(scope, SharingStarted.Eagerly, false)
+        themeOverlay.map { it == ThemeOverlay.HALLOWEEN }
+            .stateIn(scope, SharingStarted.Eagerly, false)
+
+    private val halloweenOffer = combine(
+        themeOverlay, _halloweenDismissedYear, _halloweenPromptCount, _halloweenPromptAt, todayFlow
+    ) { overlay, dismissedYear, count, lastAt, today ->
+        shouldOfferSeasonalTheme(
+            DateUtils.isHalloweenSeason(today), dismissedYear == today.year,
+            overlay == ThemeOverlay.HALLOWEEN, count, lastAt,
+            kotlin.time.Clock.System.now().toEpochMilliseconds()
+        )
+    }
+    private val newYearOffer = combine(
+        themeOverlay, _newYearDismissedYear, _newYearPromptCount, _newYearPromptAt, todayFlow
+    ) { overlay, dismissedYear, count, lastAt, today ->
+        shouldOfferSeasonalTheme(
+            DateUtils.isNewYearSeason(today), dismissedYear == DateUtils.newYearSeasonYear(today),
+            overlay == ThemeOverlay.NEW_YEAR, count, lastAt,
+            kotlin.time.Clock.System.now().toEpochMilliseconds()
+        )
+    }
+    private val _seasonalThemeOffer: StateFlow<ThemeOverlay?> = combine(newYearOffer, halloweenOffer) { newYear, halloween ->
+        when {
+            newYear -> ThemeOverlay.NEW_YEAR
+            halloween -> ThemeOverlay.HALLOWEEN
+            else -> null
+        }
+    }.stateIn(scope, SharingStarted.Eagerly, null)
 
     /**
      * Есть ли строка Хэллоуина в «Тематических темах».
@@ -267,20 +292,12 @@ class ScheduleStorage(
         }.stateIn(scope, SharingStarted.Eagerly, false)
 
     /**
-     * Новогодняя тема действует прямо сейчас: 30 декабря — 11 января без
-     * отказа от сезона либо включена вручную. Как и Хэллоуин, сезон СИЛЬНЕЕ
-     * явно выбранной темы: он рисуется поверх неё, а выбор пользователя
-     * возвращается, когда сезон кончается.
+     * Строка Нового года в «Тематических темах»: живёт с 23 декабря по 11
+     * января или пока сезонная тема явно включена пользователем.
      */
     val isNewYearActive: StateFlow<Boolean> =
-        combine(themeOverlay, _newYearDismissedYear, todayFlow) { overlay, dismissedYear, today ->
-            when {
-                overlay == ThemeOverlay.NEW_YEAR -> true
-                DateUtils.isNewYearSeason(today) &&
-                    dismissedYear != DateUtils.newYearSeasonYear(today) -> true
-                else -> false
-            }
-        }.stateIn(scope, SharingStarted.Eagerly, false)
+        themeOverlay.map { it == ThemeOverlay.NEW_YEAR }
+            .stateIn(scope, SharingStarted.Eagerly, false)
 
     /**
      * Строка Нового года в «Тематических темах»: живёт, пока сезон идёт или
@@ -388,6 +405,15 @@ class ScheduleStorage(
 
     init {
         loadPersistedState()
+        scope.launch {
+            todayFlow.collect { today ->
+                val overlay = _themeOverlay.value
+                val seasonEnded =
+                    (overlay == ThemeOverlay.NEW_YEAR && !DateUtils.isNewYearSeason(today)) ||
+                        (overlay == ThemeOverlay.HALLOWEEN && !DateUtils.isHalloweenSeason(today))
+                if (seasonEnded) applyThemeOverlay(_previousTheme.value, rememberAsPrevious = false)
+            }
+        }
         // Новогодняя «разблокировка» больше не нужна: строка видна только в
         // сезон или при ручном включении (см. [isNewYearRowVisible]), поэтому
         // авто-коллектор, писавший NEW_YEAR в unlocked, убран вместе с этим
@@ -430,6 +456,10 @@ class ScheduleStorage(
             platformStorage.getString(KEY_HALLOWEEN_DISMISSED_YEAR)?.toIntOrNull()
         _newYearDismissedYear.value =
             platformStorage.getString(KEY_NEW_YEAR_DISMISSED_YEAR)?.toIntOrNull()
+        _halloweenPromptCount.value = platformStorage.getString(KEY_HALLOWEEN_PROMPT_COUNT)?.toIntOrNull() ?: 0
+        _halloweenPromptAt.value = platformStorage.getString(KEY_HALLOWEEN_PROMPT_AT)?.toLongOrNull()
+        _newYearPromptCount.value = platformStorage.getString(KEY_NEW_YEAR_PROMPT_COUNT)?.toIntOrNull() ?: 0
+        _newYearPromptAt.value = platformStorage.getString(KEY_NEW_YEAR_PROMPT_AT)?.toLongOrNull()
         _coffeeVisitedRepositories.value = loadCoffeeRepositoryVisits()
         _coffeeNotificationPending.value =
             loadBooleanFlag(KEY_COFFEE_NOTIFICATION_PENDING, false)
@@ -970,10 +1000,63 @@ class ScheduleStorage(
      *  рекомпозиции. Вне сезона отказ не пишется — иначе выключенный летом
      *  «на пробу» тумблер тихо отменил бы осенний показ. Сама активная
      *  тема при выключении возвращается на предыдущую ([toggleTheme]). */
+    val seasonalThemeOffer: StateFlow<ThemeOverlay?> get() = _seasonalThemeOffer
+
+    fun recordSeasonalThemeOffer(overlay: ThemeOverlay) {
+        val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
+        when (overlay) {
+            ThemeOverlay.HALLOWEEN -> {
+                _halloweenPromptCount.value = nextSeasonalPromptCount(
+                    _halloweenPromptAt.value, _halloweenPromptCount.value, now
+                )
+                _halloweenPromptAt.value = now
+                persistSeasonalPrompt(KEY_HALLOWEEN_PROMPT_AT, KEY_HALLOWEEN_PROMPT_COUNT,
+                    _halloweenPromptAt.value!!, _halloweenPromptCount.value)
+            }
+            ThemeOverlay.NEW_YEAR -> {
+                _newYearPromptCount.value = nextSeasonalPromptCount(
+                    _newYearPromptAt.value, _newYearPromptCount.value, now
+                )
+                _newYearPromptAt.value = now
+                persistSeasonalPrompt(KEY_NEW_YEAR_PROMPT_AT, KEY_NEW_YEAR_PROMPT_COUNT,
+                    _newYearPromptAt.value!!, _newYearPromptCount.value)
+            }
+            else -> Unit
+        }
+    }
+
+    private fun persistSeasonalPrompt(atKey: String, countKey: String, at: Long, count: Int) {
+        scope.launch {
+            platformStorage.saveString(atKey, at.toString())
+            platformStorage.saveString(countKey, count.toString())
+        }
+    }
+
+    private fun nextSeasonalPromptCount(lastAt: Long?, count: Int, now: Long): Int =
+        if (lastAt == null || now - lastAt > 180L * 24 * 60 * 60 * 1000) 1 else count + 1
+
+    fun enableSeasonalTheme(overlay: ThemeOverlay) {
+        if (overlay != ThemeOverlay.HALLOWEEN && overlay != ThemeOverlay.NEW_YEAR) return
+        val today = DateUtils.today()
+        if (overlay == ThemeOverlay.NEW_YEAR && !DateUtils.isNewYearSeason(today)) return
+        if (overlay == ThemeOverlay.HALLOWEEN && !DateUtils.isHalloweenSeason(today)) return
+        activateSeasonalTheme(overlay)
+    }
+
+    private fun activateSeasonalTheme(overlay: ThemeOverlay) {
+        val current = _themeOverlay.value
+        if (current != overlay) {
+            _previousTheme.value = current
+            persistPreviousTheme(current)
+        }
+        if (overlay == ThemeOverlay.NEW_YEAR) setThemeUnlocked(ThemeOverlay.NEW_YEAR, true)
+        applyThemeOverlay(overlay, rememberAsPrevious = false)
+    }
+
     fun setHalloweenTheme(enabled: Boolean) {
         if (enabled) {
             clearHalloweenSeasonDismissal()
-            applyThemeOverlay(ThemeOverlay.HALLOWEEN)
+            activateSeasonalTheme(ThemeOverlay.HALLOWEEN)
         } else {
             toggleTheme(ThemeOverlay.HALLOWEEN, enabled = false)
             if (DateUtils.isHalloweenSeason(DateUtils.today())) dismissHalloweenSeason()
@@ -1020,7 +1103,7 @@ class ScheduleStorage(
         if (enabled) {
             clearNewYearSeasonDismissal()
             setThemeUnlocked(ThemeOverlay.NEW_YEAR, true)
-            applyThemeOverlay(ThemeOverlay.NEW_YEAR)
+            activateSeasonalTheme(ThemeOverlay.NEW_YEAR)
         } else {
             toggleTheme(ThemeOverlay.NEW_YEAR, enabled = false)
             if (DateUtils.isNewYearSeason(DateUtils.today())) dismissNewYearSeason()
@@ -1914,6 +1997,10 @@ class ScheduleStorage(
         persistPreviousTheme(ThemeOverlay.NONE)
         _halloweenDismissedYear.value = null
         _newYearDismissedYear.value = null
+        _halloweenPromptCount.value = 0
+        _halloweenPromptAt.value = null
+        _newYearPromptCount.value = 0
+        _newYearPromptAt.value = null
         _cheatsAgreed.value = cheatsAgreedBefore
         _cheatsBlocked.value = cheatsBlockedBefore
         _diagnosticsEnabled.value = diagnosticsEnabledBefore
@@ -2037,8 +2124,12 @@ class ScheduleStorage(
         private const val KEY_MATRIX_THEME = "krasava_matrix_theme_secret"
         private const val KEY_HALLOWEEN_THEME = "krasava_halloween_theme_secret"
         private const val KEY_HALLOWEEN_DISMISSED_YEAR = "krasava_halloween_dismissed_year"
+        private const val KEY_HALLOWEEN_PROMPT_AT = "krasava_halloween_prompt_at"
+        private const val KEY_HALLOWEEN_PROMPT_COUNT = "krasava_halloween_prompt_count"
         private const val KEY_NEW_YEAR_THEME = "krasava_new_year_theme_secret"
         private const val KEY_NEW_YEAR_DISMISSED_YEAR = "krasava_new_year_dismissed_year"
+        private const val KEY_NEW_YEAR_PROMPT_AT = "krasava_new_year_prompt_at"
+        private const val KEY_NEW_YEAR_PROMPT_COUNT = "krasava_new_year_prompt_count"
         private const val KEY_COFFEE_THEME = "krasava_coffee_theme_secret"
         private const val KEY_COFFEE_VISITED_REPOSITORIES = "krasava_coffee_visited_repositories"
         private const val KEY_COFFEE_NOTIFICATION_PENDING = "krasava_coffee_notification_pending"

@@ -121,4 +121,19 @@ class ThemeReturnLogicTest {
             )
         )
     }
+
+    @Test
+    fun seasonalOfferStartsImmediatelyAndRemindsAfterFiveDays() {
+        val day = 24L * 60 * 60 * 1000
+        assertEquals(true, shouldOfferSeasonalTheme(true, false, false, 0, null, 0))
+        assertEquals(false, shouldOfferSeasonalTheme(true, false, false, 1, 0, 4 * day))
+        assertEquals(true, shouldOfferSeasonalTheme(true, false, false, 1, 0, 5 * day))
+    }
+
+    @Test
+    fun seasonalOfferStopsAfterExplicitDeclineOrThreeOffers() {
+        assertEquals(false, shouldOfferSeasonalTheme(true, true, false, 0, null, 0))
+        assertEquals(false, shouldOfferSeasonalTheme(true, false, false, 3, null, 0))
+        assertEquals(false, shouldOfferSeasonalTheme(false, false, false, 0, null, 0))
+    }
 }

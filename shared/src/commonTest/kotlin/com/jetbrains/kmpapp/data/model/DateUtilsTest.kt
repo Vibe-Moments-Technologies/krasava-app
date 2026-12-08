@@ -93,7 +93,9 @@ class DateUtilsTest {
     // через границу года, поэтому проверяем обе половины и дни вокруг.
     @Test
     fun newYearSeasonBoundaries() {
-        assertFalse(DateUtils.isNewYearSeason(LocalDate(2026, 12, 29)))
+        assertFalse(DateUtils.isNewYearSeason(LocalDate(2026, 12, 22)))
+        assertTrue(DateUtils.isNewYearSeason(LocalDate(2026, 12, 23)))
+        assertTrue(DateUtils.isNewYearSeason(LocalDate(2026, 12, 29)))
         assertTrue(DateUtils.isNewYearSeason(LocalDate(2026, 12, 30)))
         assertTrue(DateUtils.isNewYearSeason(LocalDate(2026, 12, 31)))
         assertTrue(DateUtils.isNewYearSeason(LocalDate(2027, 1, 1)))

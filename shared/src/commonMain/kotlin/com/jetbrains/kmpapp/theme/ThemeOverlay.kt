@@ -100,3 +100,18 @@ internal fun effectiveTheme(
     halloweenSeason -> ThemeOverlay.HALLOWEEN
     else -> chosen
 }
+
+/** Offers once at season start, then after 5 and 9 days if the user picks Later. */
+internal fun shouldOfferSeasonalTheme(
+    inSeason: Boolean,
+    dismissedThisSeason: Boolean,
+    active: Boolean,
+    shownCount: Int,
+    lastShownAtMillis: Long?,
+    nowMillis: Long
+): Boolean {
+    if (!inSeason || dismissedThisSeason || active || shownCount >= 3) return false
+    val lastShown = lastShownAtMillis ?: return true
+    val daysBeforeReminder = if (shownCount == 1) 5 else 9
+    return nowMillis - lastShown >= daysBeforeReminder * 24L * 60 * 60 * 1000
+}

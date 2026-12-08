@@ -204,6 +204,7 @@ class ScheduleRepository(
     val isNewYearActive: StateFlow<Boolean> = storage.isNewYearActive
     /** Строка Нового года видна после первой активации темы. */
     val isNewYearRowVisible: StateFlow<Boolean> = storage.isNewYearRowVisible
+    val seasonalThemeOffer: StateFlow<com.jetbrains.kmpapp.theme.ThemeOverlay?> = storage.seasonalThemeOffer
     val isCoffeeTheme: StateFlow<Boolean> = storage.isCoffeeTheme
     val coffeeNotificationPending: StateFlow<Boolean> = storage.coffeeNotificationPending
     val unlockedThemes: StateFlow<Set<ThemeOverlay>> = storage.unlockedThemes
@@ -394,6 +395,9 @@ class ScheduleRepository(
     fun dismissHalloweenSeason() = storage.dismissHalloweenSeason()
     fun clearHalloweenSeasonDismissal() = storage.clearHalloweenSeasonDismissal()
     fun setNewYearTheme(enabled: Boolean) = storage.setNewYearTheme(enabled)
+    fun enableSeasonalTheme(overlay: com.jetbrains.kmpapp.theme.ThemeOverlay) = storage.enableSeasonalTheme(overlay)
+    fun recordSeasonalThemeOffer(overlay: com.jetbrains.kmpapp.theme.ThemeOverlay) =
+        storage.recordSeasonalThemeOffer(overlay)
     fun dismissNewYearSeason() = storage.dismissNewYearSeason()
     fun clearNewYearSeasonDismissal() = storage.clearNewYearSeasonDismissal()
     fun setCoffeeTheme(enabled: Boolean) = storage.setCoffeeTheme(enabled)

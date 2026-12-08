@@ -125,6 +125,14 @@ private val BARE_URL = Regex("""https?://\S+""")
 @Composable
 fun App() {
     val repository: ScheduleRepository = koinInject()
+    val seasonalOffer by repository.seasonalThemeOffer.collectAsState()
+    var pendingSeasonalOffer by remember { mutableStateOf<ThemeOverlay?>(null) }
+    LaunchedEffect(seasonalOffer) {
+        seasonalOffer?.let {
+            pendingSeasonalOffer = it
+            repository.recordSeasonalThemeOffer(it)
+        }
+    }
     val themeMode by repository.themeMode.collectAsState()
     val themeOverlay by repository.themeOverlay.collectAsState()
     val dockTabs by repository.dockTabs.collectAsState()
@@ -160,14 +168,9 @@ fun App() {
         ThemeMode.DARK -> true
     }
 
-    // Хэллоуин: сезон (28 октября — 3 ноября) теперь СИЛЬНЕЕ выбранной темы
-    // (решение владельца): пока сезон идёт, праздник рисуется поверх любой
-    // темы; выбор пользователя сохраняется и возвращается сам, когда сезон
-    // кончится. Ручное включение вне сезона тоже поддерживается.
+    // Сезонные темы показываем только после согласия; дата управляет доступностью.
     val halloweenActive by repository.isHalloweenActive.collectAsState()
 
-    // Новый год: то же правило — сезон (30 декабря — 11 января) рисуется
-    // поверх выбранной темы, выбор сохраняется и возвращается после сезона.
     val newYearActive by repository.isNewYearActive.collectAsState()
     val isCoffeeTheme by repository.isCoffeeTheme.collectAsState()
     val coffeeNotificationPending by repository.coffeeNotificationPending.collectAsState()
@@ -381,6 +384,41 @@ fun App() {
                     themeEnabled = isCoffeeTheme,
                     onThemeEnabledChange = otherViewModel::setCoffeeTheme,
                     onDismiss = otherViewModel::dismissCoffeeNotification
+                )
+            }
+
+            if (pendingSeasonalOffer != null &&
+                !showUpdateDialog && !coffeeNotificationPending && shareRequest == null
+            ) {
+                val offer = pendingSeasonalOffer!!
+                val newYear = offer == ThemeOverlay.NEW_YEAR
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { pendingSeasonalOffer = null },
+                    title = { com.jetbrains.kmpapp.theme.GlitchText(
+                        if (newYear) "Новогоднее настроение?" else "Время Хэллоуина!"
+                    ) },
+                    text = { com.jetbrains.kmpapp.theme.GlitchText(
+                        if (newYear) "Включить праздничное оформление до 11 января?"
+                        else "Включить хэллоуинское оформление до конца сезона?"
+                    ) },
+                    confirmButton = {
+                        androidx.compose.material3.TextButton(onClick = {
+                            repository.enableSeasonalTheme(offer)
+                            pendingSeasonalOffer = null
+                        }) { com.jetbrains.kmpapp.theme.GlitchText("Включить") }
+                    },
+                    dismissButton = {
+                        androidx.compose.foundation.layout.Row {
+                            androidx.compose.material3.TextButton(onClick = {
+                                if (newYear) repository.dismissNewYearSeason()
+                                else repository.dismissHalloweenSeason()
+                                pendingSeasonalOffer = null
+                            }) { com.jetbrains.kmpapp.theme.GlitchText("Не предлагать") }
+                            androidx.compose.material3.TextButton(onClick = {
+                                pendingSeasonalOffer = null
+                            }) { com.jetbrains.kmpapp.theme.GlitchText("Позже") }
+                        }
+                    }
                 )
             }
 
