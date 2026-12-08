@@ -3,7 +3,6 @@ package com.jetbrains.kmpapp.screens.notes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jetbrains.kmpapp.data.ScheduleRepository
-import com.jetbrains.kmpapp.data.model.DEFAULT_NOTE_COLOR
 import com.jetbrains.kmpapp.data.model.DEFAULT_NOTE_GROUP_ID
 import com.jetbrains.kmpapp.data.model.NoteGroup
 import com.jetbrains.kmpapp.data.model.NotePage
@@ -12,6 +11,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
@@ -33,24 +34,24 @@ class NotesViewModel(
     private val _selectedNoteId = MutableStateFlow<String?>(null)
     val selectedNoteId: StateFlow<String?> = _selectedNoteId.asStateFlow()
 
-    val currentGroup: StateFlow<NoteGroup?> = combine(groups, _selectedGroupId) { groups, id ->
-        groups.firstOrNull { it.id == id } ?: groups.firstOrNull()
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
     val currentNote: StateFlow<NotePage?> = combine(pages, _selectedNoteId) { pages, id ->
         pages.firstOrNull { it.id == id }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    val visibleNotes: StateFlow<List<NotePage>> = combine(
-        pages,
-        _selectedGroupId,
-        groups
-    ) { pages, selectedId, groups ->
-        val groupId = selectedId ?: groups.firstOrNull()?.id ?: DEFAULT_NOTE_GROUP_ID
-        pages.filter { it.groupId == groupId }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    private val _query = MutableStateFlow("")
+    val query = _query.asStateFlow()
+    private val _pinnedOnly = MutableStateFlow(false)
+    val pinnedOnly = _pinnedOnly.asStateFlow()
 
-    fun selectGroup(id: String) {
+    val visibleNotes = combine(pages, _selectedGroupId, _query, _pinnedOnly) { pages, group, query, pinned ->
+        filterNotes(pages, group, query, pinned)
+    }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun search(query: String) { _query.value = query }
+    fun showPinnedOnly(enabled: Boolean) { _pinnedOnly.value = enabled }
+
+    fun selectGroup(id: String?) {
         _selectedGroupId.value = id
         _selectedNoteId.value = null
     }
@@ -90,13 +91,15 @@ class NotesViewModel(
         _selectedNoteId.value = null
     }
 
-    fun addNote(title: String = "Новая заметка") {
+    fun addNote(title: String = "Новая заметка", text: String = "") {
         val groupId = _selectedGroupId.value ?: repository.noteGroups.value.firstOrNull()?.id
             ?: DEFAULT_NOTE_GROUP_ID
         val note = NotePage(
             id = newId("note"),
             title = title.trim().ifEmpty { "Новая заметка" },
-            groupId = groupId
+            groupId = groupId,
+            sections = listOf(NoteSection(text = text)),
+            updatedAt = kotlin.time.Clock.System.now().toEpochMilliseconds()
         )
         repository.updateNotePages(repository.notePages.value + note)
         _selectedNoteId.value = note.id
@@ -107,12 +110,23 @@ class NotesViewModel(
         if (_selectedNoteId.value == id) _selectedNoteId.value = null
     }
 
-    fun renameNote(id: String, title: String) {
-        updateNote(id) { it.copy(title = title) }
+    fun saveNote(id: String, title: String, text: String) {
+        val existing = pages.value.firstOrNull { it.id == id } ?: return
+        if (existing.title == title && existing.markdown == text) return
+        updateNote(id) {
+            it.copy(
+                title = title,
+                sections = if (it.markdown == text) it.sections else listOf(NoteSection(text = text)),
+                updatedAt = kotlin.time.Clock.System.now().toEpochMilliseconds()
+            )
+        }
     }
 
-    fun setMarkdown(id: String, markdown: String) {
-        updateNote(id) { it.copy(sections = listOf(NoteSection(text = markdown))) }
+    fun togglePin(id: String) = updateNote(id) { it.copy(pinned = !it.pinned) }
+
+    fun moveNote(id: String, groupId: String) {
+        if (groups.value.none { it.id == groupId }) return
+        updateNote(id) { it.copy(groupId = groupId) }
     }
 
     private fun updateNote(id: String, transform: (NotePage) -> NotePage) {
@@ -121,8 +135,6 @@ class NotesViewModel(
         )
     }
 
-    fun currentColor(): Long = DEFAULT_NOTE_COLOR
-
     private fun newId(prefix: String): String =
-        "$prefix-${kotlin.time.Clock.System.now().toEpochMilliseconds()}"
+        "$prefix-${kotlin.time.Clock.System.now().toEpochMilliseconds()}-${kotlin.random.Random.nextLong()}"
 }

@@ -629,16 +629,25 @@ class ScheduleStorage(
         }
     }
 
-    /** Полная перезапись страниц конспектов; запись на диск с дебаунсом. */
-    fun saveNotePages(pages: List<com.jetbrains.kmpapp.data.model.NotePage>) {
-        _notePages.value = pages
+    // Один писатель: последовательные правки не могут перезаписать новые данные старыми.
+    private val noteWrites = kotlinx.coroutines.channels.Channel<Unit>(
+        kotlinx.coroutines.channels.Channel.CONFLATED
+    ).also { requests ->
         scope.launch {
-            try {
-                platformStorage.saveString(KEY_NOTES, json.encodeToString(pages))
-            } catch (e: Exception) {
-                println("Failed to persist note pages: ${e.message}")
+            for (request in requests) {
+                delay(300)
+                try {
+                    platformStorage.saveString(KEY_NOTES, json.encodeToString(_notePages.value))
+                } catch (e: Exception) {
+                    println("Failed to persist note pages: ${e.message}")
+                }
             }
         }
+    }
+
+    fun saveNotePages(pages: List<com.jetbrains.kmpapp.data.model.NotePage>) {
+        _notePages.value = pages
+        noteWrites.trySend(Unit)
     }
 
     fun saveNoteGroups(groups: List<com.jetbrains.kmpapp.data.model.NoteGroup>) {

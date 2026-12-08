@@ -1,373 +1,317 @@
 package com.jetbrains.kmpapp.screens.notes
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jetbrains.kmpapp.data.model.*
+import com.jetbrains.kmpapp.screens.components.PlatformBackHandler
 import com.jetbrains.kmpapp.theme.GlitchText
 
-/**
- * «Конспекты» — упрощённый Notion: группы по предметам и markdown-заметки.
- * Старые данные мигрируют в группу «Мои заметки» без потери текста.
- */
 @Composable
 fun NotesScreen(viewModel: NotesViewModel) {
     val groups by viewModel.groups.collectAsState()
-    val notes by viewModel.visibleNotes.collectAsState()
-    val currentGroup by viewModel.currentGroup.collectAsState()
+    val pages by viewModel.pages.collectAsState()
+    val selectedGroup by viewModel.selectedGroupId.collectAsState()
     val currentNote by viewModel.currentNote.collectAsState()
-
-    var showGroupDialog by remember { mutableStateOf(false) }
-    var newGroupName by remember { mutableStateOf("") }
-    var confirmDeleteGroup by remember { mutableStateOf<String?>(null) }
-    var confirmDeleteNote by remember { mutableStateOf<String?>(null) }
     val askBeforeDelete by viewModel.askBeforeNoteDelete.collectAsState()
+    val query by viewModel.query.collectAsState()
+    val pinnedOnly by viewModel.pinnedOnly.collectAsState()
+    var groupDialog by remember { mutableStateOf(false) }
+    var editingGroup by remember { mutableStateOf<NoteGroup?>(null) }
+    var groupName by remember { mutableStateOf("") }
+    var deleteGroup by remember { mutableStateOf<NoteGroup?>(null) }
+    var deleteNote by remember { mutableStateOf<NotePage?>(null) }
+    var movingNote by remember { mutableStateOf<NotePage?>(null) }
+    var templateMenu by remember { mutableStateOf(false) }
+    val notes by viewModel.visibleNotes.collectAsState()
+    val activeGroup = groups.firstOrNull { it.id == selectedGroup }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            // surface — непрозрачный: background в темах приложения может
-            // быть полупрозрачным, и сквозь список проступает «звёздный» фон.
-            .background(MaterialTheme.colorScheme.surface)
-            .statusBarsPadding()
-    ) {
-        Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                GlitchText(
-                    text = "Конспекты",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
+    Box(Modifier.fillMaxSize()) {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+            Column(Modifier.statusBarsPadding()) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        GlitchText("Конспекты", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                        Text("Ваше пространство для учёбы", style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Box {
+                        FilledIconButton(onClick = { templateMenu = true }) {
+                            Icon(Icons.Default.Add, contentDescription = "Создать конспект")
+                        }
+                        DropdownMenu(expanded = templateMenu, onDismissRequest = { templateMenu = false }) {
+                            NoteTemplate.entries.forEach { template ->
+                                DropdownMenuItem(text = { Text(template.label) }, onClick = {
+                                    templateMenu = false
+                                    viewModel.addNote(template.title, template.text)
+                                })
+                            }
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    value = query, onValueChange = viewModel::search,
+                    placeholder = { Text("Поиск по названию и тексту") },
+                    leadingIcon = { Icon(Icons.Default.Search, null) },
+                    trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { viewModel.search("") }) {
+                        Icon(Icons.Default.Close, "Очистить поиск")
+                    } },
+                    singleLine = true, shape = RoundedCornerShape(24.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
                 )
-                Row {
-                    if (currentGroup != null && currentGroup?.id != "group-default") {
-                        IconButton(onClick = { confirmDeleteGroup = currentGroup?.id }) {
-                            Icon(
-                                Icons.Default.Delete,
-                                contentDescription = "Удалить предмет",
-                                tint = MaterialTheme.colorScheme.error
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    item {
+                        FilterChip(selected = selectedGroup == null, onClick = { viewModel.selectGroup(null) },
+                            label = { Text("Все · ${pages.size}") })
+                    }
+                    items(groups, key = { it.id }) { group ->
+                        FilterChip(selected = group.id == selectedGroup,
+                            onClick = { viewModel.selectGroup(group.id) },
+                            label = { Text(group.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.widthIn(max = 180.dp)) },
+                            leadingIcon = { Icon(Icons.Default.Folder, null, Modifier.size(16.dp)) })
+                    }
+                    item {
+                        AssistChip(onClick = { editingGroup = null; groupName = ""; groupDialog = true },
+                            label = { Text("Предмет") },
+                            leadingIcon = { Icon(Icons.Default.Add, null, Modifier.size(16.dp)) })
+                    }
+                }
+                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(activeGroup?.title ?: "Все записи", style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("Сначала закреплённые, затем недавние", style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    IconToggleButton(checked = pinnedOnly, onCheckedChange = viewModel::showPinnedOnly) {
+                        Icon(Icons.Default.PushPin, if (pinnedOnly) "Показать все записи" else "Только закреплённые",
+                            tint = if (pinnedOnly) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (activeGroup != null) {
+                        var menu by remember { mutableStateOf(false) }
+                        Box {
+                            IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "Действия с предметом") }
+                            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                                DropdownMenuItem(text = { Text("Переименовать") }, onClick = {
+                                    menu = false; editingGroup = activeGroup; groupName = activeGroup.title; groupDialog = true
+                                })
+                                if (activeGroup.id != DEFAULT_NOTE_GROUP_ID) {
+                                    DropdownMenuItem(text = { Text("Удалить предмет") },
+                                        onClick = { menu = false; deleteGroup = activeGroup })
+                                }
+                            }
+                        }
+                    }
+                }
+                if (notes.isEmpty()) {
+                    Column(
+                        Modifier.fillMaxWidth().weight(1f).padding(32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.MenuBook, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.height(16.dp))
+                        Text(if (query.isNotBlank() || pinnedOnly) "Ничего не найдено" else "Здесь начнётся ваш конспект",
+                            style = MaterialTheme.typography.titleLarge)
+                        Spacer(Modifier.height(8.dp))
+                        Text(if (query.isNotBlank() || pinnedOnly) "Попробуйте другой запрос или снимите фильтр."
+                            else "Соберите лекции, идеи и материалы по предмету в одном месте.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.height(16.dp))
+                        if (query.isBlank() && !pinnedOnly) FilledTonalButton(onClick = { viewModel.addNote() }) {
+                            Text("Создать запись")
+                        }
+                    }
+                } else {
+                    LazyColumn(
+                        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 120.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(notes, key = { it.id }) { note ->
+                            NoteCard(
+                                note, groups.firstOrNull { it.id == note.groupId }?.title ?: "Мои заметки",
+                                onOpen = { viewModel.openNote(note.id) },
+                                onPin = { viewModel.togglePin(note.id) },
+                                onMove = { movingNote = note },
+                                onDelete = { if (askBeforeDelete) deleteNote = note else viewModel.deleteNote(note.id) }
                             )
                         }
                     }
-                    IconButton(onClick = { showGroupDialog = true }) {
-                        Icon(Icons.Default.Add, contentDescription = "Новый предмет")
-                    }
-                }
-            }
-
-            // Группы по предметам — горизонтально скроллящиеся чипы.
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(groups, key = { it.id }) { group ->
-                    FilterChip(
-                        selected = group.id == currentGroup?.id,
-                        onClick = { viewModel.selectGroup(group.id) },
-                        label = { GlitchText(group.title) }
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            FilledTonalButton(
-                onClick = { viewModel.addNote() },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.size(8.dp))
-                GlitchText("Новая заметка")
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            if (notes.isEmpty()) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            modifier = Modifier.size(72.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    Icons.Default.Edit,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(32.dp)
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(12.dp))
-                        GlitchText("Заметок пока нет", style = MaterialTheme.typography.titleMedium)
-                        Spacer(modifier = Modifier.height(4.dp))
-                        GlitchText(
-                            text = "Создайте заметку — она появится в этом предмете",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 100.dp)
-                ) {
-                    items(notes, key = { it.id }) { note ->
-                        NoteCard(
-                            title = note.title,
-                            preview = note.markdown.take(160),
-                            onClick = { viewModel.openNote(note.id) },
-                            onDelete = {
-                                if (askBeforeDelete) confirmDeleteNote = note.id
-                                else viewModel.deleteNote(note.id)
-                            }
-                        )
-                    }
                 }
             }
         }
-
-        // Редактор заметки — слой поверх списка, без отдельного роута.
-        AnimatedVisibility(visible = currentNote != null) {
-            currentNote?.let { note ->
-                NoteEditor(
-                    noteId = note.id,
-                    title = note.title,
-                    markdown = note.markdown,
+        currentNote?.let { note ->
+            key(note.id) {
+                NoteEditor(note, groups.firstOrNull { it.id == note.groupId }?.title ?: "Мои заметки",
                     onBack = viewModel::closeNote,
-                    onTitleChange = { viewModel.renameNote(note.id, it) },
-                    onMarkdownChange = { viewModel.setMarkdown(note.id, it) }
-                )
+                    onChange = { title, text -> viewModel.saveNote(note.id, title, text) })
             }
         }
-
-        if (showGroupDialog) {
-            AlertDialog(
-                onDismissRequest = { showGroupDialog = false },
-                title = { GlitchText("Новый предмет") },
-                text = {
-                    OutlinedTextField(
-                        value = newGroupName,
-                        onValueChange = { newGroupName = it },
-                        label = { GlitchText("Название, например «Математика»") },
-                        singleLine = true
-                    )
-                },
-                confirmButton = {
-                    TextButton(onClick = {
-                        viewModel.addGroup(newGroupName)
-                        newGroupName = ""
-                        showGroupDialog = false
-                    }) { GlitchText("Создать") }
-                },
-                dismissButton = { TextButton(onClick = { showGroupDialog = false }) { GlitchText("Отмена") } }
-            )
+        if (groupDialog) AlertDialog(
+            onDismissRequest = { groupDialog = false },
+            title = { Text(if (editingGroup == null) "Новый предмет" else "Название предмета") },
+            text = { OutlinedTextField(value = groupName, onValueChange = { groupName = it },
+                singleLine = true, label = { Text("Например, математика") }) },
+            confirmButton = { TextButton(enabled = groupName.isNotBlank(), onClick = {
+                editingGroup?.let { viewModel.renameGroup(it.id, groupName.trim()) } ?: viewModel.addGroup(groupName)
+                groupDialog = false
+            }) { Text("Сохранить") } },
+            dismissButton = { TextButton(onClick = { groupDialog = false }) { Text("Отмена") } }
+        )
+        deleteGroup?.let { group ->
+            ConfirmNoteDelete("Удалить «${group.title}»?", "Записи будут перенесены в «Мои заметки».",
+                onDismiss = { deleteGroup = null }, onConfirm = { viewModel.deleteGroup(group.id); deleteGroup = null })
         }
-
-        confirmDeleteGroup?.let { id ->
-            AlertDialog(
-                onDismissRequest = { confirmDeleteGroup = null },
-                title = { GlitchText("Удалить предмет?") },
-                text = { GlitchText("Заметки останутся в группе «Мои заметки».") },
-                confirmButton = {
-                    TextButton(onClick = {
-                        viewModel.deleteGroup(id)
-                        confirmDeleteGroup = null
-                    }) { GlitchText("Удалить") }
-                },
-                dismissButton = {
-                    TextButton(onClick = { confirmDeleteGroup = null }) { GlitchText("Отмена") }
-                }
-            )
+        deleteNote?.let { note ->
+            ConfirmNoteDelete("Удалить запись?", "«${note.title.ifBlank { "Без названия" }}» будет удалена без возможности восстановления.",
+                onDismiss = { deleteNote = null }, onConfirm = { viewModel.deleteNote(note.id); deleteNote = null })
         }
-
-        confirmDeleteNote?.let { id ->
-            AlertDialog(
-                onDismissRequest = { confirmDeleteNote = null },
-                title = { GlitchText("Удалить заметку?") },
-                text = { GlitchText("Текст будет удалён без возможности восстановить.") },
-                confirmButton = {
-                    TextButton(onClick = {
-                        viewModel.deleteNote(id)
-                        confirmDeleteNote = null
-                    }) { GlitchText("Удалить") }
-                },
-                dismissButton = {
-                    TextButton(onClick = { confirmDeleteNote = null }) { GlitchText("Отмена") }
-                }
-            )
+        movingNote?.let { note ->
+            AlertDialog(onDismissRequest = { movingNote = null }, title = { Text("Переместить в предмет") },
+                text = { LazyColumn { items(groups, key = { it.id }) { group ->
+                    TextButton(onClick = { viewModel.moveNote(note.id, group.id); movingNote = null },
+                        modifier = Modifier.fillMaxWidth()) { Text(group.title) }
+                } } },
+                confirmButton = { TextButton(onClick = { movingNote = null }) { Text("Отмена") } })
         }
     }
 }
 
 @Composable
-private fun NoteCard(
-    title: String,
-    preview: String,
-    onClick: () -> Unit,
-    onDelete: () -> Unit
-) {
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick)
-    ) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                GlitchText(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                GlitchText(
-                    text = preview.ifBlank { "Пустая заметка" },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2
-                )
-            }
-            IconButton(onClick = onDelete) {
-                Icon(
-                    Icons.Default.Delete,
-                    contentDescription = "Удалить заметку",
-                    tint = MaterialTheme.colorScheme.error
-                )
-            }
-        }
-    }
+private fun ConfirmNoteDelete(title: String, message: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(title) }, text = { Text(message) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text("Удалить", color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } })
 }
 
 @Composable
-private fun NoteEditor(
-    noteId: String,
-    title: String,
-    markdown: String,
-    onBack: () -> Unit,
-    onTitleChange: (String) -> Unit,
-    onMarkdownChange: (String) -> Unit
-) {
-    var preview by remember { mutableStateOf(false) }
-    // Локальный черновик: не пишем в хранилище на каждый символ (иначе
-    // курсор скачет и текст тормозит). Сохраняем при закрытии редактора.
-    var draftTitle by remember(noteId) { mutableStateOf(title) }
-    var draftText by remember(noteId) { mutableStateOf(markdown) }
-    DisposableEffect(noteId) {
-        onDispose {
-            onTitleChange(draftTitle)
-            onMarkdownChange(draftText)
-        }
-    }
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.surface
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp)
-                .statusBarsPadding()
-                .imePadding()
-        ) {
+private fun NoteCard(note: NotePage, group: String, onOpen: () -> Unit, onPin: () -> Unit,
+                     onMove: () -> Unit, onDelete: () -> Unit) {
+    var menu by remember { mutableStateOf(false) }
+    Surface(onClick = onOpen, shape = RoundedCornerShape(24.dp),
+        color = if (note.pinned) MaterialTheme.colorScheme.primaryContainer.copy(alpha = .35f)
+            else MaterialTheme.colorScheme.surfaceContainer) {
+        Column(Modifier.fillMaxWidth().padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                Icon(if (note.pinned) Icons.Default.PushPin else Icons.Default.Description, null,
+                    Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(8.dp))
+                Text(group, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Box {
+                    IconButton(onClick = { menu = true }, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Default.MoreHoriz, "Действия с записью")
+                    }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(text = { Text(if (note.pinned) "Открепить" else "Закрепить") },
+                            onClick = { menu = false; onPin() })
+                        DropdownMenuItem(text = { Text("Переместить") }, onClick = { menu = false; onMove() })
+                        DropdownMenuItem(text = { Text("Удалить") }, onClick = { menu = false; onDelete() })
+                    }
                 }
-                OutlinedTextField(
-                    value = draftTitle,
-                    onValueChange = { draftTitle = it },
-                    label = { GlitchText("Название") },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f)
-                )
             }
-            Spacer(modifier = Modifier.height(10.dp))
-            Row {
-                FilterChip(
-                    selected = !preview,
-                    onClick = { preview = false },
-                    label = { GlitchText("Редактор") }
-                )
-                Spacer(modifier = Modifier.size(8.dp))
-                FilterChip(
-                    selected = preview,
-                    onClick = { preview = true },
-                    label = { GlitchText("Просмотр") }
-                )
-            }
-            Spacer(modifier = Modifier.height(10.dp))
-            if (preview) {
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
-                    item { MarkdownText(draftText) }
+            Text(note.title.ifBlank { "Без названия" }, style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(8.dp))
+            Text(note.markdown.take(240).ifBlank { "Нажмите, чтобы начать писать…" },
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 3, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun NoteEditor(note: NotePage, group: String, onBack: () -> Unit, onChange: (String, String) -> Unit) {
+    var title by rememberSaveable(note.id) { mutableStateOf(note.title) }
+    var text by rememberSaveable(note.id, stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(note.markdown)) }
+    var preview by rememberSaveable(note.id) { mutableStateOf(false) }
+    val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    PlatformBackHandler(onBack = onBack)
+    fun changeText(value: TextFieldValue) {
+        text = value
+        onChange(title, value.text)
+    }
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+        Column(Modifier.statusBarsPadding().imePadding().padding(bottom = if (keyboardVisible) 12.dp else 100.dp)) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "К списку конспектов") }
+                Column(Modifier.weight(1f)) {
+                    Text(group, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Автосохранение · на устройстве", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-            } else {
-                OutlinedTextField(
-                    value = draftText,
-                    onValueChange = { draftText = it },
-                    label = { GlitchText("Markdown-заметка") },
-                    placeholder = { GlitchText("# Заголовок\n\n**Важное** и список:\n- пункт") },
-                    modifier = Modifier.fillMaxSize(),
-                    minLines = 12
-                )
+                TextButton(onClick = { preview = !preview }) { Text(if (preview) "Редактировать" else "Просмотр") }
+            }
+            if (!preview) {
+                LazyRow(contentPadding = PaddingValues(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(NoteFormat.entries) { format ->
+                        AssistChip(onClick = { changeText(formatNoteSelection(text, format)) },
+                            label = { Text(format.label) })
+                    }
+                }
+            }
+            LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(24.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                item {
+                    if (preview) Text(title.ifBlank { "Без названия" }, style = MaterialTheme.typography.headlineLarge,
+                        fontWeight = FontWeight.Bold)
+                    else BasicTextField(value = title, onValueChange = { title = it; onChange(it, text.text) },
+                        textStyle = MaterialTheme.typography.headlineLarge.copy(color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.Bold),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        modifier = Modifier.fillMaxWidth(), decorationBox = { field ->
+                            if (title.isEmpty()) Text("Без названия", style = MaterialTheme.typography.headlineLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            field()
+                        })
+                }
+                item {
+                    if (preview) MarkdownText(text.text)
+                    else BasicTextField(value = text, onValueChange = ::changeText,
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface,
+                            lineHeight = 28.sp),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 240.dp),
+                        decorationBox = { field ->
+                            if (text.text.isEmpty()) Text("Запишите главное…\n\nВыделите текст и выберите формат на панели выше.",
+                                style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            field()
+                        })
+                }
             }
         }
     }

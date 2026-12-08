@@ -24,7 +24,9 @@ data class NotePage(
     @SerialName("title") val title: String = "Заметка",
     @SerialName("sections") val sections: List<NoteSection> = listOf(NoteSection()),
     // null = заметка из старого хранилища — при загрузке переносится в группу по умолчанию.
-    @SerialName("groupId") val groupId: String? = null
+    @SerialName("groupId") val groupId: String? = null,
+    val pinned: Boolean = false,
+    val updatedAt: Long = 0
 ) {
     val isEmpty: Boolean get() = sections.all { it.text.isBlank() }
 

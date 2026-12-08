@@ -46,7 +46,7 @@ fun ServicesSettingsPage(
         SettingsGroup(title = "Конспекты") {
             SettingsSwitchRow(
                 title = "Спрашивать при удалении",
-                subtitle = "Подтверждение перед удалением страниц и полей в конспектах",
+                subtitle = "Подтверждение перед удалением конспектов",
                 checked = askBeforeNoteDelete,
                 onCheckedChange = viewModel::setAskBeforeNoteDelete
             )

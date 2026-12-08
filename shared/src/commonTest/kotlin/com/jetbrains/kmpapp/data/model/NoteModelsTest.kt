@@ -14,6 +14,9 @@ class NoteModelsTest {
         val legacy = """{"id":"page-old","title":"Старый конспект","sections":[{"text":"**текст**","color":123}]}"""
         val note = json.decodeFromString<NotePage>(legacy)
         assertEquals(null, note.groupId)
+        assertEquals(false, note.pinned)
+        assertEquals(0L, note.updatedAt)
+        assertEquals(123L, note.sections.single().color)
         assertEquals("**текст**", note.markdown)
     }
 
