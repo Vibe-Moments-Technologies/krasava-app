@@ -3,9 +3,11 @@ package com.jetbrains.kmpapp.data.analytics
 import com.jetbrains.kmpapp.data.model.AppVersion
 
 /**
- * Диагностика сбоев (Sentry) — opt-in: включается тумблером в скрытом меню
- * отладки, по умолчанию ВЫКЛЮЧЕНА. Пока SDK не запущен, наружу не уходит
- * ничего: Sentry не пишет и не шлёт события до init.
+ * Диагностика сбоев (Better Stack Error Tracking через SDK Sentry) — opt-in:
+ * включается тумблером в скрытом меню отладки, по умолчанию ВЫКЛЮЧЕНА.
+ * Пока SDK не запущен, наружу не уходит ничего. DSN нет в репозитории:
+ * Android получает его из BuildConfig (CI подставляет из секрета), iOS —
+ * из Info.plist (CI подставляет из секрета).
  *
  * Тестовые каналы (dev / beta / contrib) — исключение: сбор принудительно
  * включён всегда, тумблер на них не даёт выключить (нам нужны краши тестовых
@@ -16,15 +18,13 @@ import com.jetbrains.kmpapp.data.model.AppVersion
  *  - iOS: iOSApp.init → SentryDiagnosticsEngine (sentry-cocoa)
  */
 interface DiagnosticsEngine {
-    fun start(dsn: String)
+    /** DSN берётся платформой из BuildConfig/Info.plist, в репо ключей нет. */
+    fun start()
     fun stop()
     fun capture(message: String)
 }
 
 object AppDiagnostics {
-    /** DSN проекта sentry.io. Пусто = диагностика не запускается даже с тумблера. */
-    const val DSN = "https://d7e91a261452273e3edf89df0a5f947d@o4512147900137472.ingest.de.sentry.io/4512147904659536"
-
     /** Тестовые каналы: сбор диагностики обязателен, тумблер заблокирован. */
     val isForced: Boolean = AppVersion.BUILD_CHANNEL in setOf("dev", "beta", "contrib")
 
@@ -51,7 +51,7 @@ object AppDiagnostics {
     private fun apply() {
         active = isForced || enabled
         if (active) {
-            if (DSN.isNotBlank()) engine?.start(DSN)
+            engine?.start()
         } else {
             engine?.stop()
         }

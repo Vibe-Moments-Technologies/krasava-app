@@ -98,7 +98,10 @@ jobs:
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-        run: ./gradlew :shared:allTests :androidApp:assembleRelease --stacktrace
+          BETTERSTACK_DSN_ANDROID: ${{ secrets.BETTERSTACK_DSN_ANDROID }}
+        run: |
+          python tools/inject_diagnostics_dsn.py
+          ./gradlew :shared:allTests :androidApp:assembleRelease --stacktrace
 
       - name: 🏷️ Prepare preview APK
         run: |
@@ -174,6 +177,13 @@ jobs:
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 
+      - name: 🔑 Inject Better Stack DSN (iOS, из секрета)
+        env:
+          BETTERSTACK_DSN_IOS: ${{ secrets.BETTERSTACK_DSN_IOS }}
+        run: |
+          /usr/libexec/PlistBuddy -c "Delete :BetterStackDsn" iosApp/iosApp/Info.plist 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :BetterStackDsn string $BETTERSTACK_DSN_IOS" iosApp/iosApp/Info.plist
+
       - name: 🧪 Shared commonTest (iOS simulator)
         run: |
           # commonTest модуля shared подключён только к iOS-таргетам: на ubuntu
@@ -195,17 +205,6 @@ jobs:
             DEBUG_INFORMATION_FORMAT=dwarf-with-dsym \
             COMPILER_INDEX_STORE_ENABLE=NO \
             build
-
-      - name: 🕯️ Upload dSYM to Sentry
-        continue-on-error: true
-        env:
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-        run: |
-          curl -sL https://sentry.io/get-cli/ | bash
-          cd iosApp
-          sentry-cli debug-files upload --org l1ratch-dev --project krasava-app \
-            build/Build/Products/Release-iphoneos \
-            ../shared/build/xcode-frameworks
 
       - name: 🔏 Ad-hoc подпись с entitlements (App Group для виджета)
         # Схема из docs/widgets-with-custom-certificates: ad-hoc (identity "-")
