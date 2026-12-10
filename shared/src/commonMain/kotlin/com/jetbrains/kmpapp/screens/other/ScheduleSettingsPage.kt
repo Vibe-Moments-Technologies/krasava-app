@@ -40,7 +40,6 @@ fun ScheduleSettingsPage(
     val showEmptyLessonProgress by viewModel.showEmptyLessonProgress.collectAsState()
     val showBreakProgress by viewModel.showBreakProgress.collectAsState()
     val calendarSwipeCollapse by viewModel.calendarSwipeCollapse.collectAsState()
-    val userLessonsEnabled by viewModel.userLessonsEnabled.collectAsState()
 
     SettingsPageScaffold(
         title = "Настройки расписания",
@@ -107,15 +106,6 @@ fun ScheduleSettingsPage(
                 subtitle = "Свайп вверх по ленте календаря скрывает её над расписанием",
                 checked = calendarSwipeCollapse,
                 onCheckedChange = viewModel::setCalendarSwipeCollapse
-            )
-        }
-
-        SettingsGroup(title = "Свои пары") {
-            SettingsSwitchRow(
-                title = "Редактирование расписания",
-                subtitle = "Свои пары: кнопка в шапке и добавленные пары в списке",
-                checked = userLessonsEnabled,
-                onCheckedChange = viewModel::setUserLessonsEnabled
             )
         }
 

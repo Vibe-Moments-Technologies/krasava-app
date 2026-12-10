@@ -445,7 +445,10 @@ class ScheduleStorage(
         _hideAdditionalLessons.value = loadBooleanFlag(KEY_HIDE_ADDITIONAL_LESSONS, false)
         _autoScrollToCurrentLesson.value = loadBooleanFlag(KEY_AUTO_SCROLL_CURRENT_LESSON, true)
         _showAbbreviatedNames.value = loadBooleanFlag(KEY_SHOW_ABBREVIATED_NAMES, false)
-        _userLessonsEnabled.value = loadBooleanFlag(KEY_USER_LESSONS_ENABLED, true)
+        // «Свои пары» всегда активны: тумблер убран, старое сохранённое
+        // значение намеренно игнорируется (иначе функция пропадала у части
+        // пользователей и кнопки не было ни в шапке, ни в меню).
+        _userLessonsEnabled.value = true
         _themeOverlay.value = loadThemeOverlay()
         _unlockedThemes.value = loadUnlockedThemes()
         _revokedThemes.value = loadRevokedThemes()
@@ -801,22 +804,6 @@ class ScheduleStorage(
                 platformStorage.saveString(KEY_HIDE_ADDITIONAL_LESSONS, enabled.toString())
             } catch (e: Exception) {
                 println("Failed to persist hideAdditionalLessons: ${e.message}")
-            }
-        }
-    }
-
-    /**
-     * Разрешить/запретить свои пары. Выключение только прячет возможность
-     * (кнопку и сами пары), сохранённые правила НЕ удаляются: вернул
-     * тумблер — всё вернулось.
-     */
-    fun setUserLessonsEnabled(enabled: Boolean) {
-        _userLessonsEnabled.value = enabled
-        scope.launch {
-            try {
-                platformStorage.saveString(KEY_USER_LESSONS_ENABLED, enabled.toString())
-            } catch (e: Exception) {
-                println("Failed to persist userLessonsEnabled: ${e.message}")
             }
         }
     }

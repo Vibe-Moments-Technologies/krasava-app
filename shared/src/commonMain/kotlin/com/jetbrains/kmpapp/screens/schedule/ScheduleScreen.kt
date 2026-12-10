@@ -153,9 +153,6 @@ private fun ScheduleMainContent(
     val currentMinutesState = viewModel.currentMinutes.collectAsState()
     val isVpnActive by viewModel.isVpnActive.collectAsState()
     val vpnWarningEnabled by viewModel.vpnWarningEnabled.collectAsState()
-    // Редактирование расписания (свои пары): настройка выключает и кнопку
-    // в шапке, и подмешивание правил в список (см. currentLessons).
-    val userLessonsEnabled by viewModel.userLessonsEnabled.collectAsState()
     // Слот доп. кнопки в шапке (одна кнопка + меню): выбор живёт в настройках
     // («Кнопки шапки расписания»), здесь только читаем и рисуем.
     val headerButtons by viewModel.headerButtons.collectAsState()

@@ -131,12 +131,8 @@ class ScheduleRepository(
         storage.setShowAbbreviatedNames(enabled)
     }
 
-    /** Редактирование расписания (свои пары): по умолчанию включено. */
+    /** «Свои пары» всегда активны; старый тумблер удалён. */
     val userLessonsEnabled: StateFlow<Boolean> = storage.userLessonsEnabled
-
-    fun setUserLessonsEnabled(enabled: Boolean) {
-        storage.setUserLessonsEnabled(enabled)
-    }
 
     val showLessonProgress: StateFlow<Boolean> = storage.showLessonProgress
 

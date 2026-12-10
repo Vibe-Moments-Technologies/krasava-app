@@ -194,7 +194,9 @@ internal fun HeaderButton.availableInSettings(
     qrButtonEnabled: Boolean
 ): Boolean = when (this) {
     HeaderButton.ADD -> true
-    HeaderButton.USER_LESSON -> hasTarget && userLessonsEnabled
+    // Функция «Своя пара» всегда активна: тумблер убран, кнопка доступна
+    // и в шапке, и в меню независимо от выбранного расписания.
+    HeaderButton.USER_LESSON -> true
     HeaderButton.QR -> qrButtonEnabled
     // Кружок дня виден только при свёрнутой ленте, но поставить его в слот
     // можно заранее — когда лента свернётся, число появится в шапке.
@@ -213,11 +215,7 @@ internal fun HeaderButton.settingsTitle(): String = when (this) {
 
 internal fun HeaderButton.settingsSubtitle(available: Boolean): String = when (this) {
     HeaderButton.ADD -> "Плюс: добавить группу, преподавателя или аудиторию"
-    HeaderButton.USER_LESSON -> if (available) {
-        "Календарик: добавить свою пару в расписание"
-    } else {
-        "Нужно выбранное расписание и включённое «Редактирование расписания»"
-    }
+    HeaderButton.USER_LESSON -> "Календарик: добавить свою пару в расписание (всегда доступно)"
     HeaderButton.QR -> "Отметка посещаемости на «Пульсе» (всегда доступен)"
     HeaderButton.DAY_BADGE -> if (available) {
         "Число дня: видно, когда лента календаря свёрнута"

@@ -432,10 +432,6 @@ class OtherViewModel(
         repository.setShowAbbreviatedNames(enabled)
     }
 
-    fun setUserLessonsEnabled(enabled: Boolean) {
-        repository.setUserLessonsEnabled(enabled)
-    }
-
     fun selectTarget(target: ScheduleTarget) {
         repository.selectTarget(target)
     }
