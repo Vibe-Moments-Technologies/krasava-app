@@ -54,7 +54,7 @@ enum WidgetSync {
     private static func attempt(generation: Int, delays: [TimeInterval]) {
         if push() || generation != retryGeneration || delays.isEmpty { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + delays[0]) {
-            attempt(generation: generation, Array(delays.dropFirst()))
+            attempt(generation: generation, delays: Array(delays.dropFirst()))
         }
     }
 }
