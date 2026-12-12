@@ -70,7 +70,14 @@ class AndroidAppIconEngine(context: Context) : AppIconManager.IconEngine {
             val state = runCatching { pm.getComponentEnabledSetting(alias) }
                 .getOrDefault(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
             if (key == target) {
-                state != PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                // DEFAULT — это «как в манифесте». Для alias с android:enabled=false
+                // (тёмная и альтернативные иконки) это НЕ применённое состояние:
+                // лаунчер в этом случае не покажет ни одну иконку.
+                when (state) {
+                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
+                    PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> key == KEY_DEFAULT_LIGHT
+                    else -> false
+                }
             } else {
                 state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED
             }

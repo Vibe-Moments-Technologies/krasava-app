@@ -11,6 +11,8 @@ import com.jetbrains.kmpapp.data.widget.WidgetPinFeedback
 import com.jetbrains.kmpapp.data.widget.consumePendingWidgetConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -25,6 +27,14 @@ import kotlinx.coroutines.withContext
  * уже выбраны, переспрашивать нечего.
  */
 class ScheduleWidgetApplyActivity : Activity() {
+    // Обычная Activity не является LifecycleOwner — держим собственную scope
+    // и отменяем её в onDestroy, чтобы не было работы после смерти экрана.
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,7 +54,7 @@ class ScheduleWidgetApplyActivity : Activity() {
             return
         }
 
-        CoroutineScope(Dispatchers.IO).launch {
+        scope.launch(Dispatchers.IO) {
             // Источник — prefs (переживает перезапуск процесса), не RAM:
             // колбэк может сработать позже выбора, память уже могла
             // очиститься. Одноразовые: вручную добавленные позже виджеты

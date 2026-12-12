@@ -8,7 +8,8 @@ class AndroidAppRuntimeInfo : AppRuntimeInfo.Engine {
         val ctx = AndroidContextProvider.context ?: return "контекст недоступен"
         val pm = ctx.packageManager
         val pkg = ctx.packageName
-        val info = pm.getPackageInfo(pkg, 0)
+        val info = runCatching { pm.getPackageInfo(pkg, 0) }.getOrNull()
+            ?: return "пакет: $pkg\nинформация о пакете недоступна"
         val isDebug = (info.applicationInfo?.flags ?: 0) and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
         val hasInstaller = runCatching {
             pm.getInstallSourceInfo(pkg).installingPackageName

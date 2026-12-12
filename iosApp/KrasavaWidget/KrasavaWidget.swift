@@ -23,6 +23,8 @@ struct ScheduleEntry: TimelineEntry {
     /// Сокращать названия дисциплин (параметр «Изменить виджет»).
     /// Значение по умолчанию — для placeholder'ов и Preview.
     var shortSubjectNames: Bool = false
+    /// Цвета активной темы приложения, если приложение успело их записать.
+    var appTheme: WidgetAppTheme? = nil
 }
 
 // MARK: - Построение таймлайна
@@ -48,7 +50,8 @@ enum WidgetTimelineBuilder {
         targetId: Int?,
         now: Date,
         shortSubjectNames: Bool = false,
-        calendar: Calendar = ScheduleClock.calendar()
+        calendar: Calendar = ScheduleClock.calendar(),
+        appTheme: WidgetAppTheme? = nil
     ) -> [ScheduleEntry] {
         var dates: [Date] = [now]
 
@@ -106,21 +109,30 @@ enum WidgetTimelineBuilder {
             .sorted()
             .map { Date(timeIntervalSince1970: $0) }
 
+        // Тема читается один раз за построение шкалы, а не для каждой записи.
         var result: [Date] = []
         for moment in sorted {
             if let last = result.last, moment.timeIntervalSince(last) < 30 { continue }
             result.append(moment)
         }
 
+        let loadResult = WidgetData.load()
         return result.prefix(maxEntries).map { moment in
-            let (context, reason) = WidgetData.context(selectedId: targetId, now: moment)
+            let context: WidgetContext?
+            let reason: EmptyReason?
+            if case .ok(let loaded) = loadResult {
+                (context, reason) = WidgetData.context(payload: loaded, selectedId: targetId, now: moment)
+            } else {
+                (context, reason) = WidgetData.context(selectedId: targetId, now: moment)
+            }
             return ScheduleEntry(
                 date: moment,
                 state: context?.state,
                 emptyReason: reason,
                 targetId: targetId,
                 typeColorOverrides: context?.payload.typeColorOverrides ?? [:],
-                shortSubjectNames: shortSubjectNames
+                shortSubjectNames: shortSubjectNames,
+                appTheme: appTheme
             )
         }
     }
@@ -151,7 +163,8 @@ struct ScheduleWidgetProvider: AppIntentTimelineProvider {
             state: ctx?.state,
             emptyReason: reason,
             targetId: targetId,
-            shortSubjectNames: configuration.shortSubjectNames
+            shortSubjectNames: configuration.shortSubjectNames,
+            appTheme: WidgetData.loadTheme()
         )
     }
 
@@ -160,7 +173,8 @@ struct ScheduleWidgetProvider: AppIntentTimelineProvider {
         let entries = WidgetTimelineBuilder.entries(
             targetId: targetId,
             now: Date(),
-            shortSubjectNames: configuration.shortSubjectNames
+            shortSubjectNames: configuration.shortSubjectNames,
+            appTheme: WidgetData.loadTheme()
         )
         // .atEnd: система вернётся за новой шкалой после последней записи.
         return Timeline(entries: entries, policy: .atEnd)
@@ -185,12 +199,17 @@ struct LegacyScheduleWidgetProvider: TimelineProvider {
         let now = Date()
         let (ctx, reason) = WidgetData.context(selectedId: nil, now: now)
         completion(ScheduleEntry(
-            date: now, state: ctx?.state, emptyReason: reason, targetId: nil
+            date: now, state: ctx?.state, emptyReason: reason, targetId: nil,
+            appTheme: WidgetData.loadTheme()
         ))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<ScheduleEntry>) -> Void) {
-        let entries = WidgetTimelineBuilder.entries(targetId: nil, now: Date())
+        let entries = WidgetTimelineBuilder.entries(
+            targetId: nil,
+            now: Date(),
+            appTheme: WidgetData.loadTheme()
+        )
         completion(Timeline(entries: entries, policy: .atEnd))
     }
 }
@@ -296,13 +315,32 @@ struct ScheduleWidgetEntryView: View {
                 content(palette: makePalette(isTinted: false))
             }
         }
+        // Тап по виджету открывает приложение на паре, которую он показывает.
+        // Разбор ссылки — в iOSApp.swift; переход к самой карточке пары
+        // потребует отдельного API навигации в commonMain (после auditing).
+        .widgetURL(deepLinkURL)
+    }
+
+    /// `krasava://lesson?target=…&id=…` — id пары из shared `Lesson.id`.
+    private var deepLinkURL: URL? {
+        guard let lesson = entry.state?.primaryLesson else { return nil }
+        var components = URLComponents()
+        components.scheme = "krasava"
+        components.host = "lesson"
+        var items: [URLQueryItem] = [URLQueryItem(name: "id", value: lesson.id)]
+        if let targetId = entry.targetId {
+            items.append(URLQueryItem(name: "target", value: String(targetId)))
+        }
+        components.queryItems = items
+        return components.url
     }
 
     private func makePalette(isTinted: Bool) -> WidgetPalette {
         WidgetPalette(
             colorScheme: colorScheme,
             isTinted: isTinted,
-            typeColorOverrides: entry.typeColorOverrides
+            typeColorOverrides: entry.typeColorOverrides,
+            appTheme: entry.appTheme
         )
     }
 

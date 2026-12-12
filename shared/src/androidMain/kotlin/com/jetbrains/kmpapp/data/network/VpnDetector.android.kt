@@ -10,8 +10,9 @@ actual fun detectVpnActive(): Boolean {
     val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
     return try {
         cm.getNetworkCapabilities(cm.activeNetwork)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
-    } catch (_: SecurityException) {
-        // ACCESS_NETWORK_STATE может отсутствовать (старые сборки/прошивки)
+    } catch (_: RuntimeException) {
+        // ACCESS_NETWORK_STATE может отсутствовать; activeNetwork бывает null
+        // у кастомных прошивок — любой runtime-сбой означает «VPN не определён».
         false
     }
 }

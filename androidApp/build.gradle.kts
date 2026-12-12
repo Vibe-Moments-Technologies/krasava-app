@@ -6,6 +6,26 @@ plugins {
     alias(libs.plugins.composeCompiler)
 }
 
+/**
+ * Единый источник версии — AppVersion.kt в shared/commonMain.
+ *
+ * CI (tools/versioning.py prepare) патчит AppVersion.VERSION_NAME на полную
+ * версию канала (26.5.0-dev.N / v26.5.0 / beta…) до запуска Gradle, поэтому
+ * здесь читаем именно VERSION_NAME, а не хардкодим «26.0.0». RELEASE_VERSION
+ * используется как фолбэк для локальных сборок без патча.
+ */
+fun readAppVersionConstant(constantName: String): String? {
+    val file = file("../shared/src/commonMain/kotlin/com/jetbrains/kmpapp/data/model/AppVersion.kt")
+    if (!file.exists()) return null
+    val regex = Regex("""const val $constantName\s*=\s*"([^"]+)"""")
+    return regex.find(file.readText())?.groupValues?.get(1)
+}
+
+val configuredVersionName =
+    readAppVersionConstant("VERSION_NAME")
+        ?: readAppVersionConstant("RELEASE_VERSION")
+        ?: "26.5.0"
+
 dependencies {
     implementation(projects.shared)
     implementation(libs.androidx.activity.compose)
@@ -30,8 +50,8 @@ android {
         versionCode = (project.findProperty("buildNumber") as? String)?.toIntOrNull()
             ?: System.getenv("BUILD_NUMBER")?.toIntOrNull()
             ?: 32
-        // CI подставляет версию канала через tools/versioning.py; в репо — базовая версия линии разработки
-        versionName = "26.0.0"
+        // CI патчит AppVersion.VERSION_NAME; локально берём RELEASE_VERSION.
+        versionName = configuredVersionName
         // Better Stack DSN не хранится в репо: CI подставляет из GitHub Secrets.
         buildConfigField(
             "String",

@@ -10,45 +10,37 @@ enum AppGroupLocator {
     /// групп из профиля. Взята из сиделоад-профиля (group.c2fefdd0db2e255e.1);
     /// для подписи командой проекта приоритетнее группы из самой подписи
     /// и embedded.mobileprovision (см. availableSuiteName).
+    /// Значение совпадает с APP_GROUP_ID в Config.xcconfig и entitlements;
+    /// при смене группы обновить оба места.
     static let fallback = "group.c2fefdd0db2e255e.1"
+
+    /// Бандл приложения даже при вызове из расширения (widget/*.appex).
+    private static var appBundleURL: URL {
+        if Bundle.main.bundlePath.hasSuffix(".appex") {
+            return Bundle.main.bundleURL
+                .deletingLastPathComponent()  // PlugIns
+                .deletingLastPathComponent()  // *.app
+        }
+        return Bundle.main.bundleURL
+    }
 
     /// Группа из профиля, которым подписали этот бинарник. nil — профиля нет.
     static func fromProfile() -> String? {
-        // Бандл приложения: в самом приложении — Bundle.main; в виджете
-        // Bundle.main — это *.appex внутри PlugIns, приложение на два уровня выше.
-        let appBundleURL: URL
-        if Bundle.main.bundlePath.hasSuffix(".appex") {
-            appBundleURL = Bundle.main.bundleURL
-                .deletingLastPathComponent()  // PlugIns
-                .deletingLastPathComponent()  // *.app
-        } else {
-            appBundleURL = Bundle.main.bundleURL
-        }
-        guard let profileURL = Bundle(url: appBundleURL)?
-            .url(forResource: "embedded", withExtension: "mobileprovision") else { return nil }
-        guard let data = try? Data(contentsOf: profileURL) else { return nil }
-
-        // Профиль — CMS-конверт с бинарным мусором вокруг; XML-плIST внутри.
-        // ISO Latin-1 декодирует любые байты без отказа.
-        guard let text = String(data: data, encoding: .isoLatin1),
-              let start = text.range(of: "<?xml"),
-              let end = text.range(of: "</plist>", range: start.lowerBound..<text.endIndex) else { return nil }
-        let xml = String(text[start.lowerBound..<end.upperBound])
-
-        guard let plist = try? PropertyListSerialization.propertyList(
-                  from: Data(xml.utf8), options: [], format: nil) as? [String: Any],
-              let entitlements = plist["Entitlements"] as? [String: Any],
-              let groups = entitlements["com.apple.security.application-groups"] as? [String],
-              let group = groups.first(where: { !$0.isEmpty }) else { return nil }
-        return group
+        profileGroups().first(where: { !$0.isEmpty })
     }
 
     /// Первый контейнер, который реально доступен этому процессу.
     /// Порядок источников: подпись бинарника (истина), профиль в бандле,
     /// fallback для дистрибутивной подписи.
     static func availableSuiteName() -> String? {
-        let candidates = (signatureGroups().first.map { [$0] } ?? [])
-            + [fromProfile(), fallback].compactMap({ $0 })
+        // Раньше бралась только ПЕРВАЯ группа из подписи: если для неё не было
+        // контейнера, вторая валидная группа игнорировалась. Теперь проверяем
+        // все кандидаты в порядке приоритета, без дублей.
+        var candidates: [String] = []
+        for group in signatureGroups() + profileGroups() + [fromProfile(), fallback].compactMap({ $0 }) {
+            guard !group.isEmpty, !candidates.contains(group) else { continue }
+            candidates.append(group)
+        }
         for group in candidates {
             if FileManager.default.containerURL(
                 forSecurityApplicationGroupIdentifier: group) != nil {
@@ -60,7 +52,6 @@ enum AppGroupLocator {
 
     /// Все группы из профиля (для диагностики в меню отладки).
     static func profileGroups() -> [String] {
-        let appBundleURL = Bundle.main.bundleURL
         guard let profileURL = Bundle(url: appBundleURL)?
             .url(forResource: "embedded", withExtension: "mobileprovision"),
             let data = try? Data(contentsOf: profileURL),

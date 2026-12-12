@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import com.google.mlkit.vision.barcode.BarcodeScanner
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -62,13 +63,21 @@ actual fun QrCameraView(
     }
 
     val executor = remember { Executors.newSingleThreadExecutor() }
+    val disposed = remember { mutableStateOf(false) }
+    var scannerRef by remember { mutableStateOf<BarcodeScanner?>(null) }
     // Analyzer живёт в camera-потоке: колбэк обязан читаться через
     // rememberUpdatedState, чтобы всегда видеть актуальное значение.
     val currentOnScanned by rememberUpdatedState(onCodeScanned)
     val currentPaused by rememberUpdatedState(paused)
 
     DisposableEffect(Unit) {
-        onDispose { executor.shutdown() }
+        disposed.value = false
+        onDispose {
+            disposed.value = true
+            scannerRef?.close()
+            scannerRef = null
+            executor.shutdownNow()
+        }
     }
 
     if (!hasCameraPermission) {
@@ -85,7 +94,11 @@ actual fun QrCameraView(
             }
             val providerFuture = ProcessCameraProvider.getInstance(ctx)
             providerFuture.addListener({
+                // Callback ProcessCameraProvider может прийти уже после onDispose
+                // (executor закрыт) — не трогаем камеру и не перемыкаем её.
+                if (disposed.value) return@addListener
                 val provider = providerFuture.get()
+                if (disposed.value) return@addListener
                 val preview = Preview.Builder().build().also {
                     it.surfaceProvider = previewView.surfaceProvider
                 }
@@ -93,11 +106,17 @@ actual fun QrCameraView(
                     .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
                     .build()
                 val scanner = BarcodeScanning.getClient(options)
+                scannerRef?.close()
+                scannerRef = scanner
 
                 val analysis = ImageAnalysis.Builder()
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                     .build()
                 analysis.setAnalyzer(executor) { imageProxy ->
+                    if (disposed.value) {
+                        imageProxy.close()
+                        return@setAnalyzer
+                    }
                     val mediaImage = imageProxy.image
                     if (mediaImage != null) {
                         val input = InputImage.fromMediaImage(

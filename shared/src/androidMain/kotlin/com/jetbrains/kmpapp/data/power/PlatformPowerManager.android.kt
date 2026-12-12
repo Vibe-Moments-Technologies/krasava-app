@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import com.jetbrains.kmpapp.data.storage.AndroidContextProvider
@@ -17,10 +18,13 @@ actual class PlatformPowerManager actual constructor() {
     private val _isLowPowerMode = MutableStateFlow(false)
     actual val isLowPowerMode: StateFlow<Boolean> = _isLowPowerMode.asStateFlow()
 
-    private val _isAppInForeground = MutableStateFlow(true)
+    // Менеджер может быть создан виджетом/фоновым процессом — до первого
+    // onActivityStarted честно считаем, что приложение НЕ в фокусе.
+    private val _isAppInForeground = MutableStateFlow(false)
     actual val isAppInForeground: StateFlow<Boolean> = _isAppInForeground.asStateFlow()
 
     private var runningActivities = 0
+    private var powerReceiver: BroadcastReceiver? = null
 
     init {
         val context = AndroidContextProvider.context
@@ -35,8 +39,15 @@ actual class PlatformPowerManager actual constructor() {
                 }
             }
             try {
-                context.registerReceiver(receiver, filter)
-            } catch (_: Throwable) {}
+                powerReceiver = receiver
+                if (Build.VERSION.SDK_INT >= 33) {
+                    context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+                } else {
+                    context.registerReceiver(receiver, filter)
+                }
+            } catch (_: Throwable) {
+                powerReceiver = null
+            }
 
             val app = context.applicationContext as? Application
             app?.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
@@ -56,6 +67,15 @@ actual class PlatformPowerManager actual constructor() {
                 override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
                 override fun onActivityDestroyed(activity: Activity) {}
             })
+        }
+    }
+
+    /** Явная очистка при завершении процесса/тесте (в проде менеджер живёт до смерти процесса). */
+    fun dispose() {
+        val context = AndroidContextProvider.context ?: return
+        powerReceiver?.let { receiver ->
+            runCatching { context.unregisterReceiver(receiver) }
+            powerReceiver = null
         }
     }
 }

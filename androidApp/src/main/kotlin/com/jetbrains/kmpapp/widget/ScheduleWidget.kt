@@ -83,7 +83,10 @@ class ScheduleWidget : GlanceAppWidget() {
         // же рендере виджета. Prefs переживают смерть процесса.
         // Одноразовые: следующий виджет из системного флоу не должен
         // получить чужой конфиг.
-        if (storedConfig?.first == null) {
+        // Важно: storedConfig == null означает ОШИБКУ чтения состояния, а не
+        // «не настроен». Pair(null, false) — валидное состояние «По умолчанию».
+        // Не применяем pendingConfig к чужому/непрочитанному виджету.
+        if (storedConfig != null && storedConfig.first == null) {
             consumePendingWidgetConfig(context)?.let { pending ->
                 runCatching {
                     updateAppWidgetState(context, id) { prefs ->

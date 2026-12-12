@@ -3,7 +3,9 @@ package com.jetbrains.kmpapp
 import android.Manifest
 import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -13,17 +15,21 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.NotificationManagerCompat
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.lifecycleScope
 import com.jetbrains.kmpapp.data.share.ScheduleShareInbox
 import com.jetbrains.kmpapp.notifications.AndroidNotificationsEngine
 import com.jetbrains.kmpapp.widget.ScheduleWidgetStore
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
     private val requestNotificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    /** Одна lifecycle-задача публикации виджета: onResume/onPause не плодят корутины. */
+    private var widgetPublishJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,6 +47,20 @@ class MainActivity : ComponentActivity() {
                 lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
             ) {
                 requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+        // Точные будильники на API 31+ — special app access; без него
+        // движок падает на inexact и просит открыть системный экран.
+        AndroidNotificationsEngine.exactAlarmRequester = {
+            if (Build.VERSION.SDK_INT >= 31 &&
+                lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+            ) {
+                runCatching {
+                    startActivity(
+                        Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+                            .setData(Uri.parse("package:$packageName"))
+                    )
+                }
             }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -101,9 +121,19 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onDestroy() {
+        // Статический реквестер держал ссылку на Activity — утечка после onDestroy.
+        AndroidNotificationsEngine.permissionRequester = null
+        AndroidNotificationsEngine.exactAlarmRequester = null
+        widgetPublishJob?.cancel()
+        widgetPublishJob = null
+        super.onDestroy()
+    }
+
     private fun publishWidgetSnapshot() {
         val appContext = applicationContext
-        CoroutineScope(Dispatchers.IO).launch {
+        widgetPublishJob?.cancel()
+        widgetPublishJob = lifecycleScope.launch(Dispatchers.IO) {
             ScheduleWidgetStore.publish(appContext)
         }
     }

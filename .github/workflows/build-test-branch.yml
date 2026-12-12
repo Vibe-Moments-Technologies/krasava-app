@@ -189,6 +189,17 @@ jobs:
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 
+      - name: 🔑 Inject Better Stack DSN (iOS, из секрета)
+        env:
+          BETTERSTACK_DSN_IOS: ${{ secrets.BETTERSTACK_DSN_IOS }}
+        run: |
+          if [ -z "${BETTERSTACK_DSN_IOS}" ]; then
+            echo "::notice::BETTERSTACK_DSN_IOS недоступен (например, сборка из fork) — диагностика без DSN не стартует."
+            exit 0
+          fi
+          /usr/libexec/PlistBuddy -c "Delete :BetterStackDsn" iosApp/iosApp/Info.plist 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :BetterStackDsn string $BETTERSTACK_DSN_IOS" iosApp/iosApp/Info.plist
+
       - name: 🔨 Build iOS App (no codesign)
         run: |
           cd iosApp
@@ -201,6 +212,27 @@ jobs:
             DEBUG_INFORMATION_FORMAT=dwarf-with-dsym \
             COMPILER_INDEX_STORE_ENABLE=NO \
             build
+
+      - name: 🕯️ Upload dSYM to Better Stack (Sentry-compatible, conditional)
+        continue-on-error: true
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.BETTER_STACK_SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ secrets.BETTER_STACK_SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ secrets.BETTER_STACK_SENTRY_PROJECT }}
+          SENTRY_URL: ${{ secrets.BETTER_STACK_SENTRY_URL }}
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ] || [ -z "$SENTRY_ORG" ] || [ -z "$SENTRY_PROJECT" ] || [ -z "$SENTRY_URL" ]; then
+            echo "::notice::Better Stack dSYM upload пропущен: нужны секреты BETTER_STACK_SENTRY_AUTH_TOKEN / BETTER_STACK_SENTRY_ORG / BETTER_STACK_SENTRY_PROJECT / BETTER_STACK_SENTRY_URL (значения из Errors → Applications → Advanced settings)."
+            exit 0
+          fi
+          curl -sL https://sentry.io/get-cli/ | bash
+          cd iosApp
+          # SENTRY_URL и SENTRY_AUTH_TOKEN берутся из env выше (Sentry CLI читает их сам).
+          sentry-cli debug-files upload \
+            --org "$SENTRY_ORG" \
+            --project "$SENTRY_PROJECT" \
+            build/Build/Products/Release-iphoneos \
+            ../shared/build/xcode-frameworks
 
       - name: 🔏 Ad-hoc подпись с entitlements (App Group для виджета)
         # Ad-hoc (identity "-") вшивает entitlements в бинарник без сертификата;

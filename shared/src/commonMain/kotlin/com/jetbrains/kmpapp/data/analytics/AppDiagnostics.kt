@@ -43,6 +43,15 @@ object AppDiagnostics {
         apply()
     }
 
+    /** Релиз Sentry/Better Stack: полная версия канала, например 26.5.0-dev.4. */
+    fun sentryRelease(): String = AppVersion.VERSION_NAME
+
+    /** Дистрибутив Sentry/Better Stack: числовой номер сборки (epoch). */
+    fun sentryDist(): String = AppVersion.BUILD_NUMBER.toString()
+
+    /** Окружение Sentry/Better Stack: stable / dev / beta / rc / contrib. */
+    fun sentryEnvironment(): String = AppVersion.BUILD_CHANNEL
+
     /** Кнопка «тест» в меню отладки: событие-маркер, что канал живой. */
     fun sendTestEvent() {
         if (active) engine?.capture("Тест диагностики: ${AppVersion.DISPLAY_VERSION}, канал ${AppVersion.BUILD_CHANNEL}")

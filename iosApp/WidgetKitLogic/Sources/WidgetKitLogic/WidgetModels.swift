@@ -285,7 +285,7 @@ extension WLesson {
             return nil
         }
         if e < s {
-            return Calendar.current.date(byAdding: .day, value: 1, to: e)
+            return ScheduleClock.calendar(timeZone: timeZone).date(byAdding: .day, value: 1, to: e)
         }
         return e
     }

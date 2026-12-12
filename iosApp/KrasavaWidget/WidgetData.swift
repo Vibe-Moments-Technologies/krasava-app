@@ -16,10 +16,42 @@ struct WidgetContext {
     let state: WidgetPresentationState
 }
 
+/// Цвета виджета, пришедшие из приложения. Поля совпадают с Kotlin
+/// `WidgetThemeColors`; ARGB Intent может быть отрицательным — маскируем.
+struct WidgetAppTheme: Decodable, Equatable {
+    let background: Int
+    let primaryText: Int
+    let subjectText: Int
+    let secondaryText: Int
+    let mutedText: Int
+    let accent: Int
+    let practice: Int
+    let divider: Int
+    let subtleSurface: Int
+    let badgeBackground: Int
+    let badgeText: Int
+
+    private func color(_ argb: Int) -> Color {
+        Color(hex: UInt32(bitPattern: Int32(truncatingIfNeeded: argb)) & 0xFFFFFF)
+    }
+
+    var surfaceColor: Color { color(background) }
+    var primaryColor: Color { color(primaryText) }
+    var subjectColor: Color { color(subjectText) }
+    var secondaryColor: Color { color(secondaryText) }
+    var mutedColor: Color { color(mutedText) }
+    var accentColor: Color { color(accent) }
+    var practiceColor: Color { color(practice) }
+    var dividerColor: Color { color(divider) }
+    var subtleSurfaceColor: Color { color(subtleSurface) }
+}
+
 enum WidgetData {
     /// Ключ снапшота. Старый "widget_snapshot" (одно активное расписание)
     /// не читаем: контракт изменился на список всех сохранённых расписаний.
     static let key = "widget_payload"
+    /// Цвета активной темы приложения (JSON из `WidgetBridge.themeJson`).
+    static let themeKey = "widget_theme"
 
     /// Причина, по которой данных нет. Отдельный тип, а не Bool: по ТЗ (п. 27)
     /// «нет занятий» и «нет данных» — разные состояния, показывать их
@@ -44,6 +76,28 @@ enum WidgetData {
             return .badData
         }
         return .ok(payload)
+    }
+
+    /// Активная тема приложения из общего контейнера. nil — виджет рисует
+    /// встроенную палитру (старый снапшот или приложение ещё не записало тему).
+    static func loadTheme() -> WidgetAppTheme? {
+        guard let suite = AppGroupLocator.availableSuiteName(),
+              let defaults = UserDefaults(suiteName: suite),
+              let json = defaults.string(forKey: themeKey),
+              let theme = try? JSONDecoder().decode(WidgetAppTheme.self, from: Data(json.utf8)) else {
+            return nil
+        }
+        return theme
+    }
+
+    /// Запись темы рядом со снапшотом. Возвращает false, если контейнера нет.
+    @discardableResult
+    static func storeTheme(_ json: String?) -> Bool {
+        guard let json, let suite = AppGroupLocator.availableSuiteName(),
+              let defaults = UserDefaults(suiteName: suite) else { return false }
+        defaults.set(json, forKey: themeKey)
+        defaults.synchronize()
+        return true
     }
 
     /// Список расписаний для экрана «Изменить виджет»: пустой массив, если
@@ -71,14 +125,24 @@ enum WidgetData {
         case .badData:
             return (nil, .badData)
         case .ok(let payload):
-            let target = resolveTarget(in: payload, selectedId: selectedId)
-            let state = ScheduleSelectionEngine().makeState(
-                target: target,
-                now: now,
-                generatedAt: Date(timeIntervalSince1970: Double(payload.generatedAt) / 1000)
-            )
-            return (WidgetContext(payload: payload, target: target, state: state), nil)
+            return context(payload: payload, selectedId: selectedId, now: now)
         }
+    }
+
+    /// Аналог `context(selectedId:now:)`, но с уже загруженным снапшотом:
+    /// таймлайн не декодирует один и тот же payload по 65 раз.
+    static func context(
+        payload: WPayload,
+        selectedId: Int?,
+        now: Date
+    ) -> (WidgetContext?, EmptyReason?) {
+        let target = resolveTarget(in: payload, selectedId: selectedId)
+        let state = ScheduleSelectionEngine().makeState(
+            target: target,
+            now: now,
+            generatedAt: Date(timeIntervalSince1970: Double(payload.generatedAt) / 1000)
+        )
+        return (WidgetContext(payload: payload, target: target, state: state), nil)
     }
 
     /// Выбор расписания: явный выбор в настройках виджета, затем группа

@@ -1,5 +1,13 @@
 TEAM_ID=
 BUNDLE_ID=ru.vibemoments.krasava
 APP_NAME=Красава!
+// App Group для виджета. Значение по умолчанию — группа сиделоад-профиля
+// владельца; при другой подписи можно переопределить APP_GROUP_ID в xcconfig
+// или через Xcode Build Settings без правки entitlements.
+APP_GROUP_ID=group.c2fefdd0db2e255e.1
+// Общие версии приложения и виджета. tools/versioning.py патчит эти значения
+// в Info.plist приложения; виджет читает их отсюда и не может расходиться.
+MARKETING_VERSION=26.5.0
+CURRENT_PROJECT_VERSION=32
 // AppMetrica (SPM, статическая линковка): без -ObjC ObjC-категории SDK не загрузятся
 OTHER_LDFLAGS = $(inherited) -ObjC

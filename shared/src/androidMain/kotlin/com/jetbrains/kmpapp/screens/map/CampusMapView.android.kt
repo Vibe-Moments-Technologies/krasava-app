@@ -48,6 +48,10 @@ actual fun CampusMapView(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
+            // Контроллер живёт в ViewModel дольше WebView: чистим лямбды,
+            // иначе они удерживают destroy-нутый WebView и могут дёрнуть JS
+            // после onRelease.
+            clearControllerCallbacks(controller)
             webViewRef?.stopLoading()
             webViewRef = null
         }
@@ -87,34 +91,13 @@ actual fun CampusMapView(
                     }
                 }
 
-                controller?.let { ctrl ->
-                    ctrl.onZoomIn = { evaluateJavascript("window.zoomIn && window.zoomIn();", null) }
-                    ctrl.onZoomOut = { evaluateJavascript("window.zoomOut && window.zoomOut();", null) }
-                    ctrl.onResetView = { evaluateJavascript("window.resetView && window.resetView();", null) }
-                    ctrl.onToggleLayer = { section, show ->
-                        evaluateJavascript("window.setLayerVisibility && window.setLayerVisibility('$section', $show);", null)
-                    }
-                    ctrl.onSetCoordinatePlane = { show ->
-                        evaluateJavascript("window.setCoordinatePlane && window.setCoordinatePlane($show);", null)
-                    }
-                    ctrl.onSetTheme = { json -> evaluateJavascript("window.setThemePalette && window.setThemePalette($json);", null) }
-                }
+                bindController(controller, this)
                 webViewRef = this
             }
         },
         update = { webView ->
-            controller?.let { ctrl ->
-                ctrl.onZoomIn = { webView.evaluateJavascript("window.zoomIn && window.zoomIn();", null) }
-                ctrl.onZoomOut = { webView.evaluateJavascript("window.zoomOut && window.zoomOut();", null) }
-                ctrl.onResetView = { webView.evaluateJavascript("window.resetView && window.resetView();", null) }
-                ctrl.onToggleLayer = { section, show ->
-                    webView.evaluateJavascript("window.setLayerVisibility && window.setLayerVisibility('$section', $show);", null)
-                }
-                ctrl.onSetCoordinatePlane = { show ->
-                    webView.evaluateJavascript("window.setCoordinatePlane && window.setCoordinatePlane($show);", null)
-                }
-                ctrl.onSetTheme = { json -> webView.evaluateJavascript("window.setThemePalette && window.setThemePalette($json);", null) }
-            }
+            webViewRef = webView
+            bindController(controller, webView)
             if (loadedHtml != htmlContent) {
                 loadedHtml = htmlContent
                 // Use null baseURL to avoid cross-origin / SSL domain resolution restrictions in Chromium
@@ -122,9 +105,56 @@ actual fun CampusMapView(
             }
         },
         onRelease = { webView ->
+            clearControllerCallbacks(controller)
             webView.stopLoading()
             webView.destroy()
+            if (webViewRef === webView) webViewRef = null
         },
         modifier = modifier
     )
+}
+
+private fun bindController(controller: CampusMapController?, webView: WebView) {
+    if (controller == null) return
+    controller.onZoomIn = { webView.evaluateJavascript("window.zoomIn && window.zoomIn();", null) }
+    controller.onZoomOut = { webView.evaluateJavascript("window.zoomOut && window.zoomOut();", null) }
+    controller.onResetView = { webView.evaluateJavascript("window.resetView && window.resetView();", null) }
+    controller.onToggleLayer = { section, show ->
+        webView.evaluateJavascript(
+            "window.setLayerVisibility && window.setLayerVisibility(${jsString(section)}, $show);",
+            null
+        )
+    }
+    controller.onSetCoordinatePlane = { show ->
+        webView.evaluateJavascript("window.setCoordinatePlane && window.setCoordinatePlane($show);", null)
+    }
+    controller.onSetTheme = { json ->
+        // JSON уже сгенерирован приложением; как JS-литерал он валиден.
+        webView.evaluateJavascript("window.setThemePalette && window.setThemePalette($json);", null)
+    }
+}
+
+private fun clearControllerCallbacks(controller: CampusMapController?) {
+    if (controller == null) return
+    controller.onZoomIn = null
+    controller.onZoomOut = null
+    controller.onResetView = null
+    controller.onToggleLayer = null
+    controller.onSetCoordinatePlane = null
+    controller.onSetTheme = null
+}
+
+/** Экранирование строки для вставки в JS-код внутри одиночных кавычек. */
+private fun jsString(value: String): String = buildString {
+    append('\'')
+    value.forEach { ch ->
+        when (ch) {
+            '\\' -> append("\\\\")
+            '\'' -> append("\\'")
+            '\n' -> append("\\n")
+            '\r' -> append("\\r")
+            else -> append(ch)
+        }
+    }
+    append('\'')
 }

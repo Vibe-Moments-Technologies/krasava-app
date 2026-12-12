@@ -214,14 +214,19 @@ struct WidgetPalette {
     /// ключ — короткий бейдж типа (`ЛК`/`ПР`/`ЛАБ`). Пусто — свои цвета.
     let typeColorOverrides: [String: WTypeColor]
 
+    /// Цвета активной темы приложения. nil — встроенная палитра виджета.
+    let appTheme: WidgetAppTheme?
+
     init(
         colorScheme: ColorScheme = .dark,
         isTinted: Bool = false,
-        typeColorOverrides: [String: WTypeColor] = [:]
+        typeColorOverrides: [String: WTypeColor] = [:],
+        appTheme: WidgetAppTheme? = nil
     ) {
         self.colorScheme = colorScheme
         self.isTinted = isTinted
         self.typeColorOverrides = typeColorOverrides
+        self.appTheme = appTheme
     }
 
     private var isDark: Bool { colorScheme == .dark }
@@ -230,39 +235,39 @@ struct WidgetPalette {
 
     /// Общий фон виджета.
     var surfaceBackground: Color {
-        isDark ? Color(hex: 0x292C31) : Color(hex: 0xF2F3F5)
+        appTheme?.surfaceColor ?? (isDark ? Color(hex: 0x292C31) : Color(hex: 0xF2F3F5))
     }
 
     /// Дополнительная поверхность: выделение главной пары в Extra Large.
     var subtleSurface: Color {
-        isDark ? Color(hex: 0x353940) : Color(hex: 0xE6E8EC)
+        appTheme?.subtleSurfaceColor ?? (isDark ? Color(hex: 0x353940) : Color(hex: 0xE6E8EC))
     }
 
     /// Разделители.
     var divider: Color {
-        isDark ? Color(hex: 0x51545D) : Color(hex: 0xC7CAD1)
+        appTheme?.dividerColor ?? (isDark ? Color(hex: 0x51545D) : Color(hex: 0xC7CAD1))
     }
 
     // MARK: Текст
 
     /// Аудитория и время главной пары.
     var primaryText: Color {
-        isDark ? Color(hex: 0xF5F5F7) : Color(hex: 0x1C1D21)
+        appTheme?.primaryColor ?? (isDark ? Color(hex: 0xF5F5F7) : Color(hex: 0x1C1D21))
     }
 
     /// Названия дисциплин.
     var subjectText: Color {
-        isDark ? Color(hex: 0xE5E7EC) : Color(hex: 0x2B2D33)
+        appTheme?.subjectColor ?? (isDark ? Color(hex: 0xE5E7EC) : Color(hex: 0x2B2D33))
     }
 
     /// Преподаватель, корпусные метаданные.
     var secondaryText: Color {
-        isDark ? Color(hex: 0xB6BAC4) : Color(hex: 0x5C606B)
+        appTheme?.secondaryColor ?? (isDark ? Color(hex: 0xB6BAC4) : Color(hex: 0x5C606B))
     }
 
     /// Служебные подписи: заголовки дней, «ДАЛЕЕ».
     var mutedText: Color {
-        isDark ? Color(hex: 0x969BA6) : Color(hex: 0x777C88)
+        appTheme?.mutedColor ?? (isDark ? Color(hex: 0x969BA6) : Color(hex: 0x777C88))
     }
 
     // MARK: Акценты
@@ -271,13 +276,13 @@ struct WidgetPalette {
     /// дополнительно подписан текстом (ТЗ п. 15.3).
     var activeAccent: Color {
         if isTinted { return primaryText }
-        return isDark ? Color(hex: 0x65B5FF) : Color(hex: 0x0071C5)
+        return appTheme?.accentColor ?? (isDark ? Color(hex: 0x65B5FF) : Color(hex: 0x0071C5))
     }
 
     /// Практика и другие типы занятий.
     var practiceAccent: Color {
         if isTinted { return primaryText }
-        return isDark ? Color(hex: 0x78D99D) : Color(hex: 0x1B7F45)
+        return appTheme?.practiceColor ?? (isDark ? Color(hex: 0x78D99D) : Color(hex: 0x1B7F45))
     }
 
     // MARK: Тип занятия

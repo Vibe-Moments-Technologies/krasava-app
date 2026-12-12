@@ -21,6 +21,8 @@ class ScheduleApp : Application() {
     override fun onCreate() {
         super.onCreate()
         AndroidContextProvider.context = this
+        // Реальная Activity нужна платформенным вызовам (скрытие клавиатуры и т.п.).
+        com.jetbrains.kmpapp.screens.components.AndroidActivityHolder.install(this)
         initKoin()
         // Диагностика (Better Stack через Sentry SDK) поднимется сама,
         // если включён тумблер в отладке. DSN приходит из BuildConfig (секрет CI).

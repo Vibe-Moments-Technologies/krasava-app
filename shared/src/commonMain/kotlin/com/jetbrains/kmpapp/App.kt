@@ -144,6 +144,8 @@ fun App() {
     // быть выключена, но выбранный вариант переживает переключения тем.
     val cyberpunkVariant by repository.cyberpunkVariant.collectAsState()
     val shareRequest by ScheduleShareInbox.request.collectAsState()
+    // Предупреждения восстановления настроек: показываем одно за раз.
+    val recoveryIssues by com.jetbrains.kmpapp.data.settings.SettingsRecoveryCenter.issues.collectAsState()
 
     val scheduleViewModel: ScheduleViewModel = koinViewModel()
     val otherViewModel: OtherViewModel = koinViewModel()
@@ -418,6 +420,27 @@ fun App() {
                                 pendingSeasonalOffer = null
                             }) { com.jetbrains.kmpapp.theme.GlitchText("Позже") }
                         }
+                    }
+                )
+            }
+
+            // Восстановление настроек: если ключ пропал/битый и функцию пришлось
+            // отключить — объясняем один раз и просим настроить вручную.
+            if (recoveryIssues.isNotEmpty() &&
+                pendingSeasonalOffer == null &&
+                !showUpdateDialog && !coffeeNotificationPending && shareRequest == null
+            ) {
+                val issue = recoveryIssues.first()
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = {
+                        com.jetbrains.kmpapp.data.settings.SettingsRecoveryCenter.dismiss(issue.id)
+                    },
+                    title = { com.jetbrains.kmpapp.theme.GlitchText(issue.title, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) },
+                    text = { com.jetbrains.kmpapp.theme.GlitchText(issue.message) },
+                    confirmButton = {
+                        androidx.compose.material3.TextButton(onClick = {
+                            com.jetbrains.kmpapp.data.settings.SettingsRecoveryCenter.dismiss(issue.id)
+                        }) { com.jetbrains.kmpapp.theme.GlitchText("Понятно") }
                     }
                 )
             }

@@ -7,6 +7,7 @@ import java.io.File
 actual class PlatformStorage actual constructor() {
     private val prefs: SharedPreferences?
         get() = AndroidContextProvider.context?.getSharedPreferences("krasava_schedule_cache", Context.MODE_PRIVATE)
+            ?.also(::migrateFallbackToPrefs)
 
     private val fallbackDir: File by lazy {
         val baseDir = AndroidContextProvider.context?.filesDir ?: File(System.getProperty("java.io.tmpdir") ?: ".")
@@ -17,6 +18,7 @@ actual class PlatformStorage actual constructor() {
         val p = prefs
         if (p != null) {
             p.edit().putString(key, value).apply()
+            deleteFallbackFile(key)
         } else {
             try {
                 File(fallbackDir, sanitizeKey(key)).writeText(value)
@@ -41,10 +43,9 @@ actual class PlatformStorage actual constructor() {
         val p = prefs
         if (p != null) {
             p.edit().remove(key).apply()
+            deleteFallbackFile(key)
         } else {
-            try {
-                File(fallbackDir, sanitizeKey(key)).delete()
-            } catch (_: Exception) {}
+            deleteFallbackFile(key)
         }
     }
 
@@ -52,6 +53,41 @@ actual class PlatformStorage actual constructor() {
         prefs?.edit()?.clear()?.apply()
         try {
             fallbackDir.listFiles()?.forEach { it.delete() }
+        } catch (_: Exception) {}
+    }
+
+    /**
+     * Fallback-файлы писались до появления контекста (например, из виджета).
+     * Как только SharedPreferences доступны, переносим их туда и удаляем файлы,
+     * иначе значения останутся «запертыми» в krasava_cache.
+     */
+    private fun migrateFallbackToPrefs(prefs: SharedPreferences) {
+        val files = try {
+            fallbackDir.listFiles()?.filter { it.isFile }.orEmpty()
+        } catch (_: Exception) {
+            return
+        }
+        if (files.isEmpty()) return
+        val editor = prefs.edit()
+        var changed = false
+        files.forEach { file ->
+            val key = file.name
+            // sanitizeKey сохраняет обычные ключи как есть; для мутированных
+            // имён неизвестно исходное название — не угадываем.
+            if (sanitizeKey(key) == key && !prefs.contains(key)) {
+                try {
+                    editor.putString(key, file.readText())
+                    changed = true
+                } catch (_: Exception) {}
+            }
+            try { file.delete() } catch (_: Exception) {}
+        }
+        if (changed) editor.apply()
+    }
+
+    private fun deleteFallbackFile(key: String) {
+        try {
+            File(fallbackDir, sanitizeKey(key)).delete()
         } catch (_: Exception) {}
     }
 

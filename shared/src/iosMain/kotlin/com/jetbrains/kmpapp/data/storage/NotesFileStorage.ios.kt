@@ -77,10 +77,11 @@ actual open class NotesFileStorage {
         }
         val fm = NSFileManager.defaultManager
         if (!fm.createFileAtPath(tmp, contents = data, attributes = null)) return false
-        if (fm.fileExistsAtPath(path)) {
-            fm.removeItemAtPath(path, error = null)
+        if (fm.fileExistsAtPath(path) && !fm.removeItemAtPath(path, error = null)) {
+            // Старый файл остался — не перезаписываем его новым и не теряем данные.
+            return false
         }
-        fm.moveItemAtPath(tmp, toPath = path, error = null)
+        return fm.moveItemAtPath(tmp, toPath = path, error = null)
     } catch (_: Throwable) {
         false
     }

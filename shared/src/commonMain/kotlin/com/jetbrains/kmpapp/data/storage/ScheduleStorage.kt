@@ -15,6 +15,8 @@ import com.jetbrains.kmpapp.data.model.ThemeMode
 import com.jetbrains.kmpapp.data.model.UserLesson
 import com.jetbrains.kmpapp.data.model.UserLessonDeleteScope
 import com.jetbrains.kmpapp.data.review.ReviewPromptPolicy
+import com.jetbrains.kmpapp.data.settings.RecoveryIssue
+import com.jetbrains.kmpapp.data.settings.SettingsRecoveryCenter
 import com.jetbrains.kmpapp.screens.components.AppTab
 import com.jetbrains.kmpapp.theme.CyberpunkVariant
 import com.jetbrains.kmpapp.theme.ThemeOverlay
@@ -499,7 +501,22 @@ class ScheduleStorage(
             else -> AppIconManager.ICON_DEFAULT
         }
         _notificationsEnabled.value = loadBooleanFlag(KEY_NOTIFICATIONS_ENABLED, false)
-        _notificationsTargetId.value = platformStorage.getString(KEY_NOTIFICATIONS_TARGET_ID)?.toIntOrNull()
+        val storedNotificationTarget = platformStorage.getString(KEY_NOTIFICATIONS_TARGET_ID)?.toIntOrNull()
+        _notificationsTargetId.value = storedNotificationTarget
+        if (_notificationsEnabled.value && storedNotificationTarget == null) {
+            // Универсальное правило: нет цели — функцию отключаем и просим
+            // пользователя выбрать расписание. Раньше здесь угадывали первый
+            // target и молча писали неверную цель в ключ.
+            _notificationsEnabled.value = false
+            scope.launch { platformStorage.saveString(KEY_NOTIFICATIONS_ENABLED, false.toString()) }
+            SettingsRecoveryCenter.report(
+                RecoveryIssue(
+                    id = "notifications-target",
+                    title = "Уведомления отключены",
+                    message = "Не удалось определить расписание для уведомлений после обновления. Откройте «Уведомления» и выберите нужное расписание, затем включите уведомления снова."
+                )
+            )
+        }
         _vpnWarningEnabled.value = loadBooleanFlag(KEY_VPN_WARNING_ENABLED, true)
         _qrButtonEnabled.value = loadBooleanFlag(KEY_QR_BUTTON_ENABLED, false)
         val storedHeaderButtons = HeaderButton.decodeSelection(
@@ -605,6 +622,29 @@ class ScheduleStorage(
         _savedTargets.value = restoredTargets
         if (restoredTargets != targets) persistTargets()
 
+        // Универсальное восстановление: цель уведомлений должна существовать
+        // среди сохранённых расписаний. Иначе отключаем уведомления и просим
+        // выбрать цель вручную — вместо тихой работы с несуществующим targetId.
+        val notificationTarget = _notificationsTargetId.value
+        if (_notificationsEnabled.value &&
+            notificationTarget != null &&
+            restoredTargets.none { it.id == notificationTarget }
+        ) {
+            _notificationsEnabled.value = false
+            _notificationsTargetId.value = null
+            scope.launch {
+                platformStorage.saveString(KEY_NOTIFICATIONS_ENABLED, false.toString())
+                platformStorage.remove(KEY_NOTIFICATIONS_TARGET_ID)
+            }
+            SettingsRecoveryCenter.report(
+                RecoveryIssue(
+                    id = "notifications-target",
+                    title = "Уведомления отключены",
+                    message = "Расписание, на которое были настроены уведомления, больше не существует. Выберите другое расписание в разделе «Уведомления» и включите уведомления снова."
+                )
+            )
+        }
+
         // IMPORTANT: Restore cached lessons for all targets BEFORE setting selected target!
         val loadedCache = mutableMapOf<Int, List<Lesson>>()
         for (target in targets) {
@@ -653,14 +693,27 @@ class ScheduleStorage(
                 } else page
             }
             val groupsJson = platformStorage.getString(KEY_NOTE_GROUPS)
-            _noteGroups.value = if (!groupsJson.isNullOrBlank()) {
+            val decodedGroups: List<com.jetbrains.kmpapp.data.model.NoteGroup>? = if (!groupsJson.isNullOrBlank()) {
                 try {
                     json.decodeFromString(groupsJson)
                 } catch (_: Throwable) {
-                    com.jetbrains.kmpapp.data.model.defaultNoteGroups()
+                    SettingsRecoveryCenter.report(
+                        RecoveryIssue(
+                            id = "note-groups",
+                            title = "Группы конспектов восстановлены",
+                            message = "Список предметов был повреждён. Мы восстановили базовую группу «Мои заметки»; проверьте свои конспекты."
+                        )
+                    )
+                    null
                 }
-            } else {
+            } else null
+            val groups = decodedGroups ?: com.jetbrains.kmpapp.data.model.defaultNoteGroups()
+            // Пустой список — это валидное состояние пользователя, не подменяем
+            // его дефолтом. Если заметки есть, гарантируем хотя бы базовую группу.
+            _noteGroups.value = if (groups.isEmpty() && _notePages.value.isNotEmpty()) {
                 com.jetbrains.kmpapp.data.model.defaultNoteGroups()
+            } else {
+                groups
             }
         } catch (_: Throwable) {
             _notePages.value = com.jetbrains.kmpapp.data.model.defaultNotePages()
@@ -1405,11 +1458,17 @@ class ScheduleStorage(
         }
         val changed = _notificationsEnabled.value != enabled
         _notificationsEnabled.value = enabled
-        if (enabled) {
-            if (_notificationsTargetId.value == null) {
-                _notificationsTargetId.value = _selectedTarget.value?.id
-                persistNotificationsTargetId(_notificationsTargetId.value)
-            }
+        if (enabled && _notificationsTargetId.value == null) {
+            // Never guess the target: after an upgrade the selected target may
+            // simply be the first saved schedule, not the one user expects.
+            SettingsRecoveryCenter.report(
+                RecoveryIssue(
+                    id = "notifications-target",
+                    title = "Выберите расписание",
+                    message = "Для уведомлений нужно явно выбрать расписание. Откройте раздел «Уведомления» и выберите группу, преподавателя или аудиторию."
+                )
+            )
+            return
         }
         scope.launch { platformStorage.saveString(KEY_NOTIFICATIONS_ENABLED, enabled.toString()) }
         if (changed) {

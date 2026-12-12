@@ -22,11 +22,25 @@ object AndroidNotificationsEngine : NotificationsManager.NotificationEngine {
     /** Ставится MainActivity'ом: разрешение POST_NOTIFICATIONS (API 33+) требует Activity. */
     var permissionRequester: (() -> Unit)? = null
 
+    /** Ставится MainActivity'ом: запрос точных будильников (API 31+). */
+    var exactAlarmRequester: (() -> Unit)? = null
+
     private val context: Context?
         get() = AndroidContextProvider.context
 
     override fun requestAuthorization() {
         permissionRequester?.invoke()
+    }
+
+    /**
+     * На API 31+ точные будильники — special app access. Без разрешения
+     * падаем на inexact (система всё равно доставит, но без точности),
+     * при этом просим пользователя включить доступ через системный экран.
+     */
+    private fun requestExactAlarmPermissionIfNeeded(am: AlarmManager) {
+        if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+            exactAlarmRequester?.invoke()
+        }
     }
 
     override fun isAuthorized(): Boolean {
@@ -52,14 +66,16 @@ object AndroidNotificationsEngine : NotificationsManager.NotificationEngine {
             ctx.sendBroadcast(intent)
             return
         }
-        val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val am = ctx.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
         val pi = PendingIntent.getBroadcast(
             ctx,
             id.hashCode(),
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+        val canScheduleExact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
+        if (!canScheduleExact) {
+            requestExactAlarmPermissionIfNeeded(am)
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, dateEpochMillis, pi)
         } else {
             am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, dateEpochMillis, pi)
@@ -75,7 +91,7 @@ object AndroidNotificationsEngine : NotificationsManager.NotificationEngine {
 
     override fun cancelAll() {
         val ctx = context ?: return
-        val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val am = ctx.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
         val p = prefs(ctx)
         (p.getStringSet(KEY_SCHEDULED_IDS, emptySet()) ?: emptySet()).forEach { id ->
             am.cancel(pendingIntent(ctx, id, "", ""))

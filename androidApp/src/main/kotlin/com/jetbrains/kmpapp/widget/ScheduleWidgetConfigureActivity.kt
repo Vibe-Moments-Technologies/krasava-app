@@ -14,6 +14,8 @@ import com.jetbrains.kmpapp.data.widget.WidgetPayloadCodec
 import com.jetbrains.kmpapp.data.widget.WidgetPinFeedback
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -28,6 +30,12 @@ import kotlinx.coroutines.withContext
 class ScheduleWidgetConfigureActivity : Activity() {
 
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,7 +54,7 @@ class ScheduleWidgetConfigureActivity : Activity() {
             return
         }
 
-        CoroutineScope(Dispatchers.IO).launch {
+        scope.launch(Dispatchers.IO) {
             val payload = WidgetPayloadCodec.decode(ScheduleWidgetStore.read(this@ScheduleWidgetConfigureActivity))
             val manager = GlanceAppWidgetManager(this@ScheduleWidgetConfigureActivity)
             val glanceId = runCatching { manager.getGlanceIdBy(appWidgetId) }.getOrNull()
@@ -141,7 +149,7 @@ class ScheduleWidgetConfigureActivity : Activity() {
             .setNegativeButton("Назад") { _, _ ->
                 // Возврат к выбору расписания с уже выбранным значением —
                 // состояние не теряется, шаг можно перевыбрать.
-                CoroutineScope(Dispatchers.IO).launch {
+                scope.launch(Dispatchers.IO) {
                     val payload = WidgetPayloadCodec.decode(
                         ScheduleWidgetStore.read(this@ScheduleWidgetConfigureActivity)
                     )
@@ -163,7 +171,7 @@ class ScheduleWidgetConfigureActivity : Activity() {
             finish()
             return
         }
-        CoroutineScope(Dispatchers.IO).launch {
+        scope.launch(Dispatchers.IO) {
             runCatching {
                 updateAppWidgetState(
                     this@ScheduleWidgetConfigureActivity,
