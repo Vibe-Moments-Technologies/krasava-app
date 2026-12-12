@@ -12,7 +12,6 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.readValue
 import platform.CoreGraphics.CGRectZero
 import platform.Foundation.NSNotificationCenter
-import platform.Foundation.NSObjectProtocol
 import platform.UIKit.UIApplicationDidEnterBackgroundNotification
 import platform.UIKit.UIApplicationWillEnterForegroundNotification
 import platform.UIKit.UIColor
@@ -29,37 +28,34 @@ actual fun CampusMapView(
 ) {
     var webViewRef by remember { mutableStateOf<WKWebView?>(null) }
     var loadedHtml by remember { mutableStateOf<String?>(null) }
-    var backgroundToken by remember { mutableStateOf<NSObjectProtocol?>(null) }
-    var foregroundToken by remember { mutableStateOf<NSObjectProtocol?>(null) }
 
     DisposableEffect(Unit) {
         val center = NSNotificationCenter.defaultCenter
         // WKWebView не имеет публичного pause/resume, как Android WebView.
         // В фоне останавливаем загрузку и скрываем view — iOS сворачивает JS
         // невидимых WebView, а перед returning в фон сбрасываем анимацию RAF.
-        backgroundToken = center.addObserverForName(
+        center.addObserverForName(
             name = UIApplicationDidEnterBackgroundNotification,
-            obj = null,
+            `object` = null,
             queue = null
         ) { _ ->
             webViewRef?.evaluateJavaScript("window.cancelMapAnimation && window.cancelMapAnimation();", null)
             webViewRef?.stopLoading()
             webViewRef?.hidden = true
         }
-        foregroundToken = center.addObserverForName(
+        center.addObserverForName(
             name = UIApplicationWillEnterForegroundNotification,
-            obj = null,
+            `object` = null,
             queue = null
         ) { _ ->
             webViewRef?.hidden = false
             webViewRef?.evaluateJavaScript("window.resumeMapAnimation && window.resumeMapAnimation();", null)
         }
         onDispose {
-            backgroundToken?.let { center.removeObserver(it) }
-            foregroundToken?.let { center.removeObserver(it) }
-            backgroundToken = null
-            foregroundToken = null
-            // Разрываем ссылки на WebView в колбэках контроллера, иначе он
+            // Токены наблюдателей в этой версии Kotlin/Native не имеют
+            // экспортируемого типа; как и в PlatformPowerManager, observers
+            // живут до конца процесса. Разрываем полезную нагрузку: ссылки
+            // на WebView в колбэках контроллера, иначе он
             // удерживает уничтоженный view после onDispose.
             controller?.apply {
                 onZoomIn = null
