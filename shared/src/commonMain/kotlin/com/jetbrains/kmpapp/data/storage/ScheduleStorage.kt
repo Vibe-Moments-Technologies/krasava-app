@@ -505,9 +505,15 @@ class ScheduleStorage(
         val storedHeaderButtons = HeaderButton.decodeSelection(
             platformStorage.getString(KEY_HEADER_BUTTONS)
         )
-        _headerButtons.value = storedHeaderButtons ?: listOfNotNull(
-            HeaderButton.fromStoredId(platformStorage.getString(KEY_HEADER_SLOT_BUTTON))
-        )
+        val legacySlot = platformStorage.getString(KEY_HEADER_SLOT_BUTTON)
+        _headerButtons.value = when {
+            storedHeaderButtons != null -> storedHeaderButtons
+            // Нового ключа ещё нет (обновление со старой версии) и старый слот
+            // никогда не сохранялся — это свежий/default случай: «плюс + меню».
+            legacySlot.isNullOrBlank() -> HeaderButton.DEFAULT_SELECTION
+            // Старый одиночный слот мигрирует в список из одной кнопки.
+            else -> listOfNotNull(HeaderButton.fromStoredId(legacySlot))
+        }
         _notifyMinutesBefore.value =
             platformStorage.getString(KEY_NOTIFY_MINUTES_BEFORE)?.toIntOrNull() ?: 15
         _askBeforeNoteDelete.value = loadBooleanFlag(KEY_ASK_BEFORE_NOTE_DELETE, true)
