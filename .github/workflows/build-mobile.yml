@@ -95,9 +95,7 @@ jobs:
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
           BETTERSTACK_DSN_ANDROID: ${{ secrets.BETTERSTACK_DSN_ANDROID }}
-        run: |
-          python tools/inject_diagnostics_dsn.py
-          ./gradlew :shared:allTests assembleRelease --stacktrace
+        run: ./gradlew :shared:allTests assembleRelease --stacktrace
 
       - name: 🏷️ Prepare APK Artifact
         env:

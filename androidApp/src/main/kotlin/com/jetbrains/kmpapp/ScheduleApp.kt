@@ -22,8 +22,9 @@ class ScheduleApp : Application() {
         super.onCreate()
         AndroidContextProvider.context = this
         initKoin()
-        // Диагностика (Sentry) поднимется сама, если включён тумблер в отладке.
-        AppDiagnostics.setEngine(AndroidDiagnostics())
+        // Диагностика (Better Stack через Sentry SDK) поднимется сама,
+        // если включён тумблер в отладке. DSN приходит из BuildConfig (секрет CI).
+        AppDiagnostics.setEngine(AndroidDiagnostics(BuildConfig.BETTERSTACK_DSN))
         AppRuntimeInfo.setEngine(AndroidAppRuntimeInfo())
         val iconEngine = AndroidAppIconEngine(this)
         appIconEngine = iconEngine

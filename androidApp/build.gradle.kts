@@ -19,6 +19,10 @@ android {
     namespace = "com.jetbrains.kmpapp"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
         applicationId = "ru.vibemoments.krasava"
         minSdk = libs.versions.android.minSdk.get().toInt()
@@ -28,6 +32,12 @@ android {
             ?: 32
         // CI подставляет версию канала через tools/versioning.py; в репо — базовая версия линии разработки
         versionName = "26.0.0"
+        // Better Stack DSN не хранится в репо: CI подставляет из GitHub Secrets.
+        buildConfigField(
+            "String",
+            "BETTERSTACK_DSN",
+            "\"${System.getenv("BETTERSTACK_DSN_ANDROID") ?: ""}\""
+        )
         // Оптимизация размера (26.4.1): только два живых ABI — 32/64-битный
         // ARM. x86/x86_64 в APK тащили нативные библиотеки (Sentry .so) на
         // 4 архитектурах; эмуляторы и редкие x86-устройства не целевая
