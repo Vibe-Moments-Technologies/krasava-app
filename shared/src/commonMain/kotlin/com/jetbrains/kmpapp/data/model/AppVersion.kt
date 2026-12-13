@@ -55,7 +55,7 @@ object AppVersion {
      * changelog_url (tools/update_version_feed.py) и в диалоге отображается
      * кнопкой ниже текста. Оглавление версий — CHANGELOG.md в корне.
      */
-    const val CHANGELOG = "Большое обновление: комбинированные расписания и «Своя пара» всегда активна, настраиваемые кнопки шапки, новые «Свободные аудитории» с актуальным API, конспекты с markdown и группами, карты С-20 с 5-м этажом, сезонные темы по запросу, Better Stack и множество исправлений Android/iOS."
+    const val CHANGELOG = "Большое обновление: комбинированные расписания и «Своя пара» всегда активна, настраиваемые кнопки шапки, новые «Свободные аудитории» с актуальным API, конспекты с markdown и группами, карты С-20 с 5-м этажом, сезонные темы по запросу и множество исправлений Android/iOS."
 
     const val DISPLAY_VERSION = "Версия $VERSION_NAME (сборка $BUILD_NUMBER)"
     const val GITHUB_REPO = "Vibe-Moments-Technologies/krasava-app"
