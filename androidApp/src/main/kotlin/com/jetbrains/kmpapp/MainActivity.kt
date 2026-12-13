@@ -34,9 +34,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         handleShareIntent(intent)
-        // Если процесс убили до того, как иконка успела примениться в onStop,
-        // добираем сохранённое состояние при следующем запуске (до показа UI).
-        applyPendingIconIfNeeded()
+        // Восстанавливаем желаемую иконку из настроек, но НЕ трогаем
+        // activity-alias в foreground: системная смена иконки может закрыть
+        // задачу. Реальное применение — только в onStop.
+        syncAppIconWanted()
         // Разрешение POST_NOTIFICATIONS (API 33+) просится только в момент,
         // когда пользователь включает тумблер напоминаний в настройках.
         // lifecycle-контекст обязателен: launch вне RESUMED кидает
@@ -98,6 +99,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // SYSTEM-тема могла измениться, пока приложение было закрыто: только
+        // пересчитываем желаемую иконку, переключение останется в onStop.
+        syncAppIconWanted()
         publishWidgetSnapshot()
     }
 
@@ -113,12 +117,8 @@ class MainActivity : ComponentActivity() {
         runCatching { ScheduleApp.appIconEngine.applyPending() }
     }
 
-    private fun applyPendingIconIfNeeded() {
-        runCatching {
-            if (ScheduleApp.appIconEngine.hasPending()) {
-                ScheduleApp.appIconEngine.applyPending()
-            }
-        }
+    private fun syncAppIconWanted() {
+        runCatching { ScheduleApp.repository.syncAppIconWanted() }
     }
 
     override fun onDestroy() {

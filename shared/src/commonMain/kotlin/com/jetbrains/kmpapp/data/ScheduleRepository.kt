@@ -185,6 +185,11 @@ class ScheduleRepository(
         storage.setThemeMode(mode)
     }
 
+    /** Обновить желаемую иконку без foreground-переключения alias (Android). */
+    fun syncAppIconWanted() {
+        storage.syncAppIconWanted()
+    }
+
     val themeOverlay: StateFlow<ThemeOverlay> = storage.themeOverlay
     val isSakuraTheme: StateFlow<Boolean> = storage.isSakuraTheme
     val isKawaiiTheme: StateFlow<Boolean> = storage.isKawaiiTheme

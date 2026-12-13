@@ -28,6 +28,8 @@ val configuredVersionName =
 
 dependencies {
     implementation(projects.shared)
+    // Прямой доступ к общему репозиторию из хоста (синхронизация иконки).
+    implementation(libs.koin.core)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.compose.uiToolingPreview)

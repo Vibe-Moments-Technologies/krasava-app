@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jetbrains.kmpapp.data.model.Lesson
+import com.jetbrains.kmpapp.data.model.LessonBadgeColors
 import com.jetbrains.kmpapp.data.model.LessonType
 import com.jetbrains.kmpapp.data.model.ScheduleSlot
 import com.jetbrains.kmpapp.data.model.ScheduleTargetType
@@ -814,54 +815,6 @@ internal fun groupsCountLabel(count: Int): String {
     return "$count $word"
 }
 
-/** Пары (фон, текст) для каждого типа: [0] = тёмная тема, [1] = светлая. */
-private val TYPE_BADGE_COLORS = mapOf(
-    LessonType.LECTURE to listOf(
-        Color(0xFF0C4A6E) to Color(0xFFBAE6FD),
-        Color(0xFFBAE6FD) to Color(0xFF0369A1)
-    ),
-    LessonType.PRACTICE to listOf(
-        Color(0xFF14532D) to Color(0xFFBBF7D0),
-        Color(0xFFBBF7D0) to Color(0xFF15803D)
-    ),
-    LessonType.LAB to listOf(
-        Color(0xFF7C2D12) to Color(0xFFFED7AA),
-        Color(0xFFFED7AA) to Color(0xFFC2410C)
-    ),
-    LessonType.EXAM to listOf(
-        Color(0xFF7F1D1D) to Color(0xFFFECACA),
-        Color(0xFFFECACA) to Color(0xFFB91C1C)
-    ),
-    LessonType.CREDIT to listOf(
-        Color(0xFF134E4A) to Color(0xFF99F6E4),
-        Color(0xFF99F6E4) to Color(0xFF0F766E)
-    ),
-    LessonType.COURSE_WORK to listOf(
-        Color(0xFF713F12) to Color(0xFFFDE68A),
-        Color(0xFFFDE68A) to Color(0xFFA16207)
-    ),
-    LessonType.CONSULTATION to listOf(
-        Color(0xFF312E81) to Color(0xFFC7D2FE),
-        Color(0xFFC7D2FE) to Color(0xFF4338CA)
-    ),
-    LessonType.INDIVIDUAL_WORK to listOf(
-        Color(0xFF334155) to Color(0xFFCBD5E1),
-        Color(0xFFCBD5E1) to Color(0xFF475569)
-    ),
-    LessonType.OTHER to listOf(
-        Color(0xFF581C87) to Color(0xFFE9D5FF),
-        Color(0xFFE9D5FF) to Color(0xFF7E22CE)
-    ),
-    LessonType.ADDITIONAL to listOf(
-        Color(0xFF831843) to Color(0xFFFBCFE8),
-        Color(0xFFFCE7F3) to Color(0xFFBE185D)
-    ),
-    LessonType.USER to listOf(
-        Color(0xFF4A2F1B) to Color(0xFFE7C9A9),
-        Color(0xFFF5E6D8) to Color(0xFF7C4A1E)
-    )
-)
-
 @Composable
 internal fun getTypeBadgeColors(lessonType: LessonType): Pair<Color, Color> {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -874,12 +827,8 @@ internal fun getTypeBadgeColors(lessonType: LessonType): Pair<Color, Color> {
         val background = accent.copy(alpha = if (isDark) 0.22f else 0.16f)
         return background to accent
     }
-    // Фолбэк вместо getValue: новый тип занятия без своей пары цветов не должен
-    // ронять экран расписания — берём нейтральный серый.
-    val colors = TYPE_BADGE_COLORS[lessonType]
-    if (colors == null) {
-        return if (isDark) Color(0xFF334155) to Color(0xFFCBD5E1)
-        else Color(0xFFCBD5E1) to Color(0xFF475569)
-    }
-    return if (isDark) colors[0] else colors[1]
+    // Единая палитра приложения и виджета; неизвестный тип не роняет экран —
+    // LessonBadgeColors возвращает нейтральную контрастную пару.
+    val colors = LessonBadgeColors.colors(lessonType, isDark)
+    return Color(colors.background.toInt()) to Color(colors.foreground.toInt())
 }

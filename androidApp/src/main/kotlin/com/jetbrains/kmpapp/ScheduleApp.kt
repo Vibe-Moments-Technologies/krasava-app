@@ -6,6 +6,7 @@ import android.view.inputmethod.InputMethodManager
 import com.jetbrains.kmpapp.appicon.AndroidAppIconEngine
 import com.jetbrains.kmpapp.data.analytics.AndroidDiagnostics
 import com.jetbrains.kmpapp.data.analytics.AppDiagnostics
+import com.jetbrains.kmpapp.data.ScheduleRepository
 import com.jetbrains.kmpapp.data.appicon.AppIconManager
 import com.jetbrains.kmpapp.data.notifications.NotificationsManager
 import com.jetbrains.kmpapp.data.storage.AndroidContextProvider
@@ -32,6 +33,9 @@ class ScheduleApp : Application() {
         appIconEngine = iconEngine
         AppIconManager.setEngine(iconEngine)
         AppIconManager.deferredApply = true
+        // Storage создаётся после регистрации движка иконки — его загрузка
+        // сохранённых настроек сразу синхронизирует желаемую иконку.
+        repository = org.koin.core.context.GlobalContext.get().get()
         // Движок напоминаний: секция «Уведомления» в настройках видна там,
         // где движок зарегистрирован (Android и iOS симметричны).
         NotificationsManager.setEngine(AndroidNotificationsEngine)
@@ -60,8 +64,10 @@ class ScheduleApp : Application() {
     }
 
     companion object {
-        /** Движок иконки: MainActivity применяет отложенное состояние на старте и в onStop. */
+        /** Движок иконки: MainActivity применяет отложенное состояние в onStop. */
         lateinit var appIconEngine: AndroidAppIconEngine
+            private set
+        lateinit var repository: ScheduleRepository
             private set
     }
 }

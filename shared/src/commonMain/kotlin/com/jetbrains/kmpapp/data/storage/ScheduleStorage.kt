@@ -431,6 +431,14 @@ class ScheduleStorage(
         } catch (t: Throwable) {
             println("ScheduleStorage: failed to load persisted state: ${t.message}")
         }
+        // Восстанавливаем «желаемую» иконку из сохранённых настроек. Реальное
+        // переключение alias остаётся отложенным (MainActivity.onStop).
+        syncAppIconWanted()
+    }
+
+    /** Пересчитать желаемую иконку без переключения activity-alias. */
+    fun syncAppIconWanted() {
+        runCatching { AppIconManager.apply(_appIcon.value, resolveIconDark(_themeMode.value)) }
     }
 
     /** Тумблеры и скалярные настройки; отсутствующий или битый ключ = дефолт. */
@@ -755,7 +763,7 @@ class ScheduleStorage(
 
     fun setThemeMode(mode: ThemeMode) {
         _themeMode.value = mode
-        AppIconManager.apply(_appIcon.value, resolveIconDark(mode))
+        syncAppIconWanted()
         scope.launch {
             try {
                 platformStorage.saveString(KEY_APP_THEME, mode.name)
@@ -927,6 +935,9 @@ class ScheduleStorage(
                 println("Failed to persist theme overlay: ${e.message}")
             }
         }
+        // Тема изменилась — обновляем желаемую иконку; alias переключится
+        // только когда пользователь выйдет из приложения.
+        syncAppIconWanted()
     }
 
     /**
@@ -1433,7 +1444,7 @@ class ScheduleStorage(
     fun setAppIcon(name: String) {
         val changed = _appIcon.value != name
         _appIcon.value = name
-        AppIconManager.apply(name, resolveIconDark(_themeMode.value))
+        syncAppIconWanted()
         scope.launch { platformStorage.saveString(KEY_APP_ICON, name) }
         if (changed) {
         }

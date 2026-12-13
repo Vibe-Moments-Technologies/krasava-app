@@ -28,10 +28,12 @@ class AndroidAppIconEngine(context: Context) : AppIconManager.IconEngine {
 
     /** Только запоминаем желаемое; реальное переключение — в [applyPending]. */
     override fun applyIcon(name: String, dark: Boolean) {
+        // commit(): «желаемое» состояние критично — если процесс убьют до
+        // onStop, иконка обязана примениться при следующем запуске.
         prefs.edit()
             .putString(KEY_WANTED_NAME, name)
             .putBoolean(KEY_WANTED_DARK, dark)
-            .apply()
+            .commit()
     }
 
     fun hasPending(): Boolean {

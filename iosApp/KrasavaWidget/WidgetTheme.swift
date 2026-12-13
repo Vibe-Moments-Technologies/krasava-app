@@ -295,26 +295,24 @@ struct WidgetPalette {
     /// переопределения игнорируются — там все акценты монохромные (ТЗ п. 15.3).
     func typeColor(_ type: String) -> Color {
         guard !isTinted else { return primaryText }
-        if let override = typeColorOverrides[type] {
-            return Color(hex: override.rgb(isDark: isDark))
-        }
-        switch type {
-        case "ПР":
-            return practiceAccent
-        case "ЛК":
-            return isDark ? Color(hex: 0x8FB8FF) : Color(hex: 0x2F5FBF)
-        case "ЛАБ", "ЛБ":
-            return isDark ? Color(hex: 0xE3B368) : Color(hex: 0x8A5A00)
-        case "ЭКЗ", "ЗАЧ", "КР":
-            return isDark ? Color(hex: 0xE58C8C) : Color(hex: 0xA02B2B)
-        default:
-            return secondaryText
-        }
+        return typeBadgeColors(type).1
     }
 
-    /// Фон бейджа: мягкая заливка того же тона.
+    /// Фон бейджа: контрастная пара приложения, а не акцент темы.
     func typeBackground(_ type: String) -> Color {
-        typeColor(type).opacity(isTinted ? 0 : 0.16)
+        guard !isTinted else { return Color.clear }
+        return typeBadgeColors(type).0
+    }
+
+    /// Единый источник — LessonBadgeColors из shared. Пользовательский цвет
+    /// имеет приоритет и рисуется так же, как в приложении: акцент + альфа.
+    private func typeBadgeColors(_ type: String) -> (Color, Color) {
+        if let override = typeColorOverrides[type] {
+            let accent = Color(hex: override.rgb(isDark: isDark))
+            return (accent.opacity(isDark ? 0.22 : 0.16), accent)
+        }
+        let pair = LessonBadgePalette.colors(type: type, dark: isDark)
+        return (Color(hex: pair.background), Color(hex: pair.foreground))
     }
 }
 
