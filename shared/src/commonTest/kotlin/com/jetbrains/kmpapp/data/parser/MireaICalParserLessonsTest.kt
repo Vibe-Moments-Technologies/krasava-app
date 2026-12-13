@@ -159,4 +159,14 @@ class MireaICalParserLessonsTest {
     fun emptyFeedGivesNoLessons() {
         assertTrue(MireaICalParser.parse("BEGIN:VCALENDAR\nEND:VCALENDAR").isEmpty())
     }
+
+    @Test
+    fun escapedCommaInIcalTextIsUnescaped() {
+        val ical = event("ЛК").replace(
+            "SUMMARY:Тестовый предмет",
+            """SUMMARY:Принципы построения\, проектирования"""
+        )
+        val lesson = MireaICalParser.parse(ical).first()
+        assertEquals("Принципы построения, проектирования", lesson.subject)
+    }
 }

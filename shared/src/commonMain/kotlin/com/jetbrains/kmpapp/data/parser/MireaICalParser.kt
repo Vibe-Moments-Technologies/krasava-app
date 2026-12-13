@@ -40,7 +40,7 @@ object MireaICalParser {
                 }
                 inEvent -> {
                     val key = trimmed.substringBefore(':', "").split(';')[0].uppercase()
-                    val value = trimmed.substringAfter(':', "")
+                    val value = unescapeIcalText(trimmed.substringAfter(':', ""))
                     when (key) {
                         "SUMMARY" -> summary = value
                         "DTSTART" -> dtStart = value
@@ -70,13 +70,30 @@ object MireaICalParser {
             } else if (inEvent && ':' in trimmed) {
                 val colonIdx = trimmed.indexOf(':')
                 val rawKey = trimmed.substring(0, colonIdx)
-                val value = trimmed.substring(colonIdx + 1).trim()
+                val value = unescapeIcalText(trimmed.substring(colonIdx + 1).trim())
                 val key = rawKey.split(';')[0].uppercase()
                 currentProps.getOrPut(key) { mutableListOf() }.add(value)
             }
         }
 
         return lessons.sortedWith(compareBy({ it.date }, { it.bellNumber }))
+    }
+
+    /** iCalendar TEXT: `\\`, `\,`, `\;`, `\n` — экранирование значения. */
+    private fun unescapeIcalText(value: String): String = buildString {
+        var i = 0
+        while (i < value.length) {
+            if (value[i] == '\\' && i + 1 < value.length) {
+                when (val next = value[i + 1]) {
+                    'n', 'N' -> append('\n')
+                    else -> append(next)
+                }
+                i += 2
+            } else {
+                append(value[i])
+                i++
+            }
+        }
     }
 
     private fun unfoldLines(raw: String): List<String> {
