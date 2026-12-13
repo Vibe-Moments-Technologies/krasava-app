@@ -9,6 +9,7 @@ import com.jetbrains.kmpapp.data.model.LessonColor
 import com.jetbrains.kmpapp.data.model.LessonType
 import com.jetbrains.kmpapp.data.model.ScheduleFilter
 import com.jetbrains.kmpapp.data.model.ScheduleTarget
+import com.jetbrains.kmpapp.data.presentation.LessonCardSize
 import com.jetbrains.kmpapp.data.model.StorageStats
 import com.jetbrains.kmpapp.data.model.matchesFilter
 import com.jetbrains.kmpapp.data.model.ThemeMode
@@ -150,6 +151,8 @@ class OtherViewModel(
     val hideAdditionalLessons: StateFlow<Boolean> = repository.hideAdditionalLessons
     val autoScrollToCurrentLesson: StateFlow<Boolean> = repository.autoScrollToCurrentLesson
     val showAbbreviatedNames: StateFlow<Boolean> = repository.showAbbreviatedNames
+    val lessonCardSize = repository.lessonCardSize
+    fun setLessonCardSize(size: LessonCardSize) = repository.setLessonCardSize(size)
     val userLessonsEnabled: StateFlow<Boolean> = repository.userLessonsEnabled
     val themeMode: StateFlow<ThemeMode> = repository.themeMode
     val themeOverlay: StateFlow<ThemeOverlay> = repository.themeOverlay

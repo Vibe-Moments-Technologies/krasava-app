@@ -3,6 +3,10 @@ package com.jetbrains.kmpapp.data.storage
 import com.jetbrains.kmpapp.data.model.Lesson
 import com.jetbrains.kmpapp.data.model.LessonNote
 import com.jetbrains.kmpapp.data.model.NoteScope
+import com.jetbrains.kmpapp.data.model.LessonNoteIndex
+import com.jetbrains.kmpapp.data.model.occurrenceKey
+import com.jetbrains.kmpapp.data.model.slotKey
+import com.jetbrains.kmpapp.data.model.subjectKey
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,7 +19,7 @@ import kotlin.time.Clock
  * Хранилище заметок, привязанных к расписанию (R2).
  *
  * Ключи:
- *  - LESSON:  "{targetId}_{date}_{bellNumber}" — заметка к конкретной паре
+ *  - LESSON: "{targetId}@{lesson.id}", старые ключи даты и звонка читаются до правки
  *  - SUBJECT: "{targetId}_{subject.lowercase()}" — заметка к предмету
  *
  * Персистентность: файл lesson_notes.json в documents/files-папке
@@ -81,67 +85,47 @@ class LessonNotesStorage(
         persist()
     }
 
-    // ── Ключи ─────────────────────────────────────────────────
+    // Старые файлы хранят пометку на весь слот. После первой правки она
+    // относится только к выбранному занятию, даже если на звонке несколько пар.
+    internal fun saveAnnotations(targetId: Int, lesson: Lesson, occurrence: String?, subject: String?) {
+        if (occurrence == null && subject == null) return
+        val before = _notes.value
+        _notes.update { list ->
+            val previous = LessonNoteIndex(list).forLesson(targetId, lesson)
+            list.withNote(targetId, NoteScope.LESSON, occurrenceKey(targetId, lesson), occurrence, previous.occurrence)
+                .withNote(targetId, NoteScope.SUBJECT, subjectKey(targetId, lesson.subject), subject, previous.subject)
+        }
+        if (_notes.value !== before) persist()
+    }
 
-    fun lessonKey(targetId: Int, date: String, bellNumber: Int): String =
-        "${targetId}_${date}_$bellNumber"
-
-    fun subjectKey(targetId: Int, subject: String): String =
-        "${targetId}_${subject.trim().lowercase()}"
-
-    // ── Чтение ────────────────────────────────────────────────
+    private fun List<LessonNote>.withNote(
+        targetId: Int, scope: NoteScope, key: String, text: String?,
+        existing: LessonNote? = firstOrNull { it.scope == scope && it.noteKey == key }
+    ): List<LessonNote> {
+        if (text == null || existing?.text.orEmpty() == text || (existing == null && text.isBlank())) return this
+        val rest = if (existing == null) this else this - existing
+        if (text.isBlank()) return rest
+        val now = Clock.System.now().toEpochMilliseconds()
+        return rest + LessonNote(
+            id = existing?.id ?: "$now:${scope.name}:$key",
+            targetId = targetId, scope = scope, noteKey = key, text = text,
+            createdAt = existing?.createdAt ?: now, updatedAt = now
+        )
+    }
 
     fun getLessonNote(targetId: Int, date: String, bellNumber: Int): LessonNote? =
-        _notes.value.firstOrNull { it.noteKey == lessonKey(targetId, date, bellNumber) }
+        _notes.value.firstOrNull { it.scope == NoteScope.LESSON && it.noteKey == slotKey(targetId, date, bellNumber) }
 
     fun getSubjectNote(targetId: Int, subject: String): LessonNote? =
-        _notes.value.firstOrNull { it.noteKey == subjectKey(targetId, subject) }
-
-    fun getNotesForTarget(targetId: Int): List<LessonNote> =
-        _notes.value.filter { it.targetId == targetId }
-
-    // ── Запись ────────────────────────────────────────────────
+        _notes.value.firstOrNull { it.scope == NoteScope.SUBJECT && it.noteKey == subjectKey(targetId, subject) }
 
     fun saveLessonNote(targetId: Int, date: String, bellNumber: Int, text: String) {
-        val key = lessonKey(targetId, date, bellNumber)
-        val now = Clock.System.now().toEpochMilliseconds()
-        val existing = _notes.value.firstOrNull { it.noteKey == key }
-        val note = LessonNote(
-            id = existing?.id ?: now.toString(),
-            targetId = targetId,
-            scope = NoteScope.LESSON,
-            noteKey = key,
-            text = text,
-            createdAt = existing?.createdAt ?: now,
-            updatedAt = now
-        )
-        _notes.update { list ->
-            list.filter { it.noteKey != key } + note
-        }
+        _notes.update { it.withNote(targetId, NoteScope.LESSON, slotKey(targetId, date, bellNumber), text) }
         persist()
     }
 
     fun saveSubjectNote(targetId: Int, subject: String, text: String) {
-        val key = subjectKey(targetId, subject)
-        val now = Clock.System.now().toEpochMilliseconds()
-        val existing = _notes.value.firstOrNull { it.noteKey == key }
-        val note = LessonNote(
-            id = existing?.id ?: now.toString(),
-            targetId = targetId,
-            scope = NoteScope.SUBJECT,
-            noteKey = key,
-            text = text,
-            createdAt = existing?.createdAt ?: now,
-            updatedAt = now
-        )
-        _notes.update { list ->
-            list.filter { it.noteKey != key } + note
-        }
-        persist()
-    }
-
-    fun deleteNote(noteId: String) {
-        _notes.update { list -> list.filter { it.id != noteId } }
+        _notes.update { it.withNote(targetId, NoteScope.SUBJECT, subjectKey(targetId, subject), text) }
         persist()
     }
 
@@ -157,90 +141,49 @@ class LessonNotesStorage(
         persist()
     }
 
-    /**
-     * Перепривязка LESSON-заметок после обновления расписания: ключ
-     * заметки — targetId_дата_звонок, и при сдвиге пары (дату/звонок
-     * поменяли) заметка «отклеивалась»: не удалялась, но больше не
-     * показывалась — выглядело как «обновил расписание — заметки
-     * стёрлись» (репорт владельца).
-     *
-     * Сопоставление пар: (предмет, тип) — пара та же, когда совпадают
-     * они; звонок и дата у «той же» пары вуз может поменять. Заметка
-     * пары, ушедшей со своей даты, переезжает на её новое место.
-     * Спорные случаи (несколько одноимённых пар, пара на нескольких
-     * датах) — заметка остаётся на месте: перестраховка против ложных
-     * переносов.
-     */
+    /** При смене UID сначала ищем ту же пару в слоте, затем единственный перенос.
+     * Не объединяем две пометки и не угадываем между одноимёнными занятиями. */
     fun remapLessonNotes(
         targetId: Int,
         oldLessons: List<Lesson>,
-        newLessons: List<Lesson>
+        newLessons: List<Lesson>,
+        sourceOnly: Boolean = false
     ) {
-        if (oldLessons.isEmpty() || newLessons.isEmpty()) return
+        if (oldLessons.isEmpty() || newLessons.isEmpty() ||
+            _notes.value.none { it.targetId == targetId && it.scope == NoteScope.LESSON }) return
 
-        // (дата, звонок) жив в новом расписании — заметки этого слота
-        // не трогаем вовсе (еженедельные пары в т.ч.).
-        val newSlots: Set<Pair<String, Int>> =
-            newLessons.map { it.date.toString() to it.bellNumber }.toSet()
-
-        // Признак пары без даты/звонка.
-        data class PairId(val subject: String, val type: String)
-        fun Lesson.pairId() = PairId(subject.trim().lowercase(), lessonType.name)
-
-        // Однозначность обязательна: (subject, type) один раз в старом и
-        // один раз в новом. Дубликаты (та же пара на нескольких датах) —
-        // идентичны по pairId и потому «один признак, много пар» —
-        // переносим только если старый слот умер и новый ровно один.
-        val oldBySlot: Map<Pair<String, Int>, List<PairId>> =
-            oldLessons.groupBy({ it.date.toString() to it.bellNumber }, { it.pairId() })
-
+        fun Lesson.slot() = slotKey(targetId, date.toString(), bellNumber)
+        fun Lesson.signature() = subject.trim().lowercase() to lessonType
+        val oldById = oldLessons.associateBy { occurrenceKey(targetId, it) }
+        val newIds = newLessons.mapTo(mutableSetOf()) { occurrenceKey(targetId, it) }
+        val oldSlots = oldLessons.groupBy { it.slot() }
+        val newSlots = newLessons.groupBy { it.slot() }
+        val before = _notes.value
         _notes.update { list ->
-            val updated = mutableListOf<LessonNote>()
-            for (note in list) {
-                if (note.targetId != targetId || note.scope != NoteScope.LESSON) {
-                    updated.add(note); continue
-                }
-                val parts = note.noteKey.split("_")
-                if (parts.size != 3) { updated.add(note); continue }
-                val noteDate = parts[1]
-                val noteBell = parts[2].toIntOrNull() ?: run { updated.add(note); continue }
-                val slot = noteDate to noteBell
-
-                // Слот жив в новом расписании — заметка на месте.
-                if (slot in newSlots) { updated.add(note); continue }
-
-                // Слот умер: какая пара на нём была? (однозначность)
-                val pairIds = oldBySlot[slot] ?: listOf()
-                if (pairIds.size != 1) { updated.add(note); continue }
-                val pairId = pairIds.first()
-
-                // Новое место той же пары; переносим, если оно одно и
-                // не занято другой заметкой.
-                val relocated = newLessons.filter { it.pairId() == pairId }
-                if (relocated.size != 1) { updated.add(note); continue }
-                val newSlot = relocated.first().date.toString() to relocated.first().bellNumber
-                if (newSlot in newSlots && newSlot != slot) {
-                    // Здесь заметка переехавшей пары: переносим, если на
-                    // новом слоте ещё нет другой заметки.
-                    val occupied = list.any {
-                        it.scope == NoteScope.LESSON && it.targetId == targetId &&
-                            it.noteKey == lessonKey(targetId, newSlot.first, newSlot.second)
-                    }
-                    if (!occupied) {
-                        updated.add(
-                            note.copy(
-                                noteKey = lessonKey(targetId, newSlot.first, newSlot.second),
-                                updatedAt = Clock.System.now().toEpochMilliseconds()
-                            )
-                        )
-                        continue
-                    }
-                }
-                updated.add(note)
+            val occupied = list.filter { it.scope == NoteScope.LESSON }.mapTo(mutableSetOf()) { it.noteKey }
+            list.map { note ->
+                if (note.targetId != targetId || note.scope != NoteScope.LESSON ||
+                    note.noteKey in newIds || note.noteKey in newSlots) return@map note
+                val exact = oldById[note.noteKey]
+                // У старой пометки к слоту комбо источник неизвестен.
+                if (sourceOnly && exact == null) return@map note
+                val old = exact ?: oldSlots[note.noteKey]?.singleOrNull() ?: return@map note
+                val signature = old.signature()
+                val sameSlot = newSlots[old.slot()].orEmpty().filter { it.signature() == signature }
+                val next = when {
+                    sameSlot.size == 1 && oldSlots[old.slot()].orEmpty().count { it.signature() == signature } == 1 ->
+                        sameSlot.first()
+                    sameSlot.isEmpty() && oldLessons.count { it.signature() == signature } == 1 ->
+                        newLessons.singleOrNull { it.signature() == signature }
+                    else -> null
+                } ?: return@map note
+                val key = if (exact == null) next.slot() else occurrenceKey(targetId, next)
+                if (next.slot() in occupied || occurrenceKey(targetId, next) in occupied) return@map note
+                occupied.add(key)
+                note.copy(noteKey = key)
             }
-            updated
         }
-        persist()
+        if (_notes.value !== before) persist()
     }
 
     /** Удаляет заметки к прошедшим парам (старше 90 дней). */

@@ -119,19 +119,18 @@ data class Lesson(
     val date: LocalDate,
     val groups: List<String> = emptyList()
 ) {
-    /**
-     * Дистанционная пара: аудитория в фиде приходит строкой «СДО» (сайт вуза
-     * online-edu.mirea.ru), а не номером аудитории. Корпусом она не является
-     * и по клику на карту не ведёт.
-     *
-     * Сравнение без регистра: фид писали и «СДО», и «сдо».
-     */
+    /** СДО может быть указана вместе с обычной аудиторией. */
     val isRemote: Boolean
-        get() = classrooms.any { it.trim().equals("СДО", ignoreCase = true) }
+        get() = classrooms.any { it.isSdo() }
 
     /** Аудитории, не являющиеся дистанционными маркерами. */
     val physicalClassrooms: List<String>
-        get() = classrooms.filterNot { it.trim().equals("СДО", ignoreCase = true) }
+        get() = classrooms.filterNot { it.isSdo() }
+}
+
+private fun String.isSdo(): Boolean = when (trim().lowercase()) {
+    "сдо", "дистанционно (сдо)" -> true
+    else -> false
 }
 
 fun List<Lesson>.withoutHiddenLessons(hiddenLessonIds: Set<String>): List<Lesson> =

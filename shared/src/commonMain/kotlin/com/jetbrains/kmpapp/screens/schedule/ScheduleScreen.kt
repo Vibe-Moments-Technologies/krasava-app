@@ -36,7 +36,7 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Surface
 import com.jetbrains.kmpapp.data.model.CalendarExpandState
 import com.jetbrains.kmpapp.data.model.HeaderButton
-import com.jetbrains.kmpapp.data.model.Lesson
+import com.jetbrains.kmpapp.data.presentation.LessonPresenter
 import com.jetbrains.kmpapp.data.model.RefreshStatus
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -106,10 +106,12 @@ fun ScheduleScreen(
                 onOpenQrScanner = onOpenQrScanner
             )
         },
-        screenContent = { detailLesson, back ->
+        screenContent = { screen, back ->
+            val selection = screen as ScheduleViewModel.LessonSelection
             LessonDetailScreen(
-                lesson = detailLesson as Lesson,
-                targetId = viewModel.selectedTargetId,
+                lesson = selection.lesson,
+                targetId = selection.targetId,
+                owner = selection.owner,
                 onBack = back,
                 onDeleteUserLesson = { lessonToDelete, scope ->
                     viewModel.deleteUserLesson(lessonToDelete, scope)
@@ -131,14 +133,14 @@ private fun ScheduleMainContent(
     val savedTargets by viewModel.savedTargets.collectAsState()
     val selectedTarget by viewModel.selectedTarget.collectAsState()
     val selectedDate by viewModel.selectedDate.collectAsState()
-    val currentLessons by viewModel.currentLessons.collectAsState()
-    val hiddenLessonIds by viewModel.hiddenLessonIds.collectAsState()
+    val days by viewModel.days.collectAsState()
+    val currentDays = days.takeIf { it.targetId == selectedTarget?.id } ?: ScheduleDays.Empty
     val showEmptyLessons by viewModel.showEmptyLessons.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
     val activeDiff by viewModel.activeDiff.collectAsState()
     val refreshStatus by viewModel.refreshStatus.collectAsState()
-    val dayLessonSummaries by viewModel.dayLessonSummaries.collectAsState()
+    val dayLessonSummaries = currentDays.summaries
     val showLessonProgress by viewModel.showLessonProgress.collectAsState()
     val showEmptyLessonProgress by viewModel.showEmptyLessonProgress.collectAsState()
     val showBreakProgress by viewModel.showBreakProgress.collectAsState()
@@ -147,6 +149,13 @@ private fun ScheduleMainContent(
     val calendarExpandState by viewModel.calendarExpandState.collectAsState()
     val autoScrollToCurrentLesson by viewModel.autoScrollToCurrentLesson.collectAsState()
     val showAbbreviatedNames by viewModel.showAbbreviatedNames.collectAsState()
+    val cardSize by viewModel.lessonCardSize.collectAsState()
+    val notes by viewModel.lessonNotes.collectAsState()
+    val presenter = remember(selectedTarget, cardSize, showAbbreviatedNames, savedTargets) {
+        LessonPresenter(selectedTarget, cardSize, showAbbreviatedNames,
+            if (selectedTarget?.isCombo == true) savedTargets.associateBy { it.id } else emptyMap())
+    }
+    val cards = remember(presenter, notes) { ScheduleCards(presenter, notes) }
     // Значение НЕ читаем здесь: тик раз в 30 секунд не должен пересобирать
     // всё дерево расписания. State уходит вниз и читается только в карточках
     // «сегодня» (см. LessonCard).
@@ -393,7 +402,9 @@ private fun ScheduleMainContent(
                         modifier = Modifier.fillMaxSize()
                     ) { page ->
                         val pageDate = today.plus(DatePeriod(days = page - basePage))
-                        val pageSlots = viewModel.slotsForDate(pageDate, currentLessons, showEmptyLessons, hiddenLessonIds)
+                        val pageSlots = remember(pageDate, currentDays, showEmptyLessons) {
+                            currentDays.slots(pageDate, showEmptyLessons)
+                        }
                         key(pageDate) {
                             // Стартуем с сохранённой позиции дня и пишем её
                             // обратно: открытие подстраницы больше не сбрасывает
@@ -416,15 +427,13 @@ private fun ScheduleMainContent(
                                 showLessonProgress = showLessonProgress,
                                 showEmptyLessonProgress = showEmptyLessonProgress,
                                 showBreakProgress = showBreakProgress,
-                                showAbbreviatedNames = showAbbreviatedNames,
-                                scheduleTargetType = selectedTarget?.type ?: com.jetbrains.kmpapp.data.model.ScheduleTargetType.GROUP,
-                                noteTargetId = selectedTarget?.id ?: -1,
+                                cards = cards,
                                 autoScrollToCurrentLesson = autoScrollToCurrentLesson,
                                 canAutoScroll = { viewModel.canAutoScroll(it, selectedTarget?.id) },
                                 markAutoScrolled = { viewModel.markAutoScrolled(it, selectedTarget?.id) },
                                 onRetry = { viewModel.refresh() },
-                                onLessonClick = { viewModel.selectLessonForDetail(it) },
-                                hiddenLessonIds = hiddenLessonIds,
+                                onLessonClick = { viewModel.selectLessonForDetail(it, presenter.ownerOf(it)) },
+                                hiddenLessonIds = currentDays.hiddenIds,
                                 onHideLesson = { viewModel.hideLesson(it) },
                                 onShowLesson = { viewModel.showLesson(it) },
                                 modifier = Modifier.fillMaxSize()

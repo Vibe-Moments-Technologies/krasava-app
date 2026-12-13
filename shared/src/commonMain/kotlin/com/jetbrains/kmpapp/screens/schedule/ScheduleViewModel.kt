@@ -6,15 +6,13 @@ import com.jetbrains.kmpapp.data.ScheduleRepository
 import com.jetbrains.kmpapp.data.model.CalendarExpandState
 import com.jetbrains.kmpapp.data.model.DateUtils
 import com.jetbrains.kmpapp.data.model.Lesson
-import com.jetbrains.kmpapp.data.model.ScheduleSlot
 import com.jetbrains.kmpapp.data.model.ScheduleTarget
 import com.jetbrains.kmpapp.data.model.UserLesson
 import com.jetbrains.kmpapp.data.model.UserLessonDeleteScope
-import com.jetbrains.kmpapp.data.model.defaultBells
 import com.jetbrains.kmpapp.data.model.newUserLessonId
-import com.jetbrains.kmpapp.data.model.orderedForDisplay
 import com.jetbrains.kmpapp.data.model.parseUserLessonRef
-import com.jetbrains.kmpapp.data.model.withoutHiddenLessons
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,7 +21,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.datetime.DatePeriod
-import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
@@ -34,8 +31,7 @@ class ScheduleViewModel(
 
     val savedTargets: StateFlow<List<ScheduleTarget>> = repository.savedTargets
     val selectedTarget: StateFlow<ScheduleTarget?> = repository.selectedTarget
-    val selectedTargetId: Int
-        get() = selectedTarget.value?.id ?: -1
+    internal val lessonNotes = repository.lessonNotes
     val isLoading: StateFlow<Boolean> = repository.isLoading
     val errorMessage: StateFlow<String?> = repository.errorMessage
     val activeDiff: StateFlow<com.jetbrains.kmpapp.data.model.ScheduleDiff?> = repository.activeDiff
@@ -48,6 +44,7 @@ class ScheduleViewModel(
     val calendarExpandState: StateFlow<CalendarExpandState> = repository.calendarExpandState
     val autoScrollToCurrentLesson: StateFlow<Boolean> = repository.autoScrollToCurrentLesson
     val showAbbreviatedNames: StateFlow<Boolean> = repository.showAbbreviatedNames
+    val lessonCardSize = repository.lessonCardSize
     val vpnWarningEnabled: StateFlow<Boolean> = repository.vpnWarningEnabled
     val qrButtonEnabled: StateFlow<Boolean> = repository.qrButtonEnabled
     /** Кнопки шапки расписания (до трёх, включая меню). */
@@ -133,40 +130,18 @@ class ScheduleViewModel(
     private val _selectedDate = MutableStateFlow(DateUtils.today())
     val selectedDate: StateFlow<LocalDate> = _selectedDate.asStateFlow()
 
-    private val _selectedLessonForDetail = MutableStateFlow<Lesson?>(null)
-    val selectedLessonForDetail: StateFlow<Lesson?> = _selectedLessonForDetail.asStateFlow()
+    internal data class LessonSelection(val targetId: Int, val lesson: Lesson, val owner: ScheduleTarget?)
+    private val _selectedLessonForDetail = MutableStateFlow<LessonSelection?>(null)
+    internal val selectedLessonForDetail = _selectedLessonForDetail.asStateFlow()
 
-    val datesWithLessons: StateFlow<Set<LocalDate>> = combine(
-        repository.currentLessons,
-        repository.hiddenLessonIds
-    ) { lessons, hiddenIds ->
-        lessons.withoutHiddenLessons(hiddenIds).map { it.date }.toSet()
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
+    internal val days = combine(
+        repository.selectedTarget, repository.displayLessonsByTarget, repository.hiddenLessonsByTarget
+    ) { target, lessons, hidden ->
+        if (target == null) ScheduleDays.Empty
+        else ScheduleDays(target.id, lessons[target.id].orEmpty(), hidden[target.id].orEmpty())
+    }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ScheduleDays.Empty)
 
-    val dayLessonSummaries: StateFlow<Map<LocalDate, DayLessonSummary>> = combine(
-        repository.currentLessons,
-        repository.hiddenLessonIds
-    ) { lessons, hiddenIds ->
-        lessons.withoutHiddenLessons(hiddenIds).groupBy { it.date }.mapValues { (_, dayLessons) ->
-            val orderedTypes = dayLessons.groupBy { it.bellNumber }
-                .entries.sortedBy { it.key }
-                .map { (_, slotLessons) -> slotLessons.first().lessonType }
-            DayLessonSummary(lessonTypes = orderedTypes)
-        }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
-
-    val daySlots: StateFlow<List<ScheduleSlot>> = combine(
-        repository.currentLessons,
-        _selectedDate,
-        repository.showEmptyLessons,
-        repository.hiddenLessonIds
-    ) { lessons, date, showEmpty, hiddenIds ->
-        slotsForDate(lessons, date, showEmpty, hiddenIds)
-    }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    val currentLessons: StateFlow<List<Lesson>> = repository.currentLessons
-    val hiddenLessonIds: StateFlow<Set<String>> = repository.hiddenLessonIds
     val showEmptyLessons: StateFlow<Boolean> = repository.showEmptyLessons
 
     fun hideLesson(lesson: Lesson) {
@@ -175,53 +150,6 @@ class ScheduleViewModel(
 
     fun showLesson(lesson: Lesson) {
         repository.showLesson(lesson)
-    }
-
-    fun slotsForDate(
-        date: LocalDate,
-        lessons: List<Lesson> = currentLessons.value,
-        showEmpty: Boolean = showEmptyLessons.value,
-        hiddenIds: Set<String> = hiddenLessonIds.value
-    ): List<ScheduleSlot> = slotsForDate(lessons, date, showEmpty, hiddenIds)
-
-    private fun slotsForDate(
-        lessons: List<Lesson>,
-        date: LocalDate,
-        showEmpty: Boolean,
-        hiddenIds: Set<String>
-    ): List<ScheduleSlot> {
-        val forDay = lessons.filter { it.date == date }
-        if (forDay.isEmpty()) {
-            return if (showEmpty && date.dayOfWeek != DayOfWeek.SUNDAY) {
-                (1..7).map { bell ->
-                    val bellInfo = defaultBells.firstOrNull { it.number == bell }
-                    ScheduleSlot.Empty(bell, bellInfo?.startTime ?: "-", bellInfo?.endTime ?: "-")
-                }
-            } else emptyList()
-        }
-
-        val bellMap = forDay.groupBy { it.bellNumber }
-            .mapValues { (_, items) -> items.orderedForDisplay(hiddenIds) }
-        if (!showEmpty) {
-            return bellMap.entries.sortedBy { it.key }.map { (bell, items) ->
-                val first = items.first()
-                ScheduleSlot.Active(bell, first.startTime, first.endTime, items)
-            }
-        }
-
-        val result = mutableListOf<ScheduleSlot>()
-        val upperBell = maxOf(forDay.maxOfOrNull { it.bellNumber } ?: 7, 7)
-        for (bell in 1..upperBell) {
-            val items = bellMap[bell]
-            if (!items.isNullOrEmpty()) {
-                val first = items.first()
-                result += ScheduleSlot.Active(bell, first.startTime, first.endTime, items)
-            } else {
-                val bellInfo = defaultBells.firstOrNull { it.number == bell }
-                result += ScheduleSlot.Empty(bell, bellInfo?.startTime ?: "—", bellInfo?.endTime ?: "—")
-            }
-        }
-        return result
     }
 
     fun selectDate(date: LocalDate) {
@@ -247,10 +175,8 @@ class ScheduleViewModel(
         selectDate(_selectedDate.value.minus(DatePeriod(days = 1)))
     }
 
-    fun selectLessonForDetail(lesson: Lesson?) {
-        _selectedLessonForDetail.value = lesson
-        if (lesson != null) {
-        }
+    fun selectLessonForDetail(lesson: Lesson?, owner: ScheduleTarget? = selectedTarget.value) {
+        _selectedLessonForDetail.value = lesson?.let { LessonSelection(selectedTarget.value?.id ?: return, it, owner) }
     }
 
     fun selectTarget(target: ScheduleTarget) {
@@ -311,11 +237,5 @@ class ScheduleViewModel(
     suspend fun search(query: String): List<ScheduleTarget> {
         return repository.search(query)
     }
-}
-
-data class DayLessonSummary(
-    val lessonTypes: List<com.jetbrains.kmpapp.data.model.LessonType> = emptyList()
-) {
-    val hasLessons: Boolean get() = lessonTypes.isNotEmpty()
 }
 

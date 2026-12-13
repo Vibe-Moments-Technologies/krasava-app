@@ -2,6 +2,7 @@ package com.jetbrains.kmpapp.data.notifications
 
 import com.jetbrains.kmpapp.data.model.Lesson
 import com.jetbrains.kmpapp.data.model.LessonType
+import com.jetbrains.kmpapp.data.presentation.reminderText
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -100,7 +101,7 @@ object NotificationsManager {
             endTime = "00:00",
             date = nowLocal.date
         )
-        val body = formatLessonBody(fakeLesson)
+        val body = fakeLesson.reminderText()
 
         eng.schedule(
             id = if (delayMillis <= 2_000L) "test-now" else "test-delayed",
@@ -111,25 +112,12 @@ object NotificationsManager {
         )
     }
 
-    /** Текст напоминания о паре — общий формат для боевых и тестовых увед. */
-    private fun formatLessonBody(lesson: Lesson): String {
-        val room = when {
-            lesson.isRemote -> ", дистанционно (СДО)"
-            lesson.classrooms.isNotEmpty() ->
-                ", ауд. ${lesson.classrooms.joinToString(", ")}"
-            else -> ""
-        }
-        // Тип пары в текст НЕ пишем (репорт владельца): предмет и время
-        // достаточно; тип виден цветом карточки в приложении.
-        return "${lesson.subject} в ${lesson.startTime}$room"
-    }
-
     /**
      * Перепланировать напоминания: снять прошлую партию и забронировать все
      * занятия [lessons] на следующие [DAYS_AHEAD] дней, у которых время
      * показа (минус [minutesBefore]) ещё не наступило.
      */
-    fun reschedule(lessons: List<Lesson>, minutesBefore: Int, formatter: (Lesson) -> String) {
+    fun reschedule(lessons: List<Lesson>, minutesBefore: Int) {
         val eng = engine ?: return
         eng.cancelAll()
         if (minutesBefore <= 0) return
@@ -151,7 +139,7 @@ object NotificationsManager {
                     // сразу при взгляде; детали — в тексте ниже.
                     title = "Через $minutesBefore мин",
                     subtitle = "",
-                    body = formatter(lesson),
+                    body = lesson.reminderText(),
                     dateEpochMillis = fireAt.toInstant(TimeZone.currentSystemDefault())
                         .toEpochMilliseconds()
                 )

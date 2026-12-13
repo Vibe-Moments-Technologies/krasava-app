@@ -11,6 +11,7 @@ import com.jetbrains.kmpapp.data.model.HeaderButton
 import com.jetbrains.kmpapp.data.model.LessonColor
 import com.jetbrains.kmpapp.data.model.LessonType
 import com.jetbrains.kmpapp.data.model.ScheduleTarget
+import com.jetbrains.kmpapp.data.presentation.LessonCardSize
 import com.jetbrains.kmpapp.data.model.ThemeMode
 import com.jetbrains.kmpapp.data.model.UserLesson
 import com.jetbrains.kmpapp.data.model.UserLessonDeleteScope
@@ -116,6 +117,8 @@ class ScheduleStorage(
 
     private val _showAbbreviatedNames = MutableStateFlow<Boolean>(false)
     val showAbbreviatedNames: StateFlow<Boolean> = _showAbbreviatedNames.asStateFlow()
+    private val _lessonCardSize = MutableStateFlow(LessonCardSize.NORMAL)
+    val lessonCardSize = _lessonCardSize.asStateFlow()
 
     /**
      * Разрешено ли редактирование расписания — свои пары (кнопка «Своя пара»
@@ -455,6 +458,8 @@ class ScheduleStorage(
         _hideAdditionalLessons.value = loadBooleanFlag(KEY_HIDE_ADDITIONAL_LESSONS, false)
         _autoScrollToCurrentLesson.value = loadBooleanFlag(KEY_AUTO_SCROLL_CURRENT_LESSON, true)
         _showAbbreviatedNames.value = loadBooleanFlag(KEY_SHOW_ABBREVIATED_NAMES, false)
+        val savedSize = runCatching { platformStorage.getString(KEY_LESSON_CARD_SIZE) }.getOrNull()
+        _lessonCardSize.value = LessonCardSize.entries.firstOrNull { it.name == savedSize } ?: LessonCardSize.NORMAL
         // «Свои пары» всегда активны: тумблер убран, старое сохранённое
         // значение намеренно игнорируется (иначе функция пропадала у части
         // пользователей и кнопки не было ни в шапке, ни в меню).
@@ -883,6 +888,15 @@ class ScheduleStorage(
             } catch (e: Exception) {
                 println("Failed to persist autoScrollToCurrentLesson: ${e.message}")
             }
+        }
+    }
+
+    fun setLessonCardSize(size: LessonCardSize) {
+        _lessonCardSize.value = size
+        try {
+            platformStorage.saveString(KEY_LESSON_CARD_SIZE, size.name)
+        } catch (e: Exception) {
+            println("Failed to persist lessonCardSize: ${e.message}")
         }
     }
 
@@ -2036,6 +2050,7 @@ class ScheduleStorage(
         _hideAdditionalLessons.value = false
         _autoScrollToCurrentLesson.value = true
         _showAbbreviatedNames.value = false
+        _lessonCardSize.value = LessonCardSize.NORMAL
         // Свои пары: дефолт — включено (решение владельца).
         _userLessonsEnabled.value = true
         // Пользовательские цвета занятий — тоже настройка, сбрасывается
@@ -2178,6 +2193,7 @@ class ScheduleStorage(
         private const val KEY_HIDE_ADDITIONAL_LESSONS = "krasava_hide_additional_lessons"
         private const val KEY_AUTO_SCROLL_CURRENT_LESSON = "krasava_auto_scroll_current_lesson"
         private const val KEY_SHOW_ABBREVIATED_NAMES = "krasava_show_abbreviated_names"
+        private const val KEY_LESSON_CARD_SIZE = "krasava_lesson_card_size"
         private const val KEY_USER_LESSONS_ENABLED = "krasava_user_lessons_enabled"
         private const val KEY_APP_THEME = "krasava_app_theme"
         private const val KEY_DOCK_TABS = "krasava_dock_tabs_order"

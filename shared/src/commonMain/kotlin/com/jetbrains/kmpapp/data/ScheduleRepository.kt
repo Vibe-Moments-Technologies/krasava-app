@@ -4,17 +4,20 @@ import com.jetbrains.kmpapp.data.api.MireaScheduleApi
 import com.jetbrains.kmpapp.data.model.CalendarExpandState
 import com.jetbrains.kmpapp.data.model.DateUtils
 import com.jetbrains.kmpapp.data.model.Lesson
+import com.jetbrains.kmpapp.data.model.LessonNoteIndex
 import com.jetbrains.kmpapp.data.model.LessonColor
 import com.jetbrains.kmpapp.data.model.LessonType
 import com.jetbrains.kmpapp.data.model.LessonDiffItem
 import com.jetbrains.kmpapp.data.model.LessonDiffType
 import com.jetbrains.kmpapp.data.model.ScheduleDiff
 import com.jetbrains.kmpapp.data.model.ScheduleTarget
+import com.jetbrains.kmpapp.data.presentation.LessonCardSize
 import com.jetbrains.kmpapp.data.model.ThemeMode
 import com.jetbrains.kmpapp.data.model.UserLesson
 import com.jetbrains.kmpapp.data.model.UserLessonDeleteScope
 import com.jetbrains.kmpapp.data.model.forComboSource
 import com.jetbrains.kmpapp.data.model.orderedForDisplay
+import com.jetbrains.kmpapp.data.model.withoutHiddenLessons
 import com.jetbrains.kmpapp.data.network.detectVpnActive
 import com.jetbrains.kmpapp.data.share.ScheduleShareCodec
 import com.jetbrains.kmpapp.data.share.SharedSchedule
@@ -31,6 +34,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import com.jetbrains.kmpapp.data.notifications.NotificationsManager
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -55,6 +59,8 @@ class ScheduleRepository(
     val isLowPowerMode: StateFlow<Boolean> = powerManager.isLowPowerMode
     val savedTargets: StateFlow<List<ScheduleTarget>> = storage.savedTargets
     val selectedTarget: StateFlow<ScheduleTarget?> = storage.selectedTarget
+    internal val lessonNotes = lessonNotesStorage.notes.map(::LessonNoteIndex)
+        .stateIn(scope, SharingStarted.Eagerly, LessonNoteIndex(emptyList()))
     // Единая точка скрытия ДОП-пар: отсюда читают экран расписания,
     // сравнение расписаний и все производные StateFlow.
     val cachedLessons: StateFlow<Map<Int, List<Lesson>>> = combine(
@@ -126,6 +132,8 @@ class ScheduleRepository(
     }
 
     val showAbbreviatedNames: StateFlow<Boolean> = storage.showAbbreviatedNames
+    val lessonCardSize = storage.lessonCardSize
+    fun setLessonCardSize(size: LessonCardSize) = storage.setLessonCardSize(size)
 
     fun setShowAbbreviatedNames(enabled: Boolean) {
         storage.setShowAbbreviatedNames(enabled)
@@ -235,41 +243,12 @@ class ScheduleRepository(
     val launchCount: StateFlow<Int> = storage.launchCount
     val reviewPromptResolved: StateFlow<Boolean> = storage.reviewPromptResolved
 
-    val hiddenLessonIds: StateFlow<Set<String>> = combine(
-        storage.selectedTarget,
-        storage.hiddenLessons
-    ) { selected, hidden ->
-        selected?.let { storage.hiddenLessonIdsFor(it, hidden) }.orEmpty()
-    }.stateIn(scope, SharingStarted.Eagerly, emptySet())
-
     val hiddenLessonsByTarget: StateFlow<Map<Int, Set<String>>> = combine(
         storage.savedTargets,
         storage.hiddenLessons
     ) { targets, hidden ->
         targets.associate { target -> target.id to storage.hiddenLessonIdsFor(target, hidden) }
     }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
-
-    val currentLessons: StateFlow<List<Lesson>> = combine(
-        combine(storage.selectedTarget, storage.savedTargets) { selected, targets -> selected to targets },
-        storage.cachedLessons,
-        storage.hideAdditionalLessons,
-        storage.userLessons,
-        storage.userLessonsEnabled
-    ) { selectedWithTargets, cache, hideAdditional, userLessons, userLessonsOn ->
-        val (selected, targets) = selectedWithTargets
-        if (selected == null) {
-            emptyList()
-        } else {
-            lessonsForTarget(
-                target = selected,
-                targets = targets,
-                cache = cache,
-                hideAdditional = hideAdditional,
-                userLessons = userLessons,
-                userLessonsOn = userLessonsOn
-            )
-        }
-    }.stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     val displayLessonsByTarget: StateFlow<Map<Int, List<Lesson>>> = combine(
         storage.savedTargets,
@@ -338,30 +317,16 @@ class ScheduleRepository(
                             } else {
                                 list
                             }
-                            filtered.orderedForDisplay(hiddenIds)
+                            filtered.withoutHiddenLessons(hiddenIds).orderedForDisplay(hiddenIds)
                                 .distinctBy { lesson -> lesson.date to lesson.bellNumber }
                         }
                     when {
                         !p.enabled || target == null -> {
-                            NotificationsManager.reschedule(emptyList(), p.minutes) { "" } // снимает всё
+                            NotificationsManager.reschedule(emptyList(), p.minutes) // снимает всё
                             scheduledTargetId = null
                         }
                         targetLessons != null -> {
-                            NotificationsManager.reschedule(targetLessons, p.minutes) { lesson ->
-                                // «СДО» — сайт вуза, не аудитория: в тексте
-                                // напоминания подпись формата, а не «ауд. СДО».
-                                // «Через N мин» из текста убрано (репорт владельца):
-                                // относительное время показывает САМА система в
-                                // углу баннера — текст не дублирует. Тип пары
-                                // тоже не пишем: он виден цветом карточки.
-                                val room = when {
-                                    lesson.isRemote -> ", дистанционно (СДО)"
-                                    lesson.classrooms.isNotEmpty() ->
-                                        ", ауд. ${lesson.classrooms.joinToString(", ")}"
-                                    else -> ""
-                                }
-                                "${lesson.subject} в ${lesson.startTime}$room"
-                            }
+                            NotificationsManager.reschedule(targetLessons, p.minutes)
                             scheduledTargetId = target.id
                         }
                         scheduledTargetId != target.id -> {
@@ -369,7 +334,7 @@ class ScheduleRepository(
                             // временной ошибке. При смене цели после инициализации
                             // убираем старые напоминания, чтобы не оставить чужую цель.
                             if (notificationStateInitialized) {
-                                NotificationsManager.reschedule(emptyList(), p.minutes) { "" }
+                                NotificationsManager.reschedule(emptyList(), p.minutes)
                             }
                             scheduledTargetId = target.id
                         }
@@ -562,10 +527,11 @@ class ScheduleRepository(
     }
 
     fun removeTarget(targetId: Int) {
+        val before = savedTargets.value
         storage.removeTarget(targetId)
-        // Каскадное удаление заметок (R2): заметки к парам и предметам
-        // этого расписания удаляются вместе с ним.
-        lessonNotesStorage.removeNotesForTarget(targetId)
+        // При удалении источника может исчезнуть и комбо. Локальные id используются повторно.
+        val remaining = savedTargets.value.mapTo(mutableSetOf()) { it.id }
+        before.filterNot { it.id in remaining }.forEach { lessonNotesStorage.removeNotesForTarget(it.id) }
     }
 
     fun addUserLesson(target: ScheduleTarget, lesson: UserLesson) {
@@ -641,6 +607,16 @@ class ScheduleRepository(
             // (remapLessonNotes), а не «отклеивается» навсегда.
             if (oldLessons != null && oldLessons.isNotEmpty()) {
                 lessonNotesStorage.remapLessonNotes(target.id, oldLessons, parsedLessons)
+                for (combo in savedTargets.value) {
+                    if (target.id !in combo.comboSourceIds ||
+                        lessonNotesStorage.notes.value.none { it.targetId == combo.id }) continue
+                    lessonNotesStorage.remapLessonNotes(
+                        combo.id,
+                        oldLessons.map { it.forComboSource(target.id) },
+                        parsedLessons.map { it.forComboSource(target.id) },
+                        sourceOnly = true
+                    )
+                }
             }
             val now = Clock.System.now().toEpochMilliseconds()
             storage.setLastSyncTime(target.id, now)

@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,18 +15,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.EditNote
-import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Card
@@ -33,10 +32,9 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,17 +48,24 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jetbrains.kmpapp.data.model.Lesson
+import com.jetbrains.kmpapp.data.model.DateUtils
 import com.jetbrains.kmpapp.data.model.LessonBadgeColors
 import com.jetbrains.kmpapp.data.model.LessonType
 import com.jetbrains.kmpapp.data.model.ScheduleSlot
-import com.jetbrains.kmpapp.data.model.ScheduleTargetType
+import com.jetbrains.kmpapp.data.model.LessonAnnotations
+import com.jetbrains.kmpapp.data.model.LessonNoteIndex
+import com.jetbrains.kmpapp.data.presentation.LessonCardSize
+import com.jetbrains.kmpapp.data.presentation.LessonField
+import com.jetbrains.kmpapp.data.presentation.LessonLine
+import com.jetbrains.kmpapp.data.presentation.LessonPresenter
+import com.jetbrains.kmpapp.data.presentation.groupCountText
 import com.jetbrains.kmpapp.data.model.defaultLessonColor
-import com.jetbrains.kmpapp.data.storage.LessonNotesStorage
 import com.jetbrains.kmpapp.theme.LocalLessonTypeOverrides
-import org.koin.compose.koinInject
+
+internal data class ScheduleCards(val presenter: LessonPresenter, val notes: LessonNoteIndex)
 
 @Composable
-fun ScheduleSlotCard(
+internal fun ScheduleSlotCard(
     slot: ScheduleSlot,
     onLessonClick: (Lesson) -> Unit,
     hiddenLessonIds: Set<String> = emptySet(),
@@ -71,9 +76,7 @@ fun ScheduleSlotCard(
     showLessonProgress: Boolean = true,
     showEmptyLessonProgress: Boolean = true,
     showBreakProgress: Boolean = true,
-    showAbbreviatedNames: Boolean = false,
-    scheduleTargetType: ScheduleTargetType = ScheduleTargetType.GROUP,
-    noteTargetId: Int = -1,
+    cards: ScheduleCards,
     modifier: Modifier = Modifier
 ) {
     when (slot) {
@@ -97,17 +100,12 @@ fun ScheduleSlotCard(
                         isToday = isToday,
                         currentMinutesState = currentMinutesState,
                         showLessonProgress = showLessonProgress,
-                        showAbbreviatedNames = showAbbreviatedNames,
-                        scheduleTargetType = scheduleTargetType,
-                        noteTargetId = noteTargetId,
+                        cards = cards,
                         modifier = modifier
                     )
                 }
             } else {
                 MultiLessonCard(
-                    bellNumber = slot.bellNumber,
-                    startTime = slot.startTime,
-                    endTime = slot.endTime,
                     lessons = slot.lessons,
                     onLessonClick = onLessonClick,
                     hiddenLessonIds = hiddenLessonIds,
@@ -117,9 +115,7 @@ fun ScheduleSlotCard(
                     currentMinutesState = currentMinutesState,
                     showLessonProgress = showLessonProgress,
                     showEmptyLessonProgress = showEmptyLessonProgress,
-                    showAbbreviatedNames = showAbbreviatedNames,
-                    scheduleTargetType = scheduleTargetType,
-                    noteTargetId = noteTargetId,
+                    cards = cards,
                     modifier = modifier
                 )
             }
@@ -138,51 +134,43 @@ fun ScheduleSlotCard(
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun LessonCard(
+private fun LessonCard(
     lesson: Lesson,
     onClick: () -> Unit,
     onHide: (() -> Unit)? = null,
     isToday: Boolean = false,
     currentMinutesState: State<Int>? = null,
     showLessonProgress: Boolean = true,
-    showAbbreviatedNames: Boolean = false,
-    scheduleTargetType: ScheduleTargetType = ScheduleTargetType.GROUP,
-    noteTargetId: Int = -1,
+    cards: ScheduleCards,
     modifier: Modifier = Modifier,
     pageIndicator: Pair<Int, Int>? = null,
     horizontalMargin: androidx.compose.ui.unit.Dp = 16.dp
 ) {
     val (typeBg, typeTextColor) = getTypeBadgeColors(lesson.lessonType)
 
-    // Заметка к паре (R2): реактивное чтение — превью появляется сразу после
-    // сохранения (StateFlow), а ключ точный по targetId+дата+пара: заметки
-    // чужих расписаний в карточку не попадают.
-    val notesStorage: LessonNotesStorage = koinInject()
-    val allNotes by notesStorage.notes.collectAsState()
-    val notePreview = if (noteTargetId >= 0) {
-        val noteKey = notesStorage.lessonKey(noteTargetId, lesson.date.toString(), lesson.bellNumber)
-        allNotes.firstOrNull { it.noteKey == noteKey }?.text
-    } else {
-        null
+    val size = cards.presenter.size
+    val compact = size == LessonCardSize.COMPACT
+    val content = remember(lesson, cards.presenter) { cards.presenter.present(lesson) }
+    val annotations = remember(lesson, cards) {
+        cards.presenter.target?.let { cards.notes.forLesson(it.id, lesson) }
     }
 
-    // ponytail: State протягивается вниз и читается ТОЛЬКО на сегодняшних
-    // карточках: тик раз в 30 секунд пересобирает одну активную карточку,
-    // а не всё дерево расписания посреди скролла.
-    val progress = if (isToday && showLessonProgress) {
-        val currentMinutes = currentMinutesState?.value
-            ?: com.jetbrains.kmpapp.data.model.DateUtils.currentTimeMinutes()
-        com.jetbrains.kmpapp.data.model.DateUtils.getLessonProgress(lesson.startTime, lesson.endTime, currentMinutes)
+    // Время читают только карточки сегодняшнего дня с включённым прогрессом.
+    val now = if (isToday && showLessonProgress) {
+        currentMinutesState?.value ?: DateUtils.currentTimeMinutes()
     } else null
+    val progress = now?.let { DateUtils.getLessonProgress(lesson.startTime, lesson.endTime, it) }
 
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = horizontalMargin, vertical = 6.dp),
+            .padding(horizontal = horizontalMargin, vertical = if (compact) 3.dp else 6.dp),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
+            containerColor = if (progress != null) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                else MaterialTheme.colorScheme.surfaceContainer
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -193,279 +181,84 @@ fun LessonCard(
                 .clickable(onClick = onClick)
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
+                modifier = Modifier.fillMaxWidth().padding(
+                    horizontal = if (compact) 12.dp else 16.dp,
+                    vertical = if (compact) 8.dp else 14.dp
+                )
             ) {
-                // Header: Pair number, time, type badge
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
-                                .padding(horizontal = 8.dp, vertical = 3.dp)
-                        ) {
-                            GlitchText(
-                                text = "${lesson.bellNumber} пара",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(8.dp))
-
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    FlowRow(
+                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
                         GlitchText(
-                            text = "${lesson.startTime} — ${lesson.endTime}",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = "${lesson.bellNumber} пара",
+                            fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(vertical = 3.dp)
+                        )
+                        GlitchText(
+                            text = "${lesson.startTime}–${lesson.endTime}",
+                            fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = 3.dp)
+                        )
+                        GlitchText(
+                            text = content.typeLabel,
+                            fontSize = 11.sp, fontWeight = FontWeight.Bold, color = typeTextColor,
+                            modifier = Modifier.clip(RoundedCornerShape(7.dp)).background(typeBg)
+                                .padding(horizontal = 8.dp, vertical = 3.dp)
                         )
                     }
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(typeBg)
-                                .padding(horizontal = 10.dp, vertical = 4.dp)
-                        ) {
-                            GlitchText(
-                                text = lesson.lessonType.displayName,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = typeTextColor
-                            )
-                        }
-                    }
+                    if (pageIndicator == null && onHide != null) HideLessonButton(onHide)
                 }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                // Subject name
+                if (progress != null) {
+                    val remaining = DateUtils.getRemainingLessonMinutes(lesson.endTime, now) ?: 0
+                    GlitchText(
+                        text = "Сейчас · осталось $remaining мин",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
                 GlitchText(
-                    text = if (showAbbreviatedNames) abbreviateSubjectName(lesson.subject) else lesson.subject,
-                    style = MaterialTheme.typography.titleMedium,
+                    text = content.title,
+                    style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = if (compact) 2 else Int.MAX_VALUE,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = if (compact) 0.dp else 4.dp)
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Счётчик групп вместо перечисления названий: список
-                // обрезался («видно одну и часть второй»), а число читается
-                // сразу. В расписании самой группы единица ничего не
-                // добавляет — она и есть выбранное расписание, поэтому там
-                // счётчик появляется только при нескольких группах.
-                val showGroupsCount = when {
-                    lesson.groups.isEmpty() -> false
-                    scheduleTargetType == ScheduleTargetType.GROUP -> lesson.groups.size > 1
-                    else -> true
-                }
-
-                // Для расписания преподавателя группы важнее его самого —
-                // он и так известен, поэтому строка «преподаватель» не
-                // рисуется. Осталась строка с аудиторией/форматом.
-                if (lesson.teachers.isNotEmpty() && scheduleTargetType != ScheduleTargetType.TEACHER) {
+                if (content.source != null) {
                     Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(vertical = 2.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Person,
-                            contentDescription = "Преподаватель",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        GlitchText(
-                            text = lesson.teachers.joinToString(", "),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                // Если есть строка «N пар в это время», кнопка «скрыть»
-                // уезжает туда (владелец: «чтобы по красоте было») — иначе
-                // она остаётся на строке деталей. В обоих случаях отдельного
-                // пустого Row не появляется.
-                val detailsHideAction = if (pageIndicator == null) onHide else null
-
-                // Строка деталей: формат пары / аудитория / счётчик групп,
-                // а справа — кнопка «скрыть», если пагинатора нет.
-                val hasDetailsRow = lesson.isRemote ||
-                    lesson.physicalClassrooms.isNotEmpty() ||
-                    showGroupsCount ||
-                    detailsHideAction != null
-
-                if (hasDetailsRow) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                        Modifier.padding(top = 5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (lesson.isRemote) {
-                            // «СДО» из фида — это сайт вуза
-                            // (online-edu.mirea.ru), не корпус и не аудитория:
-                            // рисуем подпись дистанционной пары, а не строку
-                            // с иконкой локации.
-                            Icon(
-                                imageVector = Icons.Default.Language,
-                                contentDescription = "Дистанционно",
-                                tint = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            GlitchText(
-                                text = "Дистанционно · СДО",
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1
-                            )
-                        } else if (lesson.physicalClassrooms.isNotEmpty()) {
-                            Icon(
-                                imageVector = Icons.Default.LocationOn,
-                                contentDescription = "Аудитория",
-                                tint = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            GlitchText(
-                                text = lesson.physicalClassrooms.joinToString(", "),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-
-                        if (showGroupsCount) {
-                            if (lesson.isRemote || lesson.physicalClassrooms.isNotEmpty()) {
-                                Spacer(modifier = Modifier.width(14.dp))
-                            }
-                            Icon(
-                                imageVector = Icons.Default.Group,
-                                contentDescription = "Групп на паре",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(15.dp)
-                            )
-                            Spacer(modifier = Modifier.width(5.dp))
-                            GlitchText(
-                                text = groupsCountLabel(lesson.groups.size),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.weight(1f))
-
-                        if (detailsHideAction != null) {
-                            IconButton(
-                                onClick = detailsHideAction,
-                                modifier = Modifier.size(28.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.VisibilityOff,
-                                    contentDescription = "Скрыть пару",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(17.dp)
-                                )
-                            }
-                        }
+                        Icon(Icons.Default.CalendarMonth, contentDescription = "Источник",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
+                        GlitchText(content.source, style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-
-                // Заметка к паре (R2): ≤2 строк с … на переполнении
-                if (!notePreview.isNullOrBlank()) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        verticalAlignment = Alignment.Top,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f))
-                            .padding(horizontal = 10.dp, vertical = 8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.EditNote,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        GlitchText(
-                            text = notePreview,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
+                val audience = content.audience
+                if (audience != null && audience.first) LessonAudienceBlock(audience, size)
+                content.lines.forEach { line -> LessonInfoLine(line, size) }
+                if (audience != null && !audience.first) LessonAudienceBlock(audience, size)
+                if (annotations != null) {
+                    AnnotationPreview(annotations, size)
                 }
 
-                // Строка пагинатора «N пар в это время». Кнопка «скрыть» живёт здесь,
-                // когда строка есть: она прижата вправо, текст с точками —
-                // слева (владелец: «чтобы по красоте было»). Без пагинатора
-                // кнопка остаётся на строке деталей выше.
                 if (pageIndicator != null) {
-                    val (total, current) = pageIndicator
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 10.dp)
+                        modifier = Modifier.fillMaxWidth().padding(top = if (compact) 2.dp else 6.dp)
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            GlitchText(
-                                text = "$total ${if (total in 2..4) "пары" else "пар"} в это время",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            repeat(total) { index ->
-                                Box(
-                                    modifier = Modifier
-                                        .size(if (index == current) 6.dp else 4.dp)
-                                        .clip(CircleShape)
-                                        .background(
-                                            if (index == current) MaterialTheme.colorScheme.primary
-                                            else MaterialTheme.colorScheme.outlineVariant
-                                        )
-                                )
-                            }
-                        }
-
-                        if (onHide != null) {
-                            IconButton(
-                                onClick = onHide,
-                                modifier = Modifier.size(28.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.VisibilityOff,
-                                    contentDescription = "Скрыть пару",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(17.dp)
-                                )
-                            }
-                        }
+                        PagePosition(pageIndicator.first, pageIndicator.second, Modifier.weight(1f))
+                        if (onHide != null) HideLessonButton(onHide)
                     }
                 }
             }
@@ -495,10 +288,103 @@ fun LessonCard(
 }
 
 @Composable
-fun MultiLessonCard(
-    bellNumber: Int,
-    startTime: String,
-    endTime: String,
+private fun HideLessonButton(onHide: () -> Unit) {
+    IconButton(onClick = onHide, modifier = Modifier.size(32.dp)) {
+        Icon(
+            Icons.Default.VisibilityOff, contentDescription = "Скрыть пару",
+            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(17.dp)
+        )
+    }
+}
+
+@Composable
+private fun LessonInfoLine(line: LessonLine, size: LessonCardSize) {
+    val (icon, label) = when (line.field) {
+        LessonField.TEACHERS -> Icons.Default.School to "Преподаватели"
+        LessonField.ONLINE -> Icons.Default.Language to "Дистанционно"
+        LessonField.PLACE -> Icons.Default.LocationOn to "Аудитории"
+    }
+    val compact = size == LessonCardSize.COMPACT
+    val highlighted = line.field == LessonField.PLACE || line.field == LessonField.ONLINE
+    Row(
+        Modifier.fillMaxWidth().padding(top = if (compact) 3.dp else 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Icon(icon, contentDescription = label, tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(if (compact) 14.dp else 16.dp))
+        GlitchText(
+            text = line.text,
+            modifier = Modifier.weight(1f),
+            style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
+            fontWeight = if (highlighted) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (highlighted) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = when (size) {
+                LessonCardSize.COMPACT -> 1
+                LessonCardSize.NORMAL -> 2
+                LessonCardSize.EXPANDED -> Int.MAX_VALUE
+            },
+            overflow = TextOverflow.Ellipsis
+        )
+        if (line.remaining > 0) {
+            GlitchText("+${line.remaining}", style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun AnnotationPreview(notes: LessonAnnotations, size: LessonCardSize) {
+    val occurrence = notes.occurrence?.text?.takeIf { it.isNotBlank() }
+    val subject = notes.subject?.text?.takeIf { it.isNotBlank() }
+    if (occurrence == null && subject == null) return
+    val compact = size == LessonCardSize.COMPACT
+    Column(
+        Modifier.fillMaxWidth().padding(top = if (compact) 4.dp else 9.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.38f))
+            .padding(horizontal = 10.dp, vertical = if (compact) 4.dp else 8.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        if (compact) {
+            val label = when {
+                occurrence != null && subject != null -> "К паре и предмету"
+                occurrence != null -> "К паре"
+                else -> "К предмету"
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(Icons.Default.EditNote, contentDescription = "Пометки", tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp))
+                GlitchText(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            }
+        } else {
+            if (occurrence != null) NotePreviewLine("К паре", occurrence, size)
+            if (subject != null) NotePreviewLine("К предмету", subject, size)
+        }
+    }
+}
+
+@Composable
+private fun NotePreviewLine(label: String, text: String, size: LessonCardSize) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        GlitchText(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold)
+        GlitchText(text, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f),
+            maxLines = if (size == LessonCardSize.EXPANDED) 4 else 2, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun PagePosition(total: Int, page: Int, modifier: Modifier = Modifier) {
+    GlitchText(
+        text = "В это время · ${page + 1} из $total",
+        fontSize = 12.sp, fontWeight = FontWeight.Medium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier
+    )
+}
+
+@Composable
+private fun MultiLessonCard(
     lessons: List<Lesson>,
     onLessonClick: (Lesson) -> Unit,
     hiddenLessonIds: Set<String> = emptySet(),
@@ -508,9 +394,7 @@ fun MultiLessonCard(
     currentMinutesState: State<Int>? = null,
     showLessonProgress: Boolean = true,
     showEmptyLessonProgress: Boolean = true,
-    showAbbreviatedNames: Boolean = false,
-    scheduleTargetType: ScheduleTargetType = ScheduleTargetType.GROUP,
-    noteTargetId: Int = -1,
+    cards: ScheduleCards,
     modifier: Modifier = Modifier
 ) {
     val pagerState = rememberPagerState(pageCount = { lessons.size })
@@ -532,7 +416,7 @@ fun MultiLessonCard(
                 isToday = isToday,
                 currentMinutesState = currentMinutesState,
                 showEmptyLessonProgress = showEmptyLessonProgress,
-                pageIndicator = lessons.size to pagerState.currentPage,
+                pageIndicator = lessons.size to page,
                 horizontalMargin = 0.dp
             )
         } else {
@@ -543,10 +427,8 @@ fun MultiLessonCard(
                 isToday = isToday,
                 currentMinutesState = currentMinutesState,
                 showLessonProgress = showLessonProgress,
-                showAbbreviatedNames = showAbbreviatedNames,
-                scheduleTargetType = scheduleTargetType,
-                noteTargetId = noteTargetId,
-                pageIndicator = lessons.size to pagerState.currentPage,
+                cards = cards,
+                pageIndicator = lessons.size to page,
                 horizontalMargin = 0.dp
             )
         }
@@ -620,29 +502,7 @@ fun HiddenLessonCard(
             }
 
             if (pageIndicator != null) {
-                val (total, current) = pageIndicator
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    GlitchText(
-                        text = "$total ${if (total in 2..4) "пары" else "пар"} в это время",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    repeat(total) { index ->
-                        Box(
-                            modifier = Modifier
-                                .size(if (index == current) 6.dp else 4.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (index == current) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.outlineVariant
-                                )
-                        )
-                    }
-                }
+                PagePosition(pageIndicator.first, pageIndicator.second)
             }
         }
 
@@ -757,7 +617,9 @@ fun LessonBreakIndicator(
     modifier: Modifier = Modifier
 ) {
     if (breakMinutes <= 0) return
-    val breakText = "••• перемена $breakMinutes мин •••"
+    val duration = if (breakMinutes < 60) "$breakMinutes мин" else
+        "${breakMinutes / 60} ч" + if (breakMinutes % 60 > 0) " ${breakMinutes % 60} мин" else ""
+    val breakText = if (breakMinutes >= 90) "Окно · $duration" else "Перемена · $duration"
     val progress = if (isToday && showBreakProgress) {
         val currentMinutes = currentMinutesState?.value
             ?: com.jetbrains.kmpapp.data.model.DateUtils.currentTimeMinutes()
@@ -805,15 +667,7 @@ fun LessonBreakIndicator(
 }
 
 
-/** «1 группа», «2 группы», «5 групп» — число вместо перечисления названий. */
-internal fun groupsCountLabel(count: Int): String {
-    val word = when {
-        count % 10 == 1 && count % 100 != 11 -> "группа"
-        count % 10 in 2..4 && count % 100 !in 12..14 -> "группы"
-        else -> "групп"
-    }
-    return "$count $word"
-}
+internal fun groupsCountLabel(count: Int): String = groupCountText(count)
 
 @Composable
 internal fun getTypeBadgeColors(lessonType: LessonType): Pair<Color, Color> {

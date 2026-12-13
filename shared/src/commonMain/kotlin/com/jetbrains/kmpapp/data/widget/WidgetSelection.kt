@@ -1,5 +1,8 @@
 package com.jetbrains.kmpapp.data.widget
 
+import com.jetbrains.kmpapp.data.presentation.groupCountText
+import com.jetbrains.kmpapp.data.presentation.subjectAbbreviation
+
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -147,14 +150,7 @@ object WidgetLabels {
         if (!abbreviated) lesson.subject else abbreviateSubject(lesson.subject)
 
     /** Первые буквы слов для названий из 3+ слов; иначе — как есть. */
-    fun abbreviateSubject(subject: String): String {
-        val words = subject.split(' ', '-').filter { it.isNotBlank() }
-        if (words.size <= 2) return subject
-        return words.joinToString("") { word ->
-            if (word.length > 2) word.first().uppercaseChar().toString()
-            else word.first().toString()
-        }
-    }
+    fun abbreviateSubject(subject: String): String = subjectAbbreviation(subject)
 
     /** Человекочитаемое место занятия. */
     fun roomDisplay(lesson: WidgetLesson): String {
@@ -175,12 +171,7 @@ object WidgetLabels {
     fun groupCount(lesson: WidgetLesson): Int = lesson.groups.toSet().size
 
     /** «2 группы» / «3 группы» / «5 групп». */
-    fun groupsLabel(count: Int): String = when {
-        count % 100 in 11..14 -> "$count групп"
-        count % 10 == 1 -> "$count группа"
-        count % 10 in 2..4 -> "$count группы"
-        else -> "$count групп"
-    }
+    fun groupsLabel(count: Int): String = groupCountText(count)
 
     /** Разбивает «341 (С-20)» на номер и корпус для двухцветной подачи. */
     fun splitClassroom(display: String): Pair<String, String?> {

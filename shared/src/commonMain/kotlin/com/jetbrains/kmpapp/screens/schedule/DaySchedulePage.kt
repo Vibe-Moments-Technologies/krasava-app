@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jetbrains.kmpapp.data.model.Lesson
 import com.jetbrains.kmpapp.data.model.ScheduleSlot
-import com.jetbrains.kmpapp.data.model.ScheduleTargetType
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
@@ -60,9 +59,7 @@ internal fun DaySchedulePage(
     showLessonProgress: Boolean,
     showEmptyLessonProgress: Boolean,
     showBreakProgress: Boolean,
-    showAbbreviatedNames: Boolean,
-    scheduleTargetType: ScheduleTargetType,
-    noteTargetId: Int,
+    cards: ScheduleCards,
     autoScrollToCurrentLesson: Boolean,
     canAutoScroll: (LocalDate) -> Boolean,
     markAutoScrolled: (LocalDate) -> Unit,
@@ -73,13 +70,11 @@ internal fun DaySchedulePage(
     onShowLesson: (Lesson) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Ключи — только дата и настройка: список slots пересоздаётся при каждой
-    // пересборке (в т.ч. когда поверх открывается подстраница), и по нему в
-    // ключах эффект перезапускался, подбрасывая день к первой паре.
-    // Один автоскролл на дату уже гарантирует canAutoScroll/markAutoScrolled.
-    LaunchedEffect(date, autoScrollToCurrentLesson) {
+    // Ждём загрузки занятий. Изменение пометок или размера не сбрасывает прокрутку.
+    val hasLessons = slots.any { slot -> slot is ScheduleSlot.Active && slot.lessons.any { it.id !in hiddenLessonIds } }
+    LaunchedEffect(date, cards.presenter.target?.id, hasLessons, autoScrollToCurrentLesson) {
         if (date != com.jetbrains.kmpapp.data.model.DateUtils.today() ||
-            !autoScrollToCurrentLesson || !canAutoScroll(date) || slots.isEmpty()
+            !autoScrollToCurrentLesson || !canAutoScroll(date) || !hasLessons
         ) return@LaunchedEffect
 
         data class DisplayItem(
@@ -103,14 +98,14 @@ internal fun DaySchedulePage(
                         slot = null,
                         start = com.jetbrains.kmpapp.data.model.DateUtils.parseTimeToMinutes(previous.endTime) ?: 0,
                         end = com.jetbrains.kmpapp.data.model.DateUtils.parseTimeToMinutes(slot.startTime) ?: 0,
-                        nextIsActive = slot is ScheduleSlot.Active
+                        nextIsActive = slot is ScheduleSlot.Active && slot.lessons.any { it.id !in hiddenLessonIds }
                     )
                 }
             }
             displayItems += DisplayItem(
                 index = displayItems.size,
                 isBreak = false,
-                slot = slot,
+                slot = if (slot is ScheduleSlot.Active && slot.lessons.all { it.id in hiddenLessonIds }) null else slot,
                 start = com.jetbrains.kmpapp.data.model.DateUtils.parseTimeToMinutes(slot.startTime) ?: 0,
                 end = com.jetbrains.kmpapp.data.model.DateUtils.parseTimeToMinutes(slot.endTime) ?: 0,
                 nextIsActive = false
@@ -128,7 +123,7 @@ internal fun DaySchedulePage(
             !it.isBreak && it.slot is ScheduleSlot.Active && now < it.start
         }
         val fallback = displayItems.firstOrNull {
-            !it.isBreak && (now in it.start until it.end || now < it.start)
+            it.slot != null && (now in it.start until it.end || now < it.start)
         }
         val target = active ?: ongoingBreak ?: upcoming?.let {
             val previous = if (it.index > 0) displayItems[it.index - 1] else null
@@ -223,9 +218,7 @@ internal fun DaySchedulePage(
                     currentMinutesState = currentMinutesState,
                     showLessonProgress = showLessonProgress,
                     showEmptyLessonProgress = showEmptyLessonProgress,
-                    showAbbreviatedNames = showAbbreviatedNames,
-                    scheduleTargetType = scheduleTargetType,
-                    noteTargetId = noteTargetId
+                    cards = cards
                 )
             }
         }
