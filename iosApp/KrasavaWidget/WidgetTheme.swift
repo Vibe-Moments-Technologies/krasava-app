@@ -295,7 +295,7 @@ struct WidgetPalette {
     /// переопределения игнорируются — там все акценты монохромные (ТЗ п. 15.3).
     func typeColor(_ type: String) -> Color {
         guard !isTinted else { return primaryText }
-        return typeBadgeColors(type).1
+        return typeBadgeAccent(type)
     }
 
     /// Фон бейджа: мягкая подсветка цвета типа, чтобы бейдж оставался
