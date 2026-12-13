@@ -1,15 +1,15 @@
 {
-  "version": "26.4.0",
-  "build": 1793916438,
+  "version": "26.5.0",
+  "build": 1797190628,
   "critical": false,
   "min_supported_build": 1,
-  "changelog": "В этой версии мы много чего добавили, переработали, кое-что удалили и исправили. Подробнее можно узнать в списке изменений по ссылке ниже.",
-  "changelog_url": "https://github.com/Vibe-Moments-Technologies/krasava-app/blob/main/changelogs/v26.4.0.md",
+  "changelog": "Большое обновление: комбинированные расписания и «Своя пара» всегда активна, настраиваемые кнопки шапки, новые «Свободные аудитории» с актуальным API, конспекты с markdown и группами, карты С-20 с 5-м этажом, сезонные темы по запросу и множество исправлений Android/iOS.",
+  "changelog_url": "https://github.com/Vibe-Moments-Technologies/krasava-app/blob/main/changelogs/v26.5.0.md",
   "download_url": "https://github.com/Vibe-Moments-Technologies/krasava-app/releases/latest",
   "apk_url": "https://github.com/Vibe-Moments-Technologies/krasava-app/releases/latest/download/Krasava.apk",
   "ipa_url": "https://github.com/Vibe-Moments-Technologies/krasava-app/releases/latest/download/Krasava.ipa",
   "channel": "stable",
   "prerelease": false,
-  "updated_at": "2026-11-05T22:32:33.522908+00:00",
-  "commit_sha": "55a37e7"
+  "updated_at": "2026-12-13T20:02:52.147048+00:00",
+  "commit_sha": "198f1ba"
 }
