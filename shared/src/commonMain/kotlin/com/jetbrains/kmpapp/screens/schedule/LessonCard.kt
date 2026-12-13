@@ -186,32 +186,38 @@ private fun LessonCard(
                     vertical = if (compact) 8.dp else 14.dp
                 )
             ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     FlowRow(
                         modifier = Modifier.weight(1f),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically
                     ) {
                         GlitchText(
                             text = "${lesson.bellNumber} пара",
                             fontSize = 12.sp, fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(vertical = 3.dp)
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp))
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                                .padding(horizontal = 8.dp, vertical = if (compact) 1.dp else 3.dp)
                         )
                         GlitchText(
                             text = "${lesson.startTime}–${lesson.endTime}",
                             fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(vertical = 3.dp)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        GlitchText(
-                            text = content.typeLabel,
-                            fontSize = 11.sp, fontWeight = FontWeight.Bold, color = typeTextColor,
-                            modifier = Modifier.clip(RoundedCornerShape(7.dp)).background(typeBg)
-                                .padding(horizontal = 8.dp, vertical = 3.dp)
-                        )
+                        if (compact) content.places.forEach { LessonInfoLine(it, size) }
                     }
-                    if (pageIndicator == null && onHide != null) HideLessonButton(onHide)
+                    GlitchText(
+                        text = content.typeLabel,
+                        fontSize = 11.sp, fontWeight = FontWeight.Bold, color = typeTextColor,
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(typeBg)
+                            .padding(horizontal = if (compact) 7.dp else 10.dp, vertical = if (compact) 1.dp else 4.dp)
+                    )
                 }
                 if (progress != null) {
                     val remaining = DateUtils.getRemainingLessonMinutes(lesson.endTime, now) ?: 0
@@ -222,15 +228,41 @@ private fun LessonCard(
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
-                GlitchText(
-                    text = content.title,
-                    style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = if (compact) 2 else Int.MAX_VALUE,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = if (compact) 0.dp else 4.dp)
-                )
+                val audience = content.audience
+                val hasDetails = audience != null || content.teachers != null || (!compact && content.places.isNotEmpty())
+                val hide = if (pageIndicator == null) onHide else null
+                Row(
+                    Modifier.fillMaxWidth().padding(top = if (compact) 3.dp else 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    GlitchText(
+                        text = content.title,
+                        modifier = Modifier.weight(1f),
+                        style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = if (compact) 2 else Int.MAX_VALUE,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (compact && annotations != null) {
+                        val note = annotations.occurrence != null
+                        val subjectNote = annotations.subject != null
+                        if (note || subjectNote) {
+                            Icon(
+                                Icons.Default.EditNote,
+                                contentDescription = when {
+                                    note && subjectNote -> "Пометки к паре и предмету"
+                                    note -> "Пометка к паре"
+                                    else -> "Пометка к предмету"
+                                },
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                    if (!hasDetails && hide != null) HideLessonButton(hide)
+                }
 
                 if (content.source != null) {
                     Row(
@@ -244,13 +276,33 @@ private fun LessonCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                val audience = content.audience
-                if (audience != null && audience.first) LessonAudienceBlock(audience, size)
-                content.lines.forEach { line -> LessonInfoLine(line, size) }
-                if (audience != null && !audience.first) LessonAudienceBlock(audience, size)
-                if (annotations != null) {
-                    AnnotationPreview(annotations, size)
+                if (hasDetails) {
+                    // Преподаватель в расписании группы получает всю ширину строки.
+                    val teacherAbove = content.teachers != null && audience?.first != true && !compact &&
+                        (content.places.isNotEmpty() || audience != null)
+                    if (teacherAbove) {
+                        Spacer(Modifier.height(6.dp))
+                        LessonInfoLine(content.teachers, size)
+                    }
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = if (compact || teacherAbove) 2.dp else 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        FlowRow(
+                            modifier = Modifier.weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            itemVerticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (audience?.first == true) LessonAudienceBlock(audience, size)
+                            if (!teacherAbove && content.teachers != null) LessonInfoLine(content.teachers, size)
+                            if (!compact) content.places.forEach { LessonInfoLine(it, size) }
+                            if (audience?.first == false) LessonAudienceBlock(audience, size)
+                        }
+                        if (hide != null) HideLessonButton(hide)
+                    }
                 }
+                if (!compact && annotations != null) AnnotationPreview(annotations, size)
 
                 if (pageIndicator != null) {
                     Row(
@@ -307,7 +359,6 @@ private fun LessonInfoLine(line: LessonLine, size: LessonCardSize) {
     val compact = size == LessonCardSize.COMPACT
     val highlighted = line.field == LessonField.PLACE || line.field == LessonField.ONLINE
     Row(
-        Modifier.fillMaxWidth().padding(top = if (compact) 3.dp else 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
@@ -315,7 +366,7 @@ private fun LessonInfoLine(line: LessonLine, size: LessonCardSize) {
             modifier = Modifier.size(if (compact) 14.dp else 16.dp))
         GlitchText(
             text = line.text,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f, fill = false),
             style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
             fontWeight = if (highlighted) FontWeight.SemiBold else FontWeight.Normal,
             color = if (highlighted) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -338,29 +389,15 @@ private fun AnnotationPreview(notes: LessonAnnotations, size: LessonCardSize) {
     val occurrence = notes.occurrence?.text?.takeIf { it.isNotBlank() }
     val subject = notes.subject?.text?.takeIf { it.isNotBlank() }
     if (occurrence == null && subject == null) return
-    val compact = size == LessonCardSize.COMPACT
     Column(
-        Modifier.fillMaxWidth().padding(top = if (compact) 4.dp else 9.dp)
+        Modifier.fillMaxWidth().padding(top = 9.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.38f))
-            .padding(horizontal = 10.dp, vertical = if (compact) 4.dp else 8.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
-        if (compact) {
-            val label = when {
-                occurrence != null && subject != null -> "К паре и предмету"
-                occurrence != null -> "К паре"
-                else -> "К предмету"
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(Icons.Default.EditNote, contentDescription = "Пометки", tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(16.dp))
-                GlitchText(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-            }
-        } else {
-            if (occurrence != null) NotePreviewLine("К паре", occurrence, size)
-            if (subject != null) NotePreviewLine("К предмету", subject, size)
-        }
+        if (occurrence != null) NotePreviewLine("К паре", occurrence, size)
+        if (subject != null) NotePreviewLine("К предмету", subject, size)
     }
 }
 

@@ -1,13 +1,11 @@
 package com.jetbrains.kmpapp.screens.schedule
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,17 +42,16 @@ internal fun LessonAudienceBlock(plan: AudiencePlan, size: LessonCardSize) {
     val style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium
     val hasCodes = plan.streams.isNotEmpty()
     Row(
-        Modifier.fillMaxWidth().padding(top = if (compact) 4.dp else 7.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Icon(
             if (plan.mixed) Icons.Default.Groups else Icons.Default.Group,
             contentDescription = if (plan.mixed) "Разные потоки" else "Группы",
             tint = colors.primary,
-            modifier = Modifier.padding(top = if (hasCodes && plan.summary == null) 4.dp else 1.dp)
+            modifier = Modifier.padding(top = 1.dp)
                 .size(if (compact) 15.dp else 18.dp)
         )
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (plan.summary != null) {
                 GlitchText(
                     plan.summary, style = style,
@@ -68,18 +65,15 @@ internal fun LessonAudienceBlock(plan: AudiencePlan, size: LessonCardSize) {
             if (hasCodes) {
                 // Каждый поток переносится целиком, длинный код может занять несколько строк.
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     val visible = if (expanded) plan.streams else plan.streams.take(plan.previewCount)
                     visible.forEach { stream ->
                         GlitchText(
                             stream.label, style = style, fontWeight = FontWeight.SemiBold,
-                            color = colors.onSecondaryContainer,
-                            modifier = Modifier.clip(RoundedCornerShape(7.dp))
-                                .background(colors.secondaryContainer)
-                                .padding(horizontal = 7.dp, vertical = 3.dp)
-                                .clearAndSetSemantics { contentDescription = stream.names.joinToString() }
+                            color = colors.onSurface,
+                            modifier = Modifier.clearAndSetSemantics { contentDescription = stream.names.joinToString() }
                         )
                     }
                 }

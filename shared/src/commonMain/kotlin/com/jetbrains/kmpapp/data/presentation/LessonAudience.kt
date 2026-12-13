@@ -64,32 +64,13 @@ internal class LessonAudience(groups: List<String>, owner: ScheduleTarget?) {
         GroupStream(key.first, members.sortedBy { it.uppercase() })
     }.sortedBy { selectedGroup !in it.names }
 
-    private val own = streams.firstOrNull { selectedGroup in it.names }
     private val known = streams.filter { it.cohort != null }
-    // Выбранный поток уже перемещён в начало списка.
-    private val partner = if (own != null && streams.size == 2 && known.size == 2) streams.last() else null
     val mixed = known.size > 1
 
-    private fun summary(compact: Boolean): String {
-        val total = groupCountText(count)
-        if (known.size != streams.size) return total
-        if (!mixed) return if (compact || count == 1) total else "$total · один поток"
-        if (compact && partner?.cohort != null && partner.cohort.year == own?.cohort?.year) {
-            return "$total · ${partner.names.size} из ${partner.cohort.program}"
-        }
-        if (own == null || compact) return "$total · ${streamCountText(known.size)}"
-        val outside = count - own.names.size
-        val where = if (known.size == 2) "из другого потока" else "из других потоков"
-        return "$total · $outside $where"
-    }
-
-    private fun otherCohorts(): String? {
-        val ownKey = own?.cohort ?: return null
-        if (!mixed || known.size != streams.size) return null
-        if (partner != null) return "Вместе с ${partner.label}"
-        val others = known.mapNotNull { it.cohort }.filterNot { it == ownKey }
-        if (others.size > 3) return "Всего ${streamCountText(known.size)}"
-        val sameYear = others.all { it.year == ownKey.year }
+    private fun otherCohorts(own: GroupStream): String {
+        if (streams.size > 4) return "Всего ${streamCountText(streams.size)}"
+        val others = streams.drop(1).mapNotNull { it.cohort }
+        val sameYear = others.all { it.year == own.cohort?.year }
         return "Вместе с " + others.joinToString(", ") {
             if (sameYear) it.program else "${it.program} (набор 20${it.year})"
         }
@@ -97,23 +78,30 @@ internal class LessonAudience(groups: List<String>, owner: ScheduleTarget?) {
 
     fun plan(size: LessonCardSize): AudiencePlan? {
         if (count == 0 || (selectedGroup != null && count == 1)) return null
-        val compact = size == LessonCardSize.COMPACT
-        val student = selectedGroup != null
+        if (size == LessonCardSize.COMPACT && role == ScheduleTargetType.GROUP) return null
+
         val teacher = role == ScheduleTargetType.TEACHER
-        val showCodes = !student || size == LessonCardSize.EXPANDED || known.size != streams.size
-        val codes = if (showCodes) streams else emptyList()
+        // Для двух потоков показываем сразу оба кода. Сводка нужна только без кодов.
+        val summarize = size == LessonCardSize.NORMAL && selectedGroup != null &&
+            known.size == streams.size && streams.size != 2
+        if (summarize) {
+            val own = streams.first()
+            val total = groupCountText(count)
+            return AudiencePlan(
+                streams = emptyList(), previewCount = 0,
+                summary = if (mixed) "$total · ${count - own.names.size} из других потоков" else total,
+                otherCohorts = if (mixed) otherCohorts(own) else null,
+                mixed = mixed, first = false
+            )
+        }
+
         // В расписании преподавателя коды — главный ориентир. Не прячем один последний поток.
         val budget = size.maxStreams + if (teacher) 2 else 0
-        val visible = if (codes.size <= budget + 1) codes.size else budget
         return AudiencePlan(
-            streams = codes,
-            previewCount = visible,
-            summary = if (student || visible < codes.size) summary(compact) else null,
-            otherCohorts = if (student && !compact && !showCodes) otherCohorts() else null,
-            mixed = mixed,
-            first = teacher || role == ScheduleTargetType.AUDITORIUM
+            streams = streams,
+            previewCount = if (streams.size <= budget + 1) streams.size else budget,
+            summary = null, otherCohorts = null,
+            mixed = mixed, first = teacher || role == ScheduleTargetType.AUDITORIUM
         )
     }
-
-    fun detailTitle(): String = summary(compact = false)
 }

@@ -72,8 +72,8 @@ fun ScheduleSettingsPage(
                             GlitchText(size.label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                             GlitchText(
                                 when (size) {
-                                    LessonCardSize.COMPACT -> "Больше пар на экране, инициалы и короткие подписи"
-                                    LessonCardSize.NORMAL -> "В расписании группы — состав потока, у преподавателя — коды групп"
+                                    LessonCardSize.COMPACT -> "Время, тип, место и предмет. У преподавателя также видны группы"
+                                    LessonCardSize.NORMAL -> "Преподаватели, место и состав занятия. Пометки до двух строк"
                                     LessonCardSize.EXPANDED -> "Группы по потокам, полные имена и больше текста"
                                 },
                                 style = MaterialTheme.typography.bodySmall,

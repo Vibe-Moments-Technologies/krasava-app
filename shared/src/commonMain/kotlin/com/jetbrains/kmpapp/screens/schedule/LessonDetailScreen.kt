@@ -51,6 +51,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -125,7 +127,7 @@ fun LessonDetailScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Card(
@@ -133,7 +135,7 @@ fun LessonDetailScreen(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     GlitchText(
                         text = lesson.lessonType.displayName,
                         color = typeTextColor, fontWeight = FontWeight.Bold,
@@ -142,7 +144,9 @@ fun LessonDetailScreen(
                             .background(typeBg).padding(horizontal = 10.dp, vertical = 5.dp)
                     )
                     GlitchText(
-                        text = lesson.subject, style = MaterialTheme.typography.headlineSmall,
+                        text = lesson.subject,
+                        modifier = Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -173,8 +177,6 @@ fun LessonDetailScreen(
                 }
             }
 
-            LessonNotesSection(targetId, lesson)
-
             if (facts.teachers.isNotEmpty()) {
                 DetailSectionCard(
                     title = if (facts.teachers.size == 1) "Преподаватель" else "Преподаватели",
@@ -188,6 +190,8 @@ fun LessonDetailScreen(
                 }
             }
             if (facts.audience.count > 0) LessonGroups(facts.audience)
+
+            LessonNotesSection(targetId, lesson)
 
             // Добавить предмет в задачи — одна строка: плюсик + текст
             Row(
@@ -391,7 +395,7 @@ private fun LessonGroups(audience: LessonAudience) {
     val longList = audience.count > 8
     var expanded by remember(audience) { mutableStateOf(false) }
     DetailSectionCard(
-        title = audience.detailTitle(),
+        title = if (audience.count == 1) "Группа" else "Группы",
         icon = if (audience.mixed) Icons.Default.Groups else Icons.Default.Group
     ) {
         if (longList && !expanded) {
@@ -408,18 +412,16 @@ private fun LessonGroups(audience: LessonAudience) {
             audience.streams.forEachIndexed { index, stream ->
                 if (index > 0) Spacer(Modifier.height(8.dp))
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     stream.names.forEach { group ->
                         val selected = group == audience.selectedGroup
                         GlitchText(
-                            if (selected) "$group · выбрана" else group,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.clip(RoundedCornerShape(8.dp))
-                                .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer)
-                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                            group, style = MaterialTheme.typography.bodyMedium,
+                            modifier = if (selected) Modifier.semantics { this.selected = true } else Modifier,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }

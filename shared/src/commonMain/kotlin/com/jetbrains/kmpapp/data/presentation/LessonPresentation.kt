@@ -32,7 +32,8 @@ internal data class LessonLine(val field: LessonField, val text: String, val rem
 internal data class LessonPresentation(
     val title: String,
     val typeLabel: String,
-    val lines: List<LessonLine>,
+    val teachers: LessonLine?,
+    val places: List<LessonLine>,
     val source: String?,
     val audience: AudiencePlan?
 )
@@ -56,16 +57,17 @@ internal data class LessonPresenter(
         val role = owner?.takeUnless { it.isLocal || it.isCombo || it.isImported || lesson.lessonType == LessonType.USER }?.type
         val compact = size == LessonCardSize.COMPACT
         val expanded = size == LessonCardSize.EXPANDED
-        val limits = size
-        val lines = buildList {
-            val teachers = if (role == ScheduleTargetType.TEACHER) {
-                facts.teachers.withoutOwner(owner)
-            } else facts.teachers
-            if (teachers.isNotEmpty()) {
-                val visible = teachers.take(limits.maxTeachers)
-                val names = if (compact || (!expanded && teachers.size > 1)) visible.map(::shortTeacher) else visible
-                add(LessonLine(LessonField.TEACHERS, names.joinToString(if (expanded) "\n" else ", "), teachers.size - visible.size))
-            }
+        val teachers = when {
+            compact && role != ScheduleTargetType.AUDITORIUM -> emptyList()
+            role == ScheduleTargetType.TEACHER -> facts.teachers.withoutOwner(owner)
+            else -> facts.teachers
+        }
+        val teacherLine = if (teachers.isEmpty()) null else {
+            val visible = teachers.take(size.maxTeachers)
+            val names = if (compact || (!expanded && teachers.size > 1)) visible.map(::shortTeacher) else visible
+            LessonLine(LessonField.TEACHERS, names.joinToString(if (expanded) "\n" else ", "), teachers.size - visible.size)
+        }
+        val places = buildList {
             // В календаре аудитории оставляем другие места проведения и онлайн-часть.
             val rooms = if (role == ScheduleTargetType.AUDITORIUM) {
                 facts.rooms.filterNot { it.equals(owner.targetTitle, true) || it.equals(owner.fullTitle, true) }
@@ -74,14 +76,15 @@ internal data class LessonPresenter(
                 add(LessonLine(LessonField.ONLINE, if (compact) "СДО" else "Дистанционно · СДО"))
             }
             if (rooms.isNotEmpty()) {
-                val visible = rooms.take(limits.maxRooms)
+                val visible = rooms.take(this@LessonPresenter.size.maxRooms)
                 add(LessonLine(LessonField.PLACE, roomSummary(visible), rooms.size - visible.size))
             }
         }
         return LessonPresentation(
             title = if (abbreviate) subjectAbbreviation(lesson.subject) else lesson.subject,
             typeLabel = if (compact) lesson.lessonType.shortName else lesson.lessonType.displayName,
-            lines = lines,
+            teachers = teacherLine,
+            places = places,
             source = if (target?.isCombo == true && owner != target) owner?.targetTitle else null,
             audience = facts.audience.plan(size)
         )
