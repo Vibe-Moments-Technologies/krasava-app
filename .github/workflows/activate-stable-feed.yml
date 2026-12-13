@@ -1,0 +1,76 @@
+name: 📡 Activate Stable Feed
+
+# Включает обновление до уже собранной стабильной версии БЕЗ пересборки.
+# Нужен для схемы: сначала собрать APK с publish=false и отправить его в
+# RuStore, а после одобрения магазином опубликовать version.json с ТАМ ЖЕ
+# build number. Если вместо этого запустить build-mobile.yml по тегу, CI
+# вычислит НОВЫЙ build number — у APK из RuStore и в фиде будут разные
+# versionCode, и приложение станет предлагать ложное обновление «той же»
+# версии.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Версия без v, например 26.5.0'
+        required: true
+        type: string
+      build_number:
+        description: 'BUILD_NUMBER из job resolve сборки, который реально ушёл в RuStore'
+        required: true
+        type: string
+      commit_sha:
+        description: 'SHA коммита, из которого собирался APK (необязательно)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish_feed:
+    name: 📡 Publish version.json and apps.json
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📚 Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: 🐍 Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 🧭 Validate build number
+        run: |
+          python - <<'PY'
+          import sys
+          raw = "${{ inputs.build_number }}".strip()
+          try:
+              value = int(raw)
+          except ValueError:
+              sys.exit("BUILD_NUMBER должен быть цевым числом")
+          if value <= 0:
+              sys.exit("BUILD_NUMBER должен быть положительным")
+          print(f"BUILD_NUMBER={value}")
+          PY
+
+      - name: 📝 Generate stable feeds
+        run: |
+          python tools/update_version_feed.py \
+            --channel stable \
+            --version "${{ inputs.version }}" \
+            --build-number "${{ inputs.build_number }}" \
+            --commit-sha "${{ inputs.commit_sha }}" \
+            --out-dir dist_version
+          cp config.json dist_version/
+
+      - name: 🚀 Deploy feeds to gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist_version
+          publish_branch: gh-pages
+          keep_files: true
