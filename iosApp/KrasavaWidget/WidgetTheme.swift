@@ -295,25 +295,28 @@ struct WidgetPalette {
     /// переопределения игнорируются — там все акценты монохромные (ТЗ п. 15.3).
     func typeColor(_ type: String) -> Color {
         guard !isTinted else { return primaryText }
-        return typeBadgeAccent(type)
-    }
-
-    /// Фон бейджа: мягкая подсветка цвета типа, чтобы бейдж оставался
-    /// видимым на тёмной теме виджета.
-    func typeBackground(_ type: String) -> Color {
-        guard !isTinted else { return Color.clear }
-        return typeBadgeAccent(type).opacity(isDark ? 0.22 : 0.16)
-    }
-
-    /// Единый источник — LessonBadgePalette (зеркало shared). Пользовательский
-    /// цвет имеет приоритет; акцент берётся из стабильной палитры типов, НЕ
-    /// из accent/practice активной темы.
-    private func typeBadgeAccent(_ type: String) -> Color {
         if let override = typeColorOverrides[type] {
             return Color(hex: override.rgb(isDark: isDark))
         }
-        let pair = LessonBadgePalette.colors(type: type, dark: isDark)
-        return Color(hex: pair.foreground)
+        // Старая проверенная палитра виджета: без неё бейджи выглядели серыми
+        // и сливались с фоном. Цвета типов не зависят от темы приложения.
+        switch type {
+        case "ПР":
+            return isDark ? Color(hex: 0x78D99D) : Color(hex: 0x1B7F45)
+        case "ЛК":
+            return isDark ? Color(hex: 0x8FB8FF) : Color(hex: 0x2F5FBF)
+        case "ЛАБ", "ЛБ":
+            return isDark ? Color(hex: 0xE3B368) : Color(hex: 0x8A5A00)
+        case "ЭКЗ", "ЗАЧ", "КР":
+            return isDark ? Color(hex: 0xE58C8C) : Color(hex: 0xA02B2B)
+        default:
+            return secondaryText
+        }
+    }
+
+    /// Фон бейджа: мягкая заливка того же тона.
+    func typeBackground(_ type: String) -> Color {
+        typeColor(type).opacity(isTinted ? 0 : 0.16)
     }
 }
 
