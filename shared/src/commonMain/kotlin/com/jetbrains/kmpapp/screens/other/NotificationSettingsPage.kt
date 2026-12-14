@@ -131,6 +131,42 @@ fun NotificationSettingsPage(
                     }
                 )
             }
+            if (NotificationsManager.supportsExactAlarms()) {
+                SettingsRowDivider()
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { NotificationsManager.requestExactAlarmPermission() }
+                        .padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        GlitchText(
+                            text = "Точные напоминания",
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        GlitchText(
+                            text = if (NotificationsManager.areExactAlarmsEnabled()) {
+                                "Включены"
+                            } else {
+                                "Если уведомления опаздывают, включите точные будильники в настройках Android"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = "Настроить точные напоминания",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
             SettingsRowDivider()
             // Выбор цели доступен всегда: она же дефолт для виджетов.
             val notificationTarget = savedTargets.firstOrNull { it.id == notificationsTargetId }

@@ -34,11 +34,21 @@ object AndroidNotificationsEngine : NotificationsManager.NotificationEngine {
 
     /**
      * На API 31+ точные будильники — special app access. Без разрешения
-     * падаем на inexact (система всё равно доставит, но без точности),
-     * при этом просим пользователя включить доступ через системный экран.
+     * падаем на inexact и НИКОГДА не открываем системный экран сами: это
+     * вызывало цикл «сменил расписание → настройки → вернулся → опять».
+     * Настройку открывает только явное действие пользователя в настройках.
      */
-    private fun requestExactAlarmPermissionIfNeeded(am: AlarmManager) {
-        if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+    override fun supportsExactAlarms(): Boolean = Build.VERSION.SDK_INT >= 31
+
+    override fun areExactAlarmsEnabled(): Boolean {
+        if (Build.VERSION.SDK_INT < 31) return true
+        val ctx = context ?: return true
+        val am = ctx.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return true
+        return am.canScheduleExactAlarms()
+    }
+
+    override fun requestExactAlarmPermission() {
+        if (supportsExactAlarms() && !areExactAlarmsEnabled()) {
             exactAlarmRequester?.invoke()
         }
     }
@@ -75,7 +85,8 @@ object AndroidNotificationsEngine : NotificationsManager.NotificationEngine {
         )
         val canScheduleExact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
         if (!canScheduleExact) {
-            requestExactAlarmPermissionIfNeeded(am)
+            // Тихий fallback: уведомление всё равно придёт, но система может
+            // немного задержать его. Настройки открываются только вручную.
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, dateEpochMillis, pi)
         } else {
             am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, dateEpochMillis, pi)

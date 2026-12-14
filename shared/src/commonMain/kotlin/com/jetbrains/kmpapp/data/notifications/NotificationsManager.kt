@@ -47,6 +47,15 @@ object NotificationsManager {
         )
         /** Снять все запланированные (в т.ч. предыдущую партию). */
         fun cancelAll()
+
+        /** Точные будильники — опциональная платформенная возможность (Android 31+). */
+        fun supportsExactAlarms(): Boolean = false
+
+        /** Разрешены ли точные будильники прямо сейчас. */
+        fun areExactAlarmsEnabled(): Boolean = true
+
+        /** Открыть системный экран только по явному действию пользователя. */
+        fun requestExactAlarmPermission() = Unit
     }
 
     /** Максимальный горизонт планирования. */
@@ -64,6 +73,16 @@ object NotificationsManager {
 
     fun requestAuthorization() {
         engine?.requestAuthorization()
+    }
+
+    /** Показывать настройку точных напоминаний только на поддерживаемых ОС. */
+    fun supportsExactAlarms(): Boolean = engine?.supportsExactAlarms() ?: false
+
+    fun areExactAlarmsEnabled(): Boolean = engine?.areExactAlarmsEnabled() ?: true
+
+    /** Настройки точных будильников открывает только пользователь из UI. */
+    fun requestExactAlarmPermission() {
+        engine?.requestExactAlarmPermission()
     }
 
     /**
