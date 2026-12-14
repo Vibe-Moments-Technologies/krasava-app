@@ -13,6 +13,10 @@
     <uses-permission
         android:name="android.permission.SCHEDULE_EXACT_ALARM"
         android:maxSdkVersion="32"/>
+    <!-- Точные напоминания о занятиях. Возвращено по требованию владельца:
+         без него Android 14+ открывал системный экран при каждом перепланировании
+         уведомлений. Permission дается системой автоматически, ручного запроса нет. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
 
     <!-- Блокируем AD_ID пермишен, который транзитивно тянет AppMetrica SDK через
          play-services-ads-identifier. Нам не нужен рекламный идентификатор. -->
