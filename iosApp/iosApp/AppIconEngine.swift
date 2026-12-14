@@ -123,6 +123,12 @@ final class NotificationsEngine: NotificationsManagerNotificationEngine {
         }
     }
 
+    // Точные будильники — Android-only special access. На iOS UNUserNotificationCenter
+    // планирует уведомления без отдельного разрешения.
+    func supportsExactAlarms() -> Bool { false }
+    func areExactAlarmsEnabled() -> Bool { true }
+    func requestExactAlarmPermission() {}
+
     /// Разовая уборка при старте: снимает партию занятий, оставшуюся с
     /// прошлого запуска (её id в памяти не сохранились). Вызывается до
     /// первого планирования, поэтому гонки с новой партией не создаёт.
