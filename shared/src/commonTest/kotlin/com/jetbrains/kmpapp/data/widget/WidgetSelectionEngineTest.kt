@@ -1,6 +1,10 @@
 package com.jetbrains.kmpapp.data.widget
 
+import com.jetbrains.kmpapp.data.model.ScheduleTarget
 import kotlinx.datetime.TimeZone
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -9,6 +13,17 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 
 class WidgetSelectionEngineTest {
+
+    @Test
+    fun snapshotIncludesEmptyLessonsForOlderIosWidgets() {
+        val raw = assertNotNull(WidgetSnapshotBuilder.build(
+            targets = listOf(ScheduleTarget(1, "БИСО-02-23", "БИСО-02-23")),
+            lessonsByTarget = emptyMap(),
+            notificationsTargetId = null
+        ))
+        val target = Json.parseToJsonElement(raw).jsonObject.getValue("targets").jsonArray.single().jsonObject
+        assertTrue(target.getValue("lessons").jsonArray.isEmpty())
+    }
 
     private val engine = WidgetSelectionEngine(timeZone = TimeZone.of("Europe/Moscow"))
 

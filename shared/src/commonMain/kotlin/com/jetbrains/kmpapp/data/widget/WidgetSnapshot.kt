@@ -11,6 +11,8 @@ import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -57,6 +59,9 @@ data class WidgetTarget(
     val title: String,
     /** Человекочитаемый тип для списка выбора: «Группа», «Преподаватель», «Аудитория». */
     val typeName: String,
+    // Старые версии виджета iOS требуют массив даже на неделе без занятий.
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS)
     val lessons: List<WidgetLesson> = emptyList()
 )
 

@@ -272,6 +272,21 @@ final class ScheduleSelectionEngineTests: XCTestCase {
         XCTAssertThrowsError(try JSONDecoder().decode(WPayload.self, from: broken))
     }
 
+    func testMissingLessonsInOneTargetPreservesOtherSchedules() throws {
+        let json = """
+        {"generatedAt":0,"defaultTargetId":2,"targets":[
+          {"id":1,"title":"БИСО-01-23","typeName":"Группа"},
+          {"id":2,"title":"БИСО-02-23","typeName":"Группа","lessons":[
+            {"date":"2026-12-15","bell":1,"start":"09:00","end":"10:30",
+             "subject":"Анализ","type":"ЛК","room":"249","teacher":""}
+          ]}
+        ]}
+        """
+        let payload = try JSONDecoder().decode(WPayload.self, from: Data(json.utf8))
+        XCTAssertEqual(payload.targets.map { $0.lessons.count }, [0, 1])
+        XCTAssertEqual(payload.targets.last?.lessons.first?.subject, "Анализ")
+    }
+
     func testDecodingWithoutGroupsAndIdStillWorks() throws {
         // Старый снапшот без id и groups не должен ломать виджет.
         let json = """

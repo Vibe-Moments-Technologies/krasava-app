@@ -112,6 +112,21 @@ struct WTarget: Decodable, Equatable {
     let lessons: [WLesson]
 }
 
+extension WTarget {
+    // В старых данных Kotlin пропускает lessons, когда на неделю нет занятий.
+    private enum CodingKeys: String, CodingKey {
+        case id, title, typeName, lessons
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(Int.self, forKey: .id)
+        title = try c.decode(String.self, forKey: .title)
+        typeName = try c.decode(String.self, forKey: .typeName)
+        lessons = try c.decodeIfPresent([WLesson].self, forKey: .lessons) ?? []
+    }
+}
+
 /// Полный снапшот в общем контейнере.
 struct WPayload: Decodable, Equatable {
     let generatedAt: Int64

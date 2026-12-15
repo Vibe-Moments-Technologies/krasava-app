@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -43,6 +44,10 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -186,13 +191,8 @@ private fun LessonCard(
                     vertical = if (compact) 8.dp else 14.dp
                 )
             ) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+                Layout(modifier = Modifier.fillMaxWidth(), content = {
                     FlowRow(
-                        modifier = Modifier.weight(1f),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                         itemVerticalAlignment = Alignment.CenterVertically
@@ -205,28 +205,55 @@ private fun LessonCard(
                                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
                                 .padding(horizontal = 8.dp, vertical = if (compact) 1.dp else 3.dp)
                         )
-                        GlitchText(
-                            text = "${lesson.startTime}–${lesson.endTime}",
-                            fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            GlitchText(
+                                text = "${lesson.startTime}–${lesson.endTime}",
+                                fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            if (progress != null) {
+                                val remaining = DateUtils.getRemainingLessonMinutes(lesson.endTime, now) ?: 0
+                                GlitchText(
+                                    text = "ещё $remaining мин",
+                                    fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
                         if (compact) content.places.forEach { LessonInfoLine(it, size) }
                     }
-                    GlitchText(
-                        text = content.typeLabel,
-                        fontSize = 11.sp, fontWeight = FontWeight.Bold, color = typeTextColor,
-                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(typeBg)
-                            .padding(horizontal = if (compact) 7.dp else 10.dp, vertical = if (compact) 1.dp else 4.dp)
-                    )
-                }
-                if (progress != null) {
-                    val remaining = DateUtils.getRemainingLessonMinutes(lesson.endTime, now) ?: 0
-                    GlitchText(
-                        text = "Сейчас · осталось $remaining мин",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                    @Composable
+                    fun badge(label: String) {
+                        GlitchText(
+                            text = label,
+                            fontSize = 11.sp, fontWeight = FontWeight.Bold, color = typeTextColor,
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(typeBg)
+                                .padding(horizontal = if (compact) 7.dp else 10.dp, vertical = if (compact) 1.dp else 4.dp)
+                                .clearAndSetSemantics { contentDescription = lesson.lessonType.displayName }
+                        )
+                    }
+                    if (lesson.lessonType == LessonType.LAB) {
+                        if (!compact) badge(lesson.lessonType.displayName)
+                        badge("Лаб.")
+                    } else badge(content.typeLabel)
+                }) { items, constraints ->
+                    val gap = 8.dp.roundToPx()
+                    val width = constraints.maxWidth
+                    val left = items.first()
+                    val full = items[1]
+                    // Сравниваем ширину всей шапки до переноса, включая «ещё N мин».
+                    val shorten = items.size == 3 &&
+                        left.maxIntrinsicWidth(Constraints.Infinity) + gap + full.maxIntrinsicWidth(Constraints.Infinity) > width
+                    val badge = (if (shorten) items.last() else full).measure(constraints.copy(minWidth = 0))
+                    val info = left.measure(constraints.copy(minWidth = 0, maxWidth = (width - gap - badge.width).coerceAtLeast(0)))
+                    val height = maxOf(info.height, badge.height)
+                    layout(width, height) {
+                        info.placeRelative(0, (height - info.height) / 2)
+                        badge.placeRelative(width - badge.width, (height - badge.height) / 2)
+                    }
                 }
                 val audience = content.audience
                 val hasDetails = audience != null || content.teachers != null || (!compact && content.places.isNotEmpty())
@@ -307,7 +334,7 @@ private fun LessonCard(
                 if (pageIndicator != null) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth().padding(top = if (compact) 2.dp else 6.dp)
+                        modifier = Modifier.fillMaxWidth().padding(top = if (compact) 2.dp else 10.dp)
                     ) {
                         PagePosition(pageIndicator.first, pageIndicator.second, Modifier.weight(1f))
                         if (onHide != null) HideLessonButton(onHide)
@@ -411,13 +438,41 @@ private fun NotePreviewLine(label: String, text: String, size: LessonCardSize) {
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun PagePosition(total: Int, page: Int, modifier: Modifier = Modifier) {
-    GlitchText(
-        text = "В это время · ${page + 1} из $total",
-        fontSize = 12.sp, fontWeight = FontWeight.Medium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier
-    )
+    val noun = when {
+        total % 100 in 11..14 -> "пар"
+        total % 10 == 1 -> "пара"
+        total % 10 in 2..4 -> "пары"
+        else -> "пар"
+    }
+    val label = "$total $noun в это время"
+    FlowRow(
+        modifier = modifier.clearAndSetSemantics {
+            contentDescription = "$label, ${page + 1} из $total"
+        },
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        itemVerticalAlignment = Alignment.CenterVertically
+    ) {
+        GlitchText(
+            text = label, fontSize = 11.sp, fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            repeat(total) { index ->
+                val active = index == page
+                Box(
+                    Modifier.size(if (active) 6.dp else 4.dp)
+                        .background(
+                            if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                            CircleShape
+                        )
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -453,7 +508,7 @@ private fun MultiLessonCard(
                 isToday = isToday,
                 currentMinutesState = currentMinutesState,
                 showEmptyLessonProgress = showEmptyLessonProgress,
-                pageIndicator = lessons.size to page,
+                pageIndicator = lessons.size to pagerState.currentPage,
                 horizontalMargin = 0.dp
             )
         } else {
@@ -465,7 +520,7 @@ private fun MultiLessonCard(
                 currentMinutesState = currentMinutesState,
                 showLessonProgress = showLessonProgress,
                 cards = cards,
-                pageIndicator = lessons.size to page,
+                pageIndicator = lessons.size to pagerState.currentPage,
                 horizontalMargin = 0.dp
             )
         }
