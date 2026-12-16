@@ -1,39 +1,16 @@
 package com.jetbrains.kmpapp.screens.schedule
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SheetState
-import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,23 +18,24 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.jetbrains.kmpapp.data.model.DateUtils
 import com.jetbrains.kmpapp.theme.GlitchText
+import com.jetbrains.kmpapp.data.model.DateUtils
+import com.jetbrains.kmpapp.data.model.defaultBells
 import kotlinx.datetime.LocalDate
 
-/** Состояние формы «Своя пара»; живёт в экране, чтобы не теряться при выборе даты. */
+/** При открытии календаря сохраняем и текст, и выделение каждого поля. */
 internal data class UserLessonForm(
     val date: LocalDate,
-    val subject: String = "",
+    val subject: TextFieldState = TextFieldState(),
     val bellNumber: Int? = null,
-    val teacher: String = "",
-    val auditorium: String = "",
-    val groups: String = "",
+    val teacher: TextFieldState = TextFieldState(),
+    val auditorium: TextFieldState = TextFieldState(),
+    val groups: TextFieldState = TextFieldState(),
     val repeatEven: Boolean = false,
-    val repeatOdd: Boolean = false
+    val repeatOdd: Boolean = false,
+    val details: Boolean = false
 ) {
-    val isValid: Boolean get() = subject.isNotBlank() && bellNumber != null
+    val isValid: Boolean get() = subject.text.isNotBlank() && bellNumber != null
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,228 +47,79 @@ internal fun UserLessonBottomSheet(
     onPickDate: () -> Unit,
     onDismiss: () -> Unit,
     onSubmit: () -> Unit,
+    targetTitle: String,
     modifier: Modifier = Modifier
 ) {
-    val focusManager = LocalFocusManager.current
-
-    ModalBottomSheet(
-        onDismissRequest = {
-            focusManager.clearFocus()
-            onDismiss()
-        },
-        sheetState = sheetState,
-        dragHandle = { BottomSheetDefaults.DragHandle() },
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        modifier = modifier
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .navigationBarsPadding()
-                .imePadding()
-                .padding(horizontal = 20.dp, vertical = 4.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                GlitchText(
-                    text = "Своя пара",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-                IconButton(onClick = {
-                    focusManager.clearFocus()
-                    onDismiss()
-                }) {
-                    Icon(Icons.Default.Close, contentDescription = "Закрыть")
-                }
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            OutlinedTextField(
-                value = form.subject,
-                onValueChange = { onFormChange(form.copy(subject = it)) },
-                label = { GlitchText("Название *") },
-                placeholder = { GlitchText("Например: консультация по диплому") },
-                singleLine = true,
-                shape = RoundedCornerShape(14.dp),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            DateField(
-                date = form.date,
-                onClick = {
-                    focusManager.clearFocus()
-                    onPickDate()
-                }
-            )
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            GlitchText(
-                text = "Номер пары *",
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                (1..7).forEach { bell ->
-                    FilterChip(
-                        selected = form.bellNumber == bell,
-                        onClick = { onFormChange(form.copy(bellNumber = bell)) },
-                        label = { GlitchText(bell.toString(), fontSize = 13.sp) },
-                        shape = RoundedCornerShape(10.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            OutlinedTextField(
-                value = form.teacher,
-                onValueChange = { onFormChange(form.copy(teacher = it)) },
-                label = { GlitchText("Преподаватель") },
-                singleLine = true,
-                shape = RoundedCornerShape(14.dp),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            OutlinedTextField(
-                value = form.auditorium,
-                onValueChange = { onFormChange(form.copy(auditorium = it)) },
-                label = { GlitchText("Аудитория") },
-                singleLine = true,
-                shape = RoundedCornerShape(14.dp),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            OutlinedTextField(
-                value = form.groups,
-                onValueChange = { onFormChange(form.copy(groups = it)) },
-                label = { GlitchText("Группы") },
-                placeholder = { GlitchText("Через запятую") },
-                singleLine = true,
-                shape = RoundedCornerShape(14.dp),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            RepeatRow(
-                checked = form.repeatEven,
-                label = "Повторить на все чётные недели",
-                onCheckedChange = { onFormChange(form.copy(repeatEven = it)) }
-            )
-            RepeatRow(
-                checked = form.repeatOdd,
-                label = "Повторить на все нечётные недели",
-                onCheckedChange = { onFormChange(form.copy(repeatOdd = it)) }
-            )
-
-            GlitchText(
-                text = "Повтор ставит пару на тот же день недели.",
-                fontSize = 11.5.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Button(
-                onClick = {
-                    focusManager.clearFocus()
-                    onSubmit()
-                },
-                enabled = form.isValid,
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp)
-            ) {
-                GlitchText("Добавить свою пару", fontWeight = FontWeight.Bold)
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-        }
+    val focus = LocalFocusManager.current
+    val colors = MaterialTheme.colorScheme
+    val bell = defaultBells.firstOrNull { it.number == form.bellNumber }
+    val date = form.date
+    fun close() {
+        focus.clearFocus()
+        onDismiss()
     }
-}
 
-@Composable
-private fun DateField(
-    date: LocalDate,
-    onClick: () -> Unit
-) {
-    val formatted = "${date.day} ${DateUtils.formatMonthRu(date.month)} ${date.year} " +
-        "(${DateUtils.formatDayOfWeekShort(date.dayOfWeek)})"
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-                shape = RoundedCornerShape(14.dp)
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = Icons.Default.CalendarToday,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(modifier = Modifier.width(10.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            GlitchText(
-                text = "Дата *",
-                fontSize = 11.5.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            GlitchText(
-                text = formatted,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold
-            )
+    ModalBottomSheet(onDismissRequest = ::close, sheetState = sheetState, modifier = modifier,
+        containerColor = colors.surfaceContainerLow) {
+        Column(Modifier.fillMaxWidth().imePadding().padding(horizontal = 18.dp)) {
+            SheetHeading("Своя пара", ::close)
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                GlitchText("В расписание · $targetTitle", style = MaterialTheme.typography.labelLarge, color = colors.primary)
+                ScheduleField(form.subject, "Например, консультация", Icons.Default.Edit, "Название занятия")
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(colors.surfaceContainerHigh)
+                    .clickable { focus.clearFocus(); onPickDate() }.padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.CalendarToday, null, tint = colors.primary)
+                    GlitchText("${DateUtils.formatDayOfWeekShort(date.dayOfWeek)}, ${date.day} ${DateUtils.formatMonthRu(date.month)} ${date.year}",
+                        Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                    Icon(Icons.Default.Edit, "Изменить дату", Modifier.size(18.dp), tint = colors.primary)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    GlitchText("Номер пары", Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                    if (bell != null) GlitchText("${bell.startTime}–${bell.endTime}", color = colors.primary,
+                        fontWeight = FontWeight.SemiBold)
+                }
+                ChoiceBar(defaultBells.map { it.number.toString() }, defaultBells.indexOfFirst { it.number == bell?.number }) {
+                    focus.clearFocus()
+                    onFormChange(form.copy(bellNumber = defaultBells[it].number))
+                }
+                GlitchText("Повтор по неделям", fontWeight = FontWeight.Bold)
+                ChoiceBar(listOf("Нет", "Чётные", "Нечётные", "Все"),
+                    (if (form.repeatEven) 1 else 0) + (if (form.repeatOdd) 2 else 0)) {
+                    onFormChange(form.copy(repeatEven = it == 1 || it == 3, repeatOdd = it >= 2))
+                }
+                if (form.repeatEven || form.repeatOdd) {
+                    GlitchText("В выбранную дату и в тот же день недели по расписанию повтора",
+                        style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                }
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable {
+                    focus.clearFocus()
+                    onFormChange(form.copy(details = !form.details))
+                }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        GlitchText("Подробности", fontWeight = FontWeight.SemiBold)
+                        GlitchText("Аудитория, преподаватель и группы", style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant)
+                    }
+                    Icon(if (form.details) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                        if (form.details) "Свернуть" else "Развернуть", tint = colors.primary)
+                }
+                if (form.details) {
+                    ScheduleField(form.auditorium, "249 (С-20) или СДО", Icons.Default.LocationOn, "Аудитория", ImeAction.Next)
+                    ScheduleField(form.teacher, "Фамилия и инициалы", Icons.Default.School, "Преподаватель", ImeAction.Next)
+                    ScheduleField(form.groups, "Через запятую", Icons.Default.Groups, "Группы")
+                }
+            }
+            Button(onClick = { focus.clearFocus(); onSubmit() }, enabled = form.isValid,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp).heightIn(min = 52.dp),
+                shape = RoundedCornerShape(16.dp)) {
+                GlitchText(when {
+                    form.subject.text.isBlank() -> "Введите название занятия"
+                    bell == null -> "Выберите номер пары"
+                    else -> "Добавить пару"
+                }, fontWeight = FontWeight.Bold)
+            }
         }
-    }
-}
-
-@Composable
-private fun RepeatRow(
-    checked: Boolean,
-    label: String,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .clickable { onCheckedChange(!checked) }
-            .padding(vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Checkbox(checked = checked, onCheckedChange = onCheckedChange)
-        GlitchText(label, fontSize = 13.5.sp)
     }
 }

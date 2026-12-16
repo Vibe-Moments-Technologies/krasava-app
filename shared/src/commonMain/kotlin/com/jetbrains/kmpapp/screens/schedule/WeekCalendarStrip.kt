@@ -1,8 +1,6 @@
 package com.jetbrains.kmpapp.screens.schedule
 import com.jetbrains.kmpapp.theme.GlitchText
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -35,7 +33,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -109,12 +106,9 @@ fun WeekCalendarStrip(
             weeksAhead = weeksAhead,
             twoWeeksMode = expandState == CalendarExpandState.TWO_WEEKS
         )
-        if (needsScroll && !pagerState.isScrollInProgress) {
-            pagerState.animateScrollToPage(
-                targetPage,
-                animationSpec = tween(250, easing = FastOutSlowInEasing)
-            )
-        }
+        // При быстром развороте жеста не оставляем ленту между неделями.
+        // Ручные свайпы ленты и стрелки по-прежнему независимы от списка пар.
+        if (needsScroll) pagerState.scrollToPage(targetPage)
     }
 
     // Active displayed week Monday — первая строка ленты.

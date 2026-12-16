@@ -37,6 +37,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -69,7 +73,7 @@ fun NotificationSettingsPage(
     var showDeniedDialog by remember { mutableStateOf(false) }
     var showTargetDialog by remember { mutableStateOf(false) }
     var showCustomMinutesDialog by remember { mutableStateOf(false) }
-    var customMinutesDraft by remember { mutableStateOf("") }
+    val customMinutesDraft = rememberTextFieldState()
 
     // Виджет живёт рядом с уведомлениями: его «По умолчанию» — та же цель.
     var showWidgetConfigDialog by remember { mutableStateOf(false) }
@@ -233,7 +237,7 @@ fun NotificationSettingsPage(
                 FilterChip(
                     selected = isCustom,
                     onClick = {
-                        customMinutesDraft = if (isCustom) notifyMinutesBefore.toString() else "20"
+                        customMinutesDraft.setTextAndPlaceCursorAtEnd(if (isCustom) notifyMinutesBefore.toString() else "20")
                         showCustomMinutesDialog = true
                     },
                     label = {
@@ -262,7 +266,7 @@ fun NotificationSettingsPage(
                     )
                     IconButton(
                         onClick = {
-                            customMinutesDraft = notifyMinutesBefore.toString()
+                            customMinutesDraft.setTextAndPlaceCursorAtEnd(notifyMinutesBefore.toString())
                             showCustomMinutesDialog = true
                         }
                     ) {
@@ -479,12 +483,15 @@ fun NotificationSettingsPage(
             title = { GlitchText("Своё время") },
             text = {
                 OutlinedTextField(
-                    value = customMinutesDraft,
-                    onValueChange = { text ->
-                        customMinutesDraft = text.filter { it.isDigit() }.take(3)
+                    state = customMinutesDraft,
+                    inputTransformation = InputTransformation {
+                        for (i in length - 1 downTo 0) {
+                            if (!asCharSequence()[i].isDigit()) replace(i, i + 1, "")
+                        }
+                        if (length > 3) replace(3, length, "")
                     },
                     label = { GlitchText("Минут до пары (1–120)") },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -492,7 +499,7 @@ fun NotificationSettingsPage(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        customMinutesDraft.toIntOrNull()
+                        customMinutesDraft.text.toString().toIntOrNull()
                             ?.takeIf { it in 1..120 }
                             ?.let(viewModel::setNotifyMinutesBefore)
                         showCustomMinutesDialog = false

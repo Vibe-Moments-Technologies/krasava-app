@@ -36,6 +36,11 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextRange
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -82,13 +87,19 @@ internal fun SubjectEditModalSheet(
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
 
-    var name by remember { mutableStateOf(initialSubject?.name ?: "") }
-    var shortCode by remember { mutableStateOf(initialSubject?.shortCode ?: "") }
+    var name by remember {
+        val initial = initialSubject?.name ?: ""
+        mutableStateOf(TextFieldValue(initial, TextRange(initial.length)))
+    }
+    var shortCode by remember {
+        val initial = initialSubject?.shortCode ?: ""
+        mutableStateOf(TextFieldValue(initial, TextRange(initial.length)))
+    }
     var selectedColor by remember { mutableStateOf(initialSubject?.colorHex ?: DefaultSubjectColors.first()) }
     var importance by remember { mutableStateOf(initialSubject?.importance ?: SubjectImportance.MEDIUM) }
     var assessmentType by remember { mutableStateOf(initialSubject?.assessmentType ?: AssessmentType.EXAM) }
-    var teacher by remember { mutableStateOf(initialSubject?.teacherName ?: "") }
-    var room by remember { mutableStateOf(initialSubject?.roomOrLink ?: "") }
+    val teacher = rememberTextFieldState(initialSubject?.teacherName ?: "")
+    val room = rememberTextFieldState(initialSubject?.roomOrLink ?: "")
 
     ModalBottomSheet(
         onDismissRequest = {
@@ -131,14 +142,16 @@ internal fun SubjectEditModalSheet(
             OutlinedTextField(
                 value = name,
                 onValueChange = {
+                    val changed = name.text != it.text
                     name = it
-                    if (shortCode.isBlank() || shortCode.length <= 4) {
-                        val words = it.trim().split(" ").filter { w -> w.isNotBlank() }
-                        shortCode = when {
+                    if (changed && shortCode.text.length <= 4) {
+                        val words = it.text.trim().split(" ").filter { w -> w.isNotBlank() }
+                        val code = when {
                             words.size >= 2 -> words.map { w -> w.take(1) }.joinToString("").uppercase()
                             words.isNotEmpty() -> words.first().take(3).uppercase()
                             else -> ""
                         }
+                        shortCode = TextFieldValue(code, TextRange(code.length))
                     }
                 },
                 label = { GlitchText("Название предмета *") },
@@ -151,7 +164,7 @@ internal fun SubjectEditModalSheet(
             // Short code
             OutlinedTextField(
                 value = shortCode,
-                onValueChange = { if (it.length <= 5) shortCode = it.uppercase() },
+                onValueChange = { if (it.text.length <= 5) shortCode = it.copy(text = it.text.uppercase()) },
                 label = { GlitchText("Короткий код (2-4 буквы) *") },
                 placeholder = { GlitchText("МА") },
                 singleLine = true,
@@ -241,20 +254,18 @@ internal fun SubjectEditModalSheet(
 
             // Teacher
             OutlinedTextField(
-                value = teacher,
-                onValueChange = { teacher = it },
+                state = teacher,
                 label = { GlitchText("Преподаватель (опционально)") },
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth()
             )
 
             // Room / link
             OutlinedTextField(
-                value = room,
-                onValueChange = { room = it },
+                state = room,
                 label = { GlitchText("Аудитория или ссылка на СДО") },
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -263,12 +274,12 @@ internal fun SubjectEditModalSheet(
 
             Button(
                 onClick = {
-                    if (name.isNotBlank()) {
+                    if (name.text.isNotBlank()) {
                         focusManager.clearFocus()
-                        onSave(name, shortCode, selectedColor, importance, assessmentType, teacher, room, "")
+                        onSave(name.text, shortCode.text, selectedColor, importance, assessmentType, teacher.text.toString(), room.text.toString(), "")
                     }
                 },
-                enabled = name.isNotBlank(),
+                enabled = name.text.isNotBlank(),
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -306,8 +317,8 @@ internal fun TaskEditModalSheet(
     var selectedSubjectId by remember {
         mutableStateOf(taskToEdit?.subjectId ?: defaultSubjectId.ifEmpty { subjects.firstOrNull()?.id ?: "" })
     }
-    var title by remember { mutableStateOf(taskToEdit?.title ?: "") }
-    var description by remember { mutableStateOf(taskToEdit?.taskDescription ?: "") }
+    val title = rememberTextFieldState(taskToEdit?.title ?: "")
+    val description = rememberTextFieldState(taskToEdit?.taskDescription ?: "")
     var category by remember { mutableStateOf(taskToEdit?.category ?: TaskCategory.LAB) }
     var priority by remember { mutableStateOf(taskToEdit?.priority ?: TaskPriority.MEDIUM) }
     val subtasks = remember {
@@ -319,7 +330,7 @@ internal fun TaskEditModalSheet(
             }
         }
     }
-    var newSubtaskText by remember { mutableStateOf("") }
+    val newSubtaskText = rememberTextFieldState("")
 
     ModalBottomSheet(
         onDismissRequest = {
@@ -383,22 +394,20 @@ internal fun TaskEditModalSheet(
 
             // Title
             OutlinedTextField(
-                value = title,
-                onValueChange = { title = it },
+                state = title,
                 label = { GlitchText("Название задачи *") },
                 placeholder = { GlitchText("Например: Лабораторная №2") },
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth()
             )
 
             // Description
             OutlinedTextField(
-                value = description,
-                onValueChange = { description = it },
+                state = description,
                 label = { GlitchText("Описание или требования") },
                 placeholder = { GlitchText("Вариант, файлы, дедлайн...") },
-                maxLines = 3,
+                lineLimits = TextFieldLineLimits.MultiLine(1, 3),
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -478,19 +487,18 @@ internal fun TaskEditModalSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     OutlinedTextField(
-                        value = newSubtaskText,
-                        onValueChange = { newSubtaskText = it },
+                        state = newSubtaskText,
                         placeholder = { GlitchText("Добавить шаг (напр. Написать отчет)", fontSize = 12.sp) },
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.weight(1f)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
                         onClick = {
-                            if (newSubtaskText.isNotBlank()) {
-                                subtasks.add(newSubtaskText.trim())
-                                newSubtaskText = ""
+                            if (newSubtaskText.text.isNotBlank()) {
+                                subtasks.add(newSubtaskText.text.toString().trim())
+                                newSubtaskText.clearText()
                             }
                         },
                         shape = RoundedCornerShape(12.dp)
@@ -504,12 +512,12 @@ internal fun TaskEditModalSheet(
 
             Button(
                 onClick = {
-                    if (title.isNotBlank() && selectedSubjectId.isNotBlank()) {
+                    if (title.text.isNotBlank() && selectedSubjectId.isNotBlank()) {
                         focusManager.clearFocus()
-                        onSave(selectedSubjectId, title, description, category, priority, subtasks, null)
+                        onSave(selectedSubjectId, title.text.toString(), description.text.toString(), category, priority, subtasks, null)
                     }
                 },
-                enabled = title.isNotBlank() && selectedSubjectId.isNotBlank(),
+                enabled = title.text.isNotBlank() && selectedSubjectId.isNotBlank(),
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
                     .fillMaxWidth()

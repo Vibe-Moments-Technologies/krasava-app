@@ -72,16 +72,12 @@ import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlin.math.abs
 
-/**
- * Дата, соответствующая ОСТАНОВИВШЕЙСЯ странице пейджера.
- * Вынесено отдельно, чтобы граница пятницы/понедельника и обратные переходы
- * проверялись тестами, а не зависели от индекса дня недели.
- */
-internal fun dateForSettledPage(
+/** Единый расчёт даты для страницы, подсветки календаря и сохранённого выбора. */
+internal fun dateForSchedulePage(
     today: LocalDate,
     basePage: Int,
-    settledPage: Int
-): LocalDate = today.plus(DatePeriod(days = settledPage - basePage))
+    page: Int
+): LocalDate = today.plus(DatePeriod(days = page - basePage))
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -132,7 +128,14 @@ private fun ScheduleMainContent(
 ) {
     val savedTargets by viewModel.savedTargets.collectAsState()
     val selectedTarget by viewModel.selectedTarget.collectAsState()
-    val selectedDate by viewModel.selectedDate.collectAsState()
+    val basePage = 1000
+    val anchor = remember { com.jetbrains.kmpapp.data.model.DateUtils.today() }
+    val pagerState = rememberPagerState(
+        initialPage = basePage + anchor.daysUntil(viewModel.selectedDate.value),
+        pageCount = { 2001 }
+    )
+    // Подсветка следует за свайпом, даже когда следующий жест начался до остановки.
+    val selectedDate = dateForSchedulePage(anchor, basePage, pagerState.currentPage)
     val days by viewModel.days.collectAsState()
     val currentDays = days.takeIf { it.targetId == selectedTarget?.id } ?: ScheduleDays.Empty
     val showEmptyLessons by viewModel.showEmptyLessons.collectAsState()
@@ -198,38 +201,18 @@ private fun ScheduleMainContent(
     // срабатывал сразу после тапа по кнопке меню и мгновенно отменял его —
     // кнопка выглядела неработающей. Закрытие происходит только по явному
     // действию: выбор пункта, повторный тап по меню или открытие шторки ниже.
-    val isToday = selectedDate == com.jetbrains.kmpapp.data.model.DateUtils.today()
-    val basePage = 1000
-    val today = com.jetbrains.kmpapp.data.model.DateUtils.today()
-    val selectedPage = basePage + today.daysUntil(selectedDate)
-    val pagerState = rememberPagerState(initialPage = selectedPage, pageCount = { 2001 })
-
-    LaunchedEffect(selectedDate) {
-        val targetPage = basePage + today.daysUntil(selectedDate)
-        if (pagerState.currentPage != targetPage && !pagerState.isScrollInProgress) {
-            // Дальние дни — мгновенно (иначе долгий «полёт» через страницы),
-            // соседний день — обычная анимация.
-            if (abs(targetPage - pagerState.currentPage) > 1) {
-                pagerState.scrollToPage(targetPage)
-            } else {
-                pagerState.animateScrollToPage(targetPage)
-            }
+    // Только явный выбор дня управляет прокруткой. Запись даты в VM не запускает её снова.
+    fun openDate(date: LocalDate) {
+        val target = (basePage + anchor.daysUntil(date)).coerceIn(0, pagerState.pageCount - 1)
+        scope.launch {
+            if (abs(target - pagerState.currentPage) > 1) pagerState.scrollToPage(target)
+            else pagerState.animateScrollToPage(target)
         }
     }
 
-    LaunchedEffect(pagerState) {
-        // Дату берём ТОЛЬКО с фактически остановившейся страницы.
-        //
-        // Регрессия: когда здесь был currentPage, он менялся ещё во время
-        // свайпа/анимации. selectDate запускал LaunchedEffect(selectedDate),
-        // который начинал animateScrollToPage заново. На границе пятницы и
-        // понедельника два эффекта могли гонять пейджер туда-сюда между
-        // текущей и следующей неделей и уходить в прошлое.
-        // settledPage меняется один раз после остановки — обратный вызов
-        // selectDate уже не мешает остановившейся анимации.
+    LaunchedEffect(pagerState, viewModel) {
         snapshotFlow { pagerState.settledPage }.collect { page ->
-            val date = dateForSettledPage(today, basePage, page)
-            if (date != selectedDate) viewModel.selectDate(date)
+            viewModel.selectDate(dateForSchedulePage(anchor, basePage, page))
         }
     }
 
@@ -326,7 +309,7 @@ private fun ScheduleMainContent(
                 ) {
                     WeekCalendarStrip(
                         selectedDate = selectedDate,
-                        onDateSelected = { viewModel.selectDate(it) },
+                        onDateSelected = ::openDate,
                         lessonSummaries = dayLessonSummaries,
                         onTitleClick = { showMonthPicker = true },
                         onCollapse = { viewModel.setCalendarCollapsed(true) },
@@ -401,7 +384,7 @@ private fun ScheduleMainContent(
                         state = pagerState,
                         modifier = Modifier.fillMaxSize()
                     ) { page ->
-                        val pageDate = today.plus(DatePeriod(days = page - basePage))
+                        val pageDate = dateForSchedulePage(anchor, basePage, page)
                         val pageSlots = remember(pageDate, currentDays, showEmptyLessons) {
                             currentDays.slots(pageDate, showEmptyLessons)
                         }
@@ -536,7 +519,7 @@ private fun ScheduleMainContent(
             com.jetbrains.kmpapp.screens.components.MonthPickerOverlay(
                 initialDate = selectedDate,
                 lessonSummaries = dayLessonSummaries,
-                onDatePicked = { viewModel.selectDate(it) },
+                onDatePicked = ::openDate,
                 onDismiss = { showMonthPicker = false }
             )
         }
@@ -559,6 +542,7 @@ private fun ScheduleMainContent(
 
     if (showAddSheet) {
         AddScheduleBottomSheet(
+            savedTargets = savedTargets,
             sheetState = sheetState,
             onDismiss = {
                 scope.launch { sheetState.hide() }.invokeOnCompletion {
@@ -594,6 +578,7 @@ private fun ScheduleMainContent(
         UserLessonBottomSheet(
             sheetState = userLessonSheetState,
             form = userLessonForm,
+            targetTitle = selectedTarget?.targetTitle.orEmpty(),
             onFormChange = { userLessonForm = it },
             onPickDate = { showUserLessonDatePicker = true },
             onDismiss = {
@@ -606,15 +591,16 @@ private fun ScheduleMainContent(
                 val bell = form.bellNumber
                 if (bell != null) {
                     viewModel.addUserLesson(
-                        subject = form.subject,
+                        subject = form.subject.text.toString(),
                         date = form.date,
                         bellNumber = bell,
-                        teacher = form.teacher,
-                        auditorium = form.auditorium,
-                        groups = form.groups,
+                        teacher = form.teacher.text.toString(),
+                        auditorium = form.auditorium.text.toString(),
+                        groups = form.groups.text.toString(),
                         repeatEven = form.repeatEven,
                         repeatOdd = form.repeatOdd
                     )
+                    openDate(form.date)
                     scope.launch { userLessonSheetState.hide() }.invokeOnCompletion {
                         showUserLessonSheet = false
                         userLessonForm = UserLessonForm(date = form.date)

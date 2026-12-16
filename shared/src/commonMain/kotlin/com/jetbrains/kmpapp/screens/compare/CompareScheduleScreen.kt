@@ -21,7 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.input.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
@@ -81,7 +81,8 @@ fun CompareScheduleScreen(
     val cachedLessons by viewModel.cachedLessons.collectAsState()
 
     var abbreviateNames by rememberSaveable { mutableStateOf(false) }
-    var searchQuery by rememberSaveable { mutableStateOf("") }
+    val searchInput = rememberTextFieldState()
+    val searchQuery = searchInput.text.toString()
 
     val filteredTargets = remember(savedTargets, searchQuery) {
         val trimmed = searchQuery.trim()
@@ -182,24 +183,23 @@ fun CompareScheduleScreen(
 
             val focusManager = LocalFocusManager.current
             OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
+                state = searchInput,
                 placeholder = { GlitchText("Поиск среди сохранённых", maxLines = 1) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 trailingIcon = {
                     if (searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { searchQuery = "" }) {
+                        IconButton(onClick = { searchInput.clearText() }) {
                             Icon(Icons.Default.Close, contentDescription = "Очистить")
                         }
                     }
                 },
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 shape = RoundedCornerShape(14.dp),
                 keyboardOptions = KeyboardOptions(
                     imeAction = ImeAction.Search,
                     autoCorrectEnabled = false
                 ),
-                keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                onKeyboardAction = { focusManager.clearFocus() },
                 modifier = Modifier.fillMaxWidth()
             )
 

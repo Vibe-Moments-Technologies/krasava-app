@@ -6,6 +6,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.*
+import androidx.compose.ui.text.TextRange
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.MenuBook
@@ -40,11 +42,13 @@ fun NotesScreen(viewModel: NotesViewModel) {
     val selectedGroup by viewModel.selectedGroupId.collectAsState()
     val currentNote by viewModel.currentNote.collectAsState()
     val askBeforeDelete by viewModel.askBeforeNoteDelete.collectAsState()
-    val query by viewModel.query.collectAsState()
+    val searchField = rememberTextFieldState(viewModel.query.value)
+    val query = searchField.text.toString()
+    LaunchedEffect(query) { viewModel.search(query) }
     val pinnedOnly by viewModel.pinnedOnly.collectAsState()
     var groupDialog by remember { mutableStateOf(false) }
     var editingGroup by remember { mutableStateOf<NoteGroup?>(null) }
-    var groupName by remember { mutableStateOf("") }
+    val groupName = rememberTextFieldState()
     var deleteGroup by remember { mutableStateOf<NoteGroup?>(null) }
     var deleteNote by remember { mutableStateOf<NotePage?>(null) }
     var movingNote by remember { mutableStateOf<NotePage?>(null) }
@@ -79,13 +83,13 @@ fun NotesScreen(viewModel: NotesViewModel) {
                     }
                 }
                 OutlinedTextField(
-                    value = query, onValueChange = viewModel::search,
+                    state = searchField,
                     placeholder = { Text("Поиск по названию и тексту") },
                     leadingIcon = { Icon(Icons.Default.Search, null) },
-                    trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { viewModel.search("") }) {
+                    trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { searchField.clearText() }) {
                         Icon(Icons.Default.Close, "Очистить поиск")
                     } },
-                    singleLine = true, shape = RoundedCornerShape(24.dp),
+                    lineLimits = TextFieldLineLimits.SingleLine, shape = RoundedCornerShape(24.dp),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
                 )
                 LazyRow(
@@ -104,7 +108,7 @@ fun NotesScreen(viewModel: NotesViewModel) {
                             leadingIcon = { Icon(Icons.Default.Folder, null, Modifier.size(16.dp)) })
                     }
                     item {
-                        AssistChip(onClick = { editingGroup = null; groupName = ""; groupDialog = true },
+                        AssistChip(onClick = { editingGroup = null; groupName.clearText(); groupDialog = true },
                             label = { Text("Предмет") },
                             leadingIcon = { Icon(Icons.Default.Add, null, Modifier.size(16.dp)) })
                     }
@@ -126,7 +130,7 @@ fun NotesScreen(viewModel: NotesViewModel) {
                             IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "Действия с предметом") }
                             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                                 DropdownMenuItem(text = { Text("Переименовать") }, onClick = {
-                                    menu = false; editingGroup = activeGroup; groupName = activeGroup.title; groupDialog = true
+                                    menu = false; editingGroup = activeGroup; groupName.setTextAndPlaceCursorAtEnd(activeGroup.title); groupDialog = true
                                 })
                                 if (activeGroup.id != DEFAULT_NOTE_GROUP_ID) {
                                     DropdownMenuItem(text = { Text("Удалить предмет") },
@@ -183,10 +187,10 @@ fun NotesScreen(viewModel: NotesViewModel) {
         if (groupDialog) AlertDialog(
             onDismissRequest = { groupDialog = false },
             title = { Text(if (editingGroup == null) "Новый предмет" else "Название предмета") },
-            text = { OutlinedTextField(value = groupName, onValueChange = { groupName = it },
-                singleLine = true, label = { Text("Например, математика") }) },
-            confirmButton = { TextButton(enabled = groupName.isNotBlank(), onClick = {
-                editingGroup?.let { viewModel.renameGroup(it.id, groupName.trim()) } ?: viewModel.addGroup(groupName)
+            text = { OutlinedTextField(state = groupName,
+                lineLimits = TextFieldLineLimits.SingleLine, label = { Text("Например, математика") }) },
+            confirmButton = { TextButton(enabled = groupName.text.isNotBlank(), onClick = {
+                editingGroup?.let { viewModel.renameGroup(it.id, groupName.text.toString().trim()) } ?: viewModel.addGroup(groupName.text.toString())
                 groupDialog = false
             }) { Text("Сохранить") } },
             dismissButton = { TextButton(onClick = { groupDialog = false }) { Text("Отмена") } }
@@ -255,14 +259,16 @@ private fun NoteCard(note: NotePage, group: String, onOpen: () -> Unit, onPin: (
 
 @Composable
 private fun NoteEditor(note: NotePage, group: String, onBack: () -> Unit, onChange: (String, String) -> Unit) {
-    var title by rememberSaveable(note.id) { mutableStateOf(note.title) }
+    var title by rememberSaveable(note.id, stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue(note.title, TextRange(note.title.length)))
+    }
     var text by rememberSaveable(note.id, stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(note.markdown)) }
     var preview by rememberSaveable(note.id) { mutableStateOf(false) }
     val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     PlatformBackHandler(onBack = onBack)
     fun changeText(value: TextFieldValue) {
         text = value
-        onChange(title, value.text)
+        onChange(title.text, value.text)
     }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.statusBarsPadding().imePadding().padding(bottom = if (keyboardVisible) 12.dp else 100.dp)) {
@@ -287,14 +293,18 @@ private fun NoteEditor(note: NotePage, group: String, onBack: () -> Unit, onChan
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(24.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 item {
-                    if (preview) Text(title.ifBlank { "Без названия" }, style = MaterialTheme.typography.headlineLarge,
+                    if (preview) Text(title.text.ifBlank { "Без названия" }, style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.Bold)
-                    else BasicTextField(value = title, onValueChange = { title = it; onChange(it, text.text) },
+                    else BasicTextField(value = title, onValueChange = {
+                        val changed = title.text != it.text
+                        title = it
+                        if (changed) onChange(it.text, text.text)
+                    },
                         textStyle = MaterialTheme.typography.headlineLarge.copy(color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                         modifier = Modifier.fillMaxWidth(), decorationBox = { field ->
-                            if (title.isEmpty()) Text("Без названия", style = MaterialTheme.typography.headlineLarge,
+                            if (title.text.isEmpty()) Text("Без названия", style = MaterialTheme.typography.headlineLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             field()
                         })

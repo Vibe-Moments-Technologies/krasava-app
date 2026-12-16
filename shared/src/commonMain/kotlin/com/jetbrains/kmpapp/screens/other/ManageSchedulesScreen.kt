@@ -37,7 +37,7 @@ import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.input.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.SnackbarHost
@@ -115,21 +115,21 @@ fun ManageSchedulesScreen(
     var showComboDialog by remember { mutableStateOf(false) }
     var showImportDialog by remember { mutableStateOf(false) }
     var pendingDeleteId by remember { mutableStateOf<Int?>(null) }
-    var emptyName by remember { mutableStateOf("") }
-    var comboName by remember { mutableStateOf("") }
+    val emptyName = rememberTextFieldState()
+    val comboName = rememberTextFieldState()
     var comboSelectedIds by remember { mutableStateOf(emptySet<Int>()) }
-    var importLink by remember { mutableStateOf("") }
+    val importLink = rememberTextFieldState()
     var sortMenuExpanded by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
     val submitEmptySchedule = {
-        val name = emptyName.trim()
+        val name = emptyName.text.toString().trim()
         if (name.isNotEmpty()) {
             viewModel.createEmptySchedule(name)
             showEmptyDialog = false
-            emptyName = ""
+            emptyName.clearText()
             focusManager.clearFocus()
         }
     }
@@ -141,23 +141,23 @@ fun ManageSchedulesScreen(
     }.orEmpty()
 
     val submitComboSchedule = {
-        val name = comboName.trim()
+        val name = comboName.text.toString().trim()
         val sourceIds = comboCandidates.filter { it.id in comboSelectedIds }.map { it.id }
         if (name.isNotEmpty() && sourceIds.size >= 2) {
             viewModel.createComboSchedule(name, sourceIds)
             showComboDialog = false
-            comboName = ""
+            comboName.clearText()
             comboSelectedIds = emptySet()
             focusManager.clearFocus()
         }
     }
 
     val submitImportLink = {
-        val link = importLink.trim()
+        val link = importLink.text.toString().trim()
         if (link.isNotEmpty()) {
             ScheduleShareInbox.submitLink(link)
             showImportDialog = false
-            importLink = ""
+            importLink.clearText()
             focusManager.clearFocus()
         }
     }
@@ -279,16 +279,16 @@ fun ManageSchedulesScreen(
             // Владелец: вернуть быстрые действия на экран (как было у напарника).
             ManageScheduleActions(
                 onCreateEmpty = {
-                    emptyName = ""
+                    emptyName.clearText()
                     showEmptyDialog = true
                 },
                 onCombine = {
-                    comboName = ""
+                    comboName.clearText()
                     comboSelectedIds = emptySet()
                     showComboDialog = true
                 },
                 onImportLink = {
-                    importLink = ""
+                    importLink.clearText()
                     showImportDialog = true
                 }
             )
@@ -463,6 +463,7 @@ fun ManageSchedulesScreen(
 
     if (showAddSheet) {
         AddScheduleBottomSheet(
+            savedTargets = savedTargets,
             sheetState = sheetState,
             onDismiss = {
                 scope.launch { sheetState.hide() }.invokeOnCompletion {
@@ -489,12 +490,11 @@ fun ManageSchedulesScreen(
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     OutlinedTextField(
-                        value = emptyName,
-                        onValueChange = { emptyName = it },
+                        state = emptyName,
                         label = { GlitchText("Название") },
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = { submitEmptySchedule() }),
+                        onKeyboardAction = { submitEmptySchedule() },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -502,7 +502,7 @@ fun ManageSchedulesScreen(
             confirmButton = {
                 TextButton(
                     onClick = submitEmptySchedule,
-                    enabled = emptyName.isNotBlank()
+                    enabled = emptyName.text.isNotBlank()
                 ) {
                     GlitchText("Создать")
                 }
@@ -528,12 +528,11 @@ fun ManageSchedulesScreen(
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     OutlinedTextField(
-                        value = comboName,
-                        onValueChange = { comboName = it },
+                        state = comboName,
                         label = { GlitchText("Название") },
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = { submitComboSchedule() }),
+                        onKeyboardAction = { submitComboSchedule() },
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(modifier = Modifier.height(12.dp))
@@ -594,7 +593,7 @@ fun ManageSchedulesScreen(
             confirmButton = {
                 TextButton(
                     onClick = submitComboSchedule,
-                    enabled = comboName.isNotBlank() && comboSelectedIds.size >= 2
+                    enabled = comboName.text.isNotBlank() && comboSelectedIds.size >= 2
                 ) {
                     GlitchText("Создать")
                 }
@@ -674,19 +673,17 @@ fun ManageSchedulesScreen(
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     OutlinedTextField(
-                        value = importLink,
-                        onValueChange = { importLink = it },
+                        state = importLink,
                         label = { GlitchText("Ссылка") },
                         placeholder = { GlitchText("krasava://my/...") },
-                        minLines = 2,
-                        maxLines = 4,
+                        lineLimits = TextFieldLineLimits.MultiLine(2, 4),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = { submitImportLink() }),
+                        onKeyboardAction = { submitImportLink() },
                         modifier = Modifier.fillMaxWidth()
                     )
                     TextButton(
                         onClick = {
-                            clipboardManager.getText()?.text?.let { importLink = it }
+                            clipboardManager.getText()?.text?.let { importLink.setTextAndPlaceCursorAtEnd(it) }
                         }
                     ) {
                         GlitchText("Вставить из буфера")
@@ -696,7 +693,7 @@ fun ManageSchedulesScreen(
             confirmButton = {
                 TextButton(
                     onClick = submitImportLink,
-                    enabled = importLink.isNotBlank()
+                    enabled = importLink.text.isNotBlank()
                 ) {
                     GlitchText("Импортировать")
                 }

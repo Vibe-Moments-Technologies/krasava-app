@@ -23,7 +23,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.input.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
@@ -94,7 +94,9 @@ fun FreeRoomsScreen(
     val data by viewModel.freeRoomsData.collectAsState()
     val selectedCampus by viewModel.selectedCampus.collectAsState()
     val selectedBell by viewModel.selectedBell.collectAsState()
-    val searchQuery by viewModel.searchQuery.collectAsState()
+    val searchInput = rememberTextFieldState(viewModel.searchQuery.value)
+    val searchQuery = searchInput.text.toString()
+    androidx.compose.runtime.LaunchedEffect(searchQuery) { viewModel.setSearchQuery(searchQuery) }
     val isLoading by viewModel.isLoading.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val filteredRooms by viewModel.filteredRooms.collectAsState()
@@ -261,8 +263,7 @@ fun FreeRoomsScreen(
 
             AnimatedVisibility(visible = searchActive || searchQuery.isNotEmpty()) {
                 OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = viewModel::setSearchQuery,
+                    state = searchInput,
                     label = { GlitchText("Номер аудитории") },
                     placeholder = { GlitchText("349, А-1") },
                     leadingIcon = {
@@ -270,17 +271,17 @@ fun FreeRoomsScreen(
                     },
                     trailingIcon = {
                         IconButton(onClick = {
-                            if (searchQuery.isNotEmpty()) viewModel.setSearchQuery("")
+                            if (searchQuery.isNotEmpty()) searchInput.clearText()
                             else searchActive = false
                             focusManager.clearFocus()
                         }) {
                             Icon(Icons.Default.Close, contentDescription = "Закрыть поиск")
                         }
                     },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     shape = RoundedCornerShape(16.dp),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                    onKeyboardAction = { focusManager.clearFocus() },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 4.dp)

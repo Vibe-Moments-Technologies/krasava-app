@@ -1,68 +1,55 @@
 package com.jetbrains.kmpapp.screens.schedule
-import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SheetState
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.jetbrains.kmpapp.theme.GlitchText
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.style.TextAlign
 import com.jetbrains.kmpapp.data.model.ScheduleTarget
 import com.jetbrains.kmpapp.data.model.ScheduleTargetType
 import com.jetbrains.kmpapp.screens.other.OtherViewModel
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+
+private val ScheduleTargetType.icon get() = when (this) {
+    ScheduleTargetType.GROUP -> Icons.Default.Groups
+    ScheduleTargetType.TEACHER -> Icons.Default.School
+    ScheduleTargetType.AUDITORIUM -> Icons.Default.LocationOn
+}
+
+private val ScheduleTargetType.example get() = when (this) {
+    ScheduleTargetType.GROUP -> "БИСО-02-23"
+    ScheduleTargetType.TEACHER -> "Кирьянов"
+    ScheduleTargetType.AUDITORIUM -> "И-205-б"
+}
+
+private val ScheduleTargetType.hint get() = when (this) {
+    ScheduleTargetType.GROUP -> "Код группы, например $example"
+    ScheduleTargetType.TEACHER -> "Фамилия, например $example"
+    ScheduleTargetType.AUDITORIUM -> "Номер, например $example"
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,219 +58,92 @@ fun AddScheduleBottomSheet(
     onDismiss: () -> Unit,
     onSearch: suspend (String) -> List<ScheduleTarget>,
     onSelectTarget: (ScheduleTarget) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    savedTargets: List<ScheduleTarget> = emptyList()
 ) {
-    var query by remember { mutableStateOf("") }
-    var results by remember { mutableStateOf<List<ScheduleTarget>>(emptyList()) }
-    var isLoading by remember { mutableStateOf(false) }
-    var selectedFilter by remember { mutableStateOf<ScheduleTargetType?>(null) }
+    val input = rememberTextFieldState()
+    val query = input.text.toString().trim()
+    val focus = LocalFocusManager.current
+    val requester = remember { FocusRequester() }
+    var results by remember(query) { mutableStateOf<List<ScheduleTarget>?>(null) }
+    var filter by remember { mutableStateOf<ScheduleTargetType?>(null) }
     var showCyberpunkDialog by remember { mutableStateOf(false) }
-    val focusManager = LocalFocusManager.current
+    val saved = remember(savedTargets) { savedTargets.map { it.id }.toSet() }
 
     LaunchedEffect(query) {
-        val trimmed = query.trim()
-        if (trimmed.isNotEmpty()) {
-            isLoading = true
-            delay(200) // Debounce
-            results = onSearch(trimmed)
-            isLoading = false
-        } else {
-            results = emptyList()
-            isLoading = false
+        if (query.equals("CP77", ignoreCase = true)) {
+            input.clearText()
+            focus.clearFocus()
+            showCyberpunkDialog = true
+        } else if (query.isNotEmpty()) {
+            delay(200)
+            val found = onSearch(query)
+            ensureActive()
+            results = found.distinctBy { it.type to it.id }
         }
     }
 
-    val filteredResults = remember(results, selectedFilter) {
-        if (selectedFilter == null) results
-        else results.filter { it.type == selectedFilter }
+    fun close() {
+        focus.clearFocus()
+        onDismiss()
     }
 
-    ModalBottomSheet(
-        onDismissRequest = {
-            focusManager.clearFocus()
-            onDismiss()
-        },
-        sheetState = sheetState,
-        dragHandle = { androidx.compose.material3.BottomSheetDefaults.DragHandle() },
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        modifier = modifier
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight(0.85f)
-                .navigationBarsPadding()
-                .imePadding()
-                .padding(horizontal = 20.dp, vertical = 4.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                GlitchText(
-                    text = "Добавить расписание",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-                IconButton(onClick = {
-                    focusManager.clearFocus()
-                    onDismiss()
-                }) {
-                    Icon(Icons.Default.Close, contentDescription = "Закрыть")
-                }
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            // Search input with auto-focus and compact placeholder
-            OutlinedTextField(
-                value = query,
-                onValueChange = {
-                    query = it
-                    if (it.trim().equals("CP77", ignoreCase = true)) {
-                        showCyberpunkDialog = true
-                        query = ""
-                    }
-                },
-                placeholder = {
-                    GlitchText(
-                        text = "Группа, преподаватель, аудитория",
-                        fontSize = 13.5.sp,
-                        maxLines = 1
-                    )
-                },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        IconButton(onClick = { query = "" }) {
-                            Icon(Icons.Default.Close, contentDescription = "Очистить")
+    ModalBottomSheet(onDismissRequest = ::close, sheetState = sheetState, modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column(Modifier.fillMaxWidth().fillMaxHeight(0.86f).imePadding().padding(horizontal = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SheetHeading("Добавить расписание", ::close)
+            ScheduleField(
+                input, filter?.hint ?: "Группа, фамилия или аудитория", Icons.Default.Search,
+                action = ImeAction.Search, modifier = Modifier.focusRequester(requester),
+                trailing = if (input.text.isEmpty()) null else ({
+                    IconButton(onClick = { input.clearText() }) { Icon(Icons.Default.Close, "Очистить") }
+                })
+            )
+            if (query.isEmpty() && filter == null) {
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    GlitchText("Что ищем?", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    ScheduleTargetType.entries.forEach { type ->
+                        SearchRow(type, type.displayName, type.hint, Icons.Default.Search) {
+                            filter = type
+                            requester.requestFocus()
                         }
                     }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(16.dp),
-                keyboardOptions = KeyboardOptions(
-                    imeAction = ImeAction.Search,
-                    autoCorrectEnabled = false
-                ),
-                keyboardActions = KeyboardActions(
-                    onSearch = { focusManager.clearFocus() }
-                ),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Target type filter chips (horizontally scrollable so all chips fit on any screen)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                listOf(
-                    null to "Все",
-                    ScheduleTargetType.GROUP to "Группы",
-                    ScheduleTargetType.TEACHER to "Преподаватели",
-                    ScheduleTargetType.AUDITORIUM to "Аудитории"
-                ).forEach { (type, title) ->
-                    FilterChip(
-                        selected = selectedFilter == type,
-                        onClick = { selectedFilter = type },
-                        label = { GlitchText(title, fontSize = 12.sp) },
-                        shape = RoundedCornerShape(12.dp)
-                    )
                 }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Results / Loading
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-            ) {
-                if (isLoading) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(modifier = Modifier.size(36.dp))
+            } else {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    (listOf(null) + ScheduleTargetType.entries).forEach { type ->
+                        FilterChip(selected = filter == type, onClick = { filter = type },
+                            label = { GlitchText(type?.displayName ?: "Все") }, shape = RoundedCornerShape(14.dp))
                     }
-                } else if (filteredResults.isEmpty() && query.trim().isNotEmpty()) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        GlitchText(
-                            text = "Ничего не найдено",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                }
+                val matches = results.orEmpty().filter { filter == null || it.type == filter }
+                when {
+                    query.isEmpty() -> filter?.let { type ->
+                        val example = type.example
+                        TextButton(onClick = { input.setTextAndPlaceCursorAtEnd(example) }) {
+                            GlitchText("Попробовать «$example»")
+                        }
                     }
-                } else if (query.trim().isEmpty()) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        GlitchText(
-                            text = "Введите название группы, преподавателя или аудитории для поиска",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 14.sp,
-                            textAlign = TextAlign.Center
-                        )
+                    results == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                    matches.isEmpty() -> Column(Modifier.verticalScroll(rememberScrollState())) {
+                        GlitchText("Ничего не найдено", style = MaterialTheme.typography.titleMedium)
+                        if (!results.isNullOrEmpty()) {
+                            TextButton(onClick = { filter = null }) { GlitchText("Показать все результаты") }
+                        } else GlitchText("Проверьте написание или подключение к сети.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                } else {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        items(filteredResults, key = { "${it.type}_${it.id}" }) { item ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                                    .clickable {
-                                        focusManager.clearFocus()
-                                        onSelectTarget(item)
-                                        onDismiss()
-                                    }
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    GlitchText(
-                                        text = item.targetTitle,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    if (item.fullTitle != item.targetTitle) {
-                                        GlitchText(
-                                            text = item.fullTitle,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-
-                                Spacer(modifier = Modifier.width(8.dp))
-
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(MaterialTheme.colorScheme.primaryContainer)
-                                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                                ) {
-                                    GlitchText(
-                                        text = item.displayTypeName,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                                    )
-                                }
+                    else -> LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(matches, key = { "${it.type}_${it.id}" }) { item ->
+                            val added = item.id in saved
+                            val detail = item.fullTitle.takeIf { it.isNotBlank() && it != item.targetTitle }
+                            SearchRow(item.type, item.targetTitle,
+                                listOfNotNull(if (added) "Уже добавлено" else item.type.displayName, detail).joinToString(" · "),
+                                if (added) Icons.Default.Check else Icons.Default.Add) {
+                                onSelectTarget(item)
+                                close()
                             }
                         }
                     }
@@ -291,11 +151,25 @@ fun AddScheduleBottomSheet(
             }
         }
     }
+    if (showCyberpunkDialog) CyberpunkThemeDialog { showCyberpunkDialog = false }
+}
 
-    if (showCyberpunkDialog) {
-        CyberpunkThemeDialog(
-            onDismiss = { showCyberpunkDialog = false }
-        )
+@Composable
+private fun SearchRow(type: ScheduleTargetType, title: String, subtitle: String,
+    action: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(colors.surfaceContainerHigh)
+        .clickable(onClick = onClick).padding(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(42.dp).background(colors.primaryContainer, RoundedCornerShape(14.dp)),
+            contentAlignment = Alignment.Center) {
+            Icon(type.icon, null, tint = colors.onPrimaryContainer)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            GlitchText(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            GlitchText(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        }
+        Icon(action, null, tint = colors.primary, modifier = Modifier.size(20.dp))
     }
 }
 

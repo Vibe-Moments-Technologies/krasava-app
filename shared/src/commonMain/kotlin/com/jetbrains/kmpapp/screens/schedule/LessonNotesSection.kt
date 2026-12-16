@@ -1,7 +1,11 @@
 package com.jetbrains.kmpapp.screens.schedule
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -25,7 +29,7 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -41,7 +45,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import com.jetbrains.kmpapp.data.model.DateUtils
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jetbrains.kmpapp.data.model.Lesson
@@ -53,9 +59,11 @@ import com.jetbrains.kmpapp.theme.GlitchText
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
-private class NoteDraft(val initialScope: NoteScope, val original: LessonAnnotations) {
-    var occurrence by mutableStateOf(TextFieldValue(original.occurrence?.text.orEmpty()))
-    var subject by mutableStateOf(TextFieldValue(original.subject?.text.orEmpty()))
+internal class NoteDraft(val initialScope: NoteScope, val original: LessonAnnotations) {
+    val occurrence = TextFieldState(original.occurrence?.text.orEmpty())
+    val subject = TextFieldState(original.subject?.text.orEmpty())
+
+    fun field(scope: NoteScope) = if (scope == NoteScope.LESSON) occurrence else subject
 }
 
 @Composable
@@ -70,8 +78,8 @@ internal fun LessonNotesSection(targetId: Int, lesson: Lesson) {
         val edit = draft ?: return
         storage.saveAnnotations(
             targetId, lesson,
-            occurrence = edit.occurrence.text.takeIf { it != edit.original.occurrence?.text.orEmpty() },
-            subject = edit.subject.text.takeIf { it != edit.original.subject?.text.orEmpty() }
+            occurrence = edit.occurrence.text.toString().takeIf { it != edit.original.occurrence?.text.orEmpty() },
+            subject = edit.subject.text.toString().takeIf { it != edit.original.subject?.text.orEmpty() }
         )
     }
 
@@ -100,11 +108,8 @@ internal fun LessonNotesSection(targetId: Int, lesson: Lesson) {
 
     draft?.let { edit ->
         NoteEditorSheet(
-            initialScope = edit.initialScope,
-            lessonNoteValue = edit.occurrence,
-            subjectNoteValue = edit.subject,
-            onLessonNoteChange = { edit.occurrence = it },
-            onSubjectNoteChange = { edit.subject = it },
+            edit = edit,
+            lesson = lesson,
             onDismiss = {
                 saveDraft()
                 draft = null
@@ -121,7 +126,10 @@ private fun AnnotationRow(title: String, text: String?, icon: ImageVector, onCli
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+        Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(14.dp)),
+            contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(21.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+        }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             GlitchText(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             GlitchText(
@@ -141,195 +149,62 @@ private fun AnnotationRow(title: String, text: String?, icon: ImageVector, onCli
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun NoteEditorSheet(
-    initialScope: NoteScope,
-    lessonNoteValue: TextFieldValue,
-    subjectNoteValue: TextFieldValue,
-    onLessonNoteChange: (TextFieldValue) -> Unit,
-    onSubjectNoteChange: (TextFieldValue) -> Unit,
+    edit: NoteDraft,
+    lesson: Lesson,
     onDismiss: () -> Unit,
-    // Прямое скрытие системной клавиатуры: clearFocus один не сворачивает
-    // клаву на всех платформах (репорт владельца: «галочка и жест не
-    // сворачивают»); hide() гасит её принудительно.
     onKeyboardHide: () -> Unit
 ) {
-    var format by remember { mutableStateOf(initialScope) }
-    var cleared by remember(format) { mutableStateOf<TextFieldValue?>(null) }
-    val sheetState = androidx.compose.material3.rememberModalBottomSheetState(
-        skipPartiallyExpanded = true
-    )
-    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    var format by remember(edit) { mutableStateOf(edit.initialScope) }
+    val sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val scope = rememberCoroutineScope()
-    // Диагноз по репорту («клавиатура уходит ТОЛЬКО при выходе из шита»):
-    // на iOS CMP программные clearFocus/hide()/resignFirstResponder в
-    // модальном шите не срабатывают — клавиатура гарантированно закрывается
-    // только когда поле ПОКИДАЕТ композицию (выход из шита удаляет поле).
-    // «Готово» воспроизводит ровно этот механизм: поле временно убирается
-    // из дерева (клавиатура сворачивается), затем возвращается.
-    var fieldVisible by remember { mutableStateOf(true) }
-    fun hideKeyboard() {
-        if (!fieldVisible) return
-        fieldVisible = false
-        focusManager.clearFocus()
+    val colors = MaterialTheme.colorScheme
+    val single = format == NoteScope.LESSON
+    val field = edit.field(format)
+    val cleared = remember(edit) { androidx.compose.runtime.mutableStateMapOf<NoteScope, String>() }
+    fun close() {
+        focus.clearFocus()
         onKeyboardHide()
         com.jetbrains.kmpapp.screens.components.forceHideKeyboard()
+        onDismiss()
     }
 
-    androidx.compose.material3.ModalBottomSheet(
-        onDismissRequest = {
-            hideKeyboard()
-            onDismiss()
-        },
-        sheetState = sheetState,
-        dragHandle = { androidx.compose.material3.BottomSheetDefaults.DragHandle() },
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                // Весь контент шита — зона закрытия жестом (iOS-паттерн):
-                // быстрый свайп вниз в ЛЮБОМ месте шторки (не только за
-                // шапку-«ручку») закрывает её. Встроенный порог закрытия
-                // ModalBottomSheet почти у низа экрана — привычный
-                // «маленький» свайп пружинил обратно (репорт владельца).
-                // Жест сработает раньше встроенного drag-детектора: наш
-                // pointerInput стоит на Column, детектор шита — выше.
-                .sheetDragDismiss(
-                    onDismiss = {
-                        hideKeyboard()
-                        scope.launch { sheetState.hide() }.invokeOnCompletion {
-                            onDismiss()
-                        }
-                    }
-                )
-                .padding(horizontal = 20.dp)
-                .imePadding()
-                .padding(bottom = 24.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+    ModalBottomSheet(onDismissRequest = ::close, sheetState = sheetState,
+        containerColor = colors.surfaceContainerLow) {
+        Column(Modifier.fillMaxWidth().imePadding().padding(horizontal = 18.dp)) {
+            Box(Modifier.sheetDragDismiss { scope.launch { sheetState.hide(); close() } }) {
+                SheetHeading("Пометка", ::close, done = true)
+            }
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                GlitchText(lesson.subject, style = MaterialTheme.typography.titleMedium,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
+                ChoiceBar(listOf("К этой паре", "К предмету"), if (single) 0 else 1) {
+                    format = if (it == 0) NoteScope.LESSON else NoteScope.SUBJECT
+                }
+                val date = lesson.date
                 GlitchText(
-                    text = "Пометки",
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    if (single) "Только ${date.day} ${DateUtils.formatMonthRu(date.month)} · ${lesson.bellNumber} пара · ${lesson.startTime}–${lesson.endTime}"
+                    else "На всех занятиях по этому предмету в текущем расписании",
+                    style = MaterialTheme.typography.bodyMedium, color = colors.primary
                 )
-                TextButton(onClick = { hideKeyboard(); onDismiss() }) {
-                    GlitchText("Готово", fontWeight = FontWeight.SemiBold)
+                ScheduleField(field, if (single) "Например, принести отчёт" else "Например, брать тетрадь на каждую пару",
+                    multiline = true, action = ImeAction.Default)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    GlitchText("Сохраняется при закрытии", Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    if (field.text.isNotEmpty()) {
+                        TextButton(onClick = {
+                            cleared[format] = field.text.toString()
+                            field.clearText()
+                        }) { GlitchText("Очистить", color = colors.error) }
+                    } else if (format in cleared) {
+                        TextButton(onClick = {
+                            cleared.remove(format)?.let { field.setTextAndPlaceCursorAtEnd(it) }
+                        }) { GlitchText("Вернуть текст") }
+                    }
                 }
             }
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Формат: к паре или к предмету
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                androidx.compose.material3.FilterChip(
-                    selected = format == NoteScope.LESSON,
-                    onClick = { format = NoteScope.LESSON; fieldVisible = true },
-                    label = { GlitchText("К этой паре", fontSize = 13.sp) },
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.weight(1f)
-                )
-                androidx.compose.material3.FilterChip(
-                    selected = format == NoteScope.SUBJECT,
-                    onClick = { format = NoteScope.SUBJECT; fieldVisible = true },
-                    label = { GlitchText("К предмету", fontSize = 13.sp) },
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.weight(1f)
-                )
-            }
-            Spacer(modifier = Modifier.height(12.dp))
-
-            if (fieldVisible) {
-                OutlinedTextField(
-                    value = if (format == NoteScope.LESSON) lessonNoteValue else subjectNoteValue,
-                    onValueChange = { newText ->
-                        // iOS-ловушка многострочных полей: кнопка Done НЕ зовёт
-                        // KeyboardActions, а вставляет «\n». Ловим перенос —
-                        // это и есть нажатие Done: срезаем его и прячем клаву.
-                        val pressedDone = newText.text.endsWith("\n")
-                        if (pressedDone) {
-                            val trimmed = newText.text.removeSuffix("\n")
-                            val cleaned = TextFieldValue(
-                                text = trimmed,
-                                selection = newText.selection
-                            )
-                            if (format == NoteScope.LESSON) onLessonNoteChange(cleaned) else onSubjectNoteChange(cleaned)
-                            hideKeyboard()
-                        } else {
-                            if (format == NoteScope.LESSON) onLessonNoteChange(newText) else onSubjectNoteChange(newText)
-                        }
-                    },
-                    placeholder = {
-                        GlitchText(
-                            if (format == NoteScope.LESSON) "Например: принести отчёт…"
-                            else "Например: всегда брать тетрадь…"
-                        )
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    minLines = 2,
-                    maxLines = 5,
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        imeAction = androidx.compose.ui.text.input.ImeAction.Done
-                    ),
-                    keyboardActions = androidx.compose.foundation.text.KeyboardActions(
-                        onAny = { hideKeyboard() }
-                    )
-                )
-            } else {
-                // Поле вне композиции → клавиатура закрыта. Карточка —
-                // точная копия вида OutlinedTextField (рамка 1dp, та же
-                // форма/высота), иначе после Done текст «терял оконтовку и
-                // висел в пустоте», а высота прыгала (репорт владельца).
-                // Тап возвращает поле редактирования.
-                val text = if (format == NoteScope.LESSON) lessonNoteValue.text else subjectNoteValue.text
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 56.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .border(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.outline,
-                            shape = RoundedCornerShape(12.dp)
-                        )
-                        .clickable { fieldVisible = true }
-                        .padding(horizontal = 16.dp, vertical = 16.dp),
-                    contentAlignment = Alignment.CenterStart
-                ) {
-                    GlitchText(
-                        text = if (text.isBlank()) "Нажмите, чтобы редактировать…" else text,
-                        fontSize = 16.sp,
-                        color = if (text.isBlank()) MaterialTheme.colorScheme.onSurfaceVariant
-                        else MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
-            val active = if (format == NoteScope.LESSON) lessonNoteValue else subjectNoteValue
-            val restore = active.text.isEmpty() && cleared != null
-            if (active.text.isNotEmpty() || restore) {
-                TextButton(onClick = {
-                    val next = if (restore) cleared ?: TextFieldValue() else TextFieldValue()
-                    cleared = if (restore) null else active
-                    if (format == NoteScope.LESSON) onLessonNoteChange(next) else onSubjectNoteChange(next)
-                }) {
-                    GlitchText(
-                        if (restore) "Вернуть текст" else "Очистить пометку",
-                        color = if (restore) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            GlitchText(
-                text = if (format == NoteScope.LESSON) "Только для этой пары. Сохранится при закрытии."
-                else "Для всех занятий по предмету в этом расписании. Сохранится при закрытии.",
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }
