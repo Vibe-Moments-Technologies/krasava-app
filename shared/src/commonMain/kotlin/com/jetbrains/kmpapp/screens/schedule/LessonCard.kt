@@ -4,6 +4,15 @@ import com.jetbrains.kmpapp.theme.GlitchText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalTextToolbar
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +30,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material.icons.filled.Language
@@ -265,29 +275,13 @@ private fun LessonCard(
                 ) {
                     GlitchText(
                         text = content.title,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).subjectCopyMenu(lesson.subject, onClick),
                         style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = if (compact) 2 else Int.MAX_VALUE,
                         overflow = TextOverflow.Ellipsis
                     )
-                    if (compact && annotations != null) {
-                        val note = annotations.occurrence != null
-                        val subjectNote = annotations.subject != null
-                        if (note || subjectNote) {
-                            Icon(
-                                Icons.Default.EditNote,
-                                contentDescription = when {
-                                    note && subjectNote -> "Пометки к паре и предмету"
-                                    note -> "Пометка к паре"
-                                    else -> "Пометка к предмету"
-                                },
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
                     if (!hasDetails && hide != null) HideLessonButton(hide)
                 }
 
@@ -329,7 +323,7 @@ private fun LessonCard(
                         if (hide != null) HideLessonButton(hide)
                     }
                 }
-                if (!compact && annotations != null) AnnotationPreview(annotations, size)
+                if (annotations != null) AnnotationPreview(annotations, compact)
 
                 if (pageIndicator != null) {
                     Row(
@@ -411,30 +405,67 @@ private fun LessonInfoLine(line: LessonLine, size: LessonCardSize) {
     }
 }
 
+/** В карточке может быть аббревиатура, в буфер всегда попадает полное название. */
 @Composable
-private fun AnnotationPreview(notes: LessonAnnotations, size: LessonCardSize) {
-    val occurrence = notes.occurrence?.text?.takeIf { it.isNotBlank() }
-    val subject = notes.subject?.text?.takeIf { it.isNotBlank() }
-    if (occurrence == null && subject == null) return
-    Column(
-        Modifier.fillMaxWidth().padding(top = 9.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.38f))
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(5.dp)
-    ) {
-        if (occurrence != null) NotePreviewLine("К паре", occurrence, size)
-        if (subject != null) NotePreviewLine("К предмету", subject, size)
+internal fun Modifier.subjectCopyMenu(subject: String, openLesson: (() -> Unit)? = null): Modifier {
+    val toolbar = LocalTextToolbar.current
+    val clipboard = LocalClipboardManager.current
+    val coordinates = remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val opened = remember(subject, toolbar) { mutableStateOf(false) }
+    DisposableEffect(subject, toolbar) {
+        onDispose { if (opened.value) toolbar.hide() }
     }
+    val showMenu = {
+        val bounds = coordinates.value?.takeIf { it.isAttached }?.boundsInRoot()
+        if (bounds != null) {
+            opened.value = true
+            toolbar.showMenu(bounds, onCopyRequested = {
+                clipboard.setText(AnnotatedString(subject))
+                opened.value = false
+                toolbar.hide()
+            })
+        }
+    }
+    return onGloballyPositioned { coordinates.value = it }.combinedClickable(
+        onClick = openLesson ?: showMenu,
+        onClickLabel = if (openLesson == null) "Меню копирования названия" else "Подробности пары",
+        onLongClick = showMenu,
+        onLongClickLabel = "Меню копирования названия"
+    )
+}
+
+internal data class NotePreview(val text: String, val forLesson: Boolean, val hasExtraSubject: Boolean)
+
+internal fun LessonAnnotations.preview(): NotePreview? {
+    val lessonText = occurrence?.text?.takeIf { it.isNotBlank() }
+    val subjectText = subject?.text?.takeIf { it.isNotBlank() }
+    val text = lessonText ?: subjectText ?: return null
+    return NotePreview(text.trim().lines().joinToString(" "), lessonText != null, lessonText != null && subjectText != null)
 }
 
 @Composable
-private fun NotePreviewLine(label: String, text: String, size: LessonCardSize) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        GlitchText(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Bold)
-        GlitchText(text, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f),
-            maxLines = if (size == LessonCardSize.EXPANDED) 4 else 2, overflow = TextOverflow.Ellipsis)
+private fun AnnotationPreview(notes: LessonAnnotations, compact: Boolean) {
+    val preview = remember(notes) { notes.preview() } ?: return
+    val accent = MaterialTheme.colorScheme.primary
+    Row(
+        Modifier.fillMaxWidth().padding(top = if (compact) 4.dp else 9.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.38f))
+            .padding(horizontal = 8.dp, vertical = if (compact) 4.dp else 7.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(if (preview.forLesson) Icons.Default.EditNote else Icons.AutoMirrored.Filled.MenuBook,
+            contentDescription = null, modifier = Modifier.size(16.dp), tint = accent)
+        GlitchText(if (preview.forLesson) "К паре" else "К предмету",
+            style = MaterialTheme.typography.labelSmall, color = accent, fontWeight = FontWeight.Bold)
+        GlitchText(preview.text,
+            style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f),
+            maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (preview.hasExtraSubject) {
+            Icon(Icons.AutoMirrored.Filled.MenuBook, "Есть пометка к предмету в подробностях",
+                modifier = Modifier.size(16.dp), tint = accent)
+        }
     }
 }
 

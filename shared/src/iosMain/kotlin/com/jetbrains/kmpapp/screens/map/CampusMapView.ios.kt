@@ -1,5 +1,6 @@
 package com.jetbrains.kmpapp.screens.map
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -15,6 +16,7 @@ import platform.Foundation.NSNotificationCenter
 import platform.UIKit.UIApplicationDidEnterBackgroundNotification
 import platform.UIKit.UIApplicationWillEnterForegroundNotification
 import platform.UIKit.UIColor
+import platform.UIKit.UIScrollViewContentInsetAdjustmentBehavior
 import platform.WebKit.WKWebView
 import platform.WebKit.WKWebViewConfiguration
 
@@ -28,6 +30,11 @@ actual fun CampusMapView(
 ) {
     var webViewRef by remember { mutableStateOf<WKWebView?>(null) }
     var loadedHtml by remember { mutableStateOf<String?>(null) }
+    val background = MaterialTheme.colorScheme.surfaceContainer
+    val mapColor = remember(background) {
+        UIColor(red = background.red.toDouble(), green = background.green.toDouble(),
+            blue = background.blue.toDouble(), alpha = 1.0)
+    }
 
     DisposableEffect(Unit) {
         val center = NSNotificationCenter.defaultCenter
@@ -75,8 +82,9 @@ actual fun CampusMapView(
             val config = WKWebViewConfiguration()
             WKWebView(frame = CGRectZero.readValue(), configuration = config).apply {
                 opaque = false
-                backgroundColor = UIColor.clearColor
-                scrollView.backgroundColor = UIColor.clearColor
+                // Карта доходит до краёв экрана. Отступы для кнопок задаёт Compose.
+                scrollView.contentInsetAdjustmentBehavior =
+                    UIScrollViewContentInsetAdjustmentBehavior.UIScrollViewContentInsetAdjustmentNever
                 scrollView.scrollEnabled = false
                 scrollView.bounces = false
 
@@ -96,6 +104,8 @@ actual fun CampusMapView(
             }
         },
         update = { webView ->
+            webView.backgroundColor = mapColor
+            webView.scrollView.backgroundColor = mapColor
             controller?.let { ctrl ->
                 ctrl.onZoomIn = { webView.evaluateJavaScript("window.zoomIn && window.zoomIn();", null) }
                 ctrl.onZoomOut = { webView.evaluateJavaScript("window.zoomOut && window.zoomOut();", null) }

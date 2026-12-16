@@ -59,14 +59,16 @@ fun AddScheduleBottomSheet(
     onSearch: suspend (String) -> List<ScheduleTarget>,
     onSelectTarget: (ScheduleTarget) -> Unit,
     modifier: Modifier = Modifier,
-    savedTargets: List<ScheduleTarget> = emptyList()
+    savedTargets: List<ScheduleTarget> = emptyList(),
+    initialQuery: String = "",
+    initialType: ScheduleTargetType? = null
 ) {
-    val input = rememberTextFieldState()
+    val input = rememberTextFieldState(initialQuery)
     val query = input.text.toString().trim()
     val focus = LocalFocusManager.current
     val requester = remember { FocusRequester() }
     var results by remember(query) { mutableStateOf<List<ScheduleTarget>?>(null) }
-    var filter by remember { mutableStateOf<ScheduleTargetType?>(null) }
+    var filter by remember { mutableStateOf(initialType) }
     var showCyberpunkDialog by remember { mutableStateOf(false) }
     val saved = remember(savedTargets) { savedTargets.map { it.id }.toSet() }
 

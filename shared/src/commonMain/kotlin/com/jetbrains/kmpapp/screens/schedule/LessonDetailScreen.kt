@@ -63,6 +63,7 @@ import com.jetbrains.kmpapp.data.model.DefaultSubjectColors
 import com.jetbrains.kmpapp.data.model.Lesson
 import com.jetbrains.kmpapp.data.model.LessonType
 import com.jetbrains.kmpapp.data.model.ScheduleTarget
+import com.jetbrains.kmpapp.data.model.ScheduleTargetType
 import com.jetbrains.kmpapp.data.model.Subject
 import com.jetbrains.kmpapp.data.model.SubjectImportance
 import com.jetbrains.kmpapp.data.model.UserLessonDeleteScope
@@ -80,6 +81,7 @@ fun LessonDetailScreen(
     targetId: Int,
     owner: ScheduleTarget?,
     onBack: () -> Unit,
+    onSearch: (String, ScheduleTargetType) -> Unit,
     onDeleteUserLesson: (Lesson, UserLessonDeleteScope) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
@@ -145,7 +147,7 @@ fun LessonDetailScreen(
                     )
                     GlitchText(
                         text = lesson.subject,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().subjectCopyMenu(lesson.subject),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -157,8 +159,10 @@ fun LessonDetailScreen(
                             "${DateUtils.formatMonthRu(lesson.date.month)} ${lesson.date.year}",
                         "${weekInfo.weekNumber} неделя · $parityStr"
                     )
-                    if (facts.rooms.isNotEmpty()) {
-                        DetailLine(Icons.Default.LocationOn, facts.rooms.joinToString("\n"))
+                    facts.rooms.forEach { room ->
+                        DetailLine(Icons.Default.LocationOn, room, modifier = Modifier.clickable(
+                            onClickLabel = "Найти расписание аудитории"
+                        ) { onSearch(room, ScheduleTargetType.AUDITORIUM) })
                     }
                     if (facts.online) {
                         val uri = androidx.compose.ui.platform.LocalUriHandler.current
@@ -185,11 +189,14 @@ fun LessonDetailScreen(
                     facts.teachers.forEachIndexed { index, teacher ->
                         if (index > 0) HorizontalDivider(Modifier.padding(vertical = 10.dp),
                             color = MaterialTheme.colorScheme.outlineVariant)
-                        GlitchText(teacher, style = MaterialTheme.typography.bodyLarge)
+                        GlitchText(teacher, style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.fillMaxWidth().clickable(onClickLabel = "Найти расписание преподавателя") {
+                                onSearch(teacher, ScheduleTargetType.TEACHER)
+                            })
                     }
                 }
             }
-            if (facts.audience.count > 0) LessonGroups(facts.audience)
+            if (facts.audience.count > 0) LessonGroups(facts.audience) { onSearch(it, ScheduleTargetType.GROUP) }
 
             LessonNotesSection(targetId, lesson)
 
@@ -377,8 +384,8 @@ private fun DetailSectionCard(
 }
 
 @Composable
-private fun DetailLine(icon: ImageVector, value: String, subtitle: String? = null) {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun DetailLine(icon: ImageVector, value: String, subtitle: String? = null, modifier: Modifier = Modifier) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(19.dp))
         Column {
             GlitchText(value, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
@@ -391,39 +398,32 @@ private fun DetailLine(icon: ImageVector, value: String, subtitle: String? = nul
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun LessonGroups(audience: LessonAudience) {
+private fun LessonGroups(audience: LessonAudience, onSearch: (String) -> Unit) {
     val longList = audience.count > 8
     var expanded by remember(audience) { mutableStateOf(false) }
     DetailSectionCard(
         title = if (audience.count == 1) "Группа" else "Группы",
         icon = if (audience.mixed) Icons.Default.Groups else Icons.Default.Group
     ) {
-        if (longList && !expanded) {
-            audience.streams.take(3).forEach { stream ->
-                val own = audience.selectedGroup in stream.names
-                GlitchText(
-                    stream.label, style = MaterialTheme.typography.bodyMedium,
-                    color = if (own) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                    fontWeight = if (own) FontWeight.Bold else FontWeight.Medium,
-                    modifier = Modifier.padding(vertical = 3.dp)
-                )
-            }
-        } else {
-            audience.streams.forEachIndexed { index, stream ->
-                if (index > 0) Spacer(Modifier.height(8.dp))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    stream.names.forEach { group ->
-                        val selected = group == audience.selectedGroup
-                        GlitchText(
-                            group, style = MaterialTheme.typography.bodyMedium,
-                            modifier = if (selected) Modifier.semantics { this.selected = true } else Modifier,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                        )
-                    }
+        val streams = if (longList && !expanded) audience.streams.take(3) else audience.streams
+        streams.forEachIndexed { index, stream ->
+            if (index > 0) Spacer(Modifier.height(8.dp))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                val groups = if (longList && !expanded) {
+                    stream.names.sortedBy { it != audience.selectedGroup }.take(2)
+                } else stream.names
+                groups.forEach { group ->
+                    val selected = group == audience.selectedGroup
+                    GlitchText(
+                        group, style = MaterialTheme.typography.bodyMedium,
+                        modifier = if (selected) Modifier.semantics { this.selected = true } else Modifier
+                            .clickable(onClickLabel = "Найти расписание группы") { onSearch(group) },
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                    )
                 }
             }
         }

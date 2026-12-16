@@ -54,6 +54,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import com.jetbrains.kmpapp.data.model.ScheduleTargetType
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -104,7 +114,9 @@ fun ScheduleScreen(
         },
         screenContent = { screen, back ->
             val selection = screen as ScheduleViewModel.LessonSelection
+            var search by remember(selection) { mutableStateOf<Pair<String, ScheduleTargetType>?>(null) }
             LessonDetailScreen(
+                onSearch = { query, type -> search = query to type },
                 lesson = selection.lesson,
                 targetId = selection.targetId,
                 owner = selection.owner,
@@ -114,6 +126,21 @@ fun ScheduleScreen(
                     back()
                 }
             )
+            search?.let { (query, type) ->
+                val savedTargets by viewModel.savedTargets.collectAsState()
+                AddScheduleBottomSheet(
+                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                    savedTargets = savedTargets,
+                    initialQuery = query,
+                    initialType = type,
+                    onSearch = viewModel::search,
+                    onDismiss = { search = null },
+                    onSelectTarget = {
+                        viewModel.addAndSelectTarget(it)
+                        back()
+                    }
+                )
+            }
         },
         modifier = modifier
     )
@@ -171,6 +198,9 @@ private fun ScheduleMainContent(
     // Пузырёк меню кнопок открыт. Состояние экрана (не хранилища): закрылся
     // переходом по табу — и ладно, это не настройка пользователя.
     var headerMenuOpen by remember { mutableStateOf(false) }
+    var menuBounds by remember { mutableStateOf(Rect.Zero) }
+    var bubbleBounds by remember { mutableStateOf(Rect.Zero) }
+    var origin by remember { mutableStateOf(Offset.Zero) }
     var isVpnBannerDismissed by remember(isVpnActive, vpnWarningEnabled) { mutableStateOf(false) }
 
     var showAddSheet by remember { mutableStateOf(false) }
@@ -197,10 +227,6 @@ private fun ScheduleMainContent(
             headerMenuOpen = false
         }
     }
-    // НЕ закрываем пузырёк здесь: при смене дня/расписания этот эффект
-    // срабатывал сразу после тапа по кнопке меню и мгновенно отменял его —
-    // кнопка выглядела неработающей. Закрытие происходит только по явному
-    // действию: выбор пункта, повторный тап по меню или открытие шторки ниже.
     // Только явный выбор дня управляет прокруткой. Запись даты в VM не запускает её снова.
     fun openDate(date: LocalDate) {
         val target = (basePage + anchor.daysUntil(date)).coerceIn(0, pagerState.pageCount - 1)
@@ -243,11 +269,22 @@ private fun ScheduleMainContent(
                 // QR — обычная кнопка шапки, отдельного тумблера больше нет.
                 onQrScannerClick = onOpenQrScanner,
                 headerButtons = headerButtons,
-                menuOpen = headerMenuOpen,
+                menuModifier = Modifier.onGloballyPositioned { menuBounds = it.boundsInRoot() },
                 onMenuToggle = { headerMenuOpen = !headerMenuOpen }
             )
         },
         modifier = modifier.fillMaxSize()
+            .onGloballyPositioned { origin = it.positionInRoot() }
+            .pointerInput(Unit) {
+                // Наблюдаем до дочерних обработчиков, не забирая свайп у календаря и списка.
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    val point = origin + down.position
+                    if (headerMenuOpen && point !in menuBounds && point !in bubbleBounds) {
+                        headerMenuOpen = false
+                    }
+                }
+            }
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -460,6 +497,7 @@ private fun ScheduleMainContent(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(top = 6.dp, start = 16.dp, end = 16.dp)
+                .onGloballyPositioned { bubbleBounds = it.boundsInRoot() }
         )
 
         // Floating update badge overlay (appears OVER the calendar and cards without shifting anything)

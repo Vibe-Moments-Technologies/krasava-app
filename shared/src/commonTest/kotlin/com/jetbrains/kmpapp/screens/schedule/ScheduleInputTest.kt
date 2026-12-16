@@ -11,6 +11,16 @@ import kotlin.test.assertTrue
 
 class ScheduleInputTest {
     @Test
+    fun previewPrioritizesLessonAndKeepsSubjectIndicator() {
+        val subject = LessonNote("id", 1, NoteScope.SUBJECT, "subject", "Тетрадь", 1, 1)
+        val lesson = subject.copy(scope = NoteScope.LESSON, text = "Сдать\r\nотчёт")
+        assertEquals(NotePreview("Сдать отчёт", true, true), LessonAnnotations(lesson, subject).preview())
+        assertEquals(NotePreview("Сдать отчёт", true, false), LessonAnnotations(lesson, null).preview())
+        assertEquals(NotePreview("Тетрадь", false, false), LessonAnnotations(lesson.copy(text = " "), subject).preview())
+        assertEquals(null, LessonAnnotations(null, null).preview())
+    }
+
+    @Test
     fun changingDateAndBellPreservesCursorAndDraft() {
         val form = UserLessonForm(LocalDate(2026, 12, 16))
         form.subject.edit { append("М") }

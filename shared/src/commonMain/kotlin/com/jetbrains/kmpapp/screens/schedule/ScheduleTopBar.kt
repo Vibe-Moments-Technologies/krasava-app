@@ -150,7 +150,7 @@ fun ScheduleTopBar(
     onCalendarBadgeLongClick: () -> Unit = {},
     onQrScannerClick: (() -> Unit)? = null,
     headerButtons: List<HeaderButton> = HeaderButton.DEFAULT_SELECTION,
-    menuOpen: Boolean = false,
+    menuModifier: Modifier = Modifier,
     onMenuToggle: () -> Unit = {}
 ) {
     var dropdownExpanded by remember { mutableStateOf(false) }
@@ -306,6 +306,7 @@ fun ScheduleTopBar(
                 if (index > 0) Spacer(modifier = Modifier.width(8.dp))
                 HeaderActionButton(
                     button = button,
+                    modifier = if (button == HeaderButton.MENU) menuModifier else Modifier,
                     dayNumber = calendarBadgeDay,
                     onLongClick = if (button == HeaderButton.DAY_BADGE) onCalendarBadgeLongClick else null,
                     onClick = {

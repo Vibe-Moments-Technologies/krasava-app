@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -66,6 +67,11 @@ fun LayeredNavHost(
         val widthPx = constraints.maxWidth.toFloat()
         val scope = rememberCoroutineScope()
 
+        // Живёт и на корне. После первого кадра без въезда показываем только
+        // родителя, уже видимого под закрывающимся экраном.
+        var revealed by remember { mutableStateOf(if (initiallyRevealed) screen else null) }
+        SideEffect { revealed = parentScreen }
+
         // Корень — без слоёв и параллакса: ранний return, как до
         // перестройки (перестройка «постоянного дерева» ломала корень —
         // параллакс-сдвиг layerX=0 уводил его влево, правая половина
@@ -75,26 +81,8 @@ fun LayeredNavHost(
             return@BoxWithConstraints
         }
 
-        var isBackTransition by remember { mutableStateOf(false) }
-        // Одноразовый флаг: подстраница уже открыта в момент композиции
-        // (возврат из другой вкладки) — без въезда; потребляется первым же
-        // LaunchedEffect и не влияет на последующие переходы.
-        var skipInitialEnter by remember { mutableStateOf(initiallyRevealed) }
         var committed by remember(screen) { mutableStateOf(false) }
-
-        // Баг «вход в подстраницу иногда без анимации, потом сам
-        // пропадает» (репорт владельца): isBackTransition оставался true
-        // после выхода — СЛЕДУЮЩИЙ вход рождался «на месте» (layerX=0),
-        // без въезда; ещё один вход позже — флаг уже сброшен, анимация
-        // возвращалась. Отсюда плавающий характер. Фикс: флаг гасится
-        // в момент, когда слой его прочитал, — следующий вход всегда
-        // анимируется.
-        val enterOnPlace = isBackTransition || skipInitialEnter
-        if (isBackTransition) isBackTransition = false
-        // Возврат: экран-родитель уже был под пальцем — стартуем сразу «на
-        // месте» (0), иначе — въезд из-за правого края. Флаг читаем в момент
-        // композиции: LaunchedEffect сработал бы кадром позже и новый экран
-        // успевал мигнуть «за пределами» (баг на подстраницах 2-го уровня).
+        val enterOnPlace = remember(screen) { screen == revealed }
         val layerX = remember(screen) {
             mutableFloatStateOf(if (enterOnPlace) 0f else widthPx)
         }
@@ -107,17 +95,12 @@ fun LayeredNavHost(
                     layerX.floatValue, widthPx, initialVelocity,
                     animationSpec = tween(350, easing = LinearOutSlowInEasing)
                 ) { v, _ -> layerX.floatValue = v }
-                isBackTransition = true
                 onBackToParent()
             }
         }
 
         LaunchedEffect(screen) {
-            if (enterOnPlace) {
-                // Возврат или уже открытая подстраница: слой уже на месте,
-                // только гасим одноразовый флаг пропуска въезда.
-                skipInitialEnter = false
-            } else {
+            if (!enterOnPlace) {
                 // Въезд — с плавным торможением (LinearOutSlowIn): без
                 // «вылета» рывком с правого края.
                 animate(

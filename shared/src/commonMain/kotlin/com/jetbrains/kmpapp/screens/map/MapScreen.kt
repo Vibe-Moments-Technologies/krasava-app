@@ -4,6 +4,7 @@ import com.jetbrains.kmpapp.theme.GlitchText
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -90,6 +91,7 @@ fun MapScreen(
     val platformStorage: PlatformStorage = koinInject()
 
     val colorScheme = MaterialTheme.colorScheme
+    val controlBorder = BorderStroke(1.dp, colorScheme.onSurface.copy(alpha = 0.48f))
     val mapPalette = remember(colorScheme) {
         val roomFillColor = colorScheme.surfaceContainerHigh
         val roomStrokeColor = colorScheme.outlineVariant
@@ -187,7 +189,7 @@ fun MapScreen(
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = colorScheme.surfaceContainer,
         modifier = modifier.fillMaxSize()
     ) { _ ->
         Box(modifier = Modifier.fillMaxSize()) {
@@ -241,17 +243,22 @@ fun MapScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (onBack != null) {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Назад"
-                        )
+                    Surface(
+                        color = colorScheme.surface,
+                        shape = CircleShape,
+                        border = controlBorder,
+                        shadowElevation = 6.dp
+                    ) {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                        }
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                 }
                 Box(modifier = Modifier.weight(1f)) {
                     Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        color = colorScheme.surface,
+                        border = controlBorder,
                         shape = RoundedCornerShape(20.dp),
                         shadowElevation = 6.dp,
                         modifier = Modifier.fillMaxWidth()
@@ -324,7 +331,8 @@ fun MapScreen(
                 // Filter Button (right of campus menu), dropdown opens left-down
                 Box(modifier = Modifier.width(48.dp)) {
                     Surface(
-                        color = if (mapMenuExpanded) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                        color = if (mapMenuExpanded) colorScheme.secondaryContainer else colorScheme.surface,
+                        border = controlBorder,
                         shape = RoundedCornerShape(20.dp),
                         shadowElevation = 6.dp,
                         modifier = Modifier
@@ -389,7 +397,8 @@ fun MapScreen(
 
             // 4. Floating Floor Selector (Right Side - Vertical Pill)
             Surface(
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = colorScheme.surface,
+                border = controlBorder,
                 shape = RoundedCornerShape(24.dp),
                 shadowElevation = 8.dp,
                 modifier = Modifier
@@ -429,7 +438,8 @@ fun MapScreen(
 
             // 5. Floating Zoom Controls (Bottom-Left)
             Surface(
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = colorScheme.surface,
+                border = controlBorder,
                 shape = RoundedCornerShape(20.dp),
                 shadowElevation = 8.dp,
                 modifier = Modifier

@@ -136,7 +136,7 @@ object MapHtmlGenerator {
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -529,6 +529,7 @@ object MapHtmlGenerator {
                 'path[fill="#262A34"] { fill: ' + p.labelFill + ' !important; }' +
                 'path[fill="#000"], path[fill="#000000"] { fill: ' + p.onSurface + ' !important; }' +
                 '.Room:hover rect, .Room:active rect { fill: ' + p.selectedFill + ' !important; }';
+              document.documentElement.style.backgroundColor = p.background || '';
               document.body.style.backgroundColor = p.background || '';
               const cardBg = hexToRgba(p.surface, 0.92);
               const cardBorder = hexToRgba(p.outlineVariant, 0.6);
