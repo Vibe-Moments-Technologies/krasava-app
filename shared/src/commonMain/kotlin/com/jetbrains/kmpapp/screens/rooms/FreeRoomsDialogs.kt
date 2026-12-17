@@ -1,7 +1,7 @@
 package com.jetbrains.kmpapp.screens.rooms
+import com.jetbrains.kmpapp.screens.components.PickerOption
 import com.jetbrains.kmpapp.theme.GlitchText
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,19 +10,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,25 +37,7 @@ internal fun CampusPickerDialog(
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 campuses.forEach { campus ->
-                    val isSelected = selectedCampus.equals(campus, ignoreCase = true)
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { onSelect(campus) }
-                            .padding(horizontal = 12.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        GlitchText(
-                            text = campus,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                        )
-                        if (isSelected) {
-                            Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        }
-                    }
+                    PickerOption(campus, selectedCampus.equals(campus, ignoreCase = true)) { onSelect(campus) }
                 }
             }
         },
@@ -82,65 +59,12 @@ internal fun BellPickerDialog(
         title = { GlitchText("Выберите пару", fontWeight = FontWeight.Bold) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                val isAllSelected = selectedBell == null
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable { onSelect(null) }
-                        .padding(horizontal = 12.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    GlitchText(
-                        text = "Все пары (без фильтра)",
-                        fontWeight = if (isAllSelected) FontWeight.Bold else FontWeight.Normal,
-                        color = if (isAllSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                    )
-                    if (isAllSelected) {
-                        Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    }
-                }
-
-                // «Весь день» — только аудитории без занятий в выбранный день.
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable { onSelect(com.jetbrains.kmpapp.data.model.FREE_ROOMS_ALL_DAY_BELL) }
-                        .padding(horizontal = 12.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    GlitchText(
-                        text = "Весь день",
-                        fontWeight = if (selectedBell == com.jetbrains.kmpapp.data.model.FREE_ROOMS_ALL_DAY_BELL) FontWeight.Bold else FontWeight.Normal,
-                        color = if (selectedBell == com.jetbrains.kmpapp.data.model.FREE_ROOMS_ALL_DAY_BELL) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                    )
-                    if (selectedBell == com.jetbrains.kmpapp.data.model.FREE_ROOMS_ALL_DAY_BELL) {
-                        Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    }
-                }
-
+                PickerOption("Все пары (без фильтра)", selectedBell == null) { onSelect(null) }
+                val allDay = com.jetbrains.kmpapp.data.model.FREE_ROOMS_ALL_DAY_BELL
+                PickerOption("Весь день", selectedBell == allDay) { onSelect(allDay) }
                 bellSlots.forEach { slot ->
-                    val isSelected = selectedBell == slot.bell
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { onSelect(slot.bell) }
-                            .padding(horizontal = 12.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        GlitchText(
-                            text = "${slot.bell} пара (${slot.start} - ${slot.end})",
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                        )
-                        if (isSelected) {
-                            Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        }
+                    PickerOption("${slot.bell} пара", selectedBell == slot.bell, "${slot.start}–${slot.end}") {
+                        onSelect(slot.bell)
                     }
                 }
             }
@@ -163,46 +87,9 @@ internal fun FloorPickerDialog(
         title = { GlitchText("Выберите этаж", fontWeight = FontWeight.Bold) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                val isAllSelected = selectedFloor == null
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable { onSelect(null) }
-                        .padding(horizontal = 12.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    GlitchText(
-                        text = "Все этажи",
-                        fontWeight = if (isAllSelected) FontWeight.Bold else FontWeight.Normal,
-                        color = if (isAllSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                    )
-                    if (isAllSelected) {
-                        Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    }
-                }
-
+                PickerOption("Все этажи", selectedFloor == null) { onSelect(null) }
                 floors.forEach { floor ->
-                    val isSelected = selectedFloor == floor
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { onSelect(floor) }
-                            .padding(horizontal = 12.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        GlitchText(
-                            text = "$floor этаж",
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                        )
-                        if (isSelected) {
-                            Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        }
-                    }
+                    PickerOption("$floor этаж", selectedFloor == floor) { onSelect(floor) }
                 }
             }
         },

@@ -1,5 +1,7 @@
 package com.jetbrains.kmpapp.screens.rooms
 
+import com.jetbrains.kmpapp.screens.components.PickerShape
+import com.jetbrains.kmpapp.screens.components.ServiceBackButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -127,6 +129,7 @@ fun FreeRoomsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
+                    ServiceBackButton()
                     GlitchText(
                         text = "Свободные аудитории",
                         style = MaterialTheme.typography.headlineSmall,
@@ -279,7 +282,7 @@ fun FreeRoomsScreen(
                         }
                     },
                     lineLimits = TextFieldLineLimits.SingleLine,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = PickerShape,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     onKeyboardAction = { focusManager.clearFocus() },
                     modifier = Modifier

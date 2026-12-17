@@ -1,4 +1,6 @@
 package com.jetbrains.kmpapp.screens.other
+import com.jetbrains.kmpapp.screens.components.PickerShape
+import com.jetbrains.kmpapp.screens.components.AppDropdownMenu
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.foundation.background
@@ -52,7 +54,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
@@ -219,12 +220,9 @@ fun ManageSchedulesScreen(
                             )
                         }
 
-                        DropdownMenu(
+                        AppDropdownMenu(
                             expanded = sortMenuExpanded,
-                            onDismissRequest = { sortMenuExpanded = false },
-                            shape = RoundedCornerShape(16.dp),
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            tonalElevation = 0.dp
+                            onDismissRequest = { sortMenuExpanded = false }
                         ) {
                             TargetSortOrder.entries.forEach { order ->
                                 val isSelected = sortOrder == order
@@ -489,8 +487,7 @@ fun ManageSchedulesScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(12.dp))
-                    OutlinedTextField(
-                        state = emptyName,
+                    OutlinedTextField(shape = PickerShape, state = emptyName,
                         label = { GlitchText("Название") },
                         lineLimits = TextFieldLineLimits.SingleLine,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
@@ -527,8 +524,7 @@ fun ManageSchedulesScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(12.dp))
-                    OutlinedTextField(
-                        state = comboName,
+                    OutlinedTextField(shape = PickerShape, state = comboName,
                         label = { GlitchText("Название") },
                         lineLimits = TextFieldLineLimits.SingleLine,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
@@ -553,6 +549,7 @@ fun ManageSchedulesScreen(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
+                                        .clip(PickerShape)
                                         .clickable {
                                             comboSelectedIds = if (checked) {
                                                 comboSelectedIds - target.id
@@ -672,8 +669,7 @@ fun ManageSchedulesScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(12.dp))
-                    OutlinedTextField(
-                        state = importLink,
+                    OutlinedTextField(shape = PickerShape, state = importLink,
                         label = { GlitchText("Ссылка") },
                         placeholder = { GlitchText("krasava://my/...") },
                         lineLimits = TextFieldLineLimits.MultiLine(2, 4),

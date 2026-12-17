@@ -1,4 +1,5 @@
 package com.jetbrains.kmpapp.screens.map
+import com.jetbrains.kmpapp.screens.components.AppDropdownMenu
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.animation.AnimatedVisibility
@@ -31,7 +32,6 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -91,7 +91,7 @@ fun MapScreen(
     val platformStorage: PlatformStorage = koinInject()
 
     val colorScheme = MaterialTheme.colorScheme
-    val controlBorder = BorderStroke(1.dp, colorScheme.onSurface.copy(alpha = 0.48f))
+    val controlBorder = BorderStroke(1.dp, colorScheme.onSurface.copy(alpha = 0.16f))
     val mapPalette = remember(colorScheme) {
         val roomFillColor = colorScheme.surfaceContainerHigh
         val roomStrokeColor = colorScheme.outlineVariant
@@ -295,7 +295,7 @@ fun MapScreen(
                         }
                     }
 
-                    DropdownMenu(
+                    AppDropdownMenu(
                         expanded = campusDropdownExpanded,
                         onDismissRequest = { campusDropdownExpanded = false }
                     ) {
@@ -351,7 +351,7 @@ fun MapScreen(
                         }
                     }
 
-                    DropdownMenu(
+                    AppDropdownMenu(
                         expanded = mapMenuExpanded,
                         onDismissRequest = { mapMenuExpanded = false }
                     ) {

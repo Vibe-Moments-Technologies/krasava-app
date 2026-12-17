@@ -1,4 +1,9 @@
 package com.jetbrains.kmpapp.screens.schedule
+import com.jetbrains.kmpapp.screens.components.PickerOption
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import com.jetbrains.kmpapp.screens.components.PickerShape
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.animation.AnimatedVisibility
@@ -27,34 +32,23 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.QrCodeScanner
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jetbrains.kmpapp.data.model.HeaderButton
@@ -137,10 +131,9 @@ internal fun HeaderActionButton(
 @Composable
 fun ScheduleTopBar(
     selectedTarget: ScheduleTarget?,
-    savedTargets: List<ScheduleTarget>,
-    isLoading: Boolean,
+    selectorModifier: Modifier,
     activeDiff: ScheduleDiff?,
-    onSelectTarget: (ScheduleTarget) -> Unit,
+    onSelectorClick: () -> Unit,
     onDiffClick: () -> Unit,
     onAddClick: () -> Unit,
     onAddUserLessonClick: (() -> Unit)? = null,
@@ -153,7 +146,6 @@ fun ScheduleTopBar(
     menuModifier: Modifier = Modifier,
     onMenuToggle: () -> Unit = {}
 ) {
-    var dropdownExpanded by remember { mutableStateOf(false) }
 
     val available = availableHeaderButtons(
         hasTarget = selectedTarget != null,
@@ -177,13 +169,11 @@ fun ScheduleTopBar(
             // при нехватке места название уходит в многоточие, а бейдж
             // изменений сохраняет ширину и не переносится на две строки.
             Box(modifier = Modifier.weight(1f, fill = false)) {
-                var capsuleWidth by remember { mutableStateOf(IntSize.Zero) }
                 Row(
-                    modifier = Modifier
-                        .onSizeChanged { capsuleWidth = it }
+                    modifier = selectorModifier
                         .clip(RoundedCornerShape(20.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                        .clickable { dropdownExpanded = true }
+                        .clickable(onClick = onSelectorClick)
                         .padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -202,70 +192,6 @@ fun ScheduleTopBar(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-
-                DropdownMenu(
-                    expanded = dropdownExpanded,
-                    onDismissRequest = { dropdownExpanded = false },
-                    // Скруглённый попап: modifier-clip рисовался поверх
-                    // внутренней Surface, и её углы торчали наружу.
-                    // Ширина — ровно ширина капсулы, без страховочного widthIn
-                    // (он побеждал width и раздувал список).
-                    shape = RoundedCornerShape(16.dp),
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    tonalElevation = 0.dp,
-                    modifier = Modifier.then(
-                        if (capsuleWidth.width > 0) {
-                            Modifier.width(with(LocalDensity.current) { capsuleWidth.width.toDp() })
-                        } else Modifier
-                    )
-                ) {
-                    if (savedTargets.isEmpty()) {
-                        DropdownMenuItem(
-                            text = { GlitchText("Нет сохранённых групп") },
-                            onClick = {
-                                dropdownExpanded = false
-                                onAddClick()
-                            }
-                        )
-                    } else {
-                        savedTargets.forEach { target ->
-                            val isSelected = target.id == selectedTarget?.id
-                            DropdownMenuItem(
-                                text = {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Column {
-                                            GlitchText(
-                                                text = target.targetTitle,
-                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                                            )
-                                            GlitchText(
-                                                text = target.displayTypeName,
-                                                fontSize = 11.sp,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-                                        if (isSelected) {
-                                            Icon(
-                                                imageVector = Icons.Default.Check,
-                                                contentDescription = "Выбрано",
-                                                tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                        }
-                                    }
-                                },
-                                onClick = {
-                                    onSelectTarget(target)
-                                    dropdownExpanded = false
-                                }
-                            )
-                        }
-                    }
-                }
             }
 
             if (activeDiff != null && activeDiff.items.isNotEmpty()) {
@@ -277,7 +203,7 @@ fun ScheduleTopBar(
                         .widthIn(min = 40.dp)
                         .clip(RoundedCornerShape(14.dp))
                         .background(MaterialTheme.colorScheme.primaryContainer)
-                        .clickable(onClick = onDiffClick)
+                        .clickable(onClickLabel = "Посмотреть изменения расписания", onClick = onDiffClick)
                         .padding(horizontal = 10.dp, vertical = 7.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -427,4 +353,27 @@ internal fun rememberBubbleHeaderButtons(
 ) {
     val available = availableHeaderButtons(hasTarget, calendarCollapsed)
     available.filterNot { it in selectedButtons || it == HeaderButton.MENU }
+}
+
+@Composable
+internal fun ScheduleSelector(
+    targets: List<ScheduleTarget>,
+    selected: ScheduleTarget?,
+    onSelect: (ScheduleTarget) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = PickerShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shadowElevation = 6.dp
+    ) {
+        LazyColumn(Modifier.heightIn(max = 360.dp).padding(4.dp)) {
+            items(targets, key = { it.id }) { target ->
+                PickerOption(target.targetTitle, target.id == selected?.id, target.displayTypeName) {
+                    onSelect(target)
+                }
+            }
+        }
+    }
 }

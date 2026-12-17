@@ -1,4 +1,5 @@
 package com.jetbrains.kmpapp.screens.games
+import com.jetbrains.kmpapp.screens.components.ChoiceShape
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.animation.AnimatedVisibility
@@ -236,6 +237,7 @@ fun MinesweeperScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 FilterChip(
+                    shape = ChoiceShape,
                     selected = flagMode,
                     onClick = { viewModel.toggleFlagMode() },
                     label = { GlitchText(if (flagMode) "Режим флага" else "Обычный режим") }

@@ -1,4 +1,7 @@
 package com.jetbrains.kmpapp.screens.compare
+import com.jetbrains.kmpapp.screens.components.ChoiceShape
+import com.jetbrains.kmpapp.screens.components.PickerShape
+import com.jetbrains.kmpapp.screens.components.ServiceBackButton
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.foundation.background
@@ -104,7 +107,8 @@ fun CompareScheduleScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                ServiceBackButton()
+                Column(Modifier.weight(1f)) {
                     GlitchText(
                         text = "Сравнение",
                         style = MaterialTheme.typography.headlineMedium,
@@ -194,7 +198,7 @@ fun CompareScheduleScreen(
                     }
                 },
                 lineLimits = TextFieldLineLimits.SingleLine,
-                shape = RoundedCornerShape(14.dp),
+                shape = PickerShape,
                 keyboardOptions = KeyboardOptions(
                     imeAction = ImeAction.Search,
                     autoCorrectEnabled = false
@@ -213,6 +217,7 @@ fun CompareScheduleScreen(
                 filteredTargets.forEach { target ->
                     val isSelected = target.id in selectedTargetIds
                     FilterChip(
+                        shape = ChoiceShape,
                         selected = isSelected,
                         onClick = { viewModel.toggleTarget(target.id) },
                         label = {

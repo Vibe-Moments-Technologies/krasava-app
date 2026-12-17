@@ -1,4 +1,6 @@
 package com.jetbrains.kmpapp.screens.schedule
+import androidx.compose.ui.platform.LocalDensity
+import com.jetbrains.kmpapp.screens.components.PlatformBackHandler
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.foundation.layout.Arrangement
@@ -168,7 +170,8 @@ private fun ScheduleMainContent(
     val showEmptyLessons by viewModel.showEmptyLessons.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
-    val activeDiff by viewModel.activeDiff.collectAsState()
+    val latestDiff by viewModel.activeDiff.collectAsState()
+    val activeDiff = latestDiff?.takeIf { it.targetId == selectedTarget?.id }
     val refreshStatus by viewModel.refreshStatus.collectAsState()
     val dayLessonSummaries = currentDays.summaries
     val showLessonProgress by viewModel.showLessonProgress.collectAsState()
@@ -198,6 +201,13 @@ private fun ScheduleMainContent(
     // Пузырёк меню кнопок открыт. Состояние экрана (не хранилища): закрылся
     // переходом по табу — и ладно, это не настройка пользователя.
     var headerMenuOpen by remember { mutableStateOf(false) }
+    var selectorOpen by remember { mutableStateOf(false) }
+    var selectorAnchor by remember { mutableStateOf(Rect.Zero) }
+    var selectorBounds by remember { mutableStateOf(Rect.Zero) }
+    PlatformBackHandler(enabled = selectorOpen || headerMenuOpen) {
+        selectorOpen = false
+        headerMenuOpen = false
+    }
     var menuBounds by remember { mutableStateOf(Rect.Zero) }
     var bubbleBounds by remember { mutableStateOf(Rect.Zero) }
     var origin by remember { mutableStateOf(Offset.Zero) }
@@ -210,7 +220,7 @@ private fun ScheduleMainContent(
     // нажатию на кружок дня в топбаре (когда лента свёрнута).
     var showMonthPicker by remember { mutableStateOf(false) }
 
-    var showDiffSheet by remember { mutableStateOf(false) }
+    var showDiffSheet by remember(selectedTarget?.id, activeDiff != null) { mutableStateOf(false) }
     val diffSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     var showUserLessonSheet by remember { mutableStateOf(false) }
@@ -225,6 +235,7 @@ private fun ScheduleMainContent(
     LaunchedEffect(showAddSheet, showDiffSheet, showUserLessonSheet, showMonthPicker) {
         if (showAddSheet || showDiffSheet || showUserLessonSheet || showMonthPicker) {
             headerMenuOpen = false
+            selectorOpen = false
         }
     }
     // Только явный выбор дня управляет прокруткой. Запись даты в VM не запускает её снова.
@@ -247,10 +258,12 @@ private fun ScheduleMainContent(
         topBar = {
             ScheduleTopBar(
                 selectedTarget = selectedTarget,
-                savedTargets = savedTargets,
-                isLoading = isLoading,
+                selectorModifier = Modifier.onGloballyPositioned { selectorAnchor = it.boundsInRoot() },
                 activeDiff = activeDiff,
-                onSelectTarget = { viewModel.selectTarget(it) },
+                onSelectorClick = {
+                    headerMenuOpen = false
+                    if (savedTargets.isEmpty()) showAddSheet = true else selectorOpen = !selectorOpen
+                },
                 onDiffClick = { showDiffSheet = true },
                 onAddClick = { showAddSheet = true },
                 // «Своя пара» доступна всегда: если расписание ещё не выбрано,
@@ -270,7 +283,10 @@ private fun ScheduleMainContent(
                 onQrScannerClick = onOpenQrScanner,
                 headerButtons = headerButtons,
                 menuModifier = Modifier.onGloballyPositioned { menuBounds = it.boundsInRoot() },
-                onMenuToggle = { headerMenuOpen = !headerMenuOpen }
+                onMenuToggle = {
+                    selectorOpen = false
+                    headerMenuOpen = !headerMenuOpen
+                }
             )
         },
         modifier = modifier.fillMaxSize()
@@ -280,6 +296,9 @@ private fun ScheduleMainContent(
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     val point = origin + down.position
+                    if (selectorOpen && point !in selectorAnchor && point !in selectorBounds) {
+                        selectorOpen = false
+                    }
                     if (headerMenuOpen && point !in menuBounds && point !in bubbleBounds) {
                         headerMenuOpen = false
                     }
@@ -464,6 +483,23 @@ private fun ScheduleMainContent(
             }
         }
 
+        // В том же слое, что и календарь: касание снаружи не перехватывает отдельное окно.
+        if (selectorOpen && savedTargets.isNotEmpty()) {
+            val width = with(LocalDensity.current) { selectorAnchor.width.toDp() }
+            ScheduleSelector(
+                targets = savedTargets,
+                selected = selectedTarget,
+                onSelect = {
+                    selectorOpen = false
+                    if (it.id != selectedTarget?.id) viewModel.selectTarget(it)
+                },
+                modifier = Modifier.align(Alignment.TopStart)
+                    .padding(start = 16.dp, end = 16.dp, bottom = 100.dp)
+                    .width(width.coerceAtLeast(168.dp))
+                    .onGloballyPositioned { selectorBounds = it.boundsInRoot() }
+            )
+        }
+
         // Пузырёк меню кнопок шапки — НАД областью «Ноябрь 2026 • 12 неделя».
         //
         // Оверлей, а не элемент Column (как бейдж обновления ниже): пузырёк
@@ -595,20 +631,21 @@ private fun ScheduleMainContent(
     }
 
     if (showDiffSheet && activeDiff != null) {
-        ScheduleDiffBottomSheet(
-            diff = activeDiff!!,
-            sheetState = diffSheetState,
-            onDismiss = {
-                scope.launch { diffSheetState.hide() }.invokeOnCompletion {
+        fun closeDiff(after: () -> Unit = {}) {
+            scope.launch {
+                diffSheetState.hide()
+                if (!diffSheetState.isVisible) {
                     showDiffSheet = false
-                }
-            },
-            onAccept = {
-                viewModel.dismissDiff()
-                scope.launch { diffSheetState.hide() }.invokeOnCompletion {
-                    showDiffSheet = false
+                    after()
                 }
             }
+        }
+        ScheduleDiffBottomSheet(
+            diff = activeDiff,
+            sheetState = diffSheetState,
+            onDismiss = { closeDiff() },
+            onOpenDate = { date -> closeDiff { openDate(date) } },
+            onAccept = { closeDiff { viewModel.dismissDiff(activeDiff) } }
         )
     }
 

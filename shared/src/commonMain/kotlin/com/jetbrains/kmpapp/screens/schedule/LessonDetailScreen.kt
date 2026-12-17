@@ -1,5 +1,6 @@
 package com.jetbrains.kmpapp.screens.schedule
 
+import com.jetbrains.kmpapp.screens.components.AppDropdownMenu
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,7 +34,6 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -161,6 +161,7 @@ fun LessonDetailScreen(
                     )
                     facts.rooms.forEach { room ->
                         DetailLine(Icons.Default.LocationOn, room, modifier = Modifier.clickable(
+                            interactionSource = null, indication = null,
                             onClickLabel = "Найти расписание аудитории"
                         ) { onSearch(room, ScheduleTargetType.AUDITORIUM) })
                     }
@@ -190,7 +191,7 @@ fun LessonDetailScreen(
                         if (index > 0) HorizontalDivider(Modifier.padding(vertical = 10.dp),
                             color = MaterialTheme.colorScheme.outlineVariant)
                         GlitchText(teacher, style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.fillMaxWidth().clickable(onClickLabel = "Найти расписание преподавателя") {
+                            modifier = Modifier.fillMaxWidth().clickable(interactionSource = null, indication = null, onClickLabel = "Найти расписание преподавателя") {
                                 onSearch(teacher, ScheduleTargetType.TEACHER)
                             })
                     }
@@ -304,7 +305,7 @@ private fun UserLessonDeleteButton(
             )
         }
 
-        DropdownMenu(
+        AppDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
@@ -420,7 +421,7 @@ private fun LessonGroups(audience: LessonAudience, onSearch: (String) -> Unit) {
                     GlitchText(
                         group, style = MaterialTheme.typography.bodyMedium,
                         modifier = if (selected) Modifier.semantics { this.selected = true } else Modifier
-                            .clickable(onClickLabel = "Найти расписание группы") { onSearch(group) },
+                            .clickable(interactionSource = null, indication = null, onClickLabel = "Найти расписание группы") { onSearch(group) },
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                         color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                     )

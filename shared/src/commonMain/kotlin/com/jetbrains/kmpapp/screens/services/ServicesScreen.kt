@@ -162,7 +162,7 @@ fun ServicesScreen(
                 }
                 AppTab.MAP -> {
                     PlatformBackHandler(onBack = back)
-                    MapScreen()
+                    MapScreen(onBack = back)
                 }
                 AppTab.NOTES -> {
                     PlatformBackHandler(onBack = back)

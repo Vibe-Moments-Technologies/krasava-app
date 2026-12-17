@@ -1,4 +1,5 @@
 package com.jetbrains.kmpapp.screens.tasks
+import com.jetbrains.kmpapp.screens.components.ServiceBackButton
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.animation.AnimatedVisibility
@@ -331,7 +332,8 @@ private fun TasksMainContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    ServiceBackButton()
+                    Column(Modifier.weight(1f)) {
                         GlitchText(
                             text = "Задачи",
                             style = MaterialTheme.typography.headlineMedium,

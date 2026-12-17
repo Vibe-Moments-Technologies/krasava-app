@@ -1,5 +1,10 @@
 package com.jetbrains.kmpapp.screens.rooms
 
+import com.jetbrains.kmpapp.screens.components.SyncStatusState
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jetbrains.kmpapp.data.FreeRoomsRepository
@@ -86,8 +91,8 @@ class FreeRoomsViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    private val _syncStatus = MutableStateFlow<com.jetbrains.kmpapp.screens.components.SyncStatusState?>(null)
-    val syncStatus: StateFlow<com.jetbrains.kmpapp.screens.components.SyncStatusState?> = _syncStatus.asStateFlow()
+    private val _syncStatus = MutableStateFlow<SyncStatusState?>(null)
+    val syncStatus: StateFlow<SyncStatusState?> = _syncStatus.asStateFlow()
 
     init {
         loadFreeRooms(forceRefresh = false)
@@ -137,39 +142,48 @@ class FreeRoomsViewModel(
 
     private fun FreeRoomsData?.isNullOrEmpty(): Boolean = this?.rooms?.isEmpty() ?: true
 
-    fun loadFreeRooms(forceRefresh: Boolean = false) {
+    private var loadJob: Job? = null
+
+    private fun showRefreshSuccess() {
+        val success = SyncStatusState.Success("Список аудиторий обновлён")
+        _syncStatus.value = success
+        // Таймер продолжает идти, даже если пользователь уже ушёл с экрана.
         viewModelScope.launch {
-            if (forceRefresh) {
-                _isRefreshing.value = true
-            } else {
-                _isLoading.value = true
-            }
+            delay(1_100)
+            if (_syncStatus.value === success) dismissStatusBadge()
+        }
+    }
+
+    fun loadFreeRooms(forceRefresh: Boolean = false) {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            _syncStatus.value = null
+            _isRefreshing.value = forceRefresh
+            _isLoading.value = !forceRefresh
             try {
                 val primary = loadPrimary()
+                ensureActive()
                 if (primary != null) {
                     usingAlternative = true
                     normalizeSelection(primary)
                     _freeRoomsData.value = primary
-                    _syncStatus.value = com.jetbrains.kmpapp.screens.components.SyncStatusState.Success(
-                        "Свободные аудитории обновлены"
-                    )
+                    if (forceRefresh) showRefreshSuccess()
                     return@launch
                 }
 
                 // Резерв: наш gh-pages фид (может быть устаревшим — проверяем dateRange).
-                usingAlternative = false
                 val selectedDateIso = _selectedDate.value.toString()
-                when (val result = repository.getFreeRooms(forceRefresh = forceRefresh)) {
+                val result = repository.getFreeRooms(forceRefresh = forceRefresh)
+                ensureActive()
+                usingAlternative = false
+                when (result) {
                     is com.jetbrains.kmpapp.data.sync.SyncResult.Success -> {
                         if (isUsable(result.data, selectedDateIso)) {
                             normalizeSelection(result.data)
                             _freeRoomsData.value = result.data
-                            if (forceRefresh) {
-                                _syncStatus.value =
-                                    com.jetbrains.kmpapp.screens.components.SyncStatusState.Success("Список аудиторий обновлен")
-                            }
+                            if (forceRefresh) showRefreshSuccess()
                         } else {
-                            _syncStatus.value = com.jetbrains.kmpapp.screens.components.SyncStatusState.Error(
+                            _syncStatus.value = SyncStatusState.Error(
                                 com.jetbrains.kmpapp.data.model.AppErrorCode.ERR_STORAGE_READ,
                                 "Оба источника свободных аудиторий недоступны"
                             )
@@ -180,15 +194,17 @@ class FreeRoomsViewModel(
                             normalizeSelection(result.cachedData)
                             _freeRoomsData.value = result.cachedData
                         }
-                        _syncStatus.value = com.jetbrains.kmpapp.screens.components.SyncStatusState.Error(
+                        _syncStatus.value = SyncStatusState.Error(
                             result.code,
                             result.message
                         )
                     }
                 }
             } finally {
-                _isLoading.value = false
-                _isRefreshing.value = false
+                if (isActive) {
+                    _isLoading.value = false
+                    _isRefreshing.value = false
+                }
             }
         }
     }
@@ -204,7 +220,7 @@ class FreeRoomsViewModel(
 
     fun selectBell(bell: Int?) {
         _selectedBell.value = bell
-        if (usingAlternative) loadFreeRooms(forceRefresh = false)
+        if (usingAlternative || loadJob?.isActive == true) loadFreeRooms(forceRefresh = false)
     }
 
     fun setSearchQuery(query: String) {
@@ -221,7 +237,7 @@ class FreeRoomsViewModel(
         if (date.dayOfWeek == kotlinx.datetime.DayOfWeek.SUNDAY) {
             _selectedBell.value = null
         }
-        if (usingAlternative) loadFreeRooms(forceRefresh = false)
+        if (usingAlternative || loadJob?.isActive == true) loadFreeRooms(forceRefresh = false)
     }
 
     private companion object {

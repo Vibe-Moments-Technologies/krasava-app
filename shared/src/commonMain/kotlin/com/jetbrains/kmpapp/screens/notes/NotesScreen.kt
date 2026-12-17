@@ -1,5 +1,11 @@
 package com.jetbrains.kmpapp.screens.notes
 
+import com.jetbrains.kmpapp.screens.components.ChoiceShape
+import com.jetbrains.kmpapp.screens.components.PickerOption
+import com.jetbrains.kmpapp.screens.components.PickerShape
+import com.jetbrains.kmpapp.screens.components.AppDropdownMenu
+import com.jetbrains.kmpapp.screens.components.ServiceBackButton
+import com.jetbrains.kmpapp.screens.components.LayeredNavHost
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -53,141 +59,154 @@ fun NotesScreen(viewModel: NotesViewModel) {
     var deleteNote by remember { mutableStateOf<NotePage?>(null) }
     var movingNote by remember { mutableStateOf<NotePage?>(null) }
     var templateMenu by remember { mutableStateOf(false) }
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val notes by viewModel.visibleNotes.collectAsState()
     val activeGroup = groups.firstOrNull { it.id == selectedGroup }
 
     Box(Modifier.fillMaxSize()) {
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-            Column(Modifier.statusBarsPadding()) {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        GlitchText("Конспекты", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                        Text("Ваше пространство для учёбы", style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Box {
-                        FilledIconButton(onClick = { templateMenu = true }) {
-                            Icon(Icons.Default.Add, contentDescription = "Создать конспект")
-                        }
-                        DropdownMenu(expanded = templateMenu, onDismissRequest = { templateMenu = false }) {
-                            NoteTemplate.entries.forEach { template ->
-                                DropdownMenuItem(text = { Text(template.label) }, onClick = {
-                                    templateMenu = false
-                                    viewModel.addNote(template.title, template.text)
-                                })
+        LayeredNavHost(
+            screen = currentNote?.id,
+            parentScreen = null,
+            initiallyRevealed = currentNote != null,
+            onBackToParent = viewModel::closeNote,
+            rootContent = {
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+                    Column(Modifier.statusBarsPadding()) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            ServiceBackButton()
+                            Column(Modifier.weight(1f)) {
+                                GlitchText("Конспекты", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                                Text("Ваше пространство для учёбы", style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Box {
+                                FilledIconButton(onClick = { templateMenu = true }) {
+                                    Icon(Icons.Default.Add, contentDescription = "Создать конспект")
+                                }
+                                AppDropdownMenu(expanded = templateMenu, onDismissRequest = { templateMenu = false }) {
+                                    NoteTemplate.entries.forEach { template ->
+                                        DropdownMenuItem(text = { Text(template.label) }, onClick = {
+                                            templateMenu = false
+                                            viewModel.addNote(template.title, template.text)
+                                        })
+                                    }
+                                }
                             }
                         }
-                    }
-                }
-                OutlinedTextField(
-                    state = searchField,
-                    placeholder = { Text("Поиск по названию и тексту") },
-                    leadingIcon = { Icon(Icons.Default.Search, null) },
-                    trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { searchField.clearText() }) {
-                        Icon(Icons.Default.Close, "Очистить поиск")
-                    } },
-                    lineLimits = TextFieldLineLimits.SingleLine, shape = RoundedCornerShape(24.dp),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
-                )
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    item {
-                        FilterChip(selected = selectedGroup == null, onClick = { viewModel.selectGroup(null) },
-                            label = { Text("Все · ${pages.size}") })
-                    }
-                    items(groups, key = { it.id }) { group ->
-                        FilterChip(selected = group.id == selectedGroup,
-                            onClick = { viewModel.selectGroup(group.id) },
-                            label = { Text(group.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.widthIn(max = 180.dp)) },
-                            leadingIcon = { Icon(Icons.Default.Folder, null, Modifier.size(16.dp)) })
-                    }
-                    item {
-                        AssistChip(onClick = { editingGroup = null; groupName.clearText(); groupDialog = true },
-                            label = { Text("Предмет") },
-                            leadingIcon = { Icon(Icons.Default.Add, null, Modifier.size(16.dp)) })
-                    }
-                }
-                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(activeGroup?.title ?: "Все записи", style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text("Сначала закреплённые, затем недавние", style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    IconToggleButton(checked = pinnedOnly, onCheckedChange = viewModel::showPinnedOnly) {
-                        Icon(Icons.Default.PushPin, if (pinnedOnly) "Показать все записи" else "Только закреплённые",
-                            tint = if (pinnedOnly) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    if (activeGroup != null) {
-                        var menu by remember { mutableStateOf(false) }
-                        Box {
-                            IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "Действия с предметом") }
-                            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                                DropdownMenuItem(text = { Text("Переименовать") }, onClick = {
-                                    menu = false; editingGroup = activeGroup; groupName.setTextAndPlaceCursorAtEnd(activeGroup.title); groupDialog = true
-                                })
-                                if (activeGroup.id != DEFAULT_NOTE_GROUP_ID) {
-                                    DropdownMenuItem(text = { Text("Удалить предмет") },
-                                        onClick = { menu = false; deleteGroup = activeGroup })
+                        OutlinedTextField(
+                            state = searchField,
+                            placeholder = { Text("Поиск по названию и тексту") },
+                            leadingIcon = { Icon(Icons.Default.Search, null) },
+                            trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { searchField.clearText() }) {
+                                Icon(Icons.Default.Close, "Очистить поиск")
+                            } },
+                            lineLimits = TextFieldLineLimits.SingleLine, shape = RoundedCornerShape(24.dp),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
+                        )
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            item {
+                                FilterChip(shape = ChoiceShape, selected = selectedGroup == null, onClick = { viewModel.selectGroup(null) },
+                                    label = { Text("Все · ${pages.size}") })
+                            }
+                            items(groups, key = { it.id }) { group ->
+                                FilterChip(shape = ChoiceShape, selected = group.id == selectedGroup,
+                                    onClick = { viewModel.selectGroup(group.id) },
+                                    label = { Text(group.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.widthIn(max = 180.dp)) },
+                                    leadingIcon = { Icon(Icons.Default.Folder, null, Modifier.size(16.dp)) })
+                            }
+                            item {
+                                AssistChip(shape = ChoiceShape, onClick = { editingGroup = null; groupName.clearText(); groupDialog = true },
+                                    label = { Text("Предмет") },
+                                    leadingIcon = { Icon(Icons.Default.Add, null, Modifier.size(16.dp)) })
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(activeGroup?.title ?: "Все записи", style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text("Сначала закреплённые, затем недавние", style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            IconToggleButton(checked = pinnedOnly, onCheckedChange = viewModel::showPinnedOnly) {
+                                Icon(Icons.Default.PushPin, if (pinnedOnly) "Показать все записи" else "Только закреплённые",
+                                    tint = if (pinnedOnly) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            if (activeGroup != null) {
+                                var menu by remember { mutableStateOf(false) }
+                                Box {
+                                    IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "Действия с предметом") }
+                                    AppDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                                        DropdownMenuItem(text = { Text("Переименовать") }, onClick = {
+                                            menu = false; editingGroup = activeGroup; groupName.setTextAndPlaceCursorAtEnd(activeGroup.title); groupDialog = true
+                                        })
+                                        if (activeGroup.id != DEFAULT_NOTE_GROUP_ID) {
+                                            DropdownMenuItem(text = { Text("Удалить предмет") },
+                                                onClick = { menu = false; deleteGroup = activeGroup })
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if (notes.isEmpty()) {
+                            Column(
+                                Modifier.fillMaxWidth().weight(1f).padding(32.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Icon(Icons.AutoMirrored.Filled.MenuBook, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.primary)
+                                Spacer(Modifier.height(16.dp))
+                                Text(if (query.isNotBlank() || pinnedOnly) "Ничего не найдено" else "Здесь начнётся ваш конспект",
+                                    style = MaterialTheme.typography.titleLarge)
+                                Spacer(Modifier.height(8.dp))
+                                Text(if (query.isNotBlank() || pinnedOnly) "Попробуйте другой запрос или снимите фильтр."
+                                    else "Соберите лекции, идеи и материалы по предмету в одном месте.",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Spacer(Modifier.height(16.dp))
+                                if (query.isBlank() && !pinnedOnly) FilledTonalButton(onClick = { viewModel.addNote() }) {
+                                    Text("Создать запись")
+                                }
+                            }
+                        } else {
+                            LazyColumn(
+                                state = listState,
+                                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 120.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                items(notes, key = { it.id }) { note ->
+                                    NoteCard(
+                                        note, groups.firstOrNull { it.id == note.groupId }?.title ?: "Мои заметки",
+                                        onOpen = { viewModel.openNote(note.id) },
+                                        onPin = { viewModel.togglePin(note.id) },
+                                        onMove = { movingNote = note },
+                                        onDelete = { if (askBeforeDelete) deleteNote = note else viewModel.deleteNote(note.id) }
+                                    )
                                 }
                             }
                         }
                     }
                 }
-                if (notes.isEmpty()) {
-                    Column(
-                        Modifier.fillMaxWidth().weight(1f).padding(32.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.MenuBook, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.height(16.dp))
-                        Text(if (query.isNotBlank() || pinnedOnly) "Ничего не найдено" else "Здесь начнётся ваш конспект",
-                            style = MaterialTheme.typography.titleLarge)
-                        Spacer(Modifier.height(8.dp))
-                        Text(if (query.isNotBlank() || pinnedOnly) "Попробуйте другой запрос или снимите фильтр."
-                            else "Соберите лекции, идеи и материалы по предмету в одном месте.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Spacer(Modifier.height(16.dp))
-                        if (query.isBlank() && !pinnedOnly) FilledTonalButton(onClick = { viewModel.addNote() }) {
-                            Text("Создать запись")
-                        }
-                    }
-                } else {
-                    LazyColumn(
-                        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 120.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        items(notes, key = { it.id }) { note ->
-                            NoteCard(
-                                note, groups.firstOrNull { it.id == note.groupId }?.title ?: "Мои заметки",
-                                onOpen = { viewModel.openNote(note.id) },
-                                onPin = { viewModel.togglePin(note.id) },
-                                onMove = { movingNote = note },
-                                onDelete = { if (askBeforeDelete) deleteNote = note else viewModel.deleteNote(note.id) }
-                            )
-                        }
+            },
+            screenContent = { _, back ->
+                currentNote?.let { note ->
+                    key(note.id) {
+                        NoteEditor(note, groups.firstOrNull { it.id == note.groupId }?.title ?: "Мои заметки",
+                            onBack = back,
+                            onChange = { title, text -> viewModel.saveNote(note.id, title, text) })
                     }
                 }
             }
-        }
-        currentNote?.let { note ->
-            key(note.id) {
-                NoteEditor(note, groups.firstOrNull { it.id == note.groupId }?.title ?: "Мои заметки",
-                    onBack = viewModel::closeNote,
-                    onChange = { title, text -> viewModel.saveNote(note.id, title, text) })
-            }
-        }
+        )
         if (groupDialog) AlertDialog(
             onDismissRequest = { groupDialog = false },
             title = { Text(if (editingGroup == null) "Новый предмет" else "Название предмета") },
-            text = { OutlinedTextField(state = groupName,
+            text = { OutlinedTextField(shape = PickerShape, state = groupName,
                 lineLimits = TextFieldLineLimits.SingleLine, label = { Text("Например, математика") }) },
             confirmButton = { TextButton(enabled = groupName.text.isNotBlank(), onClick = {
                 editingGroup?.let { viewModel.renameGroup(it.id, groupName.text.toString().trim()) } ?: viewModel.addGroup(groupName.text.toString())
@@ -206,8 +225,10 @@ fun NotesScreen(viewModel: NotesViewModel) {
         movingNote?.let { note ->
             AlertDialog(onDismissRequest = { movingNote = null }, title = { Text("Переместить в предмет") },
                 text = { LazyColumn { items(groups, key = { it.id }) { group ->
-                    TextButton(onClick = { viewModel.moveNote(note.id, group.id); movingNote = null },
-                        modifier = Modifier.fillMaxWidth()) { Text(group.title) }
+                    PickerOption(group.title, note.groupId == group.id) {
+                        viewModel.moveNote(note.id, group.id)
+                        movingNote = null
+                    }
                 } } },
                 confirmButton = { TextButton(onClick = { movingNote = null }) { Text("Отмена") } })
         }
@@ -239,7 +260,7 @@ private fun NoteCard(note: NotePage, group: String, onOpen: () -> Unit, onPin: (
                     IconButton(onClick = { menu = true }, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.Default.MoreHoriz, "Действия с записью")
                     }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    AppDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text(if (note.pinned) "Открепить" else "Закрепить") },
                             onClick = { menu = false; onPin() })
                         DropdownMenuItem(text = { Text("Переместить") }, onClick = { menu = false; onMove() })
@@ -285,7 +306,7 @@ private fun NoteEditor(note: NotePage, group: String, onBack: () -> Unit, onChan
                 LazyRow(contentPadding = PaddingValues(horizontal = 20.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(NoteFormat.entries) { format ->
-                        AssistChip(onClick = { changeText(formatNoteSelection(text, format)) },
+                        AssistChip(shape = ChoiceShape, onClick = { changeText(formatNoteSelection(text, format)) },
                             label = { Text(format.label) })
                     }
                 }

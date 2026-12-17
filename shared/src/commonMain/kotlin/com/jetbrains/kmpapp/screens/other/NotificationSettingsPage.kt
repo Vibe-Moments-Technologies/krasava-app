@@ -1,4 +1,9 @@
 package com.jetbrains.kmpapp.screens.other
+import com.jetbrains.kmpapp.screens.components.ChoiceShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.jetbrains.kmpapp.screens.components.PickerOption
+import com.jetbrains.kmpapp.screens.components.PickerShape
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.foundation.clickable
@@ -15,10 +20,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -230,7 +233,7 @@ fun NotificationSettingsPage(
                                 textAlign = TextAlign.Center
                             )
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = ChoiceShape,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -248,7 +251,7 @@ fun NotificationSettingsPage(
                             textAlign = TextAlign.Center
                         )
                     },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = ChoiceShape,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -302,7 +305,7 @@ fun NotificationSettingsPage(
                 if (savedTargets.isEmpty()) {
                     GlitchText("Сначала добавьте хотя бы одно расписание.")
                 } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         GlitchText(
                             text = "Расписание",
                             style = MaterialTheme.typography.bodyLarge,
@@ -313,24 +316,8 @@ fun NotificationSettingsPage(
                             ?: notificationsTargetId
                             ?: savedTargets.firstOrNull()?.id
                         savedTargets.forEach { target ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable { widgetConfigTargetId = target.id }
-                                    .padding(vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    GlitchText(
-                                        text = target.fullTitle,
-                                        style = MaterialTheme.typography.bodyMedium
-                                    )
-                                }
-                                RadioButton(
-                                    selected = target.id == effectiveId,
-                                    onClick = { widgetConfigTargetId = target.id }
-                                )
+                            PickerOption(target.fullTitle.ifBlank { target.targetTitle }, target.id == effectiveId) {
+                                widgetConfigTargetId = target.id
                             }
                         }
                         GlitchText(
@@ -436,36 +423,12 @@ fun NotificationSettingsPage(
                 if (savedTargets.isEmpty()) {
                     GlitchText("Сначала добавьте хотя бы одно расписание.")
                 } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         savedTargets.forEach { target ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        viewModel.setNotificationsTargetId(target.id)
-                                        showTargetDialog = false
-                                    }
-                                    .padding(vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    GlitchText(
-                                        text = target.fullTitle,
-                                        style = MaterialTheme.typography.bodyLarge
-                                    )
-                                    GlitchText(
-                                        text = target.displayTypeName,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                if (target.id == notificationsTargetId) {
-                                    Icon(
-                                        imageVector = Icons.Default.Check,
-                                        contentDescription = "Выбрано",
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                }
+                            PickerOption(target.fullTitle.ifBlank { target.targetTitle }, target.id == notificationsTargetId,
+                                target.displayTypeName) {
+                                viewModel.setNotificationsTargetId(target.id)
+                                showTargetDialog = false
                             }
                         }
                     }
@@ -482,8 +445,7 @@ fun NotificationSettingsPage(
             onDismissRequest = { showCustomMinutesDialog = false },
             title = { GlitchText("Своё время") },
             text = {
-                OutlinedTextField(
-                    state = customMinutesDraft,
+                OutlinedTextField(shape = PickerShape, state = customMinutesDraft,
                     inputTransformation = InputTransformation {
                         for (i in length - 1 downTo 0) {
                             if (!asCharSequence()[i].isDigit()) replace(i, i + 1, "")

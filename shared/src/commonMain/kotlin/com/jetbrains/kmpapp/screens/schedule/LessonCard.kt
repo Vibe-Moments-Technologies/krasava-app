@@ -427,6 +427,7 @@ internal fun Modifier.subjectCopyMenu(subject: String, openLesson: (() -> Unit)?
         }
     }
     return onGloballyPositioned { coordinates.value = it }.combinedClickable(
+        interactionSource = null, indication = null,
         onClick = openLesson ?: showMenu,
         onClickLabel = if (openLesson == null) "Меню копирования названия" else "Подробности пары",
         onLongClick = showMenu,

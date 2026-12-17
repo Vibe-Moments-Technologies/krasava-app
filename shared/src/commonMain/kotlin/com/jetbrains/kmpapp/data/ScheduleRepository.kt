@@ -7,8 +7,7 @@ import com.jetbrains.kmpapp.data.model.Lesson
 import com.jetbrains.kmpapp.data.model.LessonNoteIndex
 import com.jetbrains.kmpapp.data.model.LessonColor
 import com.jetbrains.kmpapp.data.model.LessonType
-import com.jetbrains.kmpapp.data.model.LessonDiffItem
-import com.jetbrains.kmpapp.data.model.LessonDiffType
+import kotlinx.coroutines.flow.update
 import com.jetbrains.kmpapp.data.model.ScheduleDiff
 import com.jetbrains.kmpapp.data.model.ScheduleTarget
 import com.jetbrains.kmpapp.data.presentation.LessonCardSize
@@ -105,11 +104,18 @@ class ScheduleRepository(
         storage.setDockTabs(tabs)
     }
 
-    private val _activeDiff = MutableStateFlow<ScheduleDiff?>(null)
-    val activeDiff: StateFlow<ScheduleDiff?> = _activeDiff.asStateFlow()
+    private val pending = MutableStateFlow<Map<Int, PendingChanges>>(emptyMap())
+    val activeDiff = combine(selectedTarget, pending) { target, changes ->
+        changes.forTarget(target)
+    }.stateIn(scope, SharingStarted.Eagerly, null)
 
-    fun dismissDiff() {
-        _activeDiff.value = null
+    fun dismissDiff(shown: ScheduleDiff) {
+        val target = selectedTarget.value ?: return
+        pending.update { current ->
+            if (current.forTarget(target) != shown) current
+            else if (target.isCombo) current - target.comboSourceIds.toSet()
+            else current - target.id
+        }
     }
 
     private val _isLoading = MutableStateFlow(false)
@@ -531,6 +537,7 @@ class ScheduleRepository(
         storage.removeTarget(targetId)
         // При удалении источника может исчезнуть и комбо. Локальные id используются повторно.
         val remaining = savedTargets.value.mapTo(mutableSetOf()) { it.id }
+        pending.update { it.filterKeys { id -> id in remaining } }
         before.filterNot { it.id in remaining }.forEach { lessonNotesStorage.removeNotesForTarget(it.id) }
     }
 
@@ -626,9 +633,12 @@ class ScheduleRepository(
             }
 
             if (oldLessons != null && oldLessons.isNotEmpty()) {
-                val diff = computeDiff(oldLessons, parsedLessons, target)
-                if (diff != null) {
-                    _activeDiff.value = diff
+                pending.update { current ->
+                    // Сравниваем с последним просмотренным состоянием до явного подтверждения.
+                    val baseline = current[target.id]?.baseline ?: oldLessons
+                    val diff = computeDiff(baseline, parsedLessons, target)
+                    if (diff == null || savedTargets.value.none { it.id == target.id }) current - target.id
+                    else current + (target.id to PendingChanges(baseline, diff))
                 }
             }
         } catch (e: Exception) {
@@ -742,88 +752,8 @@ class ScheduleRepository(
         return result.sortedWith(compareBy({ it.date }, { it.bellNumber }))
     }
 
-    private fun computeDiff(
-        oldLessons: List<Lesson>,
-        newLessons: List<Lesson>,
-        target: ScheduleTarget
-    ): ScheduleDiff? {
-        val oldMap = oldLessons.groupBy { "${it.date}_${it.bellNumber}_${it.subject.trim().lowercase()}" }
-        val newMap = newLessons.groupBy { "${it.date}_${it.bellNumber}_${it.subject.trim().lowercase()}" }
-
-        val items = mutableListOf<LessonDiffItem>()
-
-        for ((key, newGroup) in newMap) {
-            val oldGroup = oldMap[key]
-            if (oldGroup == null) {
-                for (lesson in newGroup) {
-                    items.add(
-                        LessonDiffItem(
-                            type = LessonDiffType.ADDED,
-                            date = lesson.date,
-                            bellNumber = lesson.bellNumber,
-                            subject = lesson.subject,
-                            // «СДО» — дистанционный маркер, не аудитория.
-                            description = if (lesson.isRemote) {
-                                "Новая пара (${lesson.bellNumber} пара, дистанционно · СДО)"
-                            } else {
-                                "Новая пара (${lesson.bellNumber} пара, ауд. ${lesson.classrooms.joinToString().ifEmpty { "—" }})"
-                            }
-                        )
-                    )
-                }
-            } else {
-                val oldFirst = oldGroup.first()
-                val newFirst = newGroup.first()
-                val changes = mutableListOf<String>()
-                if (oldFirst.classrooms != newFirst.classrooms) {
-                    changes.add("ауд: ${oldFirst.classrooms.joinToString().ifEmpty { "—" }} → ${newFirst.classrooms.joinToString().ifEmpty { "—" }}")
-                }
-                if (oldFirst.teachers != newFirst.teachers) {
-                    changes.add("преп: ${oldFirst.teachers.joinToString().ifEmpty { "—" }} → ${newFirst.teachers.joinToString().ifEmpty { "—" }}")
-                }
-                if (oldFirst.startTime != newFirst.startTime) {
-                    changes.add("время: ${oldFirst.startTime} → ${newFirst.startTime}")
-                }
-                if (changes.isNotEmpty()) {
-                    items.add(
-                        LessonDiffItem(
-                            type = LessonDiffType.MODIFIED,
-                            date = newFirst.date,
-                            bellNumber = newFirst.bellNumber,
-                            subject = newFirst.subject,
-                            description = "${newFirst.bellNumber} пара: ${changes.joinToString(", ")}"
-                        )
-                    )
-                }
-            }
-        }
-
-        for ((key, oldGroup) in oldMap) {
-            if (!newMap.containsKey(key)) {
-                for (lesson in oldGroup) {
-                    items.add(
-                        LessonDiffItem(
-                            type = LessonDiffType.CANCELLED,
-                            date = lesson.date,
-                            bellNumber = lesson.bellNumber,
-                            subject = lesson.subject,
-                            description = "Отменена (${lesson.bellNumber} пара)"
-                        )
-                    )
-                }
-            }
-        }
-
-        return if (items.isNotEmpty()) {
-            ScheduleDiff(
-                targetId = target.id,
-                targetTitle = target.targetTitle,
-                items = items.sortedWith(compareBy({ it.date }, { it.bellNumber }))
-            )
-        } else null
-    }
-
     fun clearCache() {
+        pending.value = emptyMap()
         storage.clearCache()
         selectedTarget.value?.let { current ->
             scope.launch {

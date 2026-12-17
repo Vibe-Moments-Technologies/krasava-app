@@ -1,4 +1,5 @@
 package com.jetbrains.kmpapp.screens.games
+import com.jetbrains.kmpapp.screens.components.ServiceBackButton
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.foundation.BorderStroke
@@ -66,74 +67,57 @@ fun GamesScreen(
     val activeGame by viewModel.activeGame.collectAsState()
     var settingsDestination by remember { mutableStateOf<GameSettingsDestination?>(null) }
 
-    if (settingsDestination == null) {
-        LayeredNavHost(
-            screen = activeGame,
-            parentScreen = activeGame?.parent,
-            onBackToParent = {
-                when (activeGame) {
-                    GamesViewModel.Game.MINESWEEPER -> viewModel.backFromField()
-                    GamesViewModel.Game.SAPER_MENU -> viewModel.closeGame()
-                    GamesViewModel.Game.TETRIS -> viewModel.closeTetris()
-                    null -> {}
+    val page = settingsDestination ?: activeGame
+    LayeredNavHost(
+        screen = page,
+        parentScreen = when (page) {
+            GameSettingsDestination.SAPER, GameSettingsDestination.TETRIS -> GameSettingsDestination.MENU
+            else -> activeGame?.parent
+        },
+        onBackToParent = {
+            when (page) {
+                GameSettingsDestination.MENU -> settingsDestination = null
+                GameSettingsDestination.SAPER, GameSettingsDestination.TETRIS -> settingsDestination = GameSettingsDestination.MENU
+                GamesViewModel.Game.MINESWEEPER -> viewModel.backFromField()
+                GamesViewModel.Game.SAPER_MENU -> viewModel.closeGame()
+                GamesViewModel.Game.TETRIS -> viewModel.closeTetris()
+            }
+        },
+        initiallyRevealed = remember { activeGame != null },
+        swipeGestureEnabled = { true },
+        rootContent = {
+            GamesHome(
+                viewModel = viewModel,
+                onOpenSettings = { settingsDestination = GameSettingsDestination.MENU },
+                modifier = modifier
+            )
+        },
+        screenContent = { game, back ->
+            when (game) {
+                GamesViewModel.Game.SAPER_MENU -> {
+                    PlatformBackHandler(onBack = back)
+                    SaperMenu(viewModel = viewModel, onBack = back)
                 }
-            },
-            initiallyRevealed = remember { activeGame != null },
-            swipeGestureEnabled = { true },
-            rootContent = {
-                GamesHome(
-                    viewModel = viewModel,
-                    onOpenSettings = { settingsDestination = GameSettingsDestination.MENU },
-                    modifier = modifier
+                GamesViewModel.Game.MINESWEEPER -> {
+                    PlatformBackHandler(onBack = back)
+                    MinesweeperScreen(viewModel = viewModel, onBack = back)
+                }
+                GamesViewModel.Game.TETRIS -> {
+                    PlatformBackHandler(onBack = back)
+                    TetrisScreen(viewModel = viewModel, onBack = back)
+                }
+                GameSettingsDestination.MENU -> GamesSettingsScreen(
+                    viewModel = otherViewModel,
+                    onOpenSaperSettings = { settingsDestination = GameSettingsDestination.SAPER },
+                    onOpenTetrisSettings = { settingsDestination = GameSettingsDestination.TETRIS },
+                    onBack = back
                 )
-            },
-            screenContent = { game, back ->
-                when (game) {
-                    GamesViewModel.Game.SAPER_MENU -> {
-                        PlatformBackHandler(onBack = back)
-                        SaperMenu(viewModel = viewModel, onBack = back)
-                    }
-                    GamesViewModel.Game.MINESWEEPER -> {
-                        PlatformBackHandler(onBack = back)
-                        MinesweeperScreen(viewModel = viewModel, onBack = back)
-                    }
-                    GamesViewModel.Game.TETRIS -> {
-                        PlatformBackHandler(onBack = {
-                            viewModel.closeTetris()
-                            back()
-                        })
-                        TetrisScreen(viewModel = viewModel, onBack = {
-                            viewModel.closeTetris()
-                            back()
-                        })
-                    }
-                    null -> {}
-                }
-            },
-            modifier = modifier
-        )
-    } else {
-        when (settingsDestination) {
-            GameSettingsDestination.MENU -> GamesSettingsScreen(
-                viewModel = otherViewModel,
-                onOpenSaperSettings = { settingsDestination = GameSettingsDestination.SAPER },
-                onOpenTetrisSettings = { settingsDestination = GameSettingsDestination.TETRIS },
-                onBack = { settingsDestination = null },
-                modifier = modifier
-            )
-            GameSettingsDestination.SAPER -> SaperSettingsScreen(
-                viewModel = viewModel,
-                onBack = { settingsDestination = GameSettingsDestination.MENU },
-                modifier = modifier
-            )
-            GameSettingsDestination.TETRIS -> TetrisSettingsScreen(
-                viewModel = viewModel,
-                onBack = { settingsDestination = GameSettingsDestination.MENU },
-                modifier = modifier
-            )
-            null -> {}
-        }
-    }
+                GameSettingsDestination.SAPER -> SaperSettingsScreen(viewModel = viewModel, onBack = back)
+                GameSettingsDestination.TETRIS -> TetrisSettingsScreen(viewModel = viewModel, onBack = back)
+            }
+        },
+        modifier = modifier
+    )
 }
 
 private enum class GameSettingsDestination {
@@ -166,12 +150,13 @@ private fun GamesHome(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            ServiceBackButton()
             MonoTitle(
                 text = "Игры",
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 glitch = errorActive,
-                modifier = Modifier.padding(top = 8.dp)
+                modifier = Modifier.weight(1f).padding(top = 8.dp)
             )
             IconButton(onClick = onOpenSettings) {
                 Icon(

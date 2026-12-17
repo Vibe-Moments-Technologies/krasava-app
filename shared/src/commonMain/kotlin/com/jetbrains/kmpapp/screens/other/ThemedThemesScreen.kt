@@ -1,5 +1,6 @@
 package com.jetbrains.kmpapp.screens.other
 
+import com.jetbrains.kmpapp.screens.components.ChoiceShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -382,6 +383,7 @@ private fun CyberpunkVariantPicker(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CyberpunkVariant.entries.forEach { variant ->
                 FilterChip(
+                    shape = ChoiceShape,
                     selected = variant == selected,
                     onClick = { onSelect(variant) },
                     label = { Text(variant.displayName) }

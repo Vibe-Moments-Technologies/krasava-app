@@ -93,8 +93,8 @@ fun FloatingDock(
     onTabSelected: (AppTab) -> Unit,
     onTabReselected: ((AppTab) -> Unit)? = null,
     tabs: List<AppTab> = AppTab.entries,
-    // Вкладка с открытым сервисом: её иконка превращается в стрелку «назад»,
-    // тап по ней = возврат к списку сервисов (через onTabReselected).
+    // Вкладка с открытой подстраницей: иконка превращается в стрелку «назад»,
+    // тап по ней = возврат на один уровень (через onTabReselected).
     backModeTab: AppTab? = null,
     modifier: Modifier = Modifier
 ) {

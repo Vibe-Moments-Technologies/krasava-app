@@ -1,4 +1,5 @@
 package com.jetbrains.kmpapp.screens.other
+import com.jetbrains.kmpapp.screens.components.ChoiceShape
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.foundation.clickable
@@ -178,7 +179,7 @@ fun SettingsScreen(
                                     textAlign = TextAlign.Center
                                 )
                             },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = ChoiceShape,
                             modifier = Modifier.weight(1f)
                         )
                     }

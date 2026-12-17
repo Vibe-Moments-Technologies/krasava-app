@@ -1,5 +1,12 @@
 package com.jetbrains.kmpapp.screens.components
 
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
@@ -26,6 +33,27 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import kotlin.math.max
+
+// Каждая вкладка владеет своей цепочкой видимых слоёв, в том числе во время Crossfade.
+internal class BackLayer(val close: (() -> Unit)? = null) {
+    var child by mutableStateOf<BackLayer?>(null)
+
+    fun pop() {
+        val next = child
+        if (next != null) next.pop() else close?.invoke()
+    }
+}
+
+internal val LocalBackLayer = compositionLocalOf<BackLayer?> { null }
+
+@Composable
+internal fun ServiceBackButton() {
+    val layer = LocalBackLayer.current ?: return
+    if (layer.close == null) return
+    IconButton(onClick = layer::pop) {
+        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Назад")
+    }
+}
 
 /**
  * Послойная навигация «родитель под дочерним» вместо AnimatedContent:
@@ -65,7 +93,6 @@ fun LayeredNavHost(
 ) {
     BoxWithConstraints(modifier.fillMaxSize().clipToBounds()) {
         val widthPx = constraints.maxWidth.toFloat()
-        val scope = rememberCoroutineScope()
 
         // Живёт и на корне. После первого кадра без въезда показываем только
         // родителя, уже видимого под закрывающимся экраном.
@@ -81,26 +108,38 @@ fun LayeredNavHost(
             return@BoxWithConstraints
         }
 
-        var committed by remember(screen) { mutableStateOf(false) }
+        var exitVelocity by remember(screen) { mutableStateOf<Float?>(null) }
         val enterOnPlace = remember(screen) { screen == revealed }
         val layerX = remember(screen) {
             mutableFloatStateOf(if (enterOnPlace) 0f else widthPx)
         }
 
-        val back: (Float) -> Unit = { initialVelocity ->
-            committed = true
+        val parent = LocalBackLayer.current
+        val back: (Float) -> Unit = exit@{ initialVelocity ->
+            if (exitVelocity != null) return@exit
+            exitVelocity = initialVelocity
             onBackStarted(screen)
-            scope.launch {
-                animate(
-                    layerX.floatValue, widthPx, initialVelocity,
-                    animationSpec = tween(350, easing = LinearOutSlowInEasing)
-                ) { v, _ -> layerX.floatValue = v }
-                onBackToParent()
+        }
+
+        val latestBack by rememberUpdatedState(back)
+        val layer = remember(screen) { BackLayer { latestBack(0f) } }
+        if (parent != null && LocalBackHandlerEnabled.current) {
+            DisposableEffect(parent, layer) {
+                parent.child = layer
+                onDispose { if (parent.child === layer) parent.child = null }
             }
         }
 
-        LaunchedEffect(screen) {
-            if (!enterOnPlace) {
+        // Смена страницы отменяет незавершённый возврат, чтобы он не закрыл новую страницу.
+        LaunchedEffect(screen, exitVelocity) {
+            val velocity = exitVelocity
+            if (velocity != null) {
+                animate(
+                    layerX.floatValue, widthPx, velocity,
+                    animationSpec = tween(350, easing = LinearOutSlowInEasing)
+                ) { v, _ -> layerX.floatValue = v }
+                onBackToParent()
+            } else if (!enterOnPlace) {
                 // Въезд — с плавным торможением (LinearOutSlowIn): без
                 // «вылета» рывком с правого края.
                 animate(
@@ -131,7 +170,7 @@ fun LayeredNavHost(
                     screenContent(parentScreen) {}
                 }
             } else {
-                rootContent()
+                CompositionLocalProvider(LocalBackHandlerEnabled provides false) { rootContent() }
             }
         }
 
@@ -147,12 +186,14 @@ fun LayeredNavHost(
                     // иначе после возврата свайп пишет в мёртвый слой
                     // (баг «после выхода жест не работает»).
                     restartKey = screen,
-                    gestureEnabled = swipeGestureEnabled(screen),
-                    isCommitted = { committed },
+                    gestureEnabled = layer.child == null && swipeGestureEnabled(screen),
+                    isCommitted = { exitVelocity != null },
                     onCommit = { velocity -> back(velocity) }
                 )
         ) {
-            screenContent(screen) { back(0f) }
+            CompositionLocalProvider(LocalBackLayer provides layer) {
+                screenContent(screen, layer::pop)
+            }
         }
     }
 }

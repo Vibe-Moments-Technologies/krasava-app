@@ -1,5 +1,6 @@
 package com.jetbrains.kmpapp.screens.schedule
 
+import com.jetbrains.kmpapp.screens.components.ChoiceShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -117,7 +118,7 @@ fun AddScheduleBottomSheet(
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     (listOf(null) + ScheduleTargetType.entries).forEach { type ->
                         FilterChip(selected = filter == type, onClick = { filter = type },
-                            label = { GlitchText(type?.displayName ?: "Все") }, shape = RoundedCornerShape(14.dp))
+                            label = { GlitchText(type?.displayName ?: "Все") }, shape = ChoiceShape)
                     }
                 }
                 val matches = results.orEmpty().filter { filter == null || it.type == filter }

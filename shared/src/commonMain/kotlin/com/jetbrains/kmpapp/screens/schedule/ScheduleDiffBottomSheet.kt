@@ -1,4 +1,7 @@
 package com.jetbrains.kmpapp.screens.schedule
+import androidx.compose.foundation.clickable
+import com.jetbrains.kmpapp.data.model.DateUtils
+import kotlinx.datetime.LocalDate
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.foundation.background
@@ -32,7 +35,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,6 +50,7 @@ fun ScheduleDiffBottomSheet(
     sheetState: SheetState,
     onDismiss: () -> Unit,
     onAccept: () -> Unit,
+    onOpenDate: (LocalDate) -> Unit,
     modifier: Modifier = Modifier
 ) {
     ModalBottomSheet(
@@ -61,7 +64,7 @@ fun ScheduleDiffBottomSheet(
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp, vertical = 8.dp)
         ) {
-            // Header
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -87,6 +90,8 @@ fun ScheduleDiffBottomSheet(
             Spacer(modifier = Modifier.height(12.dp))
 
             // Items list
+            GlitchText("Нажмите на изменение, чтобы открыть день", style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -95,7 +100,7 @@ fun ScheduleDiffBottomSheet(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(diff.items) { item ->
-                    DiffItemCard(item)
+                    DiffItemCard(item) { onOpenDate(item.date) }
                 }
             }
 
@@ -106,7 +111,7 @@ fun ScheduleDiffBottomSheet(
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth().height(50.dp)
             ) {
-                GlitchText("Понятно, принять", fontWeight = FontWeight.Bold)
+                GlitchText("Отметить как просмотренные", fontWeight = FontWeight.Bold)
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -115,17 +120,19 @@ fun ScheduleDiffBottomSheet(
 }
 
 @Composable
-private fun DiffItemCard(item: LessonDiffItem) {
+private fun DiffItemCard(item: LessonDiffItem, open: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
     val (badgeBg, badgeText, badgeLabel) = when (item.type) {
-        LessonDiffType.ADDED -> Triple(Color(0xFFDCFCE7), Color(0xFF15803D), "+ Новая")
-        LessonDiffType.CANCELLED -> Triple(Color(0xFFFEE2E2), Color(0xFFB91C1C), "- Отменена")
-        LessonDiffType.MODIFIED -> Triple(Color(0xFFFFEDD5), Color(0xFFC2410C), "~ Изменение")
+        LessonDiffType.ADDED -> Triple(colors.primaryContainer, colors.onPrimaryContainer, "Новая")
+        LessonDiffType.CANCELLED -> Triple(colors.errorContainer, colors.onErrorContainer, "Отменена")
+        LessonDiffType.MODIFIED -> Triple(colors.tertiaryContainer, colors.onTertiaryContainer, "Изменена")
     }
 
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        modifier = Modifier.fillMaxWidth()
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh),
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+            .clickable(onClickLabel = "Открыть день", onClick = open)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(
@@ -134,7 +141,8 @@ private fun DiffItemCard(item: LessonDiffItem) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 GlitchText(
-                    text = "${item.date} • ${item.bellNumber} пара",
+                    modifier = Modifier.weight(1f),
+                    text = "${item.date.day} ${DateUtils.formatMonthRu(item.date.month)} · ${item.bellNumber} пара",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.SemiBold
@@ -142,9 +150,9 @@ private fun DiffItemCard(item: LessonDiffItem) {
 
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(RoundedCornerShape(12.dp))
                         .background(badgeBg)
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                        .padding(horizontal = 9.dp, vertical = 4.dp)
                 ) {
                     GlitchText(
                         text = badgeLabel,

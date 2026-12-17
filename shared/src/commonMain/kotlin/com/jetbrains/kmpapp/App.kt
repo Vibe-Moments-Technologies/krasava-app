@@ -1,5 +1,8 @@
 package com.jetbrains.kmpapp
 
+import com.jetbrains.kmpapp.screens.components.LocalBackHandlerEnabled
+import com.jetbrains.kmpapp.screens.components.BackLayer
+import com.jetbrains.kmpapp.screens.components.LocalBackLayer
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -53,7 +56,6 @@ import com.jetbrains.kmpapp.screens.services.ServicesScreen
 import com.jetbrains.kmpapp.screens.games.GamesScreen
 import com.jetbrains.kmpapp.screens.games.GamesViewModel
 import com.jetbrains.kmpapp.screens.services.ServicesViewModel
-import com.jetbrains.kmpapp.screens.other.isServiceScreen
 import com.jetbrains.kmpapp.screens.tasks.TasksScreen
 import com.jetbrains.kmpapp.screens.tasks.TasksViewModel
 import com.jetbrains.kmpapp.theme.cyberpunkColors
@@ -558,66 +560,72 @@ fun App() {
             }
 
             Box(modifier = Modifier.fillMaxSize()) {
+                val layers = remember { AppTab.entries.associateWith { BackLayer() } }
                 Crossfade(targetState = currentTab) { tab ->
-                    when (tab) {
-                        AppTab.SCHEDULE -> {
-                            ScheduleScreen(
-                                viewModel = scheduleViewModel,
-                                // Значок QR в шапке: открывает страницу
-                                // сканера с «назад» в расписание.
-                                onOpenQrScanner = {
-                                    qrFromSchedule = true
-                                    currentTab = AppTab.QR_SCANNER
-                                }
-                            )
-                        }
-                        AppTab.FREE_ROOMS -> {
-                            FreeRoomsScreen(viewModel = freeRoomsViewModel)
-                        }
-                        AppTab.TASKS -> {
-                            TasksScreen(viewModel = tasksViewModel)
-                        }
-                        AppTab.MAP -> {
-                            MapScreen()
-                        }
-                        AppTab.NOTES -> {
-                            NotesScreen(viewModel = notesViewModel)
-                        }
-                        AppTab.COMPARE -> {
-                            CompareScheduleScreen(viewModel = compareViewModel)
-                        }
-                        AppTab.GAMES -> {
-                            GamesScreen(
-                                viewModel = gamesViewModel,
-                                otherViewModel = otherViewModel
-                            )
-                        }
-                        AppTab.QR_SCANNER -> {
-                            com.jetbrains.kmpapp.screens.qr.QrScannerScreen(
-                                // Из дока — чистый раздел; из шапки
-                                // расписания — с «назад» в расписание.
-                                onBack = if (qrFromSchedule) {
-                                    {
-                                        qrFromSchedule = false
-                                        currentTab = AppTab.SCHEDULE
+                    CompositionLocalProvider(
+                        LocalBackLayer provides layers.getValue(tab),
+                        LocalBackHandlerEnabled provides (tab == currentTab)
+                    ) {
+                        when (tab) {
+                            AppTab.SCHEDULE -> {
+                                ScheduleScreen(
+                                    viewModel = scheduleViewModel,
+                                    // Значок QR в шапке: открывает страницу
+                                    // сканера с «назад» в расписание.
+                                    onOpenQrScanner = {
+                                        qrFromSchedule = true
+                                        currentTab = AppTab.QR_SCANNER
                                     }
-                                } else null
-                            )
-                        }
-                        AppTab.SERVICES -> {
-                            ServicesScreen(
-                                viewModel = servicesViewModel,
-                                gamesViewModel = gamesViewModel,
-                                otherViewModel = otherViewModel,
-                                dockTabs = dockTabs
-                            )
-                        }
-                        AppTab.OTHER -> {
-                            OtherScreen(
-                                viewModel = otherViewModel,
-                                gamesViewModel = gamesViewModel,
-                                onNavigateToTab = { currentTab = it }
-                            )
+                                )
+                            }
+                            AppTab.FREE_ROOMS -> {
+                                FreeRoomsScreen(viewModel = freeRoomsViewModel)
+                            }
+                            AppTab.TASKS -> {
+                                TasksScreen(viewModel = tasksViewModel)
+                            }
+                            AppTab.MAP -> {
+                                MapScreen()
+                            }
+                            AppTab.NOTES -> {
+                                NotesScreen(viewModel = notesViewModel)
+                            }
+                            AppTab.COMPARE -> {
+                                CompareScheduleScreen(viewModel = compareViewModel)
+                            }
+                            AppTab.GAMES -> {
+                                GamesScreen(
+                                    viewModel = gamesViewModel,
+                                    otherViewModel = otherViewModel
+                                )
+                            }
+                            AppTab.QR_SCANNER -> {
+                                com.jetbrains.kmpapp.screens.qr.QrScannerScreen(
+                                    // Из дока — чистый раздел; из шапки
+                                    // расписания — с «назад» в расписание.
+                                    onBack = if (qrFromSchedule) {
+                                        {
+                                            qrFromSchedule = false
+                                            currentTab = AppTab.SCHEDULE
+                                        }
+                                    } else null
+                                )
+                            }
+                            AppTab.SERVICES -> {
+                                ServicesScreen(
+                                    viewModel = servicesViewModel,
+                                    gamesViewModel = gamesViewModel,
+                                    otherViewModel = otherViewModel,
+                                    dockTabs = dockTabs
+                                )
+                            }
+                            AppTab.OTHER -> {
+                                OtherScreen(
+                                    viewModel = otherViewModel,
+                                    gamesViewModel = gamesViewModel,
+                                    onNavigateToTab = { currentTab = it }
+                                )
+                            }
                         }
                     }
                 }
@@ -642,15 +650,7 @@ fun App() {
                 if (!isImeVisible) {
                     // Стрелка «назад» в доке: у вкладки с открытым сервисом
                     // иконка раздела меняется на «назад» (тап = возврат).
-                    val servicesActiveService by servicesViewModel.activeService.collectAsState()
-                    val otherSubScreen by otherViewModel.activeSubScreen.collectAsState()
-                    val activeGame by gamesViewModel.activeGame.collectAsState()
-                    val backModeTab = when {
-                        currentTab == AppTab.SERVICES && servicesActiveService != null -> AppTab.SERVICES
-                        currentTab == AppTab.OTHER && otherSubScreen.isServiceScreen -> AppTab.OTHER
-                        currentTab == AppTab.GAMES && activeGame != null -> AppTab.GAMES
-                        else -> null
-                    }
+                    val backModeTab = currentTab.takeIf { layers.getValue(it).child != null }
                     FloatingDock(
                         currentTab = currentTab,
                         onTabSelected = {
@@ -660,28 +660,8 @@ fun App() {
                             currentTab = it
                         },
                         onTabReselected = { tab ->
-                            when (tab) {
-                                AppTab.SCHEDULE -> {
-                                    scheduleViewModel.selectLessonForDetail(null)
-                                }
-                                AppTab.FREE_ROOMS -> {
-                                    freeRoomsViewModel.selectRoomForDetail(null)
-                                }
-                                AppTab.TASKS -> {}
-                                AppTab.MAP -> {}
-                                AppTab.NOTES -> {}
-                                AppTab.COMPARE -> {}
-                                AppTab.GAMES -> {
-                                    gamesViewModel.closeGame()
-                                }
-                                AppTab.QR_SCANNER -> {}
-                                AppTab.SERVICES -> {
-                                    servicesViewModel.closeService()
-                                }
-                                AppTab.OTHER -> {
-                                    otherViewModel.resetToRoot()
-                                }
-                            }
+                            if (tab == AppTab.FREE_ROOMS) freeRoomsViewModel.selectRoomForDetail(null)
+                            layers.getValue(tab).pop()
                         },
                         tabs = dockTabs,
                         backModeTab = backModeTab,

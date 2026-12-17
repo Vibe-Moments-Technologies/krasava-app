@@ -123,8 +123,8 @@ class ScheduleViewModel(
         repository.clearRefreshStatus()
     }
 
-    fun dismissDiff() {
-        repository.dismissDiff()
+    fun dismissDiff(shown: com.jetbrains.kmpapp.data.model.ScheduleDiff) {
+        repository.dismissDiff(shown)
     }
 
     private val _selectedDate = MutableStateFlow(DateUtils.today())

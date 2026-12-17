@@ -122,18 +122,6 @@ fun AppTab.toServiceSubScreen(): OtherSubScreen? = when (this) {
     else -> null
 }
 
-/** Открыт ли в «Другом» сервис (для стрелки «назад» в доке). */
-val OtherSubScreen.isServiceScreen: Boolean
-    get() = this in setOf(
-        OtherSubScreen.SERVICE_ROOMS,
-        OtherSubScreen.SERVICE_TASKS,
-        OtherSubScreen.SERVICE_MAP,
-        OtherSubScreen.SERVICE_NOTES,
-        OtherSubScreen.SERVICE_COMPARE,
-        OtherSubScreen.SERVICE_GAMES,
-        OtherSubScreen.SERVICE_QR_SCANNER
-    )
-
 class OtherViewModel(
     private val repository: ScheduleRepository,
     private val updateChecker: AppUpdateChecker,
@@ -303,6 +291,8 @@ class OtherViewModel(
         repository.setDockTabs(tabs)
     }
 
+    private val history = mutableListOf<OtherSubScreen>()
+    val previousScreen: OtherSubScreen? get() = history.lastOrNull()
     private val _activeSubScreen = MutableStateFlow(OtherSubScreen.ROOT)
     val activeSubScreen: StateFlow<OtherSubScreen> = _activeSubScreen.asStateFlow()
 
@@ -313,15 +303,13 @@ class OtherViewModel(
     val settingsScrollState = androidx.compose.foundation.ScrollState(0)
 
     fun navigateToSubScreen(subScreen: OtherSubScreen) {
+        if (subScreen == _activeSubScreen.value) return
+        if (subScreen == OtherSubScreen.ROOT) history.clear() else history.add(_activeSubScreen.value)
         _activeSubScreen.value = subScreen
-        // Сервисные подстраницы пишут свой service_open (с источником) —
-        // здесь их не дублируем, иначе в панели двойной счёт.
-        if (subScreen != OtherSubScreen.ROOT && !subScreen.isServiceScreen) {
-        }
     }
 
-    fun resetToRoot() {
-        _activeSubScreen.value = OtherSubScreen.ROOT
+    fun goBack() {
+        _activeSubScreen.value = history.removeLastOrNull() ?: _activeSubScreen.value.parent() ?: OtherSubScreen.ROOT
     }
 
     private val _storageStats = MutableStateFlow(repository.getStorageStats())

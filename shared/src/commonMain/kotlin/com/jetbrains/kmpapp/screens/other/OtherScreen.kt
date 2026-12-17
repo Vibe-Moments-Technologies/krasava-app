@@ -87,9 +87,9 @@ fun OtherScreen(
         // ROOT в слоте родителя хост понимает как «подложка — корень»
         // (иначе под подстраницами первого уровня был бы пустой однотон).
         screen = childScreen,
-        parentScreen = childScreen?.parent()?.takeIf { it != OtherSubScreen.ROOT },
+        parentScreen = viewModel.previousScreen?.takeIf { it != OtherSubScreen.ROOT },
         onBackToParent = {
-            viewModel.navigateToSubScreen(activeSubScreen.parent() ?: OtherSubScreen.ROOT)
+            viewModel.goBack()
         },
         // Возврат из другой вкладки с открытой подстраницей — показать сразу.
         initiallyRevealed = remember { activeSubScreen != OtherSubScreen.ROOT },

@@ -1,4 +1,6 @@
 package com.jetbrains.kmpapp.screens.tasks
+import com.jetbrains.kmpapp.screens.components.ChoiceShape
+import com.jetbrains.kmpapp.screens.components.PickerShape
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.foundation.background
@@ -157,7 +159,7 @@ internal fun SubjectEditModalSheet(
                 label = { GlitchText("Название предмета *") },
                 placeholder = { GlitchText("Например: Математический анализ") },
                 singleLine = true,
-                shape = RoundedCornerShape(14.dp),
+                shape = PickerShape,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -168,7 +170,7 @@ internal fun SubjectEditModalSheet(
                 label = { GlitchText("Короткий код (2-4 буквы) *") },
                 placeholder = { GlitchText("МА") },
                 singleLine = true,
-                shape = RoundedCornerShape(14.dp),
+                shape = PickerShape,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -219,7 +221,7 @@ internal fun SubjectEditModalSheet(
                             selected = assessmentType == at,
                             onClick = { assessmentType = at },
                             label = { GlitchText(at.displayName, fontSize = 11.5.sp) },
-                            shape = RoundedCornerShape(10.dp)
+                            shape = ChoiceShape
                         )
                     }
                 }
@@ -245,7 +247,7 @@ internal fun SubjectEditModalSheet(
                                     textAlign = TextAlign.Center
                                 )
                             },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = ChoiceShape,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -257,7 +259,7 @@ internal fun SubjectEditModalSheet(
                 state = teacher,
                 label = { GlitchText("Преподаватель (опционально)") },
                 lineLimits = TextFieldLineLimits.SingleLine,
-                shape = RoundedCornerShape(14.dp),
+                shape = PickerShape,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -266,7 +268,7 @@ internal fun SubjectEditModalSheet(
                 state = room,
                 label = { GlitchText("Аудитория или ссылка на СДО") },
                 lineLimits = TextFieldLineLimits.SingleLine,
-                shape = RoundedCornerShape(14.dp),
+                shape = PickerShape,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -386,7 +388,7 @@ internal fun TaskEditModalSheet(
                             selected = isSelected,
                             onClick = { selectedSubjectId = subj.id },
                             label = { GlitchText(subj.name, fontSize = 11.5.sp) },
-                            shape = RoundedCornerShape(10.dp)
+                            shape = ChoiceShape
                         )
                     }
                 }
@@ -398,7 +400,7 @@ internal fun TaskEditModalSheet(
                 label = { GlitchText("Название задачи *") },
                 placeholder = { GlitchText("Например: Лабораторная №2") },
                 lineLimits = TextFieldLineLimits.SingleLine,
-                shape = RoundedCornerShape(14.dp),
+                shape = PickerShape,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -408,7 +410,7 @@ internal fun TaskEditModalSheet(
                 label = { GlitchText("Описание или требования") },
                 placeholder = { GlitchText("Вариант, файлы, дедлайн...") },
                 lineLimits = TextFieldLineLimits.MultiLine(1, 3),
-                shape = RoundedCornerShape(14.dp),
+                shape = PickerShape,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -427,7 +429,7 @@ internal fun TaskEditModalSheet(
                             selected = category == cat,
                             onClick = { category = cat },
                             label = { GlitchText(cat.displayName, fontSize = 11.sp) },
-                            shape = RoundedCornerShape(10.dp)
+                            shape = ChoiceShape
                         )
                     }
                 }
@@ -453,7 +455,7 @@ internal fun TaskEditModalSheet(
                                     textAlign = TextAlign.Center
                                 )
                             },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = ChoiceShape,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -490,7 +492,7 @@ internal fun TaskEditModalSheet(
                         state = newSubtaskText,
                         placeholder = { GlitchText("Добавить шаг (напр. Написать отчет)", fontSize = 12.sp) },
                         lineLimits = TextFieldLineLimits.SingleLine,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = PickerShape,
                         modifier = Modifier.weight(1f)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
