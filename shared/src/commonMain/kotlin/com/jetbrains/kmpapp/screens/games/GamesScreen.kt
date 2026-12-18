@@ -1,4 +1,5 @@
 package com.jetbrains.kmpapp.screens.games
+import androidx.compose.material.icons.filled.Casino
 import com.jetbrains.kmpapp.screens.components.ServiceBackButton
 import com.jetbrains.kmpapp.theme.GlitchText
 
@@ -79,7 +80,7 @@ fun GamesScreen(
                 GameSettingsDestination.MENU -> settingsDestination = null
                 GameSettingsDestination.SAPER, GameSettingsDestination.TETRIS -> settingsDestination = GameSettingsDestination.MENU
                 GamesViewModel.Game.MINESWEEPER -> viewModel.backFromField()
-                GamesViewModel.Game.SAPER_MENU -> viewModel.closeGame()
+                GamesViewModel.Game.SAPER_MENU, GamesViewModel.Game.CASINO -> viewModel.closeGame()
                 GamesViewModel.Game.TETRIS -> viewModel.closeTetris()
             }
         },
@@ -102,6 +103,7 @@ fun GamesScreen(
                     PlatformBackHandler(onBack = back)
                     MinesweeperScreen(viewModel = viewModel, onBack = back)
                 }
+                GamesViewModel.Game.CASINO -> CasinoScreen(back)
                 GamesViewModel.Game.TETRIS -> {
                     PlatformBackHandler(onBack = back)
                     TetrisScreen(viewModel = viewModel, onBack = back)
@@ -200,6 +202,12 @@ private fun GamesHome(
             glitch = errorActive,
             onClick = { viewModel.openTetris() }
         )
+        val casino by viewModel.casino.collectAsState()
+        if (casino) {
+            Spacer(Modifier.height(12.dp))
+            GameCard("Казино", "Рулетка дня и монетка для сложных решений",
+                null, Icons.Filled.Casino, recordPlaceholder = null, onClick = viewModel::openCasino)
+        }
     }
 }
 

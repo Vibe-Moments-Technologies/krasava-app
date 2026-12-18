@@ -129,7 +129,7 @@ fun LessonDetailScreen(
         val annotations = notes.forLesson(targetId, lesson)
         TaskEditModalSheet(
             subjects = listOf(subject), defaultSubjectId = subject.id, taskToEdit = null,
-            lesson = ref, suggestion = annotations.occurrence?.text ?: annotations.subject?.text,
+            lesson = ref, useLessonDate = taskRepository.useLessonDate.value, suggestion = annotations.occurrence?.text ?: annotations.subject?.text,
             onDismiss = { addingTask = false },
             onSave = { task ->
                 if (!isAlreadyAdded) taskRepository.addSubject(subject)
@@ -250,47 +250,18 @@ fun LessonDetailScreen(
 
             LessonNotesSection(targetId, lesson)
 
-            tasks.filter { it.lesson == ref }.forEach { task ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    androidx.compose.material3.Checkbox(task.status.isFinished, { taskRepository.toggleTaskCompletion(task.id) })
-                    GlitchText(task.title, style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-            androidx.compose.material3.FilledTonalButton(onClick = { addingTask = true }, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Default.Add, null)
-                GlitchText("Задача к этой паре")
-            }
-
-            // Добавить предмет в задачи — одна строка: плюсик + текст
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable(enabled = !isAlreadyAdded) {
-                        taskRepository.addSubject(subject)
+            DetailSectionCard("Задачи", Icons.Default.Check) {
+                tasks.filter { it.lesson == ref }.forEach { task ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.material3.Checkbox(task.status.isFinished, { taskRepository.toggleTaskCompletion(task.id) })
+                        GlitchText(task.title, style = MaterialTheme.typography.bodyMedium)
                     }
-                    .background(
-                        if (isAlreadyAdded) MaterialTheme.colorScheme.surfaceContainerHigh
-                        else MaterialTheme.colorScheme.primaryContainer
-                    )
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = if (isAlreadyAdded) Icons.Default.Check else Icons.Default.Add,
-                    contentDescription = null,
-                    tint = if (isAlreadyAdded) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                    else MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                GlitchText(
-                    text = if (isAlreadyAdded) "Предмет уже в задачах" else "Добавить предмет в задачи",
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 14.sp,
-                    color = if (isAlreadyAdded) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                    else MaterialTheme.colorScheme.onPrimaryContainer
-                )
+                }
+                TaskAction("Задача к этой паре") { addingTask = true }
+                if (!isAlreadyAdded) {
+                    androidx.compose.material3.HorizontalDivider()
+                    TaskAction("Добавить предмет в задачи") { taskRepository.addSubject(subject) }
+                }
             }
 
             if (lesson.lessonType == LessonType.USER && parseUserLessonRef(lesson.id) != null) {
@@ -384,6 +355,16 @@ private fun DeleteMenuItem(
         },
         onClick = onClick
     )
+}
+
+@Composable
+private fun TaskAction(label: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick)
+        .padding(horizontal = 6.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Default.Add, null, tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.width(10.dp))
+        GlitchText(label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+    }
 }
 
 @Composable

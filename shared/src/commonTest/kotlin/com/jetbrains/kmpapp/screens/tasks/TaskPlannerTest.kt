@@ -1,5 +1,6 @@
 package com.jetbrains.kmpapp.screens.tasks
 
+import com.jetbrains.kmpapp.data.TaskBackup
 import com.jetbrains.kmpapp.data.model.*
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.encodeToString
@@ -18,6 +19,7 @@ class TaskPlannerTest {
             task.copy(id = "5", dueDateIso = "2026-12-19"),
             task.copy(id = "6", status = TaskStatus.COMPLETED))
         fun ids(mode: TaskView) = planTasks(tasks, mode, today).map { it.id }
+        assertEquals(tasks.toSet(), planTasks(tasks, TaskView.ALL, today).toSet())
         assertEquals(listOf("3", "4", "1", "5", "2"), ids(TaskView.ACTIVE))
         assertEquals(listOf("4", "1"), ids(TaskView.TODAY))
         assertEquals(listOf("5"), ids(TaskView.FUTURE))
@@ -33,5 +35,18 @@ class TaskPlannerTest {
         val linked = task.copy(lesson = TaskLessonRef(7, "id", today.toString(), 2), noteId = "note",
             subtasks = listOf(Subtask("step", "Отчёт", true)))
         assertEquals(linked, Json.decodeFromString<StudyTask>(Json.encodeToString(linked)))
+    }
+
+    @Test
+    fun backupPreservesLocalEditsAndRejectsBrokenReferences() {
+        val subject = Subject("s", "Физика", "Ф")
+        val backup = TaskBackup(listOf(subject), listOf(task.copy(subjectId = "s")))
+        val copy = Json.decodeFromString<TaskBackup>(Json.encodeToString(backup)).checked()
+        val local = backup.copy(tasks = listOf(task.copy(subjectId = "s", title = "Изменено")))
+        assertEquals(local, local.merge(copy).merge(copy))
+        assertEquals(backup, TaskBackup(emptyList(), emptyList()).merge(copy))
+        assertFails { copy.copy(version = 2).checked() }
+        assertFails { copy.copy(subjects = emptyList()).checked() }
+        assertFails { copy.copy(tasks = copy.tasks + copy.tasks).checked() }
     }
 }

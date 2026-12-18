@@ -136,7 +136,7 @@ fun OtherScreen(
                 OtherSubScreen.TASK_SETTINGS -> {
                     // Заглушка (решение владельца): раздел возвращён в
                     // навигацию, но настройки ещё в разработке.
-                    TasksSettingsStubScreen(onBack = back)
+                    TasksSettingsScreen(onBack = back)
                 }
                 OtherSubScreen.SCHEDULE_SETTINGS -> {
                     ScheduleSettingsPage(

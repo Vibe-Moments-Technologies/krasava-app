@@ -1,5 +1,7 @@
 package com.jetbrains.kmpapp.screens.schedule
 
+import com.jetbrains.kmpapp.data.storage.GamesStorage
+import org.koin.compose.koinInject
 import com.jetbrains.kmpapp.screens.components.ChoiceShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -70,11 +72,18 @@ fun AddScheduleBottomSheet(
     val requester = remember { FocusRequester() }
     var results by remember(query) { mutableStateOf<List<ScheduleTarget>?>(null) }
     var filter by remember { mutableStateOf(initialType) }
+    val games = koinInject<GamesStorage>()
+    var showCasino by remember { mutableStateOf(false) }
     var showCyberpunkDialog by remember { mutableStateOf(false) }
     val saved = remember(savedTargets) { savedTargets.map { it.id }.toSet() }
 
     LaunchedEffect(query) {
-        if (query.equals("CP77", ignoreCase = true)) {
+        if (query.equals("АВТОМАТ-00-00", ignoreCase = true)) {
+            input.clearText()
+            focus.clearFocus()
+            games.revealCasino()
+            showCasino = true
+        } else if (query.equals("CP77", ignoreCase = true)) {
             input.clearText()
             focus.clearFocus()
             showCyberpunkDialog = true
@@ -154,6 +163,16 @@ fun AddScheduleBottomSheet(
             }
         }
     }
+    if (showCasino) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { showCasino = false },
+        title = { androidx.compose.material3.Text("Автомат получен!") },
+        text = { androidx.compose.material3.Text("В разделе «Игры» теперь доступно «Казино».") },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = { showCasino = false; close() }) {
+                androidx.compose.material3.Text("Зачтено")
+            }
+        }
+    )
     if (showCyberpunkDialog) CyberpunkThemeDialog { showCyberpunkDialog = false }
 }
 

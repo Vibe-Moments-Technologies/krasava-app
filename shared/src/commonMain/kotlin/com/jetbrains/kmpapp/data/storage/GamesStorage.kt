@@ -50,6 +50,22 @@ data class SavedMinesweeperCell(
  * читается лениво по ключу: [PlatformStorage] не умеет перечислять ключи.
  */
 class GamesStorage(private val platformStorage: PlatformStorage) {
+    private val _casino = MutableStateFlow(platformStorage.getString("casino_open") == "true")
+    val casino = _casino.asStateFlow()
+
+    fun revealCasino() {
+        platformStorage.saveString("casino_open", "true")
+        _casino.value = true
+    }
+
+    private val _spin = MutableStateFlow(platformStorage.getString("casino_spin"))
+    val spin = _spin.asStateFlow()
+
+    fun recordSpin(result: String) {
+        platformStorage.saveString("casino_spin", result)
+        _spin.value = result
+    }
+
 
     // Тот же принцип, что в ScheduleStorage: своя scope на весь экран,
     // запись рекорда не должна отменять другие.

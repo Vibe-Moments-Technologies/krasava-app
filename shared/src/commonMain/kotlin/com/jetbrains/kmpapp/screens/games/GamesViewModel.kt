@@ -38,14 +38,14 @@ class GamesViewModel(private val gamesStorage: GamesStorage) : ViewModel() {
         MINESWEEPER,
 
         /** Партия в «Тетрис». */
-        TETRIS;
+        TETRIS, CASINO;
 
         /** Слой «под» текущим: поле под собой держит меню вариантов «Сапера». */
         val parent: Game?
             get() = when (this) {
                 MINESWEEPER -> SAPER_MENU
                 SAPER_MENU -> null
-                TETRIS -> null
+                TETRIS, CASINO -> null
             }
     }
 
@@ -454,6 +454,12 @@ class GamesViewModel(private val gamesStorage: GamesStorage) : ViewModel() {
     //
 
     /** Открывает Тетрис из меню «Игры». Если игра не начата — запускает новую партию. */
+    val casino = gamesStorage.casino
+
+    fun openCasino() {
+        if (casino.value) _activeGame.value = Game.CASINO
+    }
+
     fun openTetris() {
         if (_tetrisState.value.status != TetrisStatus.PLAYING && _tetrisState.value.status != TetrisStatus.PAUSED) {
             startNewTetris()

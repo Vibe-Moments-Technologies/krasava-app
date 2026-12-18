@@ -313,6 +313,7 @@ internal fun TaskEditModalSheet(
     onDismiss: () -> Unit,
     lesson: TaskLessonRef? = taskToEdit?.lesson,
     suggestion: String? = null,
+    useLessonDate: Boolean = true,
     onSave: (StudyTask) -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -327,7 +328,7 @@ internal fun TaskEditModalSheet(
     var category by remember { mutableStateOf(taskToEdit?.category ?: TaskCategory.LAB) }
     var priority by remember { mutableStateOf(taskToEdit?.priority ?: TaskPriority.MEDIUM) }
     val subtasks = remember { mutableStateListOf<Subtask>().apply { addAll(taskToEdit?.subtasks.orEmpty()) } }
-    var due by remember { mutableStateOf(taskToEdit?.dueDateIso ?: if (taskToEdit == null) lesson?.dateIso else null) }
+    var due by remember { mutableStateOf(taskToEdit?.dueDateIso ?: if (taskToEdit == null && useLessonDate) lesson?.dateIso else null) }
     var noteId by remember { mutableStateOf(taskToEdit?.noteId) }
     var picking by remember { mutableStateOf(false) }
     val newSubtaskText = rememberTextFieldState("")

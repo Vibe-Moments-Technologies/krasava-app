@@ -58,7 +58,7 @@ internal fun themeReturnTarget(
 }
 
 /** Темы, которые открываются квестом и потому могут быть заблокированы. */
-private val QUEST_THEMES = setOf(
+internal val QUEST_THEMES = setOf(
     ThemeOverlay.KAWAII,
     ThemeOverlay.CYBERPUNK,
     ThemeOverlay.MATRIX,

@@ -19,6 +19,7 @@ class TasksViewModel(
     private val taskRepository: TaskRepository
 ) : ViewModel() {
 
+    val startToday = taskRepository.startToday
     val subjects: StateFlow<List<Subject>> = taskRepository.subjects
     val tasks: StateFlow<List<StudyTask>> = taskRepository.tasks
 

@@ -23,7 +23,7 @@ import kotlinx.datetime.plus
 import org.koin.compose.koinInject
 
 internal enum class TaskView(val label: String) {
-    ACTIVE("Активные"), TODAY("Сегодня"), FUTURE("Предстоящие"), LATE("Просроченные"),
+    ALL("Все"), ACTIVE("Активные"), TODAY("Сегодня"), FUTURE("Предстоящие"), LATE("Просроченные"),
     SUBJECTS("По предметам"), DONE("Готовые")
 }
 
@@ -34,7 +34,7 @@ internal fun planTasks(tasks: List<StudyTask>, view: TaskView, today: LocalDate)
         val due = task.due()
         when (view) {
             TaskView.DONE -> task.status.isFinished
-            TaskView.SUBJECTS -> true
+            TaskView.ALL, TaskView.SUBJECTS -> true
             TaskView.ACTIVE -> !task.status.isFinished
             TaskView.TODAY -> !task.status.isFinished && due == today
             TaskView.FUTURE -> !task.status.isFinished && due != null && due > today
@@ -76,6 +76,18 @@ internal fun TaskPlanner(
     key(mode) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 120.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (mode == TaskView.ALL) {
+                item {
+                    Text("Предметы", style = MaterialTheme.typography.titleSmall)
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        subjects.forEach { subject ->
+                            FilledTonalButton(onClick = { select(subject.id) }, shape = ChoiceShape) {
+                                Text(subject.name, Modifier.widthIn(max = 210.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                }
+            }
             if (mode == TaskView.SUBJECTS) {
                 items(subjects, key = { it.id }) { subject ->
                     SubjectCompactCard(subject = subject, tasks = tasks.filter { it.subjectId == subject.id },
@@ -84,6 +96,7 @@ internal fun TaskPlanner(
             } else if (shown.isEmpty()) {
                 item {
                     Text(when (mode) {
+                        TaskView.ALL -> "Выберите предмет или добавьте первую задачу"
                         TaskView.LATE -> "Нет просроченных задач"
                         TaskView.TODAY -> "На сегодня нет дедлайнов"
                         TaskView.DONE -> "Здесь появятся завершённые задачи"
@@ -96,7 +109,7 @@ internal fun TaskPlanner(
                     item {
                         Text(date?.label(today) ?: "Без срока", Modifier.padding(top = 8.dp),
                             style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
-                            color = if (date != null && date < today && mode != TaskView.DONE)
+                            color = if (date != null && date < today && group.any { !it.status.isFinished })
                                 MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
                     }
                     items(group, key = { it.id }) { task ->

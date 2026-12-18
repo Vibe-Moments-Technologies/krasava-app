@@ -1,5 +1,6 @@
 package com.jetbrains.kmpapp.data
 
+import kotlinx.serialization.Serializable
 import com.jetbrains.kmpapp.data.model.StudyTask
 import com.jetbrains.kmpapp.data.model.Subject
 import com.jetbrains.kmpapp.data.model.Subtask
@@ -12,6 +13,27 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+
+@Serializable
+internal data class TaskBackup(val subjects: List<Subject>, val tasks: List<StudyTask>, val version: Int = 1) {
+    fun checked(): TaskBackup {
+        require(version == 1)
+        val ids = subjects.map { it.id }.toSet()
+        require(ids.size == subjects.size && subjects.all { it.id.isNotBlank() && it.name.isNotBlank() })
+        require(tasks.distinctBy { it.id }.size == tasks.size)
+        tasks.forEach { task ->
+            require(task.id.isNotBlank() && task.title.isNotBlank() && task.subjectId in ids)
+            require(task.subtasks.distinctBy { it.id }.size == task.subtasks.size)
+            task.dueDateIso?.let { kotlinx.datetime.LocalDate.parse(it) }
+        }
+        return this
+    }
+
+    fun merge(other: TaskBackup) = TaskBackup(
+        (subjects + other.subjects).distinctBy { it.id },
+        (tasks + other.tasks).distinctBy { it.id }
+    )
+}
 
 class TaskRepository(
     private val storage: PlatformStorage
@@ -33,6 +55,33 @@ class TaskRepository(
     init {
         loadSubjects()
         loadTasks()
+    }
+
+    private val _startToday = MutableStateFlow(storage.getString("tasks_start_today").toBoolean())
+    val startToday = _startToday.asStateFlow()
+    private val _useLessonDate = MutableStateFlow(storage.getString("tasks_lesson_date") != "false")
+    val useLessonDate = _useLessonDate.asStateFlow()
+
+    fun setStartToday(value: Boolean) {
+        storage.saveString("tasks_start_today", value.toString())
+        _startToday.value = value
+    }
+
+    fun setUseLessonDate(value: Boolean) {
+        storage.saveString("tasks_lesson_date", value.toString())
+        _useLessonDate.value = value
+    }
+
+    internal fun snapshot() = TaskBackup(subjects.value, tasks.value)
+
+    internal fun importTasks(backup: TaskBackup) {
+        val merged = snapshot().merge(backup)
+        persistSubjects(merged.subjects)
+        persistTasks(merged.tasks)
+    }
+
+    fun clearTasks(completedOnly: Boolean) {
+        persistTasks(if (completedOnly) tasks.value.filterNot { it.status.isFinished } else emptyList())
     }
 
     private fun loadSubjects() {

@@ -141,7 +141,8 @@ fun TasksScreen(
     var taskToDelete by remember { mutableStateOf<StudyTask?>(null) }
     var subjectToDelete by remember { mutableStateOf<Subject?>(null) }
 
-    var plannerView by remember { mutableStateOf(TaskView.ACTIVE) }
+    val startToday by viewModel.startToday.collectAsState()
+    var plannerView by remember(startToday) { mutableStateOf(if (startToday) TaskView.TODAY else TaskView.ALL) }
     var selectedSubjectId by remember { mutableStateOf<String?>(null) }
 
     LayeredNavHost(
@@ -223,6 +224,7 @@ fun TasksScreen(
                         )
                     )
                 } else {
+                    plannerView = TaskView.ALL
                     viewModel.createSubject(name, shortCode, colorHex, importance, assessmentType, teacher, room, notes)
                 }
                 showCreateSubjectSheet = false
@@ -245,7 +247,7 @@ fun TasksScreen(
             onSave = { task ->
                 if (editing != null) viewModel.updateTask(task) else {
                     viewModel.createTask(task)
-                    if (selectedSubjectId == null) plannerView = TaskView.ACTIVE
+                    if (selectedSubjectId == null) plannerView = TaskView.ALL
                 }
                 showCreateTaskSheet = false
                 taskToEdit = null
