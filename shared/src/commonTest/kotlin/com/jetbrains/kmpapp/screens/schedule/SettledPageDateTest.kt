@@ -12,6 +12,27 @@ class SettledPageDateTest {
     private val basePage = 1000
 
     @Test
+    fun eighthSwipeContinuesFromFridayToSaturdayBeforeFridaySettles() {
+        val start = LocalDate(2026, 12, 11)
+        var target = basePage + 1
+        repeat(6) {
+            target = requireNotNull(continuedDayTarget(target, 0.32f, 0.07f, 0f, 2001))
+        }
+        assertEquals(LocalDate(2026, 12, 18), dateForSchedulePage(start, basePage, target))
+        target = requireNotNull(continuedDayTarget(target, 0.20f, 0.10f, 1.5f, 2001))
+        assertEquals(LocalDate(2026, 12, 19), dateForSchedulePage(start, basePage, target))
+    }
+
+    @Test
+    fun interruptedSwipeLeavesReversalsAndSmallMovementsToPager() {
+        assertEquals(null, continuedDayTarget(1000, 0.32f, 0.30f, 2f, 2001))
+        assertEquals(null, continuedDayTarget(1000, 0.32f, 0.07f, -2f, 2001))
+        assertEquals(null, continuedDayTarget(1000, -0.32f, -0.07f, -2f, 2001))
+        assertEquals(null, continuedDayTarget(1000, 0.32f, -0.2f, 2f, 2001))
+        assertEquals(null, continuedDayTarget(2000, 0.32f, 0.07f, 2f, 2001))
+    }
+
+    @Test
     fun rapidSundayMondayReversalKeepsTheVisibleDay() {
         val sunday = LocalDate(2026, 12, 20)
         val monday = LocalDate(2026, 12, 21)

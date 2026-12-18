@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.rememberPagerState
@@ -439,16 +437,21 @@ private fun ScheduleMainContent(
                     onRefresh = { viewModel.refresh() },
                     modifier = Modifier.fillMaxSize()
                 ) {
+                    val standardFling = PagerDefaults.flingBehavior(
+                        state = pagerState,
+                        snapPositionalThreshold = DaySnapThreshold,
+                        snapAnimationSpec = daySnapAnimation
+                    )
+                    val dayFling = remember(pagerState, standardFling) { DayPagerFling(pagerState, standardFling) }
                     HorizontalPager(
                         state = pagerState,
-                        // При перехвате анимации Pager измеряет только новый жест.
-                        // Быстро проходим середину и не требуем ещё пол-экрана после перехвата.
-                        flingBehavior = PagerDefaults.flingBehavior(
-                            state = pagerState,
-                            snapPositionalThreshold = 0.18f,
-                            snapAnimationSpec = tween(180, easing = LinearOutSlowInEasing)
-                        ),
-                        modifier = Modifier.fillMaxSize()
+                        flingBehavior = dayFling,
+                        modifier = Modifier.fillMaxSize().pointerInput(dayFling) {
+                            awaitEachGesture {
+                                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                dayFling.onDown()
+                            }
+                        }
                     ) { page ->
                         val pageDate = dateForSchedulePage(anchor, basePage, page)
                         val pageSlots = remember(pageDate, currentDays, showEmptyLessons) {
