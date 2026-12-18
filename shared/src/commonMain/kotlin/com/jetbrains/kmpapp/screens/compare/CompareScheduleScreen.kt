@@ -1,76 +1,41 @@
 package com.jetbrains.kmpapp.screens.compare
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.Tab
-import androidx.compose.material3.PrimaryTabRow
-import com.jetbrains.kmpapp.screens.components.AppDropdownMenu
-import androidx.compose.material3.Text
-import androidx.compose.runtime.key
-import com.jetbrains.kmpapp.screens.components.ChoiceShape
-import com.jetbrains.kmpapp.screens.components.PickerShape
-import com.jetbrains.kmpapp.screens.components.ServiceBackButton
-import com.jetbrains.kmpapp.theme.GlitchText
-
-import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.text.input.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.CompareArrows
-import androidx.compose.material.icons.filled.Compress
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jetbrains.kmpapp.data.model.DateUtils
 import com.jetbrains.kmpapp.data.model.Lesson
 import com.jetbrains.kmpapp.data.model.ScheduleTarget
+import com.jetbrains.kmpapp.screens.components.AppDropdownMenu
+import com.jetbrains.kmpapp.screens.components.LayeredNavHost
+import com.jetbrains.kmpapp.screens.components.PickerShape
+import com.jetbrains.kmpapp.screens.components.PlatformBackHandler
+import com.jetbrains.kmpapp.screens.components.ServiceBackButton
 import com.jetbrains.kmpapp.screens.schedule.abbreviateSubjectName
+import com.jetbrains.kmpapp.theme.GlitchText
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.plus
 
@@ -83,238 +48,177 @@ fun CompareScheduleScreen(
     viewModel: CompareScheduleViewModel,
     modifier: Modifier = Modifier
 ) {
-    val savedTargets by viewModel.savedTargets.collectAsState()
-    val selectedTargetIds by viewModel.selectedTargetIds.collectAsState()
-    val selectedTargets by viewModel.selectedTargets.collectAsState()
-    val comparison by viewModel.comparison.collectAsState()
-    val weekStart by viewModel.selectedWeekStart.collectAsState()
-    val cachedLessons by viewModel.cachedLessons.collectAsState()
-
-    var abbreviateNames by rememberSaveable { mutableStateOf(false) }
-    var selecting by rememberSaveable { mutableStateOf(false) }
+    var showing by rememberSaveable { mutableStateOf(false) }
+    var compact by rememberSaveable { mutableStateOf(false) }
     var windows by rememberSaveable { mutableStateOf(false) }
-    var filter by rememberSaveable { mutableStateOf(ComparisonFilter.ALL) }
-    var filterOpen by remember { mutableStateOf(false) }
-    val searchInput = rememberTextFieldState()
-    val searchQuery = searchInput.text.toString()
-
-    val filteredTargets = remember(savedTargets, searchQuery) {
-        val trimmed = searchQuery.trim()
-        if (trimmed.isEmpty()) savedTargets
-        else savedTargets.filter { it.targetTitle.contains(trimmed, ignoreCase = true) }
-    }
-
-    val currentWeekStart = DateUtils.getWeekDates(DateUtils.today()).first()
-
-    Scaffold(
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 6.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                ServiceBackButton()
-                Column(Modifier.weight(1f)) {
-                    GlitchText(
-                        text = "Сравнение",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    GlitchText(
-                        text = "Два и более расписания рядом",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                IconButton(
-                    onClick = { abbreviateNames = !abbreviateNames },
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Compress,
-                        contentDescription = "Сокращать названия предметов",
-                        tint = if (abbreviateNames) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
-                    )
-                }
-                IconButton(
-                    onClick = { viewModel.refreshAll() },
-                    enabled = selectedTargets.isNotEmpty()
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = "Обновить выбранные расписания",
-                        tint = if (selectedTargets.isNotEmpty()) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
-                    )
-                }
+    val list = rememberLazyListState()
+    val search = rememberTextFieldState()
+    val focus = LocalFocusManager.current
+    val selected by viewModel.selectedTargets.collectAsState()
+    val saved by viewModel.savedTargets.collectAsState()
+    LayeredNavHost(
+        screen = if (showing) "result" else null,
+        parentScreen = null,
+        onBackToParent = { showing = false },
+        modifier = modifier,
+        rootContent = {
+            val query = search.text.toString().trim()
+            val filtered = remember(query, saved) {
+                saved.filter { it.targetTitle.contains(query, true) || it.fullTitle.contains(query, true) }
             }
-        },
-        modifier = modifier.fillMaxSize()
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 12.dp)
-        ) {
-            if (savedTargets.isEmpty()) {
-                Box(
-                    modifier = Modifier.fillMaxSize().padding(32.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.CompareArrows,
-                            contentDescription = null,
-                            modifier = Modifier.size(72.dp),
-                            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        GlitchText(
-                            text = "Нет расписаний для сравнения",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        GlitchText(
-                            text = "Добавьте две или более группы, преподавателей или аудитории во вкладке «Расписание», и они появятся здесь для выбора.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                }
-                return@Column
-            }
-
-            CompareSelection(viewModel, selectedTargets, savedTargets, selecting) { selecting = !selecting }
-            if (selecting) {
-                val focusManager = LocalFocusManager.current
-                OutlinedTextField(
-                    state = searchInput,
-                    placeholder = { GlitchText("Поиск среди сохранённых", maxLines = 1) },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { searchInput.clearText() }) {
-                                Icon(Icons.Default.Close, contentDescription = "Очистить")
-                            }
+            Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+                .statusBarsPadding().padding(horizontal = 16.dp)) {
+                LazyColumn(Modifier.weight(1f), state = list,
+                    contentPadding = PaddingValues(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    item {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            ServiceBackButton()
+                            GlitchText("Сравнение", style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold)
                         }
-                    },
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    shape = PickerShape,
-                    keyboardOptions = KeyboardOptions(
-                        imeAction = ImeAction.Search,
-                        autoCorrectEnabled = false
-                    ),
-                    onKeyboardAction = { focusManager.clearFocus() },
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(top = 6.dp, bottom = 4.dp)
-                ) {
-                    filteredTargets.forEach { target ->
-                        val isSelected = target.id in selectedTargetIds
-                        FilterChip(
-                            shape = ChoiceShape,
-                            selected = isSelected,
-                            onClick = { selecting = true; viewModel.toggleTarget(target.id) },
-                            label = {
-                                GlitchText(
-                                    text = target.targetTitle,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        )
                     }
-                }
-
-                if (filteredTargets.isEmpty()) {
-                    GlitchText(
-                        text = "Ничего не найдено",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
-                    )
-                }
-
-            }
-            if (selectedTargets.size < 2) {
-                GlitchText(
-                    text = "Откройте список выше и выберите минимум два расписания. Сейчас выбрано ${selectedTargets.size}.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
-                )
-                return@Column
-            }
-
-            WeekNavBar(
-                weekStart = weekStart,
-                isCurrentWeek = weekStart == currentWeekStart,
-                onPrevious = { viewModel.previousWeek() },
-                onNext = { viewModel.nextWeek() },
-                onToday = { viewModel.goToCurrentWeek() }
-            )
-
-            if (comparison.targets != selectedTargets || comparison.days.firstOrNull()?.date != weekStart) return@Column
-            val activeFilter = if (filter == ComparisonFilter.PARTIAL && selectedTargets.size < 3)
-                ComparisonFilter.ALL else filter
-            val freeCount = comparison.days.sumOf { day -> day.rows.count { it.freeForAll } }
-            PrimaryTabRow(selectedTabIndex = if (windows) 1 else 0) {
-                Tab(selected = !windows, onClick = { windows = false }, text = { Text("Таблица") })
-                Tab(selected = windows, onClick = { windows = true }, text = {
-                    Text(if (comparison.missing.isEmpty()) "Общие окна · $freeCount" else "Общие окна")
-                })
-            }
-            if (comparison.missing.isNotEmpty()) {
-                Text("Нет занятий за неделю: " + comparison.missing.joinToString() + ". Проверьте обновления.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-            }
-            if (windows) {
-                CommonWindows(comparison)
-            } else {
-                val days = comparison.days.map { day ->
-                    day.copy(rows = day.rows.filter(activeFilter::includes))
-                }.filter { it.rows.isNotEmpty() }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box {
-                        TextButton(onClick = { filterOpen = true }) {
-                            Text(activeFilter.label + " ▾")
-                        }
-                        AppDropdownMenu(filterOpen, { filterOpen = false }) {
-                            ComparisonFilter.entries.forEach { option ->
-                                if (option != ComparisonFilter.PARTIAL || selectedTargets.size > 2) {
-                                    val count = comparison.days.sumOf { it.rows.count(option::includes) }
-                                    DropdownMenuItem(text = { Text("${option.label} · $count") },
-                                        onClick = { filter = option; filterOpen = false })
+                    item {
+                        Surface(shape = PickerShape, color = MaterialTheme.colorScheme.surfaceContainer) {
+                            Column(Modifier.padding(8.dp)) {
+                                ComparisonWeek(viewModel)
+                                HorizontalDivider()
+                                Row(Modifier.fillMaxWidth().toggleable(compact, role = Role.Switch,
+                                    onValueChange = { compact = it }).padding(horizontal = 12.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Text("Компактные столбцы", Modifier.weight(1f))
+                                    Switch(checked = compact, onCheckedChange = null)
                                 }
                             }
                         }
                     }
-                    Text(activeFilter.description ?: "Совпадений ${comparison.matchesCount} · Различий ${comparison.differencesCount}",
-                        modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    item {
+                        CompareSelection(viewModel, selected, saved) { search.clearText(); focus.clearFocus() }
+                        if (saved.size < 2) {
+                            Text("Добавьте хотя бы два расписания групп, преподавателей или аудиторий на вкладке «Расписание».",
+                                style = MaterialTheme.typography.bodyMedium)
+                        }
+                        if (saved.size > 4 || search.text.isNotEmpty()) {
+                            OutlinedTextField(state = search, placeholder = { Text("Поиск по расписаниям") },
+                                leadingIcon = { Icon(Icons.Default.Search, null) },
+                                trailingIcon = {
+                                    if (query.isNotEmpty()) IconButton(onClick = { search.clearText() }) {
+                                        Icon(Icons.Default.Close, "Очистить поиск")
+                                    }
+                                },
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrectEnabled = false),
+                                onKeyboardAction = { focus.clearFocus() }, lineLimits = TextFieldLineLimits.SingleLine,
+                                shape = PickerShape, modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                    if (filtered.isEmpty() && query.isNotEmpty()) item { Text("Ничего не найдено") }
+                    items(filtered, key = { it.id }) { target ->
+                        val checked = target in selected
+                        Surface(shape = PickerShape, color = if (checked) MaterialTheme.colorScheme.secondaryContainer
+                            else MaterialTheme.colorScheme.surfaceContainer) {
+                            Row(Modifier.fillMaxWidth().toggleable(checked, role = Role.Checkbox,
+                                onValueChange = { viewModel.toggleTarget(target.id) }).padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(target.targetTitle, fontWeight = FontWeight.SemiBold)
+                                    Text(target.displayTypeName, style = MaterialTheme.typography.bodySmall)
+                                }
+                                Checkbox(checked, onCheckedChange = null)
+                            }
+                        }
+                    }
                 }
-                if (days.isEmpty()) Text("Нет занятий для этого фильтра")
-                else key(activeFilter, weekStart) {
-                    CompareGrid(selectedTargets, comparison.copy(days = days), cachedLessons, abbreviateNames)
+                Button(onClick = { focus.clearFocus(); search.clearText(); showing = true }, enabled = selected.size >= 2,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 106.dp).heightIn(min = 50.dp)) {
+                    Text(if (selected.size >= 2) "Открыть сравнение · ${selected.size}" else "Выберите минимум два расписания")
                 }
+            }
+        },
+        screenContent = { _, back ->
+            PlatformBackHandler(onBack = back)
+            ComparisonResults(viewModel, selected, compact, windows, { windows = it }, back)
+        }
+    )
+}
+
+@Composable
+private fun ComparisonWeek(model: CompareScheduleViewModel) {
+    val week by model.selectedWeekStart.collectAsState()
+    WeekNavBar(week, week == DateUtils.getWeekDates(DateUtils.today()).first(),
+        model::previousWeek, model::nextWeek, model::goToCurrentWeek)
+}
+
+@Composable
+private fun ComparisonResults(
+    model: CompareScheduleViewModel, selected: List<ScheduleTarget>, compact: Boolean,
+    windows: Boolean, switch: (Boolean) -> Unit, back: () -> Unit
+) {
+    val comparison by model.comparison.collectAsState()
+    val week by model.selectedWeekStart.collectAsState()
+    val cached by model.cachedLessons.collectAsState()
+    var filter by remember { mutableStateOf(ComparisonFilter.ALL) }
+    var menu by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()
+        .padding(horizontal = 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "К настройке сравнения") }
+            PrimaryTabRow(selectedTabIndex = if (windows) 1 else 0, modifier = Modifier.weight(1f)) {
+                Tab(selected = !windows, onClick = { switch(false) }, text = { Text("Таблица") })
+                Tab(selected = windows, onClick = { switch(true) }, text = { Text("Окна") })
+            }
+            Box {
+                IconButton(onClick = { menu = true }) {
+                    Icon(Icons.Default.MoreVert, "Фильтры и обновление")
+                }
+                AppDropdownMenu(menu, { menu = false }) {
+                    if (!windows) {
+                        ComparisonFilter.entries.forEach { option ->
+                            if (option != ComparisonFilter.PARTIAL || selected.size > 2) {
+                                val count = comparison.days.sumOf { it.rows.count(option::includes) }
+                                DropdownMenuItem(text = { Text("${option.label} · $count") },
+                                    trailingIcon = { if (filter == option) Icon(Icons.Default.Check, null) },
+                                    onClick = { filter = option; menu = false })
+                            }
+                        }
+                        HorizontalDivider()
+                    }
+                    DropdownMenuItem(text = { Text("Обновить расписания") },
+                        onClick = { menu = false; model.refreshAll() })
+                }
+            }
+        }
+        if (selected.size < 2) {
+            Text("Вернитесь к выбору расписаний")
+            return@Column
+        }
+        if (comparison.targets != selected || comparison.days.firstOrNull()?.date != week) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+            return@Column
+        }
+        val header: @Composable () -> Unit = {
+            Column {
+                ComparisonWeek(model)
+                if (comparison.missing.isNotEmpty()) {
+                    Text("Нет данных за неделю · " + comparison.missing.joinToString(),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                }
+                if (windows && comparison.missing.isEmpty()) {
+                    val count = comparison.days.sumOf { day -> day.rows.count { it.freeForAll } }
+                    Text("Общих окон за неделю · $count", style = MaterialTheme.typography.titleSmall)
+                } else if (!windows) {
+                    Text(filter.description ?: "Совпадений ${comparison.matchesCount} · Различий ${comparison.differencesCount}",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        if (windows) {
+            CommonWindows(comparison, header)
+        } else {
+            val days = remember(comparison, filter) {
+                comparison.days.map { day -> day.copy(rows = day.rows.filter(filter::includes)) }
+                    .filter { it.rows.isNotEmpty() }
+            }
+            key(filter, week) {
+                CompareGrid(selected, comparison.copy(days = days), cached, compact, header)
             }
         }
     }
@@ -382,7 +286,8 @@ private fun CompareGrid(
     targets: List<ScheduleTarget>,
     comparison: ScheduleComparison,
     cachedLessons: Map<Int, List<Lesson>>,
-    abbreviateNames: Boolean
+    abbreviateNames: Boolean,
+    header: @Composable () -> Unit
 ) {
     val horizontalScrollState = rememberScrollState()
 
@@ -391,6 +296,11 @@ private fun CompareGrid(
         verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(bottom = 100.dp)
     ) {
+        item { header() }
+        if (comparison.days.isEmpty()) {
+            item { Text("Нет занятий для этого фильтра") }
+            return@LazyColumn
+        }
         stickyHeader(key = "column_headers") {
             Row(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 TimeHeaderCell()

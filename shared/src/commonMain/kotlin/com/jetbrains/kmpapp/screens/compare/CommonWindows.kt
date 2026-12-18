@@ -8,7 +8,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -31,18 +30,15 @@ import org.koin.compose.koinInject
 @Composable
 internal fun CompareSelection(
     model: CompareScheduleViewModel, selected: List<ScheduleTarget>, targets: List<ScheduleTarget>,
-    expanded: Boolean, toggle: () -> Unit
+    onPreset: () -> Unit
 ) {
     val presets by model.savedSets.collectAsState()
     val ids = selected.map { it.id }.sorted()
     val saved = ids in presets
     var open by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        FilledTonalButton(onClick = toggle, shape = PickerShape, modifier = Modifier.weight(1f)) {
-            Text(if (expanded) "Готово · ${selected.size}" else if (selected.size > 2) "Выбрано расписаний · ${selected.size}" else selected.joinToString(" + ") { it.targetTitle }
-                .ifBlank { "Выбрать расписания" }, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Icon(Icons.Default.ExpandMore, null)
-        }
+        Text("Расписания · ${selected.size}", Modifier.weight(1f),
+            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         IconButton(enabled = ids.size >= 2, onClick = model::toggleSavedSet) {
             Icon(if (saved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
                 if (saved) "Убрать набор из сохранённых" else "Сохранить набор")
@@ -58,7 +54,7 @@ internal fun CompareSelection(
                         onClick = {
                             model.useSet(set)
                             open = false
-                            if (expanded) toggle()
+                            onPreset()
                         })
                 }
             }
@@ -67,16 +63,14 @@ internal fun CompareSelection(
 }
 
 @Composable
-internal fun CommonWindows(comparison: ScheduleComparison) {
-    if (comparison.missing.isNotEmpty()) {
-        Text("Общие окна появятся, когда будут данные по всем расписаниям.")
-        return
-    }
+internal fun CommonWindows(comparison: ScheduleComparison, header: @Composable () -> Unit) {
     var choice by remember(comparison) { mutableStateOf<Pair<LocalDate, CompareRow>?>(null) }
     val days = comparison.days.filter { day -> day.rows.any { it.freeForAll } }
     LazyColumn(contentPadding = PaddingValues(bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item { header() }
         item {
-            Text(if (days.isEmpty()) "На этой неделе нет общих окон" else "Выберите свободную пару, чтобы найти аудиторию",
+            Text(if (comparison.missing.isNotEmpty()) "Для поиска окон нужны данные всех расписаний"
+                else if (days.isEmpty()) "На этой неделе нет общих окон" else "Выберите свободную пару, чтобы найти аудиторию",
                 style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 6.dp))
         }
         items(days, key = { it.date.toString() }) { day ->

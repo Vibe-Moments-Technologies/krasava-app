@@ -29,8 +29,10 @@ import kotlin.time.Clock
  */
 class GamesViewModel(private val gamesStorage: GamesStorage) : ViewModel() {
 
+    enum class GameGroup { CASINO }
+
     /** Открытая игра (null — корневое меню «Игры» со списком игр). */
-    enum class Game {
+    enum class Game(val group: GameGroup? = null) {
         /** Меню вариантов «Сапера». */
         SAPER_MENU,
 
@@ -38,14 +40,20 @@ class GamesViewModel(private val gamesStorage: GamesStorage) : ViewModel() {
         MINESWEEPER,
 
         /** Партия в «Тетрис». */
-        TETRIS, CASINO;
+        TETRIS,
+        DAILY_WHEEL(GameGroup.CASINO);
+
+        fun available(casinoUnlocked: Boolean): Boolean = when (group) {
+            null -> true
+            GameGroup.CASINO -> casinoUnlocked
+        }
 
         /** Слой «под» текущим: поле под собой держит меню вариантов «Сапера». */
         val parent: Game?
             get() = when (this) {
                 MINESWEEPER -> SAPER_MENU
                 SAPER_MENU -> null
-                TETRIS, CASINO -> null
+                TETRIS, DAILY_WHEEL -> null
             }
     }
 
@@ -167,7 +175,7 @@ class GamesViewModel(private val gamesStorage: GamesStorage) : ViewModel() {
 
     /** Выход из «Сапера» в корневое меню «Игры»: незавершённая партия сохраняется. */
     fun closeGame() {
-        finishFieldSession()
+        if (_activeGame.value == Game.SAPER_MENU || _activeGame.value == Game.MINESWEEPER) finishFieldSession()
         _activeGame.value = null
     }
 
@@ -449,17 +457,13 @@ class GamesViewModel(private val gamesStorage: GamesStorage) : ViewModel() {
         }
     }
 
-    //
-    // Тетрис
-    //
+    val casinoUnlocked = gamesStorage.casino
 
-    /** Открывает Тетрис из меню «Игры». Если игра не начата — запускает новую партию. */
-    val casino = gamesStorage.casino
-
-    fun openCasino() {
-        if (casino.value) _activeGame.value = Game.CASINO
+    fun openDailyWheel() {
+        if (Game.DAILY_WHEEL.available(casinoUnlocked.value)) _activeGame.value = Game.DAILY_WHEEL
     }
 
+    /** Открывает Тетрис из меню «Игры». Если игра не начата — запускает новую партию. */
     fun openTetris() {
         if (_tetrisState.value.status != TetrisStatus.PLAYING && _tetrisState.value.status != TetrisStatus.PAUSED) {
             startNewTetris()

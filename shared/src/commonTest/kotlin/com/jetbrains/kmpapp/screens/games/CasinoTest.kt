@@ -12,6 +12,16 @@ class CasinoTest {
     }
 
     @Test
+    fun wheelIsADirectGameWithGroupAccess() {
+        val wheel = GamesViewModel.Game.DAILY_WHEEL
+        assertNull(wheel.parent)
+        assertFalse(wheel.available(false))
+        assertTrue(wheel.available(true))
+        assertTrue(GamesViewModel.Game.SAPER_MENU.available(false))
+        assertTrue(GamesViewModel.Game.TETRIS.available(false))
+    }
+
+    @Test
     fun dailyLimitSurvivesRestoreAndClockRollback() {
         val result = assertNotNull(spin(100L, null, emptySet(), winning))
         val restored = Json.decodeFromString<Spin>(Json.encodeToString(result))

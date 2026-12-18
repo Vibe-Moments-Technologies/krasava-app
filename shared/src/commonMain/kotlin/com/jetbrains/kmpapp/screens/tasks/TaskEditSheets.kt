@@ -1,82 +1,59 @@
 package com.jetbrains.kmpapp.screens.tasks
-import androidx.compose.material3.TextButton
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import com.jetbrains.kmpapp.data.model.Subtask
-import com.jetbrains.kmpapp.data.model.TaskLessonRef
-import com.jetbrains.kmpapp.data.model.DateUtils
-import com.jetbrains.kmpapp.data.model.TaskStatus
-import com.jetbrains.kmpapp.screens.components.MonthPickerOverlay
-import kotlinx.datetime.LocalDate
-import kotlin.random.Random
-import com.jetbrains.kmpapp.screens.components.ChoiceShape
-import com.jetbrains.kmpapp.screens.components.PickerShape
-import com.jetbrains.kmpapp.theme.GlitchText
-
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.input.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.TextRange
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jetbrains.kmpapp.data.model.AssessmentType
-import com.jetbrains.kmpapp.data.model.DefaultSubjectColors
-import com.jetbrains.kmpapp.data.model.StudyTask
-import com.jetbrains.kmpapp.data.model.Subject
-import com.jetbrains.kmpapp.data.model.SubjectImportance
-import com.jetbrains.kmpapp.data.model.TaskCategory
-import com.jetbrains.kmpapp.data.model.TaskPriority
+import com.jetbrains.kmpapp.data.model.*
+import com.jetbrains.kmpapp.screens.components.AppDropdownMenu
+import com.jetbrains.kmpapp.screens.components.MonthPickerOverlay
+import com.jetbrains.kmpapp.screens.components.PickerShape
+import com.jetbrains.kmpapp.theme.GlitchText
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.plus
+import kotlinx.datetime.LocalDate
+import kotlin.random.Random
+
+@Composable
+private fun <T> EditChoice(
+    label: String, value: T, options: List<T>, title: (T) -> String, select: (T) -> Unit
+) {
+    var open by remember { mutableStateOf(false) }
+    val focus = LocalFocusManager.current
+    Box {
+        Surface(onClick = { focus.clearFocus(); open = true }, shape = PickerShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(label, Modifier.weight(0.7f), style = MaterialTheme.typography.bodyMedium)
+                if (value is SubjectImportance) {
+                    Box(Modifier.size(10.dp).background(parseHexColor(value.accentHex), CircleShape))
+                }
+                Text(title(value), Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End, color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelLarge)
+                Icon(Icons.Default.ExpandMore, null)
+            }
+        }
+        AppDropdownMenu(open, { open = false }) {
+            options.forEach { option ->
+                DropdownMenuItem(text = { Text(title(option)) }, onClick = { select(option); open = false })
+            }
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -98,15 +75,9 @@ internal fun SubjectEditModalSheet(
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
 
-    var name by remember {
-        val initial = initialSubject?.name ?: ""
-        mutableStateOf(TextFieldValue(initial, TextRange(initial.length)))
-    }
-    var shortCode by remember {
-        val initial = initialSubject?.shortCode ?: ""
-        mutableStateOf(TextFieldValue(initial, TextRange(initial.length)))
-    }
-    var selectedColor by remember { mutableStateOf(initialSubject?.colorHex ?: DefaultSubjectColors.first()) }
+    val name = rememberTextFieldState(initialSubject?.name.orEmpty())
+    val code = rememberTextFieldState(initialSubject?.shortCode.orEmpty())
+    var details by remember { mutableStateOf(false) }
     var importance by remember { mutableStateOf(initialSubject?.importance ?: SubjectImportance.MEDIUM) }
     var assessmentType by remember { mutableStateOf(initialSubject?.assessmentType ?: AssessmentType.EXAM) }
     val teacher = rememberTextFieldState(initialSubject?.teacherName ?: "")
@@ -124,7 +95,6 @@ internal fun SubjectEditModalSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(0.88f)
                 .navigationBarsPadding()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
@@ -149,145 +119,32 @@ internal fun SubjectEditModalSheet(
                 }
             }
 
-            // Name
-            OutlinedTextField(
-                value = name,
-                onValueChange = {
-                    val changed = name.text != it.text
-                    name = it
-                    if (changed && shortCode.text.length <= 4) {
-                        val words = it.text.trim().split(" ").filter { w -> w.isNotBlank() }
-                        val code = when {
-                            words.size >= 2 -> words.map { w -> w.take(1) }.joinToString("").uppercase()
-                            words.isNotEmpty() -> words.first().take(3).uppercase()
-                            else -> ""
-                        }
-                        shortCode = TextFieldValue(code, TextRange(code.length))
-                    }
-                },
-                label = { GlitchText("Название предмета *") },
-                placeholder = { GlitchText("Например: Математический анализ") },
-                singleLine = true,
-                shape = PickerShape,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            // Short code
-            OutlinedTextField(
-                value = shortCode,
-                onValueChange = { if (it.text.length <= 5) shortCode = it.copy(text = it.text.uppercase()) },
-                label = { GlitchText("Короткий код (2-4 буквы) *") },
-                placeholder = { GlitchText("МА") },
-                singleLine = true,
-                shape = PickerShape,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            // Color Palette Selector
-            Column {
-                GlitchText("Цвет предмета", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    DefaultSubjectColors.forEach { hex ->
-                        val color = parseHexColor(hex)
-                        val isSelected = selectedColor.equals(hex, ignoreCase = true)
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(CircleShape)
-                                .background(color)
-                                .clickable { selectedColor = hex }
-                                .then(
-                                    if (isSelected) {
-                                        Modifier.border(2.5.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
-                                    } else Modifier
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (isSelected) {
-                                Icon(Icons.Default.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
-                            }
-                        }
-                    }
-                }
+            OutlinedTextField(state = name, label = { Text("Название предмета") },
+                placeholder = { Text("Математический анализ") }, lineLimits = TextFieldLineLimits.SingleLine,
+                shape = PickerShape, modifier = Modifier.fillMaxWidth())
+            EditChoice("Важность", importance, SubjectImportance.entries, { it.displayName }) { importance = it }
+            TextButton(onClick = { details = !details }) {
+                Text(if (details) "Свернуть" else "Дополнительно ▾")
             }
-
-            // Assessment Type
-            Column {
-                GlitchText("Форма итогового контроля", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(modifier = Modifier.height(6.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    AssessmentType.entries.forEach { at ->
-                        FilterChip(
-                            selected = assessmentType == at,
-                            onClick = { assessmentType = at },
-                            label = { GlitchText(at.displayName, fontSize = 11.5.sp) },
-                            shape = ChoiceShape
-                        )
-                    }
-                }
+            if (details) {
+                OutlinedTextField(state = code, label = { Text("Короткий код") },
+                    placeholder = { Text(subjectCode(name.text.toString()).ifBlank { "Автоматически" }) },
+                    inputTransformation = InputTransformation.maxLength(5),
+                    lineLimits = TextFieldLineLimits.SingleLine, shape = PickerShape, modifier = Modifier.fillMaxWidth())
+                EditChoice("Контроль", assessmentType, AssessmentType.entries, { it.displayName }) { assessmentType = it }
+                OutlinedTextField(state = teacher, label = { Text("Преподаватель") },
+                    lineLimits = TextFieldLineLimits.SingleLine, shape = PickerShape, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(state = room, label = { Text("Аудитория или ссылка") },
+                    lineLimits = TextFieldLineLimits.SingleLine, shape = PickerShape, modifier = Modifier.fillMaxWidth())
             }
-
-            // Importance
-            Column {
-                GlitchText("Важность предмета", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(modifier = Modifier.height(6.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    SubjectImportance.entries.forEach { imp ->
-                        FilterChip(
-                            selected = importance == imp,
-                            onClick = { importance = imp },
-                            label = {
-                                GlitchText(
-                                    text = imp.displayName,
-                                    fontSize = 11.sp,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    textAlign = TextAlign.Center
-                                )
-                            },
-                            shape = ChoiceShape,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-            }
-
-            // Teacher
-            OutlinedTextField(
-                state = teacher,
-                label = { GlitchText("Преподаватель (опционально)") },
-                lineLimits = TextFieldLineLimits.SingleLine,
-                shape = PickerShape,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            // Room / link
-            OutlinedTextField(
-                state = room,
-                label = { GlitchText("Аудитория или ссылка на СДО") },
-                lineLimits = TextFieldLineLimits.SingleLine,
-                shape = PickerShape,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
             Button(
                 onClick = {
                     if (name.text.isNotBlank()) {
                         focusManager.clearFocus()
-                        onSave(name.text, shortCode.text, selectedColor, importance, assessmentType, teacher.text.toString(), room.text.toString(), "")
+                        val fullName = name.text.toString().trim()
+                        val short = code.text.toString().trim().uppercase().ifBlank { subjectCode(fullName) }
+                        onSave(fullName, short, importance.accentHex, importance, assessmentType,
+                            teacher.text.toString().trim(), room.text.toString().trim(), initialSubject?.notes.orEmpty())
                     }
                 },
                 enabled = name.text.isNotBlank(),
@@ -330,7 +187,8 @@ internal fun TaskEditModalSheet(
     val subtasks = remember { mutableStateListOf<Subtask>().apply { addAll(taskToEdit?.subtasks.orEmpty()) } }
     var due by remember { mutableStateOf(taskToEdit?.dueDateIso ?: if (taskToEdit == null && useLessonDate) lesson?.dateIso else null) }
     var noteId by remember { mutableStateOf(taskToEdit?.noteId) }
-    var showLinks by remember { mutableStateOf(false) }
+    var details by remember { mutableStateOf(false) }
+    var dateMenu by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf(false) }
     val newSubtaskText = rememberTextFieldState("")
 
@@ -354,7 +212,6 @@ internal fun TaskEditModalSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(0.88f)
                 .navigationBarsPadding()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
@@ -379,27 +236,9 @@ internal fun TaskEditModalSheet(
                 }
             }
 
-            // Subject Selector Chips
-            Column {
-                GlitchText("Предмет", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(modifier = Modifier.height(6.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    subjects.forEach { subj ->
-                        val isSelected = subj.id == selectedSubjectId
-                        val color = parseHexColor(subj.colorHex)
-                        FilterChip(
-                            selected = isSelected,
-                            onClick = { selectedSubjectId = subj.id },
-                            label = { GlitchText(subj.name, fontSize = 11.5.sp) },
-                            shape = ChoiceShape
-                        )
-                    }
-                }
+            if (subjects.size > 1) {
+                EditChoice("Предмет", selectedSubjectId, subjects.map { it.id },
+                    { id -> subjects.firstOrNull { it.id == id }?.name ?: "Выбрать" }) { selectedSubjectId = it }
             }
 
             // Title
@@ -412,117 +251,94 @@ internal fun TaskEditModalSheet(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            // Description
-            OutlinedTextField(
-                state = description,
-                label = { GlitchText("Описание или требования") },
-                placeholder = { GlitchText("Вариант, файлы, дедлайн...") },
-                lineLimits = TextFieldLineLimits.MultiLine(1, 3),
-                shape = PickerShape,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            if (!suggestion.isNullOrBlank() && description.text.isBlank()) {
-                TextButton(onClick = { description.setTextAndPlaceCursorAtEnd(suggestion) }) {
-                    GlitchText("Вставить пометку в описание")
-                }
-            }
-            TextButton(onClick = { showLinks = !showLinks }) {
-                GlitchText(if (showLinks) "Скрыть срок и конспект" else
-                    listOfNotNull(due, if (noteId != null) "Конспект" else null)
-                        .joinToString(" · ").ifBlank { "Срок и конспект" } + " ▾")
-            }
-            if (showLinks) {
-                TaskLinks(due, { focusManager.clearFocus(); picking = true }, { due = it },
-                    noteId, { noteId = it }, lesson)
-            }
-
-            // Category
-            Column {
-                GlitchText("Категория", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(modifier = Modifier.height(6.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    TaskCategory.entries.forEach { cat ->
-                        FilterChip(
-                            selected = category == cat,
-                            onClick = { category = cat },
-                            label = { GlitchText(cat.displayName, fontSize = 11.sp) },
-                            shape = ChoiceShape
-                        )
+            EditChoice("Тип", category, TaskCategory.entries, { it.displayName }) { category = it }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box {
+                    AssistChip(onClick = { focusManager.clearFocus(); dateMenu = true },
+                        label = { Text(due ?: "Срок") }, shape = PickerShape)
+                    AppDropdownMenu(dateMenu, { dateMenu = false }) {
+                        val today = DateUtils.today()
+                        DropdownMenuItem({ Text("Сегодня") }, { due = today.toString(); dateMenu = false })
+                        DropdownMenuItem({ Text("Завтра") }, {
+                            due = (today + DatePeriod(days = 1)).toString()
+                            dateMenu = false
+                        })
+                        DropdownMenuItem({ Text("Выбрать дату") }, { dateMenu = false; picking = true })
+                        if (due != null) DropdownMenuItem({ Text("Без срока") }, { due = null; dateMenu = false })
                     }
                 }
-            }
-
-            // Priority
-            Column {
-                GlitchText("Приоритет", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(modifier = Modifier.height(6.dp))
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    TaskPriority.entries.forEach { prio ->
-                        FilterChip(selected = priority == prio, onClick = { priority = prio },
-                            label = { GlitchText(prio.displayName) }, shape = ChoiceShape)
-                    }
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = { details = !details }) {
+                    Text(if (details) "Свернуть" else "Ещё ▾")
                 }
             }
+            if (details) {
+                // Description
+                OutlinedTextField(
+                    state = description,
+                    label = { GlitchText("Описание или требования") },
+                    placeholder = { GlitchText("Вариант, файлы, дедлайн...") },
+                    lineLimits = TextFieldLineLimits.MultiLine(1, 3),
+                    shape = PickerShape,
+                    modifier = Modifier.fillMaxWidth()
+                )
 
-            // Subtasks checklist builder
-            Column {
-                GlitchText("Чеклист шагов сдачи", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(modifier = Modifier.height(6.dp))
+                if (!suggestion.isNullOrBlank() && description.text.isBlank()) {
+                    TextButton(onClick = { description.setTextAndPlaceCursorAtEnd(suggestion) }) {
+                        GlitchText("Вставить пометку в описание")
+                    }
+                }
+                EditChoice("Приоритет", priority, TaskPriority.entries, { it.displayName }) { priority = it }
+                TaskLinks(noteId, { noteId = it }, lesson)
+                // Subtasks checklist builder
+                Column {
+                    GlitchText("Чеклист шагов сдачи", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(modifier = Modifier.height(6.dp))
 
-                subtasks.forEachIndexed { index, subtaskTitle ->
+                    subtasks.forEachIndexed { index, subtaskTitle ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            GlitchText("${index + 1}.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            GlitchText(subtaskTitle.title, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                            IconButton(onClick = { subtasks.removeAt(index) }, modifier = Modifier.size(24.dp)) {
+                                Icon(Icons.Default.Close, contentDescription = "Удалить", modifier = Modifier.size(16.dp))
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(6.dp))
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 2.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        GlitchText("${index + 1}.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        OutlinedTextField(
+                            state = newSubtaskText,
+                            placeholder = { GlitchText("Добавить шаг (напр. Написать отчет)", fontSize = 12.sp) },
+                            lineLimits = TextFieldLineLimits.SingleLine,
+                            shape = PickerShape,
+                            modifier = Modifier.weight(1f)
+                        )
                         Spacer(modifier = Modifier.width(8.dp))
-                        GlitchText(subtaskTitle.title, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                        IconButton(onClick = { subtasks.removeAt(index) }, modifier = Modifier.size(24.dp)) {
-                            Icon(Icons.Default.Close, contentDescription = "Удалить", modifier = Modifier.size(16.dp))
+                        Button(
+                            onClick = {
+                                if (newSubtaskText.text.isNotBlank()) {
+                                    subtasks.add(Subtask("step_${Random.nextLong()}", newSubtaskText.text.toString().trim()))
+                                    newSubtaskText.clearText()
+                                }
+                            },
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            GlitchText("Добавить", fontSize = 12.sp)
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(6.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    OutlinedTextField(
-                        state = newSubtaskText,
-                        placeholder = { GlitchText("Добавить шаг (напр. Написать отчет)", fontSize = 12.sp) },
-                        lineLimits = TextFieldLineLimits.SingleLine,
-                        shape = PickerShape,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Button(
-                        onClick = {
-                            if (newSubtaskText.text.isNotBlank()) {
-                                subtasks.add(Subtask("step_${Random.nextLong()}", newSubtaskText.text.toString().trim()))
-                                newSubtaskText.clearText()
-                            }
-                        },
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        GlitchText("Добавить", fontSize = 12.sp)
-                    }
-                }
             }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
             Button(
                 onClick = {
                     if (title.text.isNotBlank() && selectedSubjectId.isNotBlank()) {

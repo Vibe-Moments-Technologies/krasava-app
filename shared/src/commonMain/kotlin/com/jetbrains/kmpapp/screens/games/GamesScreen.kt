@@ -1,5 +1,5 @@
 package com.jetbrains.kmpapp.screens.games
-import androidx.compose.material.icons.filled.Casino
+import androidx.compose.material.icons.filled.AutoAwesome
 import com.jetbrains.kmpapp.screens.components.ServiceBackButton
 import com.jetbrains.kmpapp.theme.GlitchText
 
@@ -80,7 +80,7 @@ fun GamesScreen(
                 GameSettingsDestination.MENU -> settingsDestination = null
                 GameSettingsDestination.SAPER, GameSettingsDestination.TETRIS -> settingsDestination = GameSettingsDestination.MENU
                 GamesViewModel.Game.MINESWEEPER -> viewModel.backFromField()
-                GamesViewModel.Game.SAPER_MENU, GamesViewModel.Game.CASINO -> viewModel.closeGame()
+                GamesViewModel.Game.SAPER_MENU, GamesViewModel.Game.DAILY_WHEEL -> viewModel.closeGame()
                 GamesViewModel.Game.TETRIS -> viewModel.closeTetris()
             }
         },
@@ -103,7 +103,10 @@ fun GamesScreen(
                     PlatformBackHandler(onBack = back)
                     MinesweeperScreen(viewModel = viewModel, onBack = back)
                 }
-                GamesViewModel.Game.CASINO -> CasinoScreen(back)
+                GamesViewModel.Game.DAILY_WHEEL -> {
+                    PlatformBackHandler(onBack = back)
+                    DailyWheelScreen(back)
+                }
                 GamesViewModel.Game.TETRIS -> {
                     PlatformBackHandler(onBack = back)
                     TetrisScreen(viewModel = viewModel, onBack = back)
@@ -202,11 +205,11 @@ private fun GamesHome(
             glitch = errorActive,
             onClick = { viewModel.openTetris() }
         )
-        val casino by viewModel.casino.collectAsState()
-        if (casino) {
+        val unlocked by viewModel.casinoUnlocked.collectAsState()
+        if (GamesViewModel.Game.DAILY_WHEEL.available(unlocked)) {
             Spacer(Modifier.height(12.dp))
-            GameCard("Казино", "Рулетка дня и монетка для сложных решений",
-                null, Icons.Filled.Casino, recordPlaceholder = null, onClick = viewModel::openCasino)
+            GameCard("Рулетка дня", "Прогноз на день и шанс открыть новую тему",
+                null, Icons.Filled.AutoAwesome, recordPlaceholder = null, onClick = viewModel::openDailyWheel)
         }
     }
 }

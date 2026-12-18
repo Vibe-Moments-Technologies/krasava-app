@@ -1,4 +1,5 @@
 package com.jetbrains.kmpapp.screens.tasks
+import com.jetbrains.kmpapp.data.model.accentHex
 import com.jetbrains.kmpapp.screens.components.ServiceBackButton
 import com.jetbrains.kmpapp.theme.GlitchText
 
@@ -95,7 +96,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jetbrains.kmpapp.data.model.AssessmentType
-import com.jetbrains.kmpapp.data.model.DefaultSubjectColors
 import com.jetbrains.kmpapp.data.model.StudyTask
 import com.jetbrains.kmpapp.data.model.Subject
 import com.jetbrains.kmpapp.data.model.SubjectImportance
@@ -238,8 +238,8 @@ fun TasksScreen(
     if (showCreateTaskSheet || taskToEdit != null) {
         val editing = taskToEdit
         TaskEditModalSheet(
-            subjects = subjects,
-            defaultSubjectId = selectedSubjectForTask ?: subjects.firstOrNull()?.id ?: "",
+            subjects = selectedSubjectId?.let { id -> subjects.filter { it.id == id } } ?: subjects,
+            defaultSubjectId = selectedSubjectId ?: selectedSubjectForTask.orEmpty(),
             taskToEdit = editing,
             onDismiss = {
                 showCreateTaskSheet = false
@@ -475,17 +475,11 @@ internal fun SubjectCompactCard(
     tasks: List<StudyTask>,
     onClick: () -> Unit
 ) {
-    val subjectColor = parseHexColor(subject.colorHex)
+    val subjectColor = parseHexColor(subject.importance.accentHex)
     val completedCount = tasks.count { it.status.isFinished }
     val progress = if (tasks.isEmpty()) 0f else completedCount.toFloat() / tasks.size.toFloat()
     val progressPercent = (progress * 100).toInt()
 
-    val importanceColor = when (subject.importance) {
-        SubjectImportance.CRITICAL -> Color(0xFFEF4444)
-        SubjectImportance.HIGH -> Color(0xFFF97316)
-        SubjectImportance.MEDIUM -> Color(0xFFEAB308)
-        SubjectImportance.LOW -> Color(0xFF22C55E)
-    }
 
     Card(
         shape = RoundedCornerShape(20.dp),
@@ -546,7 +540,7 @@ internal fun SubjectCompactCard(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(12.dp))
-                        .background(importanceColor.copy(alpha = 0.12f))
+                        .background(subjectColor.copy(alpha = 0.12f))
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -554,14 +548,14 @@ internal fun SubjectCompactCard(
                             modifier = Modifier
                                 .size(6.dp)
                                 .clip(CircleShape)
-                                .background(importanceColor)
+                                .background(subjectColor)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         GlitchText(
                             text = subject.importance.displayName,
                             fontSize = 10.5.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = importanceColor
+                            color = subjectColor
                         )
                     }
                 }

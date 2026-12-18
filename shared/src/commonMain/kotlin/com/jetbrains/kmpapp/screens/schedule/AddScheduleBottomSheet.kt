@@ -166,7 +166,7 @@ fun AddScheduleBottomSheet(
     if (showCasino) androidx.compose.material3.AlertDialog(
         onDismissRequest = { showCasino = false },
         title = { androidx.compose.material3.Text("Автомат получен!") },
-        text = { androidx.compose.material3.Text("В разделе «Игры» теперь доступно «Казино».") },
+        text = { androidx.compose.material3.Text("В «Играх» открылась «Рулетка дня».") },
         confirmButton = {
             androidx.compose.material3.TextButton(onClick = { showCasino = false; close() }) {
                 androidx.compose.material3.Text("Зачтено")

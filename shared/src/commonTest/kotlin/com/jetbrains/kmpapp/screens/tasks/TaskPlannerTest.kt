@@ -12,6 +12,17 @@ class TaskPlannerTest {
     private val task = StudyTask("1", title = "Лаба", dueDateIso = today.toString())
 
     @Test
+    fun automaticSubjectDefaults() {
+        assertEquals("МА", subjectCode("  Математический   анализ  "))
+        assertEquals("ФИЗ", subjectCode("Физика"))
+        assertEquals("АБВГ", subjectCode("А Б В Г Д"))
+        assertEquals(4, SubjectImportance.entries.map { it.accentHex }.distinct().size)
+        val old = Json.decodeFromString<Subject>("""{"id":"s","name":"Анализ","shortCode":"А","colorHex":"#123456"}""")
+        assertEquals("#123456", old.colorHex)
+        assertEquals(SubjectImportance.MEDIUM.accentHex, old.importance.accentHex)
+    }
+
+    @Test
     fun deadlinesAndPriorities() {
         val tasks = listOf(task, task.copy(id = "2", dueDateIso = null),
             task.copy(id = "3", dueDateIso = "2026-12-17"),

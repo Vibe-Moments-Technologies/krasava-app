@@ -62,7 +62,7 @@ import androidx.compose.ui.unit.sp
 import com.jetbrains.kmpapp.data.TaskRepository
 import com.jetbrains.kmpapp.data.model.AssessmentType
 import com.jetbrains.kmpapp.data.model.DateUtils
-import com.jetbrains.kmpapp.data.model.DefaultSubjectColors
+import com.jetbrains.kmpapp.data.model.subjectCode
 import com.jetbrains.kmpapp.data.model.Lesson
 import com.jetbrains.kmpapp.data.model.LessonType
 import com.jetbrains.kmpapp.data.model.ScheduleTarget
@@ -95,18 +95,10 @@ fun LessonDetailScreen(
     val existing = subjects.firstOrNull { it.name.trim().equals(lesson.subject.trim(), true) }
     val isAlreadyAdded = existing != null
     val subject = existing ?: remember(lesson) {
-        val words = lesson.subject.split(" ", "-", "_").filter { it.isNotBlank() }
-        val shortCode = if (words.size > 1) {
-            words.mapNotNull { it.firstOrNull()?.uppercaseChar() }.take(4).joinToString("")
-        } else {
-            lesson.subject.take(3).uppercase()
-        }
-        val colorIdx = (lesson.subject.hashCode().and(0x7fffffff)) % DefaultSubjectColors.size
         Subject(
             id = Clock.System.now().toEpochMilliseconds().toString(),
             name = lesson.subject.trim(),
-            shortCode = shortCode,
-            colorHex = DefaultSubjectColors[colorIdx],
+            shortCode = subjectCode(lesson.subject),
             importance = SubjectImportance.MEDIUM,
             assessmentType = when (lesson.lessonType) {
                 LessonType.EXAM -> AssessmentType.EXAM

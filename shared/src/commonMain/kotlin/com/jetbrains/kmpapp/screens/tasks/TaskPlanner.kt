@@ -6,7 +6,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Event
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -145,21 +144,12 @@ internal fun TaskSummary(task: StudyTask, subject: String?) {
 
 @Composable
 internal fun TaskLinks(
-    due: String?, pick: () -> Unit, setDate: (String?) -> Unit,
     noteId: String?, setNote: (String?) -> Unit, lesson: TaskLessonRef?
 ) {
     val notes by koinInject<ScheduleRepository>().notePages.collectAsState()
     var open by remember { mutableStateOf(false) }
-    val today = DateUtils.today()
     if (lesson != null) Text("Из расписания · ${lesson.dateIso} · ${lesson.bell} пара",
         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        AssistChip(onClick = pick, label = { Text(due ?: "Указать срок") }, shape = ChoiceShape,
-            leadingIcon = { Icon(Icons.Default.Event, null) })
-        if (due != null) TextButton(onClick = { setDate(null) }) { Text("Без срока") }
-        TextButton(onClick = { setDate(today.toString()) }) { Text("Сегодня") }
-        TextButton(onClick = { setDate((today + DatePeriod(days = 1)).toString()) }) { Text("Завтра") }
-    }
     if (notes.isNotEmpty() || noteId != null) Box {
         OutlinedButton(onClick = { open = true }, shape = PickerShape) {
             Text(notes.find { it.id == noteId }?.title ?: if (noteId == null) "Прикрепить конспект" else "Конспект удалён",

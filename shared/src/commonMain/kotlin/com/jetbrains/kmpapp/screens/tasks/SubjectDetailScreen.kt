@@ -1,4 +1,5 @@
 package com.jetbrains.kmpapp.screens.tasks
+import com.jetbrains.kmpapp.data.model.accentHex
 import com.jetbrains.kmpapp.screens.components.AppDropdownMenu
 import com.jetbrains.kmpapp.theme.GlitchText
 
@@ -89,7 +90,7 @@ internal fun SubjectDetailScreen(
 ) {
     PlatformBackHandler(onBack = onBack)
 
-    val subjectColor = parseHexColor(subject.colorHex)
+    val subjectColor = parseHexColor(subject.importance.accentHex)
     val completedCount = tasks.count { it.status.isFinished }
     val progress = if (tasks.isEmpty()) 0f else completedCount.toFloat() / tasks.size.toFloat()
     val progressPercent = (progress * 100).toInt()
@@ -222,15 +223,9 @@ internal fun SubjectDetailScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            val importanceColor = when (subject.importance) {
-                                SubjectImportance.CRITICAL -> Color(0xFFEF4444)
-                                SubjectImportance.HIGH -> Color(0xFFF97316)
-                                SubjectImportance.MEDIUM -> Color(0xFFEAB308)
-                                SubjectImportance.LOW -> Color(0xFF22C55E)
-                            }
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = importanceColor.copy(alpha = 0.12f)
+                                color = subjectColor.copy(alpha = 0.12f)
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -240,14 +235,14 @@ internal fun SubjectDetailScreen(
                                         modifier = Modifier
                                             .size(6.dp)
                                             .clip(CircleShape)
-                                            .background(importanceColor)
+                                            .background(subjectColor)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     GlitchText(
                                         text = subject.importance.displayName,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = importanceColor
+                                        color = subjectColor
                                     )
                                 }
                             }

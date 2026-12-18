@@ -24,23 +24,26 @@ enum class AssessmentType(
     CREDIT("Практика");
 }
 
-val DefaultSubjectColors = listOf(
-    "#00E5FF", // Cyan
-    "#BF5AF2", // Purple
-    "#30D158", // Emerald
-    "#FF9F0A", // Sunset Orange
-    "#0A84FF", // Electric Blue
-    "#FF375F", // Neon Pink
-    "#5E5CE6", // Royal Indigo
-    "#FFD60A"  // Amber Yellow
-)
+internal val SubjectImportance.accentHex: String
+    get() = when (this) {
+        SubjectImportance.CRITICAL -> "#EF4444"
+        SubjectImportance.HIGH -> "#F97316"
+        SubjectImportance.MEDIUM -> "#EAB308"
+        SubjectImportance.LOW -> "#22C55E"
+    }
+
+internal fun subjectCode(name: String): String {
+    val words = name.trim().split(Regex("""\s+""")).filter { it.isNotBlank() }
+    return if (words.size > 1) words.take(4).joinToString("") { it.take(1) }.uppercase()
+        else name.trim().take(3).uppercase()
+}
 
 @Serializable
 data class Subject(
     val id: String,
     val name: String,
     val shortCode: String,
-    val colorHex: String = "#00E5FF",
+    val colorHex: String = SubjectImportance.MEDIUM.accentHex,
     val importance: SubjectImportance = SubjectImportance.MEDIUM,
     val assessmentType: AssessmentType = AssessmentType.EXAM,
     val teacherName: String = "",
