@@ -41,6 +41,22 @@ data class CompareRow(
     val simultaneous: Boolean = false
 )
 
+internal enum class ComparisonFilter(val label: String, val description: String? = null) {
+    ALL("Все пары"),
+    DIFFERENT("Различия", "Занятия различаются или у кого-то нет пары"),
+    SAME("Совпадения", "Одинаковые занятия во всех расписаниях"),
+    PARTIAL("Частичные", "Одинаковые номера отмечают совпадения в строке"),
+    BUSY("Все заняты", "Занятия пересекаются по времени у всех");
+
+    fun includes(row: CompareRow): Boolean = when (this) {
+        ALL -> row.cells.any { !it.isEmpty }
+        DIFFERENT -> row.cells.any { it.isDifferent }
+        SAME -> row.cells.isNotEmpty() && row.cells.all { !it.isEmpty && !it.isDifferent }
+        PARTIAL -> row.cells.any { it.matchGroup != null }
+        BUSY -> row.simultaneous
+    }
+}
+
 data class CompareDay(
     val date: LocalDate,
     val rows: List<CompareRow>

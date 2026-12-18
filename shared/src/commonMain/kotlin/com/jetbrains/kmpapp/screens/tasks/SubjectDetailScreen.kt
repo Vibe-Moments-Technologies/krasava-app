@@ -435,7 +435,7 @@ internal fun TaskRowItem(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-            TaskSummary(task, subject)
+            if (subject != null) TaskSummary(task, subject)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -481,6 +481,22 @@ internal fun TaskRowItem(
                     }
                 }
 
+                var choosingStatus by remember { mutableStateOf(false) }
+                Box() {
+                    Surface(onClick = { choosingStatus = true }, shape = RoundedCornerShape(12.dp),
+                        color = statusColor.copy(alpha = 0.12f)) {
+                        GlitchText(task.status.displayName + " ▾", fontSize = 10.5.sp,
+                            color = statusColor, modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp))
+                    }
+                    AppDropdownMenu(choosingStatus, { choosingStatus = false }) {
+                        TaskStatus.entries.forEach { status ->
+                            DropdownMenuItem(text = { GlitchText(status.displayName) }, onClick = {
+                                choosingStatus = false
+                                if (status != task.status) onStatusChange(status)
+                            })
+                        }
+                    }
+                }
                 IconButton(onClick = { isExpanded = !isExpanded }, modifier = Modifier.size(36.dp)) {
                     Icon(
                         imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
@@ -489,26 +505,10 @@ internal fun TaskRowItem(
                     )
                 }
             }
-            var choosingStatus by remember { mutableStateOf(false) }
-            Box(Modifier.padding(start = 34.dp, top = 4.dp)) {
-                Surface(onClick = { choosingStatus = true }, shape = RoundedCornerShape(12.dp),
-                    color = statusColor.copy(alpha = 0.12f)) {
-                    GlitchText(task.status.displayName + " ▾", style = MaterialTheme.typography.labelMedium,
-                        color = statusColor, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
-                }
-                AppDropdownMenu(choosingStatus, { choosingStatus = false }) {
-                    TaskStatus.entries.forEach { status ->
-                        DropdownMenuItem(text = { GlitchText(status.displayName) }, onClick = {
-                            choosingStatus = false
-                            if (status != task.status) onStatusChange(status)
-                        })
-                    }
-                }
-            }
-
             // Expanded content: Description and Subtasks
             AnimatedVisibility(visible = isExpanded) {
                 Column(modifier = Modifier.padding(top = 8.dp, start = 34.dp)) {
+                    if (subject == null) TaskSummary(task, null)
                     task.noteId?.let { LinkedNote(it) }
                     if (task.taskDescription.isNotBlank()) {
                         GlitchText(

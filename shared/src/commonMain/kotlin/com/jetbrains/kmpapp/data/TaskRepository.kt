@@ -57,6 +57,14 @@ class TaskRepository(
         loadTasks()
     }
 
+    private val _plannerEnabled = MutableStateFlow(storage.getString("tasks_planner").toBoolean())
+    val plannerEnabled = _plannerEnabled.asStateFlow()
+
+    fun setPlannerEnabled(value: Boolean) {
+        storage.saveString("tasks_planner", value.toString())
+        _plannerEnabled.value = value
+    }
+
     private val _startToday = MutableStateFlow(storage.getString("tasks_start_today").toBoolean())
     val startToday = _startToday.asStateFlow()
     private val _useLessonDate = MutableStateFlow(storage.getString("tasks_lesson_date") != "false")

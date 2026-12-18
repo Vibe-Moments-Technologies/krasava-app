@@ -1,4 +1,9 @@
 package com.jetbrains.kmpapp.screens.compare
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Tab
+import androidx.compose.material3.PrimaryTabRow
+import com.jetbrains.kmpapp.screens.components.AppDropdownMenu
 import androidx.compose.material3.Text
 import androidx.compose.runtime.key
 import com.jetbrains.kmpapp.screens.components.ChoiceShape
@@ -87,7 +92,9 @@ fun CompareScheduleScreen(
 
     var abbreviateNames by rememberSaveable { mutableStateOf(false) }
     var selecting by rememberSaveable { mutableStateOf(false) }
-    var mode by rememberSaveable { mutableStateOf("Сетка") }
+    var windows by rememberSaveable { mutableStateOf(false) }
+    var filter by rememberSaveable { mutableStateOf(ComparisonFilter.ALL) }
+    var filterOpen by remember { mutableStateOf(false) }
     val searchInput = rememberTextFieldState()
     val searchQuery = searchInput.text.toString()
 
@@ -266,38 +273,46 @@ fun CompareScheduleScreen(
             )
 
             if (comparison.targets != selectedTargets || comparison.days.firstOrNull()?.date != weekStart) return@Column
-            val activeMode = if (mode == "Частичные" && selectedTargets.size < 3) "Сетка" else mode
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("Сетка", "Различия", "Совпадения", "Частичные", "Все заняты", "Общие окна")
-                    .filter { it != "Частичные" || selectedTargets.size > 2 }.forEach { option ->
-                    FilterChip(selected = activeMode == option, onClick = { mode = option },
-                        label = { Text(option) }, shape = ChoiceShape)
-                }
+            val activeFilter = if (filter == ComparisonFilter.PARTIAL && selectedTargets.size < 3)
+                ComparisonFilter.ALL else filter
+            val freeCount = comparison.days.sumOf { day -> day.rows.count { it.freeForAll } }
+            PrimaryTabRow(selectedTabIndex = if (windows) 1 else 0) {
+                Tab(selected = !windows, onClick = { windows = false }, text = { Text("Таблица") })
+                Tab(selected = windows, onClick = { windows = true }, text = {
+                    Text(if (comparison.missing.isEmpty()) "Общие окна · $freeCount" else "Общие окна")
+                })
             }
             if (comparison.missing.isNotEmpty()) {
                 Text("Нет занятий за неделю: " + comparison.missing.joinToString() + ". Проверьте обновления.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
-            if (mode == "Общие окна") {
+            if (windows) {
                 CommonWindows(comparison)
             } else {
                 val days = comparison.days.map { day ->
-                    day.copy(rows = day.rows.filter { row ->
-                        val occupied = row.cells.any { !it.isEmpty }
-                        when (activeMode) {
-                            "Частичные" -> row.cells.any { it.matchGroup != null }
-                            "Все заняты" -> row.simultaneous
-                            "Совпадения" -> occupied && row.cells.none { it.isDifferent }
-                            "Различия" -> row.cells.any { it.isDifferent }
-                            else -> occupied
-                        }
-                    })
+                    day.copy(rows = day.rows.filter(activeFilter::includes))
                 }.filter { it.rows.isNotEmpty() }
-                Text(if (activeMode == "Частичные") "Одинаковые номера отмечают совпадения в строке" else "Совпадений у всех: ${comparison.matchesCount}   ·   Различий: ${comparison.differencesCount}",
-                    modifier = Modifier.padding(vertical = 6.dp), style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box {
+                        TextButton(onClick = { filterOpen = true }) {
+                            Text(activeFilter.label + " ▾")
+                        }
+                        AppDropdownMenu(filterOpen, { filterOpen = false }) {
+                            ComparisonFilter.entries.forEach { option ->
+                                if (option != ComparisonFilter.PARTIAL || selectedTargets.size > 2) {
+                                    val count = comparison.days.sumOf { it.rows.count(option::includes) }
+                                    DropdownMenuItem(text = { Text("${option.label} · $count") },
+                                        onClick = { filter = option; filterOpen = false })
+                                }
+                            }
+                        }
+                    }
+                    Text(activeFilter.description ?: "Совпадений ${comparison.matchesCount} · Различий ${comparison.differencesCount}",
+                        modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 if (days.isEmpty()) Text("Нет занятий для этого фильтра")
-                else key(mode, weekStart) {
+                else key(activeFilter, weekStart) {
                     CompareGrid(selectedTargets, comparison.copy(days = days), cachedLessons, abbreviateNames)
                 }
             }

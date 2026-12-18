@@ -141,8 +141,9 @@ fun TasksScreen(
     var taskToDelete by remember { mutableStateOf<StudyTask?>(null) }
     var subjectToDelete by remember { mutableStateOf<Subject?>(null) }
 
+    val planner by viewModel.plannerEnabled.collectAsState()
     val startToday by viewModel.startToday.collectAsState()
-    var plannerView by remember(startToday) { mutableStateOf(if (startToday) TaskView.TODAY else TaskView.ALL) }
+    var plannerView by remember(planner, startToday) { mutableStateOf(if (startToday) TaskView.TODAY else TaskView.ALL) }
     var selectedSubjectId by remember { mutableStateOf<String?>(null) }
 
     LayeredNavHost(
@@ -160,7 +161,7 @@ fun TasksScreen(
                     selectedSubjectId = it
                 },
                 onCreateSubject = { showCreateSubjectSheet = true },
-                plannerView = plannerView,
+                plannerView = if (planner) plannerView else null,
                 onView = { plannerView = it },
                 onCreateTask = {
                     selectedSubjectForTask = subjects.firstOrNull()?.id
@@ -318,7 +319,7 @@ private fun TasksMainContent(
     overallProgress: Int,
     onSelectSubject: (String) -> Unit,
     onCreateSubject: () -> Unit,
-    plannerView: TaskView,
+    plannerView: TaskView?,
     onView: (TaskView) -> Unit,
     onCreateTask: () -> Unit,
     viewModel: TasksViewModel,
@@ -391,6 +392,33 @@ private fun TasksMainContent(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            if (plannerView == null && subjects.isNotEmpty()) {
+                // Header Bar with "ПРЕДМЕТЫ И ПРАКТИКИ" and "+ Предмет"
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    GlitchText(
+                        text = "ПРЕДМЕТЫ И ПРАКТИКИ",
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        letterSpacing = 0.5.sp
+                    )
+
+                    TextButton(
+                        onClick = onCreateSubject,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        GlitchText("Предмет", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
             if (subjects.isNotEmpty()) {
                 TaskPlanner(subjects, tasks, viewModel, plannerView, onView, onCreateTask, onCreateSubject, onSelectSubject, onEdit, onDelete)
             } else {

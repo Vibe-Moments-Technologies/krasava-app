@@ -48,7 +48,7 @@ fun ServicesSettingsPage(
         SettingsGroup(title = "Задачи и дедлайны") {
             SettingsLinkRow(
                 title = "Настройки задач",
-                subtitle = "Стартовый экран, сроки, перенос и удаление данных",
+                subtitle = "Планировщик, сроки, перенос и удаление данных",
                 onClick = onOpenTasks
             )
         }
@@ -69,6 +69,7 @@ private enum class TaskAction { IMPORT, CLEAR_DONE, CLEAR_ALL }
 @Composable
 internal fun TasksSettingsScreen(onBack: () -> Unit) {
     val repo = koinInject<TaskRepository>()
+    val planner by repo.plannerEnabled.collectAsState()
     val today by repo.startToday.collectAsState()
     val lessonDate by repo.useLessonDate.collectAsState()
     val tasks by repo.tasks.collectAsState()
@@ -80,8 +81,11 @@ internal fun TasksSettingsScreen(onBack: () -> Unit) {
     val done = tasks.count { it.status.isFinished }
 
     SettingsPageScaffold(title = "Задачи", onBack = onBack) {
-        SettingsGroup("Планировщик") {
-            SettingsSwitchRow(title = "Открывать «Сегодня»", subtitle = "По умолчанию открывается «Все»",
+        SettingsGroup("Вид задач") {
+            SettingsSwitchRow(title = "Расширенный планировщик",
+                subtitle = "Вместо списка предметов показывать задачи с фильтрами по срокам",
+                checked = planner, onCheckedChange = repo::setPlannerEnabled)
+            if (planner) SettingsSwitchRow(title = "Открывать «Сегодня»", subtitle = "По умолчанию открывается «Все»",
                 checked = today, onCheckedChange = repo::setStartToday)
             SettingsSwitchRow(title = "Срок по дате пары", subtitle = "Для новых задач из расписания",
                 checked = lessonDate, onCheckedChange = repo::setUseLessonDate)

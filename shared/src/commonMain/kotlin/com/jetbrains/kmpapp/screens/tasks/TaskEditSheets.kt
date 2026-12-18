@@ -330,6 +330,7 @@ internal fun TaskEditModalSheet(
     val subtasks = remember { mutableStateListOf<Subtask>().apply { addAll(taskToEdit?.subtasks.orEmpty()) } }
     var due by remember { mutableStateOf(taskToEdit?.dueDateIso ?: if (taskToEdit == null && useLessonDate) lesson?.dateIso else null) }
     var noteId by remember { mutableStateOf(taskToEdit?.noteId) }
+    var showLinks by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf(false) }
     val newSubtaskText = rememberTextFieldState("")
 
@@ -426,8 +427,15 @@ internal fun TaskEditModalSheet(
                     GlitchText("Вставить пометку в описание")
                 }
             }
-            TaskLinks(due, { focusManager.clearFocus(); picking = true }, { due = it },
-                noteId, { noteId = it }, lesson)
+            TextButton(onClick = { showLinks = !showLinks }) {
+                GlitchText(if (showLinks) "Скрыть срок и конспект" else
+                    listOfNotNull(due, if (noteId != null) "Конспект" else null)
+                        .joinToString(" · ").ifBlank { "Срок и конспект" } + " ▾")
+            }
+            if (showLinks) {
+                TaskLinks(due, { focusManager.clearFocus(); picking = true }, { due = it },
+                    noteId, { noteId = it }, lesson)
+            }
 
             // Category
             Column {

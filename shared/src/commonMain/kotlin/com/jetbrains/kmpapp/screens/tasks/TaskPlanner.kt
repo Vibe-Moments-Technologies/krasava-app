@@ -51,27 +51,31 @@ private fun LocalDate.label(today: LocalDate) = when (this) {
 @Composable
 internal fun TaskPlanner(
     subjects: List<Subject>, tasks: List<StudyTask>, viewModel: TasksViewModel,
-    mode: TaskView, onView: (TaskView) -> Unit,
+    mode: TaskView?, onView: (TaskView) -> Unit,
     create: () -> Unit, createSubject: () -> Unit, select: (String) -> Unit,
     edit: (StudyTask) -> Unit, delete: (StudyTask) -> Unit
 ) {
     val today = DateUtils.today()
     val shown by produceState(emptyList<StudyTask>(), tasks, mode, today) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { planTasks(tasks, mode, today) }
-    }
-    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        TaskView.entries.forEach { option ->
-            FilterChip(mode == option, { onView(option) }, { Text(option.label) }, shape = ChoiceShape)
+        if (mode != null && mode != TaskView.SUBJECTS) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { planTasks(tasks, mode, today) }
         }
     }
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilledTonalButton(onClick = create, modifier = Modifier.weight(1f)) {
-            Icon(Icons.Default.Add, null)
-            Text("Задача")
+    if (mode != null) {
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            TaskView.entries.forEach { option ->
+                FilterChip(mode == option, { onView(option) }, { Text(option.label) }, shape = ChoiceShape)
+            }
         }
-        TextButton(onClick = createSubject) { Text("+ Предмет") }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilledTonalButton(onClick = create, modifier = Modifier.weight(1f)) {
+                Icon(Icons.Default.Add, null)
+                Text("Задача")
+            }
+            TextButton(onClick = createSubject) { Text("+ Предмет") }
+        }
     }
     key(mode) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 120.dp),
@@ -88,7 +92,7 @@ internal fun TaskPlanner(
                     }
                 }
             }
-            if (mode == TaskView.SUBJECTS) {
+            if (mode == null || mode == TaskView.SUBJECTS) {
                 items(subjects, key = { it.id }) { subject ->
                     SubjectCompactCard(subject = subject, tasks = tasks.filter { it.subjectId == subject.id },
                         onClick = { select(subject.id) })

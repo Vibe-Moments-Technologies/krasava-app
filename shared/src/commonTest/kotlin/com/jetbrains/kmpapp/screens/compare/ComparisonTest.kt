@@ -45,6 +45,9 @@ class ComparisonTest {
         val row = result.days.first().rows.first()
         assertEquals(listOf(1, null, 1), row.cells.map { it.matchGroup })
         assertTrue(row.simultaneous)
+        assertEquals(setOf(ComparisonFilter.ALL, ComparisonFilter.PARTIAL, ComparisonFilter.DIFFERENT, ComparisonFilter.BUSY),
+            ComparisonFilter.entries.filter { it.includes(row) }.toSet())
+        assertTrue(ComparisonFilter.entries.none { it.includes(result.days.first().rows[1]) })
         assertEquals(0, result.matchesCount)
         assertEquals(1, result.differencesCount)
         val incomplete = buildComparison(schedules, visible, day, visible - 3)
