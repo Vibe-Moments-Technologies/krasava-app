@@ -16,27 +16,7 @@ import kotlinx.cinterop.alloc
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.readValue
-import platform.AVFoundation.AVAuthorizationStatusAuthorized
-import platform.AVFoundation.AVAuthorizationStatusDenied
-import platform.AVFoundation.AVAuthorizationStatusNotDetermined
-import platform.AVFoundation.AVAuthorizationStatusRestricted
-import platform.AVFoundation.AVCaptureConnection
-import platform.AVFoundation.AVCaptureDevice
-import platform.AVFoundation.AVCaptureDeviceInput
-import platform.AVFoundation.AVCaptureMetadataOutput
-import platform.AVFoundation.AVCaptureMetadataOutputObjectsDelegateProtocol
-import platform.AVFoundation.AVCaptureOutput
-import platform.AVFoundation.AVCaptureSession
-import platform.AVFoundation.AVCaptureSessionPresetHigh
-import platform.AVFoundation.AVCaptureVideoPreviewLayer
-import platform.AVFoundation.AVLayerVideoGravityResizeAspectFill
-import platform.AVFoundation.AVMediaTypeVideo
-import platform.AVFoundation.AVMetadataMachineReadableCodeObject
-import platform.AVFoundation.AVMetadataObjectTypeQRCode
-// Category-расширения Objective-C: в cinterop резолвятся ТОЛЬКО явным
-// импортом — без него будет Unresolved reference даже на валидном устройстве.
-import platform.AVFoundation.authorizationStatusForMediaType
-import platform.AVFoundation.requestAccessForMediaType
+import platform.AVFoundation.*
 import platform.CoreGraphics.CGRectZero
 import platform.Foundation.NSError
 import platform.QuartzCore.CATransaction
@@ -61,9 +41,10 @@ import platform.darwin.dispatch_queue_create
  */
 @OptIn(ExperimentalForeignApi::class)
 @Composable
-actual fun QrCameraView(
+internal actual fun QrCameraView(
     modifier: Modifier,
     paused: Boolean,
+    camera: ScannerCamera,
     onCodeScanned: (String) -> Unit
 ) {
     val currentOnScanned = rememberUpdatedState(onCodeScanned)
@@ -83,10 +64,13 @@ actual fun QrCameraView(
                 AVCaptureDevice.requestAccessForMediaType(AVMediaTypeVideo) { allowed ->
                     // Колбэк приходит на очереди системы: прыгаем в главный
                     // поток, прежде чем трогать состояние Compose.
-                    dispatch_async(dispatch_get_main_queue()) { authorized = allowed }
+                    dispatch_async(dispatch_get_main_queue()) {
+                        authorized = allowed
+                        if (!allowed) camera.unavailable(CAMERA_DENIED)
+                    }
                 }
             }
-            AVAuthorizationStatusDenied, AVAuthorizationStatusRestricted -> authorized = false
+            AVAuthorizationStatusDenied, AVAuthorizationStatusRestricted -> camera.unavailable(CAMERA_DENIED)
             else -> authorized = true
         }
     }
@@ -99,6 +83,21 @@ actual fun QrCameraView(
     }
 
     val session = remember { AVCaptureSession() }
+    val device = remember { AVCaptureDevice.defaultDeviceWithMediaType(AVMediaTypeVideo) }
+    val zoom = camera.zoom
+    LaunchedEffect(camera.ready, zoom) {
+        if (device != null && camera.ready) {
+            dispatch_async(sessionQueue) {
+                if (device.lockForConfiguration(null)) {
+                    try {
+                        device.videoZoomFactor = zoom.toDouble().coerceIn(1.0, device.activeFormat.videoMaxZoomFactor)
+                    } finally {
+                        device.unlockForConfiguration()
+                    }
+                }
+            }
+        }
+    }
     val holder = remember { ScannerDelegateHolder() }
     DisposableEffect(Unit) {
         holder.onScanned = { value ->
@@ -114,33 +113,32 @@ actual fun QrCameraView(
     UIKitView(
         factory = {
             session.sessionPreset = AVCaptureSessionPresetHigh
-            AVCaptureDevice.defaultDeviceWithMediaType(AVMediaTypeVideo)?.let { device ->
-                val input = memScoped {
+            val input = device?.let {
+                memScoped {
                     val errorPtr = alloc<ObjCObjectVar<NSError?>>()
-                    AVCaptureDeviceInput.deviceInputWithDevice(device, error = errorPtr.ptr)
+                    AVCaptureDeviceInput.deviceInputWithDevice(it, error = errorPtr.ptr)
                 }
-                if (input != null && session.canAddInput(input)) {
-                    session.addInput(input)
-                }
-                val output = AVCaptureMetadataOutput()
-                if (session.canAddOutput(output)) {
-                    session.addOutput(output)
-                    output.setMetadataObjectsDelegate(
-                        holder.delegate, queue = dispatch_get_main_queue()
-                    )
-                    // Типы — строго после addOutput: до него список
-                    // availableMetadataObjectTypes пуст; неподдерживаемый
-                    // тип роняет процесс NSException'ом без Kotlin-стека.
-                    if (output.availableMetadataObjectTypes.any { it == AVMetadataObjectTypeQRCode }) {
-                        output.metadataObjectTypes = listOf(AVMetadataObjectTypeQRCode)
-                    }
-                }
+            }
+            val output = AVCaptureMetadataOutput()
+            if (input != null && session.canAddInput(input)) session.addInput(input)
+            if (session.canAddOutput(output)) session.addOutput(output)
+            val supported = session.inputs.isNotEmpty() &&
+                output.availableMetadataObjectTypes.any { it == AVMetadataObjectTypeQRCode }
+            if (supported) {
+                output.setMetadataObjectsDelegate(holder.delegate, queue = dispatch_get_main_queue())
+                output.metadataObjectTypes = listOf(AVMetadataObjectTypeQRCode)
             }
             val layer = AVCaptureVideoPreviewLayer(session = session)
             layer.videoGravity = AVLayerVideoGravityResizeAspectFill
             PreviewHostView(layer).apply {
                 // startRunning блокирует: не в главный поток.
-                dispatch_async(sessionQueue) { session.startRunning() }
+                dispatch_async(sessionQueue) {
+                    if (supported) session.startRunning()
+                    val limit = if (session.running) device?.activeFormat?.videoMaxZoomFactor else null
+                    dispatch_async(dispatch_get_main_queue()) {
+                        if (limit == null) camera.unavailable() else camera.connected(limit.toFloat())
+                    }
+                }
             }
         },
         update = { _ -> },

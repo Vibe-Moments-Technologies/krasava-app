@@ -2,6 +2,18 @@ package com.jetbrains.kmpapp.screens.qr
 
 import com.jetbrains.kmpapp.theme.GlitchText
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.style.TextAlign
+import com.jetbrains.kmpapp.screens.components.LocalBackHandlerEnabled
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -77,6 +89,8 @@ fun QrScannerScreen(
 ) {
     if (onBack != null) PlatformBackHandler(onBack = onBack)
     val uriHandler = LocalUriHandler.current
+    val active = LocalBackHandlerEnabled.current
+    val camera = remember(active) { ScannerCamera() }
 
     // Код, распознанный прямо сейчас (обновляется каждый кадр —
     // непрерывное распознавание, без фиксации на первом).
@@ -98,24 +112,37 @@ fun QrScannerScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            QrCameraView(
-                paused = false,
-                onCodeScanned = { raw ->
-                    // Непрерывно: каждый распознанный кадр — текущий код.
-                    // Антидребезг не нужен: критичное действие (переход)
-                    // всё равно за доменным барьером.
-                    val url = raw.trim()
-                    if (url != currentCode) {
-                        currentCode = url
+            if (active && camera.requested) {
+                QrCameraView(
+                    camera = camera,
+                    paused = showForeignDialog,
+                    onCodeScanned = { raw ->
+                        val url = raw.trim()
+                        if (url != currentCode) currentCode = url
+                        if (isMireaUrl(url)) open(url)
+                    },
+                    modifier = Modifier.fillMaxSize()
+                )
+                // Слой над нативным превью. Одиночный свайп остаётся у навигации.
+                Box(Modifier.fillMaxSize().pointerInput(camera) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                        var pinching = false
+                        do {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            if (event.changes.count { it.pressed } >= 2) {
+                                pinching = true
+                                camera.zoomBy(event.calculateZoom())
+                            }
+                            if (pinching) event.changes.forEach { it.consume() }
+                        } while (event.changes.any { it.pressed })
                     }
-                    if (isMireaUrl(url)) {
-                        // Домен МИРЭА: открываем сразу, без подтверждений
-                        // (коды «Пульса» меняются на ходу).
-                        open(url)
-                    }
-                },
-                modifier = Modifier.fillMaxSize()
-            )
+                })
+            }
+
+            AnimatedVisibility(visible = !camera.ready, exit = fadeOut()) {
+                CameraCover(camera)
+            }
 
             // Рамка-ориентир: статичный квадрат по центру.
             StaticCornerSights(modifier = Modifier.fillMaxSize())
@@ -125,7 +152,16 @@ fun QrScannerScreen(
             val foreign = currentCode?.let { code ->
                 extractUrl(code)?.takeIf { !isMireaUrl(it) }
             }
-            if (foreign != null) {
+            if (camera.ready && camera.zoom > 1.01f) {
+                Text(
+                    text = "${kotlin.math.round(camera.zoom * 10f) / 10f}×",
+                    color = Color.White,
+                    modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 72.dp)
+                        .clip(RoundedCornerShape(18.dp)).background(Color.Black.copy(alpha = 0.55f))
+                        .padding(horizontal = 12.dp, vertical = 5.dp)
+                )
+            }
+            if (camera.ready && foreign != null) {
                 DomainMiniBadge(
                     url = foreign,
                     onClick = { showForeignDialog = true },
@@ -300,6 +336,37 @@ private fun DomainMiniBadge(
  * квадрат ~2/3 ширины. Только подсказка, где держать телефон: сам
  * поиск кода идёт по всему кадру камеры.
  */
+@Composable
+private fun CameraCover(camera: ScannerCamera) {
+    val colors = MaterialTheme.colorScheme
+    Box(
+        Modifier.fillMaxSize().background(Color(0xFF10141D))
+            .clickable(enabled = !camera.requested, interactionSource = null, indication = null,
+                onClickLabel = "Включить камеру", onClick = camera::start),
+        contentAlignment = Alignment.Center
+    ) {
+        // Мягкий фон без кадра с камеры и без зависимости от поддержки blur на Android.
+        Canvas(Modifier.fillMaxSize()) {
+            fun glow(x: Float, y: Float, color: Color) {
+                val center = Offset(size.width * x, size.height * y)
+                val radius = size.minDimension * 0.92f
+                drawCircle(Brush.radialGradient(listOf(color.copy(alpha = 0.45f),
+                    color.copy(alpha = 0f)), center, radius), radius, center)
+            }
+            glow(0.08f, 0.24f, colors.primary)
+            glow(0.95f, 0.72f, colors.tertiary)
+        }
+        Column(Modifier.fillMaxWidth(0.62f), horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(Icons.Default.QrCodeScanner, null, Modifier.size(48.dp), tint = Color.White)
+            Text(
+                camera.error ?: if (camera.requested) "Включаем камеру…" else "Нажмите, чтобы включить камеру",
+                modifier = Modifier.padding(top = 14.dp), textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.titleMedium, color = Color.White
+            )
+        }
+    }
+}
+
 @Composable
 private fun StaticCornerSights(modifier: Modifier = Modifier) {
     val cornerColor = Color.White

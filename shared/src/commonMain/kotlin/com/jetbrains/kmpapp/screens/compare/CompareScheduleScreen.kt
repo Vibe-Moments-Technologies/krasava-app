@@ -1,4 +1,6 @@
 package com.jetbrains.kmpapp.screens.compare
+import androidx.compose.material3.Text
+import androidx.compose.runtime.key
 import com.jetbrains.kmpapp.screens.components.ChoiceShape
 import com.jetbrains.kmpapp.screens.components.PickerShape
 import com.jetbrains.kmpapp.screens.components.ServiceBackButton
@@ -23,7 +25,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.text.input.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -42,7 +45,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -69,7 +71,7 @@ import kotlinx.datetime.plus
 
 private val TimeColumnWidth = 62.dp
 private val TargetColumnWidth = 178.dp
-private val CellHeight = 64.dp
+private val CompactColumnWidth = 126.dp
 
 @Composable
 fun CompareScheduleScreen(
@@ -84,6 +86,8 @@ fun CompareScheduleScreen(
     val cachedLessons by viewModel.cachedLessons.collectAsState()
 
     var abbreviateNames by rememberSaveable { mutableStateOf(false) }
+    var selecting by rememberSaveable { mutableStateOf(false) }
+    var mode by rememberSaveable { mutableStateOf("Сетка") }
     val searchInput = rememberTextFieldState()
     val searchQuery = searchInput.text.toString()
 
@@ -185,64 +189,67 @@ fun CompareScheduleScreen(
                 return@Column
             }
 
-            val focusManager = LocalFocusManager.current
-            OutlinedTextField(
-                state = searchInput,
-                placeholder = { GlitchText("Поиск среди сохранённых", maxLines = 1) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { searchInput.clearText() }) {
-                            Icon(Icons.Default.Close, contentDescription = "Очистить")
+            CompareSelection(viewModel, selectedTargets, savedTargets, selecting) { selecting = !selecting }
+            if (selecting) {
+                val focusManager = LocalFocusManager.current
+                OutlinedTextField(
+                    state = searchInput,
+                    placeholder = { GlitchText("Поиск среди сохранённых", maxLines = 1) },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(onClick = { searchInput.clearText() }) {
+                                Icon(Icons.Default.Close, contentDescription = "Очистить")
+                            }
                         }
-                    }
-                },
-                lineLimits = TextFieldLineLimits.SingleLine,
-                shape = PickerShape,
-                keyboardOptions = KeyboardOptions(
-                    imeAction = ImeAction.Search,
-                    autoCorrectEnabled = false
-                ),
-                onKeyboardAction = { focusManager.clearFocus() },
-                modifier = Modifier.fillMaxWidth()
-            )
+                    },
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    shape = PickerShape,
+                    keyboardOptions = KeyboardOptions(
+                        imeAction = ImeAction.Search,
+                        autoCorrectEnabled = false
+                    ),
+                    onKeyboardAction = { focusManager.clearFocus() },
+                    modifier = Modifier.fillMaxWidth()
+                )
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(top = 6.dp, bottom = 4.dp)
-            ) {
-                filteredTargets.forEach { target ->
-                    val isSelected = target.id in selectedTargetIds
-                    FilterChip(
-                        shape = ChoiceShape,
-                        selected = isSelected,
-                        onClick = { viewModel.toggleTarget(target.id) },
-                        label = {
-                            GlitchText(
-                                text = target.targetTitle,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(top = 6.dp, bottom = 4.dp)
+                ) {
+                    filteredTargets.forEach { target ->
+                        val isSelected = target.id in selectedTargetIds
+                        FilterChip(
+                            shape = ChoiceShape,
+                            selected = isSelected,
+                            onClick = { selecting = true; viewModel.toggleTarget(target.id) },
+                            label = {
+                                GlitchText(
+                                    text = target.targetTitle,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        )
+                    }
+                }
+
+                if (filteredTargets.isEmpty()) {
+                    GlitchText(
+                        text = "Ничего не найдено",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
                     )
                 }
-            }
 
-            if (filteredTargets.isEmpty()) {
-                GlitchText(
-                    text = "Ничего не найдено",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
-                )
             }
-
             if (selectedTargets.size < 2) {
                 GlitchText(
-                    text = "Выберите два или более расписания для сравнения (выбрано ${selectedTargets.size}).",
+                    text = "Откройте список выше и выберите минимум два расписания. Сейчас выбрано ${selectedTargets.size}.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
@@ -258,34 +265,42 @@ fun CompareScheduleScreen(
                 onToday = { viewModel.goToCurrentWeek() }
             )
 
-            Row(
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh
-                ) {
-                    GlitchText(
-                        text = if (comparison.matchesCount > 0) {
-                            "Занятий: ${comparison.matchesCount} · Различий: ${comparison.differencesCount}"
-                        } else {
-                            "На этой неделе занятий нет"
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                    )
+            if (comparison.targets != selectedTargets || comparison.days.firstOrNull()?.date != weekStart) return@Column
+            val activeMode = if (mode == "Частичные" && selectedTargets.size < 3) "Сетка" else mode
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("Сетка", "Различия", "Совпадения", "Частичные", "Все заняты", "Общие окна")
+                    .filter { it != "Частичные" || selectedTargets.size > 2 }.forEach { option ->
+                    FilterChip(selected = activeMode == option, onClick = { mode = option },
+                        label = { Text(option) }, shape = ChoiceShape)
                 }
             }
-
-            CompareGrid(
-                targets = selectedTargets,
-                comparison = comparison,
-                cachedLessons = cachedLessons,
-                abbreviateNames = abbreviateNames
-            )
+            if (comparison.missing.isNotEmpty()) {
+                Text("Нет занятий за неделю: " + comparison.missing.joinToString() + ". Проверьте обновления.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            }
+            if (mode == "Общие окна") {
+                CommonWindows(comparison)
+            } else {
+                val days = comparison.days.map { day ->
+                    day.copy(rows = day.rows.filter { row ->
+                        val occupied = row.cells.any { !it.isEmpty }
+                        when (activeMode) {
+                            "Частичные" -> row.cells.any { it.matchGroup != null }
+                            "Все заняты" -> row.simultaneous
+                            "Совпадения" -> occupied && row.cells.none { it.isDifferent }
+                            "Различия" -> row.cells.any { it.isDifferent }
+                            else -> occupied
+                        }
+                    })
+                }.filter { it.rows.isNotEmpty() }
+                Text(if (activeMode == "Частичные") "Одинаковые номера отмечают совпадения в строке" else "Совпадений у всех: ${comparison.matchesCount}   ·   Различий: ${comparison.differencesCount}",
+                    modifier = Modifier.padding(vertical = 6.dp), style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (days.isEmpty()) Text("Нет занятий для этого фильтра")
+                else key(mode, weekStart) {
+                    CompareGrid(selectedTargets, comparison.copy(days = days), cachedLessons, abbreviateNames)
+                }
+            }
         }
     }
 }
@@ -361,8 +376,8 @@ private fun CompareGrid(
         verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(bottom = 100.dp)
     ) {
-        item(key = "column_headers") {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        stickyHeader(key = "column_headers") {
+            Row(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 TimeHeaderCell()
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -371,6 +386,7 @@ private fun CompareGrid(
                     targets.forEach { target ->
                         TargetHeaderCell(
                             target = target,
+                            compact = abbreviateNames,
                             hasData = !(cachedLessons[target.id] ?: emptyList()).isNullOrEmpty()
                         )
                     }
@@ -431,13 +447,14 @@ private fun TimeHeaderCell() {
 @Composable
 private fun TargetHeaderCell(
     target: ScheduleTarget,
+    compact: Boolean,
     hasData: Boolean
 ) {
     Surface(
         shape = RoundedCornerShape(10.dp),
         color = MaterialTheme.colorScheme.primaryContainer,
         modifier = Modifier
-            .width(TargetColumnWidth)
+            .width(if (compact) CompactColumnWidth else TargetColumnWidth)
             .height(48.dp)
     ) {
         Column(
@@ -469,16 +486,17 @@ private fun CompareRowView(
     scrollState: androidx.compose.foundation.ScrollState,
     abbreviateNames: Boolean
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(
             modifier = Modifier
                 .width(TimeColumnWidth)
-                .height(CellHeight)
+                .fillMaxHeight()
                 .clip(RoundedCornerShape(10.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainer),
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("${row.bellNumber} пара", style = MaterialTheme.typography.labelSmall)
                 GlitchText(
                     text = row.startTime,
                     style = MaterialTheme.typography.labelSmall,
@@ -495,7 +513,7 @@ private fun CompareRowView(
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.horizontalScroll(scrollState)
+            modifier = Modifier.fillMaxHeight().horizontalScroll(scrollState)
         ) {
             row.cells.forEach { cell ->
                 CompareCellView(cell = cell, abbreviateNames = abbreviateNames)
@@ -508,11 +526,15 @@ private fun CompareRowView(
 private fun CompareCellView(cell: CompareCell, abbreviateNames: Boolean) {
     Surface(
         shape = RoundedCornerShape(10.dp),
-        color = if (cell.isDifferent) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-        else MaterialTheme.colorScheme.surfaceContainerLow,
+        color = when {
+            cell.isEmpty -> MaterialTheme.colorScheme.surfaceContainerLow
+            cell.matchGroup != null -> MaterialTheme.colorScheme.secondaryContainer
+            cell.isDifferent -> MaterialTheme.colorScheme.surfaceContainerHigh
+            else -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+        },
         modifier = Modifier
-            .width(TargetColumnWidth)
-            .height(CellHeight)
+            .width(if (abbreviateNames) CompactColumnWidth else TargetColumnWidth)
+            .fillMaxHeight()
     ) {
         Box(modifier = Modifier.padding(horizontal = 8.dp)) {
             if (cell.isEmpty) {
@@ -528,8 +550,10 @@ private fun CompareCellView(cell: CompareCell, abbreviateNames: Boolean) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .align(Alignment.CenterStart)
-                        .verticalScroll(rememberScrollState())
+                        .padding(vertical = 6.dp)
                 ) {
+                    cell.matchGroup?.let { Text("Совпадение №$it", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer) }
                     cell.lessons.forEach { lesson ->
                         LessonMiniCard(lesson = lesson, abbreviateNames = abbreviateNames)
                         if (lesson != cell.lessons.last()) {

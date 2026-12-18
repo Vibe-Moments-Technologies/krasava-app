@@ -141,6 +141,7 @@ fun TasksScreen(
     var taskToDelete by remember { mutableStateOf<StudyTask?>(null) }
     var subjectToDelete by remember { mutableStateOf<Subject?>(null) }
 
+    var plannerView by remember { mutableStateOf(TaskView.ACTIVE) }
     var selectedSubjectId by remember { mutableStateOf<String?>(null) }
 
     LayeredNavHost(
@@ -157,7 +158,16 @@ fun TasksScreen(
                 onSelectSubject = {
                     selectedSubjectId = it
                 },
-                onCreateSubject = { showCreateSubjectSheet = true }
+                onCreateSubject = { showCreateSubjectSheet = true },
+                plannerView = plannerView,
+                onView = { plannerView = it },
+                onCreateTask = {
+                    selectedSubjectForTask = subjects.firstOrNull()?.id
+                    showCreateTaskSheet = true
+                },
+                viewModel = viewModel,
+                onEdit = { taskToEdit = it },
+                onDelete = { taskToDelete = it }
             )
         },
         screenContent = { s, back ->
@@ -232,20 +242,10 @@ fun TasksScreen(
                 showCreateTaskSheet = false
                 taskToEdit = null
             },
-            onSave = { subjectId, title, desc, cat, prio, subtasks, dueDate ->
-                if (editing != null) {
-                    viewModel.updateTask(
-                        editing.copy(
-                            subjectId = subjectId,
-                            title = title,
-                            taskDescription = desc,
-                            category = cat,
-                            priority = prio,
-                            dueDateIso = dueDate
-                        )
-                    )
-                } else {
-                    viewModel.createTask(subjectId, title, desc, cat, prio, subtasks, dueDate)
+            onSave = { task ->
+                if (editing != null) viewModel.updateTask(task) else {
+                    viewModel.createTask(task)
+                    if (selectedSubjectId == null) plannerView = TaskView.ACTIVE
                 }
                 showCreateTaskSheet = false
                 taskToEdit = null
@@ -316,6 +316,12 @@ private fun TasksMainContent(
     overallProgress: Int,
     onSelectSubject: (String) -> Unit,
     onCreateSubject: () -> Unit,
+    plannerView: TaskView,
+    onView: (TaskView) -> Unit,
+    onCreateTask: () -> Unit,
+    viewModel: TasksViewModel,
+    onEdit: (StudyTask) -> Unit,
+    onDelete: (StudyTask) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -383,33 +389,9 @@ private fun TasksMainContent(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // Header Bar with "ПРЕДМЕТЫ И ПРАКТИКИ" and "+ Предмет"
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                GlitchText(
-                    text = "ПРЕДМЕТЫ И ПРАКТИКИ",
-                    fontSize = 11.5.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                    letterSpacing = 0.5.sp
-                )
-
-                TextButton(
-                    onClick = onCreateSubject,
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    GlitchText("Предмет", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
-                }
-            }
-
-            if (subjects.isEmpty()) {
+            if (subjects.isNotEmpty()) {
+                TaskPlanner(subjects, tasks, viewModel, plannerView, onView, onCreateTask, onCreateSubject, onSelectSubject, onEdit, onDelete)
+            } else {
                 // Empty state
                 Box(
                     modifier = Modifier
@@ -451,29 +433,14 @@ private fun TasksMainContent(
                         }
                     }
                 }
-            } else {
-                // List of Subject Cards
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 120.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(subjects, key = { it.id }) { subject ->
-                        val subjectTasks = tasks.filter { it.subjectId == subject.id }
-                        SubjectCompactCard(
-                            subject = subject,
-                            tasks = subjectTasks,
-                            onClick = { onSelectSubject(subject.id) }
-                        )
-                    }
-                }
+
             }
         }
     }
 }
 
 @Composable
-private fun SubjectCompactCard(
+internal fun SubjectCompactCard(
     subject: Subject,
     tasks: List<StudyTask>,
     onClick: () -> Unit

@@ -1,5 +1,8 @@
 package com.jetbrains.kmpapp.screens.schedule
 
+import com.jetbrains.kmpapp.data.model.TaskLessonRef
+import com.jetbrains.kmpapp.data.ScheduleRepository
+import com.jetbrains.kmpapp.screens.tasks.TaskEditModalSheet
 import com.jetbrains.kmpapp.screens.components.AppDropdownMenu
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -89,7 +92,53 @@ fun LessonDetailScreen(
     val taskRepository: TaskRepository = koinInject()
     val facts = remember(lesson, owner) { LessonFacts(lesson, owner) }
     val subjects by taskRepository.subjects.collectAsState()
-    val isAlreadyAdded = subjects.any { it.name.trim().equals(lesson.subject.trim(), ignoreCase = true) }
+    val existing = subjects.firstOrNull { it.name.trim().equals(lesson.subject.trim(), true) }
+    val isAlreadyAdded = existing != null
+    val subject = existing ?: remember(lesson) {
+        val words = lesson.subject.split(" ", "-", "_").filter { it.isNotBlank() }
+        val shortCode = if (words.size > 1) {
+            words.mapNotNull { it.firstOrNull()?.uppercaseChar() }.take(4).joinToString("")
+        } else {
+            lesson.subject.take(3).uppercase()
+        }
+        val colorIdx = (lesson.subject.hashCode().and(0x7fffffff)) % DefaultSubjectColors.size
+        Subject(
+            id = Clock.System.now().toEpochMilliseconds().toString(),
+            name = lesson.subject.trim(),
+            shortCode = shortCode,
+            colorHex = DefaultSubjectColors[colorIdx],
+            importance = SubjectImportance.MEDIUM,
+            assessmentType = when (lesson.lessonType) {
+                LessonType.EXAM -> AssessmentType.EXAM
+                LessonType.CREDIT -> AssessmentType.TEST
+                LessonType.COURSE_WORK -> AssessmentType.COURSE_WORK
+                LessonType.LAB -> AssessmentType.CREDIT
+                LessonType.PRACTICE -> AssessmentType.TEST
+                else -> AssessmentType.EXAM
+            },
+            teacherName = lesson.teachers.joinToString(", "),
+            roomOrLink = lesson.classrooms.joinToString(", "),
+            notes = "Добавлено из расписания"
+        )
+    }
+    val ref = TaskLessonRef(targetId, lesson.id, lesson.date.toString(), lesson.bellNumber)
+    var addingTask by remember(lesson) { mutableStateOf(false) }
+    val tasks by taskRepository.tasks.collectAsState()
+    if (addingTask) {
+        val notes by koinInject<ScheduleRepository>().lessonNotes.collectAsState()
+        val annotations = notes.forLesson(targetId, lesson)
+        TaskEditModalSheet(
+            subjects = listOf(subject), defaultSubjectId = subject.id, taskToEdit = null,
+            lesson = ref, suggestion = annotations.occurrence?.text ?: annotations.subject?.text,
+            onDismiss = { addingTask = false },
+            onSave = { task ->
+                if (!isAlreadyAdded) taskRepository.addSubject(subject)
+                taskRepository.addTask(task)
+                addingTask = false
+            }
+        )
+    }
+
 
     val (typeBg, typeTextColor) = getTypeBadgeColors(lesson.lessonType)
 
@@ -201,38 +250,24 @@ fun LessonDetailScreen(
 
             LessonNotesSection(targetId, lesson)
 
+            tasks.filter { it.lesson == ref }.forEach { task ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.Checkbox(task.status.isFinished, { taskRepository.toggleTaskCompletion(task.id) })
+                    GlitchText(task.title, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            androidx.compose.material3.FilledTonalButton(onClick = { addingTask = true }, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.Add, null)
+                GlitchText("Задача к этой паре")
+            }
+
             // Добавить предмет в задачи — одна строка: плюсик + текст
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
                     .clickable(enabled = !isAlreadyAdded) {
-                        val words = lesson.subject.split(" ", "-", "_").filter { it.isNotBlank() }
-                        val shortCode = if (words.size > 1) {
-                            words.mapNotNull { it.firstOrNull()?.uppercaseChar() }.take(4).joinToString("")
-                        } else {
-                            lesson.subject.take(3).uppercase()
-                        }
-                        val colorIdx = (lesson.subject.hashCode().and(0x7fffffff)) % DefaultSubjectColors.size
-                        val newSubject = Subject(
-                            id = Clock.System.now().toEpochMilliseconds().toString(),
-                            name = lesson.subject.trim(),
-                            shortCode = shortCode,
-                            colorHex = DefaultSubjectColors[colorIdx],
-                            importance = SubjectImportance.MEDIUM,
-                            assessmentType = when (lesson.lessonType) {
-                                LessonType.EXAM -> AssessmentType.EXAM
-                                LessonType.CREDIT -> AssessmentType.TEST
-                                LessonType.COURSE_WORK -> AssessmentType.COURSE_WORK
-                                LessonType.LAB -> AssessmentType.CREDIT
-                                LessonType.PRACTICE -> AssessmentType.TEST
-                                else -> AssessmentType.EXAM
-                            },
-                            teacherName = lesson.teachers.joinToString(", "),
-                            roomOrLink = lesson.classrooms.joinToString(", "),
-                            notes = "Добавлено из расписания"
-                        )
-                        taskRepository.addSubject(newSubject)
+                        taskRepository.addSubject(subject)
                     }
                     .background(
                         if (isAlreadyAdded) MaterialTheme.colorScheme.surfaceContainerHigh

@@ -409,12 +409,13 @@ internal fun SubjectDetailScreen(
 }
 
 @Composable
-private fun TaskRowItem(
+internal fun TaskRowItem(
     task: StudyTask,
     onToggle: () -> Unit,
     onToggleSubtask: (String) -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    subject: String? = null,
     onStatusChange: (TaskStatus) -> Unit
 ) {
     var isExpanded by remember { mutableStateOf(false) }
@@ -434,6 +435,7 @@ private fun TaskRowItem(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+            TaskSummary(task, subject)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -479,37 +481,27 @@ private fun TaskRowItem(
                     }
                 }
 
-                // Status chip / toggle
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = statusColor.copy(alpha = 0.12f),
-                    modifier = Modifier.clickable {
-                        val next = when (task.status) {
-                            TaskStatus.PENDING -> TaskStatus.IN_PROGRESS
-                            TaskStatus.IN_PROGRESS -> TaskStatus.SUBMITTED
-                            TaskStatus.SUBMITTED -> TaskStatus.COMPLETED
-                            TaskStatus.COMPLETED -> TaskStatus.PENDING
-                            TaskStatus.NEEDS_FIX -> TaskStatus.IN_PROGRESS
-                        }
-                        onStatusChange(next)
-                    }
-                ) {
-                    GlitchText(
-                        text = task.status.displayName,
-                        fontSize = 10.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = statusColor,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                IconButton(onClick = { isExpanded = !isExpanded }, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                        contentDescription = if (isExpanded) "Свернуть" else "Раскрыть",
+                        modifier = Modifier.size(20.dp)
                     )
                 }
-
-                if (task.subtasks.isNotEmpty() || task.taskDescription.isNotBlank()) {
-                    IconButton(onClick = { isExpanded = !isExpanded }, modifier = Modifier.size(28.dp)) {
-                        Icon(
-                            imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                            contentDescription = "Раскрыть",
-                            modifier = Modifier.size(18.dp)
-                        )
+            }
+            var choosingStatus by remember { mutableStateOf(false) }
+            Box(Modifier.padding(start = 34.dp, top = 4.dp)) {
+                Surface(onClick = { choosingStatus = true }, shape = RoundedCornerShape(12.dp),
+                    color = statusColor.copy(alpha = 0.12f)) {
+                    GlitchText(task.status.displayName + " ▾", style = MaterialTheme.typography.labelMedium,
+                        color = statusColor, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                }
+                AppDropdownMenu(choosingStatus, { choosingStatus = false }) {
+                    TaskStatus.entries.forEach { status ->
+                        DropdownMenuItem(text = { GlitchText(status.displayName) }, onClick = {
+                            choosingStatus = false
+                            if (status != task.status) onStatusChange(status)
+                        })
                     }
                 }
             }
@@ -517,6 +509,7 @@ private fun TaskRowItem(
             // Expanded content: Description and Subtasks
             AnimatedVisibility(visible = isExpanded) {
                 Column(modifier = Modifier.padding(top = 8.dp, start = 34.dp)) {
+                    task.noteId?.let { LinkedNote(it) }
                     if (task.taskDescription.isNotBlank()) {
                         GlitchText(
                             text = task.taskDescription,

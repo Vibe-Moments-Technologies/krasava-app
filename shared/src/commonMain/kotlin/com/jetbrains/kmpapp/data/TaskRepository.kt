@@ -65,6 +65,7 @@ class TaskRepository(
     fun updateSubject(updated: Subject) {
         val current = _subjects.value.map { if (it.id == updated.id) updated else it }
         persistSubjects(current)
+        persistTasks(_tasks.value.map { if (it.subjectId == updated.id) it.copy(subjectTitle = updated.name) else it })
     }
 
     fun deleteSubject(subjectId: String) {
@@ -119,7 +120,12 @@ class TaskRepository(
                     if (sub.id == subtaskId) sub.copy(isCompleted = !sub.isCompleted) else sub
                 }
                 val allDone = newSubtasks.isNotEmpty() && newSubtasks.all { it.isCompleted }
-                val newStatus = if (allDone) TaskStatus.COMPLETED else if (newSubtasks.any { it.isCompleted } && task.status == TaskStatus.PENDING) TaskStatus.IN_PROGRESS else task.status
+                val newStatus = when {
+                    allDone -> TaskStatus.COMPLETED
+                    task.status.isFinished || task.status == TaskStatus.PENDING ->
+                        if (newSubtasks.any { it.isCompleted }) TaskStatus.IN_PROGRESS else TaskStatus.PENDING
+                    else -> task.status
+                }
                 task.copy(subtasks = newSubtasks, status = newStatus)
             } else {
                 task

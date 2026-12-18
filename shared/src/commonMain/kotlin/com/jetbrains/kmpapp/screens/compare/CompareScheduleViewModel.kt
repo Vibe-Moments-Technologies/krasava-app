@@ -1,5 +1,10 @@
 package com.jetbrains.kmpapp.screens.compare
 
+import com.jetbrains.kmpapp.data.storage.PlatformStorage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jetbrains.kmpapp.data.ScheduleRepository
@@ -21,7 +26,8 @@ import kotlinx.datetime.plus
 
 data class CompareCell(
     val lessons: List<Lesson>,
-    val isDifferent: Boolean
+    val isDifferent: Boolean,
+    val matchGroup: Int? = null
 ) {
     val isEmpty: Boolean get() = lessons.isEmpty()
 }
@@ -30,7 +36,9 @@ data class CompareRow(
     val bellNumber: Int,
     val startTime: String,
     val endTime: String,
-    val cells: List<CompareCell>
+    val cells: List<CompareCell>,
+    val freeForAll: Boolean = false,
+    val simultaneous: Boolean = false
 )
 
 data class CompareDay(
@@ -42,15 +50,36 @@ data class ScheduleComparison(
     val targets: List<ScheduleTarget>,
     val days: List<CompareDay>,
     val differencesCount: Int,
-    val matchesCount: Int
+    val matchesCount: Int,
+    val missing: List<String> = emptyList()
 )
 
 class CompareScheduleViewModel(
-    private val repository: ScheduleRepository
+    private val repository: ScheduleRepository,
+    private val storage: PlatformStorage
 ) : ViewModel() {
 
     val savedTargets: StateFlow<List<ScheduleTarget>> = repository.savedTargets
-    val cachedLessons: StateFlow<Map<Int, List<Lesson>>> = repository.cachedLessons
+    val cachedLessons: StateFlow<Map<Int, List<Lesson>>> = repository.displayLessonsByTarget
+
+    private val presetKey = "compare_target_sets_v1"
+    private val presets = MutableStateFlow(runCatching {
+        Json.decodeFromString<List<List<Int>>>(storage.getString(presetKey) ?: "[]")
+    }.getOrDefault(emptyList()))
+    val savedSets = presets.asStateFlow()
+
+    fun toggleSavedSet() {
+        val ids = selectedTargets.value.map { it.id }.sorted()
+        if (ids.size < 2) return
+        val next = if (ids in presets.value) presets.value.filterNot { it == ids }
+            else listOf(ids) + presets.value
+        storage.saveString(presetKey, Json.encodeToString(next))
+        presets.value = next
+    }
+
+    fun useSet(ids: List<Int>) {
+        _selectedTargetIds.value = ids.filter { id -> savedTargets.value.any { it.id == id } }
+    }
 
     private val _selectedTargetIds = MutableStateFlow<List<Int>>(emptyList())
     val selectedTargetIds: StateFlow<List<Int>> = _selectedTargetIds.asStateFlow()
@@ -68,12 +97,13 @@ class CompareScheduleViewModel(
     val comparison: StateFlow<ScheduleComparison> = combine(
         savedTargets,
         cachedLessons,
+        repository.cachedLessons,
         _selectedTargetIds,
         _selectedWeekStart
-    ) { targets, cache, ids, weekStart ->
+    ) { targets, cache, downloaded, ids, weekStart ->
         val chosen = targets.filter { it.id in ids }
-        buildComparison(chosen, cache, weekStart)
-    }.stateIn(
+        buildComparison(chosen, cache, weekStart, downloaded, targets)
+    }.flowOn(Dispatchers.Default).stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
         ScheduleComparison(emptyList(), emptyList(), 0, 0)
@@ -82,7 +112,8 @@ class CompareScheduleViewModel(
     init {
         val targets = repository.savedTargets.value
         if (targets.isNotEmpty()) {
-            _selectedTargetIds.value = targets.take(2).map { it.id }
+            val known = targets.map { it.id }
+            _selectedTargetIds.value = presets.value.firstOrNull { known.containsAll(it) } ?: known.take(2)
         }
     }
 
@@ -110,87 +141,104 @@ class CompareScheduleViewModel(
         }
     }
 
-    private fun buildComparison(
-        targets: List<ScheduleTarget>,
-        cache: Map<Int, List<Lesson>>,
-        weekStart: LocalDate
-    ): ScheduleComparison {
-        if (targets.isEmpty()) return ScheduleComparison(targets, emptyList(), 0, 0)
+}
 
-        val weekDates = DateUtils.getWeekDates(weekStart)
-        val groupedByDay = targets.map { target ->
-            (cache[target.id] ?: emptyList()).filter { it.date in weekDates }
-        }
+internal fun buildComparison(
+    targets: List<ScheduleTarget>,
+    cache: Map<Int, List<Lesson>>,
+    weekStart: LocalDate,
+    downloaded: Map<Int, List<Lesson>> = cache,
+    allTargets: List<ScheduleTarget> = targets
+): ScheduleComparison {
+    if (targets.isEmpty()) return ScheduleComparison(targets, emptyList(), 0, 0)
 
-        val days = mutableListOf<CompareDay>()
-        var differencesCount = 0
-        var matchesCount = 0
-
-        for (date in weekDates) {
-            val bellsByTarget = groupedByDay.map { lessonsForTarget ->
-                lessonsForTarget.filter { it.date == date }.groupBy { it.bellNumber }
-            }
-
-            // Always show all 7 bells for each day
-            val rows = (1..7).map { bell ->
-                val cells = bellsByTarget.map { bellMap ->
-                    val lessons = bellMap[bell]
-                        ?.sortedWith(compareBy({ it.startTime }, { it.subject }))
-                        ?: emptyList<Lesson>()
-                    CompareCell(lessons = lessons, isDifferent = false)
-                }
-                val bellInfo = defaultBells.firstOrNull { it.number == bell }
-                CompareRow(
-                    bellNumber = bell,
-                    startTime = bellInfo?.startTime ?: "—",
-                    endTime = bellInfo?.endTime ?: "—",
-                    cells = cells
-                )
-            }
-
-            val processedRows = rows.map { row ->
-                val signatures = row.cells.map { cellSignature(it.lessons) }
-                val nonEmpty = signatures.filterNotNull()
-                matchesCount += nonEmpty.size
-                // A pair counts as different when any cell has a lesson that another lacks,
-                // or when lessons differ between targets (null kept as a distinct signature).
-                val allSame = nonEmpty.isNotEmpty() && signatures.toSet().size <= 1
-                if (nonEmpty.isEmpty() || allSame) {
-                    row
-                } else {
-                    // Highlight the whole pair: targets don't match at this bell.
-                    val newCells = row.cells.map { cell ->
-                        differencesCount++
-                        cell.copy(isDifferent = true)
-                    }
-                    row.copy(cells = newCells)
-                }
-            }
-
-            days += CompareDay(date, processedRows)
-        }
-
-        return ScheduleComparison(targets, days, differencesCount, matchesCount)
+    val weekDates = DateUtils.getWeekDates(weekStart)
+    val groupedByDay = targets.map { target ->
+        (cache[target.id] ?: emptyList()).filter { it.date in weekDates }
     }
 
-    private fun cellSignature(lessons: List<Lesson>): String? {
-        if (lessons.isEmpty()) return null
-        return lessons.joinToString("||") { lesson ->
-            val teachers = lesson.teachers.map { it.trim().lowercase() }.sorted()
-            val classrooms = lesson.classrooms.map { it.trim().lowercase() }.sorted()
-            buildString {
-                append(lesson.subject.trim().lowercase())
-                append('|')
-                append(lesson.lessonType.name)
-                append('|')
-                append(teachers.joinToString(","))
-                append('|')
-                append(classrooms.joinToString(","))
-                append('|')
-                append(lesson.startTime)
-                append('-')
-                append(lesson.endTime)
+    // Нет данных за неделю — нельзя делать вывод, что участник свободен.
+    val localIds = allTargets.filter { it.isLocal && !it.isCombo }.map { it.id }.toSet()
+    val missing = targets.filter { target ->
+        val sources = if (target.isCombo) target.comboSourceIds else listOf(target.id)
+        sources.any { id -> id !in localIds && downloaded[id].orEmpty().none { it.date in weekDates } }
+    }.map { it.targetTitle }
+    val days = mutableListOf<CompareDay>()
+    var differencesCount = 0
+    var matchesCount = 0
+
+    for (date in weekDates) {
+        val bellsByTarget = groupedByDay.map { lessonsForTarget ->
+            lessonsForTarget.filter { it.date == date }.groupBy { it.bellNumber }
+        }
+
+        val slots = defaultBells.map { it.number }
+        val rows = (slots + bellsByTarget.flatMap { it.keys }).distinct().sorted().map { bell ->
+            val lessons = bellsByTarget.map { it[bell].orEmpty().sortedBy { lesson -> lesson.subject } }
+            val signatures = lessons.map(::cellSignature)
+            val occupied = signatures.any { it != null }
+            val different = occupied && signatures.distinct().size > 1
+            if (different) differencesCount++ else if (occupied) matchesCount++
+            val shared = if (different) signatures.filterNotNull().groupingBy { it }.eachCount()
+                .filterValues { it > 1 }.keys.toList() else emptyList()
+            val cells = lessons.mapIndexed { index, group ->
+                val number = shared.indexOf(signatures[index])
+                CompareCell(group, different, if (number >= 0) number + 1 else null)
             }
+            val slot = defaultBells.find { it.number == bell }
+            val sample = lessons.firstOrNull { it.isNotEmpty() }?.first()
+            val free = !occupied && targets.size >= 2 && missing.isEmpty() && slot != null &&
+                bellsByTarget.none { schedule -> schedule.values.any { group ->
+                    group.any { overlaps(it, slot.startTime, slot.endTime) }
+                } }
+            CompareRow(bell, slot?.startTime ?: sample?.startTime.orEmpty(),
+                slot?.endTime ?: sample?.endTime.orEmpty(), cells, free,
+                simultaneous = simultaneous(lessons))
+        }
+        days += CompareDay(date, rows)
+    }
+
+    return ScheduleComparison(targets, days, differencesCount, matchesCount, missing)
+}
+
+private fun cellSignature(lessons: List<Lesson>): String? {
+    if (lessons.isEmpty()) return null
+    return lessons.map { lesson ->
+        val teachers = lesson.teachers.map { it.trim().lowercase() }.sorted()
+        val classrooms = lesson.classrooms.map { it.trim().lowercase() }.sorted()
+        buildString {
+            append(lesson.subject.trim().lowercase())
+            append('|')
+            append(lesson.lessonType.name)
+            append('|')
+            append(teachers.joinToString(","))
+            append('|')
+            append(classrooms.joinToString(","))
+            append('|')
+            append(lesson.startTime)
+            append('-')
+            append(lesson.endTime)
+        }
+    }.sorted().joinToString("||")
+}
+
+private fun overlaps(lesson: Lesson, start: String, end: String): Boolean {
+    val from = DateUtils.parseTimeToMinutes(lesson.startTime) ?: return false
+    val to = DateUtils.parseTimeToMinutes(lesson.endTime) ?: return false
+    val slotEnd = DateUtils.parseTimeToMinutes(end) ?: return false
+    val slotStart = DateUtils.parseTimeToMinutes(start) ?: return false
+    return from < slotEnd && to > slotStart
+}
+
+// Общий отрезок начинается на старте хотя бы одного занятия.
+private fun simultaneous(lessons: List<List<Lesson>>): Boolean {
+    if (lessons.size < 2 || lessons.any { it.isEmpty() }) return false
+    val ranges = lessons.map { group ->
+        group.mapNotNull { lesson ->
+            val start = DateUtils.parseTimeToMinutes(lesson.startTime) ?: return@mapNotNull null
+            val end = DateUtils.parseTimeToMinutes(lesson.endTime) ?: return@mapNotNull null
+            start until end
         }
     }
+    return ranges.flatten().any { slot -> ranges.all { group -> group.any { slot.first in it } } }
 }

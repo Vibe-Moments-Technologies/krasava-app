@@ -94,6 +94,9 @@ data class Subtask(
 )
 
 @Serializable
+data class TaskLessonRef(val targetId: Int, val lessonId: String, val dateIso: String, val bell: Int)
+
+@Serializable
 data class StudyTask(
     val id: String,
     val subjectId: String = "",
@@ -107,7 +110,9 @@ data class StudyTask(
     val dueDateIso: String? = null,
     val pointsEarned: Double? = null,
     val maxPoints: Double? = null,
-    val createdAtIso: String = ""
+    val createdAtIso: String = "",
+    val lesson: TaskLessonRef? = null,
+    val noteId: String? = null
 ) {
     val completionRatio: Double
         get() {

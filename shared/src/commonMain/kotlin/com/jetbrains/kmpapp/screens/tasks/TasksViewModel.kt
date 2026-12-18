@@ -7,14 +7,10 @@ import com.jetbrains.kmpapp.data.model.AssessmentType
 import com.jetbrains.kmpapp.data.model.StudyTask
 import com.jetbrains.kmpapp.data.model.Subject
 import com.jetbrains.kmpapp.data.model.SubjectImportance
-import com.jetbrains.kmpapp.data.model.Subtask
-import com.jetbrains.kmpapp.data.model.TaskCategory
-import com.jetbrains.kmpapp.data.model.TaskPriority
 import com.jetbrains.kmpapp.data.model.TaskStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlin.random.Random
@@ -73,35 +69,7 @@ class TasksViewModel(
         taskRepository.deleteSubject(subjectId)
     }
 
-    fun createTask(
-        subjectId: String,
-        title: String,
-        description: String,
-        category: TaskCategory,
-        priority: TaskPriority,
-        subtaskTitles: List<String>,
-        dueDate: String? = null
-    ) {
-        val id = "task_${Random.nextInt(100000, 999999)}"
-        val subtasks = subtaskTitles.filter { it.isNotBlank() }.map {
-            Subtask(id = "sub_${Random.nextInt(100000, 999999)}", title = it.trim(), isCompleted = false)
-        }
-        val subj = taskRepository.subjects.value.find { it.id == subjectId }
-        val task = StudyTask(
-            id = id,
-            subjectId = subjectId,
-            subjectTitle = subj?.name ?: "",
-            title = title.trim(),
-            taskDescription = description.trim(),
-            category = category,
-            priority = priority,
-            status = TaskStatus.PENDING,
-            subtasks = subtasks,
-            dueDateIso = dueDate,
-            createdAtIso = ""
-        )
-        taskRepository.addTask(task)
-    }
+    fun createTask(task: StudyTask) = taskRepository.addTask(task)
 
     fun updateTask(task: StudyTask) {
         taskRepository.updateTask(task)

@@ -1,4 +1,13 @@
 package com.jetbrains.kmpapp.screens.tasks
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import com.jetbrains.kmpapp.data.model.Subtask
+import com.jetbrains.kmpapp.data.model.TaskLessonRef
+import com.jetbrains.kmpapp.data.model.DateUtils
+import com.jetbrains.kmpapp.data.model.TaskStatus
+import com.jetbrains.kmpapp.screens.components.MonthPickerOverlay
+import kotlinx.datetime.LocalDate
+import kotlin.random.Random
 import com.jetbrains.kmpapp.screens.components.ChoiceShape
 import com.jetbrains.kmpapp.screens.components.PickerShape
 import com.jetbrains.kmpapp.theme.GlitchText
@@ -302,15 +311,9 @@ internal fun TaskEditModalSheet(
     defaultSubjectId: String,
     taskToEdit: StudyTask?,
     onDismiss: () -> Unit,
-    onSave: (
-        subjectId: String,
-        title: String,
-        description: String,
-        category: TaskCategory,
-        priority: TaskPriority,
-        subtasks: List<String>,
-        dueDate: String?
-    ) -> Unit
+    lesson: TaskLessonRef? = taskToEdit?.lesson,
+    suggestion: String? = null,
+    onSave: (StudyTask) -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val focusManager = LocalFocusManager.current
@@ -323,15 +326,10 @@ internal fun TaskEditModalSheet(
     val description = rememberTextFieldState(taskToEdit?.taskDescription ?: "")
     var category by remember { mutableStateOf(taskToEdit?.category ?: TaskCategory.LAB) }
     var priority by remember { mutableStateOf(taskToEdit?.priority ?: TaskPriority.MEDIUM) }
-    val subtasks = remember {
-        mutableStateListOf<String>().apply {
-            if (taskToEdit != null && taskToEdit.subtasks.isNotEmpty()) {
-                addAll(taskToEdit.subtasks.map { it.title })
-            } else {
-                addAll(listOf("Изучить задание", "Выполнить работу", "Сдать преподавателю"))
-            }
-        }
-    }
+    val subtasks = remember { mutableStateListOf<Subtask>().apply { addAll(taskToEdit?.subtasks.orEmpty()) } }
+    var due by remember { mutableStateOf(taskToEdit?.dueDateIso ?: if (taskToEdit == null) lesson?.dateIso else null) }
+    var noteId by remember { mutableStateOf(taskToEdit?.noteId) }
+    var picking by remember { mutableStateOf(false) }
     val newSubtaskText = rememberTextFieldState("")
 
     ModalBottomSheet(
@@ -343,6 +341,14 @@ internal fun TaskEditModalSheet(
         dragHandle = { BottomSheetDefaults.DragHandle() },
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
+        if (picking) {
+            MonthPickerOverlay(
+                initialDate = due?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: DateUtils.today(),
+                onDatePicked = { due = it.toString(); picking = false },
+                onDismiss = { picking = false }
+            )
+            return@ModalBottomSheet
+        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -414,6 +420,14 @@ internal fun TaskEditModalSheet(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            if (!suggestion.isNullOrBlank() && description.text.isBlank()) {
+                TextButton(onClick = { description.setTextAndPlaceCursorAtEnd(suggestion) }) {
+                    GlitchText("Вставить пометку в описание")
+                }
+            }
+            TaskLinks(due, { focusManager.clearFocus(); picking = true }, { due = it },
+                noteId, { noteId = it }, lesson)
+
             // Category
             Column {
                 GlitchText("Категория", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -440,24 +454,12 @@ internal fun TaskEditModalSheet(
                 GlitchText("Приоритет", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     TaskPriority.entries.forEach { prio ->
-                        FilterChip(
-                            selected = priority == prio,
-                            onClick = { priority = prio },
-                            label = {
-                                GlitchText(
-                                    text = prio.displayName,
-                                    fontSize = 11.sp,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    textAlign = TextAlign.Center
-                                )
-                            },
-                            shape = ChoiceShape,
-                            modifier = Modifier.weight(1f)
-                        )
+                        FilterChip(selected = priority == prio, onClick = { priority = prio },
+                            label = { GlitchText(prio.displayName) }, shape = ChoiceShape)
                     }
                 }
             }
@@ -476,7 +478,7 @@ internal fun TaskEditModalSheet(
                     ) {
                         GlitchText("${index + 1}.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(modifier = Modifier.width(8.dp))
-                        GlitchText(subtaskTitle, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                        GlitchText(subtaskTitle.title, fontSize = 13.sp, modifier = Modifier.weight(1f))
                         IconButton(onClick = { subtasks.removeAt(index) }, modifier = Modifier.size(24.dp)) {
                             Icon(Icons.Default.Close, contentDescription = "Удалить", modifier = Modifier.size(16.dp))
                         }
@@ -499,7 +501,7 @@ internal fun TaskEditModalSheet(
                     Button(
                         onClick = {
                             if (newSubtaskText.text.isNotBlank()) {
-                                subtasks.add(newSubtaskText.text.toString().trim())
+                                subtasks.add(Subtask("step_${Random.nextLong()}", newSubtaskText.text.toString().trim()))
                                 newSubtaskText.clearText()
                             }
                         },
@@ -516,7 +518,22 @@ internal fun TaskEditModalSheet(
                 onClick = {
                     if (title.text.isNotBlank() && selectedSubjectId.isNotBlank()) {
                         focusManager.clearFocus()
-                        onSave(selectedSubjectId, title.text.toString(), description.text.toString(), category, priority, subtasks, null)
+                        val subject = subjects.firstOrNull { it.id == selectedSubjectId } ?: return@Button
+                        val steps = subtasks.toMutableList()
+                        if (newSubtaskText.text.isNotBlank()) {
+                            steps.add(Subtask("step_${Random.nextLong()}", newSubtaskText.text.toString().trim()))
+                        }
+                        val original = taskToEdit ?: StudyTask(
+                            id = "task_${Random.nextLong()}", title = "", createdAtIso = DateUtils.today().toString()
+                        )
+                        onSave(original.copy(
+                            subjectId = subject.id, subjectTitle = subject.name, title = title.text.toString().trim(),
+                            taskDescription = description.text.toString().trim(), category = category, priority = priority,
+                            subtasks = steps, dueDateIso = due, noteId = noteId,
+                            lesson = lesson?.takeIf { selectedSubjectId == (taskToEdit?.subjectId ?: defaultSubjectId) },
+                            status = if (original.status.isFinished && steps.any { !it.isCompleted })
+                                TaskStatus.IN_PROGRESS else original.status
+                        ))
                     }
                 },
                 enabled = title.text.isNotBlank() && selectedSubjectId.isNotBlank(),

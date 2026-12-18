@@ -1,0 +1,37 @@
+package com.jetbrains.kmpapp.screens.tasks
+
+import com.jetbrains.kmpapp.data.model.*
+import kotlinx.datetime.LocalDate
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import kotlin.test.*
+
+class TaskPlannerTest {
+    private val today = LocalDate(2026, 12, 18)
+    private val task = StudyTask("1", title = "Лаба", dueDateIso = today.toString())
+
+    @Test
+    fun deadlinesAndPriorities() {
+        val tasks = listOf(task, task.copy(id = "2", dueDateIso = null),
+            task.copy(id = "3", dueDateIso = "2026-12-17"),
+            task.copy(id = "4", priority = TaskPriority.HIGH),
+            task.copy(id = "5", dueDateIso = "2026-12-19"),
+            task.copy(id = "6", status = TaskStatus.COMPLETED))
+        fun ids(mode: TaskView) = planTasks(tasks, mode, today).map { it.id }
+        assertEquals(listOf("3", "4", "1", "5", "2"), ids(TaskView.ACTIVE))
+        assertEquals(listOf("4", "1"), ids(TaskView.TODAY))
+        assertEquals(listOf("5"), ids(TaskView.FUTURE))
+        assertEquals(listOf("3"), ids(TaskView.LATE))
+        assertEquals(listOf("6"), ids(TaskView.DONE))
+    }
+
+    @Test
+    fun legacyAndLinkedTasks() {
+        val old = Json.decodeFromString<StudyTask>("""{"id":"old","title":"Зачёт"}""")
+        assertNull(old.lesson)
+        assertNull(old.noteId)
+        val linked = task.copy(lesson = TaskLessonRef(7, "id", today.toString(), 2), noteId = "note",
+            subtasks = listOf(Subtask("step", "Отчёт", true)))
+        assertEquals(linked, Json.decodeFromString<StudyTask>(Json.encodeToString(linked)))
+    }
+}

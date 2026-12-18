@@ -40,9 +40,10 @@ import java.util.concurrent.Executors
  */
 @OptIn(ExperimentalGetImage::class)
 @Composable
-actual fun QrCameraView(
+internal actual fun QrCameraView(
     modifier: Modifier,
     paused: Boolean,
+    camera: ScannerCamera,
     onCodeScanned: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -56,10 +57,19 @@ actual fun QrCameraView(
     }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { granted -> hasCameraPermission = granted }
+    ) { granted ->
+        hasCameraPermission = granted
+        if (!granted) camera.unavailable(CAMERA_DENIED)
+    }
 
     LaunchedEffect(Unit) {
         if (!hasCameraPermission) permissionLauncher.launch(Manifest.permission.CAMERA)
+    }
+
+    var releaseCamera by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var boundCamera by remember { mutableStateOf<androidx.camera.core.Camera?>(null) }
+    LaunchedEffect(boundCamera, camera.zoom) {
+        boundCamera?.cameraControl?.setZoomRatio(camera.zoom)
     }
 
     val executor = remember { Executors.newSingleThreadExecutor() }
@@ -74,6 +84,7 @@ actual fun QrCameraView(
         disposed.value = false
         onDispose {
             disposed.value = true
+            releaseCamera?.invoke()
             scannerRef?.close()
             scannerRef = null
             executor.shutdownNow()
@@ -97,7 +108,10 @@ actual fun QrCameraView(
                 // Callback ProcessCameraProvider может прийти уже после onDispose
                 // (executor закрыт) — не трогаем камеру и не перемыкаем её.
                 if (disposed.value) return@addListener
-                val provider = providerFuture.get()
+                val provider = runCatching { providerFuture.get() }.getOrElse {
+                    camera.unavailable()
+                    return@addListener
+                }
                 if (disposed.value) return@addListener
                 val preview = Preview.Builder().build().also {
                     it.surfaceProvider = previewView.surfaceProvider
@@ -124,7 +138,7 @@ actual fun QrCameraView(
                         )
                         scanner.process(input)
                             .addOnSuccessListener { barcodes ->
-                                if (!currentPaused) {
+                                if (!disposed.value && !currentPaused) {
                                     // Первый QR с содержимым: весь кадр
                                     // уже проанализирован декодером.
                                     barcodes.firstOrNull { it.rawValue != null }?.rawValue
@@ -138,16 +152,20 @@ actual fun QrCameraView(
                 }
 
                 try {
-                    provider.unbindAll()
-                    provider.bindToLifecycle(
+                    val bound = provider.bindToLifecycle(
                         lifecycleOwner,
                         CameraSelector.DEFAULT_BACK_CAMERA,
                         preview,
                         analysis
                     )
+                    releaseCamera = {
+                        analysis.clearAnalyzer()
+                        provider.unbind(preview, analysis)
+                    }
+                    boundCamera = bound
+                    camera.connected(bound.cameraInfo.zoomState.value?.maxZoomRatio ?: 1f)
                 } catch (_: Exception) {
-                    // Камера занята/недоступна: экран сканера покажет своё
-                    // сообщение поверх пустого preview.
+                    camera.unavailable()
                 }
             }, ContextCompat.getMainExecutor(ctx))
             previewView

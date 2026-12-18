@@ -350,7 +350,7 @@ private fun NoteEditor(note: NotePage, group: String, onBack: () -> Unit, onChan
 
 /** Минимальный markdown-рендер без новых зависимостей. */
 @Composable
-private fun MarkdownText(markdown: String) {
+internal fun MarkdownText(markdown: String) {
     Text(
         text = buildAnnotatedString {
             markdown.lines().forEach { line ->
