@@ -1,5 +1,6 @@
 package com.jetbrains.kmpapp.screens.tasks
 
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -150,15 +151,16 @@ internal fun TaskLinks(
     var open by remember { mutableStateOf(false) }
     if (lesson != null) Text("Из расписания · ${lesson.dateIso} · ${lesson.bell} пара",
         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-    if (notes.isNotEmpty() || noteId != null) Box {
-        OutlinedButton(onClick = { open = true }, shape = PickerShape) {
+    if (notes.isNotEmpty() || noteId != null) {
+        val focus = LocalFocusManager.current
+        OutlinedButton(onClick = { focus.clearFocus(); open = true }, shape = PickerShape) {
             Text(notes.find { it.id == noteId }?.title ?: if (noteId == null) "Прикрепить конспект" else "Конспект удалён",
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        AppDropdownMenu(open, { open = false }) {
-            if (noteId != null) DropdownMenuItem({ Text("Открепить") }, { setNote(null); open = false })
+        if (open) TaskPickerDialog("Конспект", { open = false }) {
+            if (noteId != null) PickerOption("Открепить", false) { setNote(null); open = false }
             notes.forEach { note ->
-                DropdownMenuItem({ Text(note.title.ifBlank { "Без названия" }) }, { setNote(note.id); open = false })
+                PickerOption(note.title.ifBlank { "Без названия" }, note.id == noteId) { setNote(note.id); open = false }
             }
         }
     }

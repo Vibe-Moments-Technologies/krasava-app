@@ -78,7 +78,8 @@ fun AddScheduleBottomSheet(
     val saved = remember(savedTargets) { savedTargets.map { it.id }.toSet() }
 
     LaunchedEffect(query) {
-        if (query.equals("АВТОМАТ-00-00", ignoreCase = true)) {
+        if (query.equals("АВТОМАТ", ignoreCase = true)) {
+            delay(200) // Даём допечатать более длинный запрос, например «автоматика».
             input.clearText()
             focus.clearFocus()
             games.revealCasino()

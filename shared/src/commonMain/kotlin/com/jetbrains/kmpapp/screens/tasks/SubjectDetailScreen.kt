@@ -1,4 +1,5 @@
 package com.jetbrains.kmpapp.screens.tasks
+import com.jetbrains.kmpapp.screens.components.PickerOption
 import com.jetbrains.kmpapp.data.model.accentHex
 import com.jetbrains.kmpapp.screens.components.AppDropdownMenu
 import com.jetbrains.kmpapp.theme.GlitchText
@@ -483,12 +484,12 @@ internal fun TaskRowItem(
                         GlitchText(task.status.displayName + " ▾", fontSize = 10.5.sp,
                             color = statusColor, modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp))
                     }
-                    AppDropdownMenu(choosingStatus, { choosingStatus = false }) {
+                    if (choosingStatus) TaskPickerDialog("Статус задачи", { choosingStatus = false }) {
                         TaskStatus.entries.forEach { status ->
-                            DropdownMenuItem(text = { GlitchText(status.displayName) }, onClick = {
+                            PickerOption(status.displayName, status == task.status) {
                                 choosingStatus = false
                                 if (status != task.status) onStatusChange(status)
-                            })
+                            }
                         }
                     }
                 }

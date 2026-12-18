@@ -17,7 +17,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jetbrains.kmpapp.data.model.*
-import com.jetbrains.kmpapp.screens.components.AppDropdownMenu
+import com.jetbrains.kmpapp.screens.components.PickerOption
 import com.jetbrains.kmpapp.screens.components.MonthPickerOverlay
 import com.jetbrains.kmpapp.screens.components.PickerShape
 import com.jetbrains.kmpapp.theme.GlitchText
@@ -28,28 +28,44 @@ import kotlinx.datetime.LocalDate
 import kotlin.random.Random
 
 @Composable
+internal fun TaskPickerDialog(
+    title: String, onDismiss: () -> Unit, options: @Composable ColumnScope.() -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), content = options) },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Закрыть") } }
+    )
+}
+
+@Composable
 private fun <T> EditChoice(
     label: String, value: T, options: List<T>, title: (T) -> String, select: (T) -> Unit
 ) {
     var open by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
-    Box {
-        Surface(onClick = { focus.clearFocus(); open = true }, shape = PickerShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 13.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(label, Modifier.weight(0.7f), style = MaterialTheme.typography.bodyMedium)
+    Surface(onClick = { focus.clearFocus(); open = true }, shape = PickerShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(label, style = MaterialTheme.typography.bodyMedium)
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically) {
                 if (value is SubjectImportance) {
                     Box(Modifier.size(10.dp).background(parseHexColor(value.accentHex), CircleShape))
                 }
-                Text(title(value), Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End, color = MaterialTheme.colorScheme.primary,
+                Text(title(value), Modifier.weight(1f, fill = false), color = MaterialTheme.colorScheme.primary,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelLarge)
-                Icon(Icons.Default.ExpandMore, null)
             }
+            Icon(Icons.Default.ExpandMore, null)
         }
-        AppDropdownMenu(open, { open = false }) {
-            options.forEach { option ->
-                DropdownMenuItem(text = { Text(title(option)) }, onClick = { select(option); open = false })
+    }
+    if (open) TaskPickerDialog(label, { open = false }) {
+        options.forEach { option ->
+            PickerOption(title(option), option == value) {
+                open = false
+                select(option)
             }
         }
     }
@@ -253,19 +269,18 @@ internal fun TaskEditModalSheet(
 
             EditChoice("Тип", category, TaskCategory.entries, { it.displayName }) { category = it }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box {
-                    AssistChip(onClick = { focusManager.clearFocus(); dateMenu = true },
-                        label = { Text(due ?: "Срок") }, shape = PickerShape)
-                    AppDropdownMenu(dateMenu, { dateMenu = false }) {
-                        val today = DateUtils.today()
-                        DropdownMenuItem({ Text("Сегодня") }, { due = today.toString(); dateMenu = false })
-                        DropdownMenuItem({ Text("Завтра") }, {
-                            due = (today + DatePeriod(days = 1)).toString()
-                            dateMenu = false
-                        })
-                        DropdownMenuItem({ Text("Выбрать дату") }, { dateMenu = false; picking = true })
-                        if (due != null) DropdownMenuItem({ Text("Без срока") }, { due = null; dateMenu = false })
+                AssistChip(onClick = { focusManager.clearFocus(); dateMenu = true },
+                    label = { Text(due ?: "Срок") }, shape = PickerShape)
+                if (dateMenu) TaskPickerDialog("Срок", { dateMenu = false }) {
+                    val today = DateUtils.today()
+                    val tomorrow = today + DatePeriod(days = 1)
+                    PickerOption("Сегодня", due == today.toString()) { due = today.toString(); dateMenu = false }
+                    PickerOption("Завтра", due == tomorrow.toString()) { due = tomorrow.toString(); dateMenu = false }
+                    PickerOption("Выбрать дату", due != null && due != today.toString() && due != tomorrow.toString()) {
+                        dateMenu = false
+                        picking = true
                     }
+                    PickerOption("Без срока", due == null) { due = null; dateMenu = false }
                 }
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = { details = !details }) {
