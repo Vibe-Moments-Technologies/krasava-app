@@ -16,7 +16,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -438,6 +441,13 @@ private fun ScheduleMainContent(
                 ) {
                     HorizontalPager(
                         state = pagerState,
+                        // При перехвате анимации Pager измеряет только новый жест.
+                        // Быстро проходим середину и не требуем ещё пол-экрана после перехвата.
+                        flingBehavior = PagerDefaults.flingBehavior(
+                            state = pagerState,
+                            snapPositionalThreshold = 0.18f,
+                            snapAnimationSpec = tween(180, easing = LinearOutSlowInEasing)
+                        ),
                         modifier = Modifier.fillMaxSize()
                     ) { page ->
                         val pageDate = dateForSchedulePage(anchor, basePage, page)
