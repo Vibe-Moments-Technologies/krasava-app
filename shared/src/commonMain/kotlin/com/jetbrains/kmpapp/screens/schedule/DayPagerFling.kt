@@ -1,15 +1,20 @@
 package com.jetbrains.kmpapp.screens.schedule
 
-import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.AnimationState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateTo
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.TargetedFlingBehavior
 import androidx.compose.foundation.pager.PagerState
 import kotlin.math.roundToInt
 
 internal const val DaySnapThreshold = 0.18f
-internal val daySnapAnimation = tween<Float>(180, easing = LinearOutSlowInEasing)
+// Та же критически затухающая пружина, что и у стандартного Pager.
+internal val daySnapAnimation = spring<Float>(
+    stiffness = Spring.StiffnessMediumLow,
+    visibilityThreshold = 1f
+)
 
 // Смещения измеряются в страницах до цели предыдущей анимации.
 // Например, при движении вперёд от 0.32 до 0.07 новый свайп прошёл
@@ -64,9 +69,12 @@ internal class DayPagerFling(
             animatingTo = next
             val distance = pager.getOffsetDistanceInPages(next) * width
             var consumed = 0f
-            animate(0f, distance, animationSpec = daySnapAnimation) { value, _ ->
-                consumed += scrollBy(value - consumed)
+            val motion = AnimationState(initialValue = 0f, initialVelocity = initialVelocity.coerceAtLeast(0f))
+            motion.animateTo(distance, animationSpec = daySnapAnimation) {
+                // Сильный бросок может пересечь цель раньше окончания пружины.
+                consumed += scrollBy(value.coerceAtMost(distance) - consumed)
                 onRemainingDistanceUpdated(distance - consumed)
+                if (value >= distance) cancelAnimation()
             }
             return 0f
         } finally {

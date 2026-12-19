@@ -1,15 +1,35 @@
 package com.jetbrains.kmpapp.screens.schedule
 
+import androidx.compose.animation.core.TargetBasedAnimation
+import androidx.compose.animation.core.VectorConverter
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Проверяем даты в процессе свайпа и после остановки. */
 class SettledPageDateTest {
 
     private val friday = LocalDate(2026, 11, 20) // пятница
     private val basePage = 1000
+
+    @Test
+    fun daySnapCarriesReleaseVelocityAndSettlesWithoutBounce() {
+        fun motion(speed: Float) = TargetBasedAnimation(
+            daySnapAnimation, Float.VectorConverter, 0f, 1000f, initialVelocity = speed
+        )
+        val slow = motion(0f)
+        val fast = motion(3000f)
+        assertTrue(fast.getValueFromNanos(16_000_000L) > slow.getValueFromNanos(16_000_000L))
+        var previous = 0f
+        for (time in 0L..fast.durationNanos step 16_000_000L) {
+            val position = fast.getValueFromNanos(time)
+            assertTrue(position in previous..1000f)
+            previous = position
+        }
+        assertEquals(1000f, fast.getValueFromNanos(fast.durationNanos))
+    }
 
     @Test
     fun eighthSwipeContinuesFromFridayToSaturdayBeforeFridaySettles() {
