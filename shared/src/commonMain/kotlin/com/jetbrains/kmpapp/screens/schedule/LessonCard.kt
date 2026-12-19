@@ -9,7 +9,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.text.AnnotatedString
@@ -426,7 +426,7 @@ internal fun Modifier.subjectCopyMenu(subject: String, openLesson: (() -> Unit)?
             })
         }
     }
-    return onGloballyPositioned { coordinates.value = it }.combinedClickable(
+    return onPlaced { coordinates.value = it }.combinedClickable(
         interactionSource = null, indication = null,
         onClick = openLesson ?: showMenu,
         onClickLabel = if (openLesson == null) "Меню копирования названия" else "Подробности пары",
@@ -529,6 +529,7 @@ private fun MultiLessonCard(
         modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = 16.dp),
         pageSpacing = 4.dp,
+        // Соседние карточки участвуют в расчёте высоты галереи при разной длине названий.
         beyondViewportPageCount = 1,
         key = { page -> lessons[page].id }
     ) { page ->

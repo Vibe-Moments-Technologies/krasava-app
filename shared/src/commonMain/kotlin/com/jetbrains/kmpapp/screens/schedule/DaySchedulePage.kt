@@ -28,7 +28,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -40,9 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jetbrains.kmpapp.data.model.Lesson
 import com.jetbrains.kmpapp.data.model.ScheduleSlot
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.LocalDate
 import kotlin.math.PI
 import kotlin.math.cos
@@ -52,6 +48,7 @@ import kotlin.random.Random
 @Composable
 internal fun DaySchedulePage(
     date: LocalDate,
+    isToday: Boolean,
     slots: List<ScheduleSlot>,
     listState: LazyListState,
     errorMessage: String?,
@@ -73,7 +70,7 @@ internal fun DaySchedulePage(
     // Ждём загрузки занятий. Изменение пометок или размера не сбрасывает прокрутку.
     val hasLessons = slots.any { slot -> slot is ScheduleSlot.Active && slot.lessons.any { it.id !in hiddenLessonIds } }
     LaunchedEffect(date, cards.presenter.target?.id, hasLessons, autoScrollToCurrentLesson) {
-        if (date != com.jetbrains.kmpapp.data.model.DateUtils.today() ||
+        if (!isToday ||
             !autoScrollToCurrentLesson || !canAutoScroll(date) || !hasLessons
         ) return@LaunchedEffect
 
@@ -130,30 +127,12 @@ internal fun DaySchedulePage(
             if (previous?.isBreak == true && now >= previous.start) previous else it
         } ?: fallback
 
-        if (target == null || target.index == 0) {
-            if (target != null) markAutoScrolled(date)
-            return@LaunchedEffect
+        if (target == null) return@LaunchedEffect
+        // Позиционируем один раз при загрузке. Жест или инерция пользователя имеют приоритет.
+        markAutoScrolled(date)
+        if (target.index > 0 && !listState.isScrollInProgress) {
+            listState.scrollToItem(target.index)
         }
-
-        var scrolled = false
-        repeat(4) {
-            if (!scrolled) {
-                val layoutReady = withTimeoutOrNull(800) {
-                    snapshotFlow { listState.layoutInfo.totalItemsCount }
-                        .filter { it > target.index }
-                        .first()
-                    true
-                } == true
-                if (layoutReady) {
-                    kotlinx.coroutines.delay(100)
-                    listState.animateScrollToItem(target.index)
-                    scrolled = true
-                } else {
-                    kotlinx.coroutines.delay(100)
-                }
-            }
-        }
-        if (scrolled) markAutoScrolled(date)
     }
 
     if (slots.isEmpty()) {
@@ -185,18 +164,24 @@ internal fun DaySchedulePage(
         return
     }
 
-    LazyColumn(state = listState, modifier = modifier, contentPadding = PaddingValues(top = 4.dp, bottom = 100.dp)) {
+    LazyColumn(
+        state = listState,
+        modifier = modifier,
+        // У верхнего края уже работает PullToRefreshBox. Не растягиваем вдобавок сами карточки.
+        overscrollEffect = null,
+        contentPadding = PaddingValues(top = 4.dp, bottom = 100.dp)
+    ) {
         slots.forEachIndexed { index, slot ->
             if (index > 0) {
                 val previous = slots[index - 1]
                 val breakMinutes = com.jetbrains.kmpapp.data.model.calculateBreakMinutes(previous.endTime, slot.startTime)
                 if (breakMinutes > 0) {
-                    item(key = "break_${previous.bellNumber}_${slot.bellNumber}") {
+                    item(key = "break_${previous.bellNumber}_${slot.bellNumber}", contentType = "break") {
                         LessonBreakIndicator(
                             breakMinutes = breakMinutes,
                             breakStartTime = previous.endTime,
                             breakEndTime = slot.startTime,
-                            isToday = date == com.jetbrains.kmpapp.data.model.DateUtils.today(),
+                            isToday = isToday,
                             currentMinutesState = currentMinutesState,
                             showBreakProgress = showBreakProgress
                         )
@@ -207,14 +192,14 @@ internal fun DaySchedulePage(
                 is ScheduleSlot.Active -> "active_${slot.bellNumber}_${slot.lessons.firstOrNull()?.id}"
                 is ScheduleSlot.Empty -> "empty_${slot.bellNumber}"
             }
-            item(key = slotKey) {
+            item(key = slotKey, contentType = slot::class) {
                 ScheduleSlotCard(
                     slot = slot,
                     onLessonClick = onLessonClick,
                     hiddenLessonIds = hiddenLessonIds,
                     onHideLesson = onHideLesson,
                     onShowLesson = onShowLesson,
-                    isToday = date == com.jetbrains.kmpapp.data.model.DateUtils.today(),
+                    isToday = isToday,
                     currentMinutesState = currentMinutesState,
                     showLessonProgress = showLessonProgress,
                     showEmptyLessonProgress = showEmptyLessonProgress,

@@ -60,9 +60,20 @@ fun GlitchText(
     softWrap: Boolean = true,
     maxLines: Int = Int.MAX_VALUE,
     minLines: Int = 1,
-    onTextLayout: (TextLayoutResult) -> Unit = {},
+    onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     style: TextStyle = LocalTextStyle.current
 ) {
+    // Без эффекта и обработчика измерения Compose может рисовать строку через TextStringSimpleElement.
+    if (!LocalGlitchTextEnabled.current) {
+        Text(
+            text = text, modifier = modifier, color = color, fontSize = fontSize,
+            fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily,
+            letterSpacing = letterSpacing, textDecoration = textDecoration, textAlign = textAlign,
+            lineHeight = lineHeight, overflow = overflow, softWrap = softWrap,
+            maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout, style = style
+        )
+        return
+    }
     GlitchText(
         text = AnnotatedString(text),
         modifier = modifier,
@@ -79,7 +90,7 @@ fun GlitchText(
         softWrap = softWrap,
         maxLines = maxLines,
         minLines = minLines,
-        onTextLayout = onTextLayout,
+        onTextLayout = onTextLayout ?: {},
         style = style
     )
 }

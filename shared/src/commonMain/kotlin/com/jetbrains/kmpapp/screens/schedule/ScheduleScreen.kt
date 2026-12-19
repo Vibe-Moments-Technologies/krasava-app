@@ -49,6 +49,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -164,8 +165,10 @@ private fun ScheduleMainContent(
         initialPage = basePage + anchor.daysUntil(viewModel.selectedDate.value),
         pageCount = { 2001 }
     )
-    // Подсветка следует за свайпом, даже когда следующий жест начался до остановки.
-    val selectedDate = dateForSchedulePage(anchor, basePage, pagerState.currentPage)
+    // Изменение страницы обновляет подписанные на дату шапку и календарь, не весь экран.
+    val selectedDate by remember(pagerState, anchor) {
+        derivedStateOf { dateForSchedulePage(anchor, basePage, pagerState.currentPage) }
+    }
     val days by viewModel.days.collectAsState()
     val currentDays = days.takeIf { it.targetId == selectedTarget?.id } ?: ScheduleDays.Empty
     val showEmptyLessons by viewModel.showEmptyLessons.collectAsState()
@@ -190,6 +193,7 @@ private fun ScheduleMainContent(
             if (selectedTarget?.isCombo == true) savedTargets.associateBy { it.id } else emptyMap())
     }
     val cards = remember(presenter, notes) { ScheduleCards(presenter, notes) }
+    val today by viewModel.today.collectAsState()
     // Значение НЕ читаем здесь: тик раз в 30 секунд не должен пересобирать
     // всё дерево расписания. State уходит вниз и читается только в карточках
     // «сегодня» (см. LessonCard).
@@ -226,7 +230,7 @@ private fun ScheduleMainContent(
 
     var showUserLessonSheet by remember { mutableStateOf(false) }
     var showUserLessonDatePicker by remember { mutableStateOf(false) }
-    var userLessonForm by remember { mutableStateOf(UserLessonForm(date = selectedDate)) }
+    var userLessonForm by remember { mutableStateOf(UserLessonForm(date = viewModel.selectedDate.value)) }
     val userLessonSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val scope = rememberCoroutineScope()
@@ -472,6 +476,7 @@ private fun ScheduleMainContent(
                             }
                             DaySchedulePage(
                                 date = pageDate,
+                                isToday = pageDate == today,
                                 slots = pageSlots,
                                 listState = pageListState,
                                 errorMessage = errorMessage,

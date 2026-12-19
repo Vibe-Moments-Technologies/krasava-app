@@ -86,6 +86,8 @@ class ScheduleViewModel(
         lastAutoScrolledTargetId = null
     }
 
+    private val _today = MutableStateFlow(DateUtils.today())
+    val today: StateFlow<LocalDate> = _today.asStateFlow()
     private val _currentMinutes = MutableStateFlow(DateUtils.currentTimeMinutes())
     val currentMinutes: StateFlow<Int> = _currentMinutes.asStateFlow()
 
@@ -109,7 +111,7 @@ class ScheduleViewModel(
             while (true) {
                 // Power-saving tick: pause or sleep longer when in background
                 val isForeground = repository.isLowPowerMode.value.let { lowPower ->
-                    // Update current minute
+                    _today.value = DateUtils.today()
                     _currentMinutes.value = DateUtils.currentTimeMinutes()
                     _isVpnActive.value = com.jetbrains.kmpapp.data.network.detectVpnActive()
                     val sleepTime = if (lowPower) 60_000L else 30_000L
