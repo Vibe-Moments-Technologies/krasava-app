@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """
-tools/update_version_feed.py — генерация канальных фидов и IPA-источников на gh-pages.
+tools/update_version_feed.py — генерация канальных фидов и каталогов на gh-pages.
 
 Каналы и файлы:
   --channel stable   : version.json (автообновление обычных пользователей) + apps.json
-  --channel beta|rc  : beta.json (opt-in бета-канал в настройках приложения) + apps.json
+  --channel beta|rc  : beta.json + apps.json
   --channel preview  : apps.json только (rolling dev-сборка main)
 
 apps.json — ЕДИНЫЙ GBox/AltStore-источник: список всех живых каналов
 (стабильный, beta, rc, dev) — по одной свежайшей сборке на канал. Каждый
 запуск скрипта обновляет запись своего канала, остальные подтягиваются
-из уже опубликованного apps.json (fetch с gh-pages). apps-beta.json
-оставлен алиасом того же содержимого — на него ссылается старый GBox-сетап.
+из уже опубликованного apps.json (fetch с gh-pages).
+apps-android.json обновляется, когда опубликован APK текущей сборки.
 
 Вызывается ТОЛЬКО из релизного и preview-воркфлоу. Деплой на gh-pages
 выполняет workflow (peaceiris/actions-gh-pages, keep_files).
@@ -22,6 +22,7 @@ import json
 import re
 import sys
 import urllib.request
+from urllib.error import HTTPError
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -141,17 +142,19 @@ def build_app_entry(repo, channel, version, ipa_url):
     }
 
 
-def fetch_published_apps(repo):
-    """Текущий apps.json с gh-pages — чтобы не потерять чужие каналы."""
-    url = f"https://raw.githubusercontent.com/{repo}/gh-pages/apps.json"
+def fetch_published_apps(repo, filename):
+    url = f"https://raw.githubusercontent.com/{repo}/gh-pages/{filename}"
     try:
         with urllib.request.urlopen(url, timeout=15) as r:
             data = json.loads(r.read().decode("utf-8"))
-        apps = data.get("apps", [])
-        return apps if isinstance(apps, list) else []
-    except Exception as e:
-        print(f"WARN: cannot fetch published apps.json ({e}); starting fresh", file=sys.stderr)
-        return []
+    except HTTPError as error:
+        if error.code == 404:
+            return []
+        raise
+    apps = data["apps"]
+    if not isinstance(apps, list):
+        raise ValueError(f"{filename}: apps must be an array")
+    return apps
 
 
 def build_source(repo, channel, version, ipa_url):
@@ -162,7 +165,7 @@ def build_source(repo, channel, version, ipa_url):
     # Идентификационные поля сохранённых записей подтягиваем к текущим —
     # записи, опубликованные до смены bundleId, чинятся без ручного вмешательства.
     apps = []
-    for a in fetch_published_apps(repo):
+    for a in fetch_published_apps(repo, "apps.json"):
         if (isinstance(a, dict)
                 and a.get("channel") in CHANNEL_ORDER
                 and a.get("channel") != channel
@@ -182,20 +185,48 @@ def build_source(repo, channel, version, ipa_url):
     }
 
 
+def build_android_source(repo, channel, version, version_code, sha256, size, commit_sha, previous):
+    url = asset_urls(repo, channel, version)["apk_url"]
+    if channel == "stable":
+        url = f"https://github.com/{repo}/releases/download/v{version}/Krasava.apk"
+    entry = build_app_entry(repo, channel, version, url)
+    entry["packageName"] = entry.pop("bundleIdentifier")
+    entry.update(versionCode=version_code, sha256=sha256, size=size, commitSHA=commit_sha)
+    apps = {app["channel"]: app for app in previous if isinstance(app, dict)
+            and app.get("channel") in CHANNEL_ORDER}
+    old = apps.get(channel)
+    if old is None or old["versionCode"] <= version_code:
+        apps[channel] = entry
+    return {
+        "name": "Красава! для Android",
+        "identifier": "krasava-android",
+        "schemaVersion": 1,
+        "platform": "android",
+        "sourceURL": f"https://raw.githubusercontent.com/{repo}/gh-pages/apps-android.json",
+        "apps": [apps[key] for key in CHANNEL_ORDER if key in apps],
+    }
+
+
 def main():
-    ap = argparse.ArgumentParser(description="Генерация фидов версий и IPA-источников")
+    ap = argparse.ArgumentParser(description="Генерация фидов версий и каталогов приложений")
     ap.add_argument("--channel", required=True, choices=["stable", "beta", "rc", "preview"])
     ap.add_argument("--version", required=True, help="Версия из tools/versioning.py")
     ap.add_argument("--build-number", type=int, required=True, help="epoch-код сборки")
     ap.add_argument("--commit-sha", default="")
+    ap.add_argument("--apk-sha256", default="")
+    ap.add_argument("--apk-size", type=int, default=0)
     ap.add_argument("--out-dir", default="dist_version")
     ap.add_argument("--app-version-file", default=APP_VERSION_FILE)
     args = ap.parse_args()
+    if (args.apk_sha256 or args.apk_size) and (
+        not re.fullmatch(r"[a-f0-9]{64}", args.apk_sha256) or args.apk_size <= 0
+    ):
+        ap.error("APK requires a SHA-256 digest and a positive size")
 
     repo, changelog, critical, min_supported, release_version = parse_app_version(args.app_version_file)
     channel = args.channel
     is_stable = channel == "stable"
-    # beta и rc пишут один и тот же фид: бета-канал приложения читает beta.json
+    # beta и rc пишут один и тот же фид для внешних подписок.
     is_beta = channel in ("beta", "rc")
     urls = asset_urls(repo, channel, args.version)
     # Имя файла ченджлога: у релизов — версия тега (v26.4.1 -> v26.4.1.md),
@@ -233,12 +264,15 @@ def main():
             json.dumps(feed, indent=2, ensure_ascii=False), encoding="utf-8")
         written.append(feed_name)
 
-    # 2) Единый GBox/AltStore-источник: apps.json (все каналы).
-    #    apps-beta.json — алиас того же содержимого для старых подписок.
-    source = build_source(repo, channel, args.version, urls["ipa_url"])
-    source_json = json.dumps(source, indent=2, ensure_ascii=False)
-    for filename in ("apps.json", "apps-beta.json"):
-        (out_dir / filename).write_text(source_json, encoding="utf-8")
+    sources = {"apps.json": build_source(repo, channel, args.version, urls["ipa_url"])}
+    if args.apk_sha256:
+        sources["apps-android.json"] = build_android_source(
+            repo, channel, args.version, args.build_number, args.apk_sha256, args.apk_size,
+            args.commit_sha, fetch_published_apps(repo, "apps-android.json"),
+        )
+    for filename, source in sources.items():
+        (out_dir / filename).write_text(
+            json.dumps(source, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         written.append(filename)
 
     print(f"Generated in {out_dir}: {', '.join(written)}")

@@ -4,7 +4,7 @@ name: 🚧 Main Preview Build (Rolling)
 # версию {RELEASE_VERSION}-dev.N и заменяет файлы в ОДНОМ rolling-prerelease
 # `preview`. GitHub Releases не плодятся, version.json НЕ обновляется —
 # обычные пользователи этих сборок не видят. Dev-сборки видны только через
-# GBox-источник apps-beta.json (приложение их больше не проверяет).
+# Каталоги на gh-pages: apps.json для GBox и apps-android.json для APK.
 
 on:
   push:
@@ -44,7 +44,7 @@ jobs:
         uses: actions/checkout@v4
 
       # ЕДИНСТВЕННОЕ место вычисления номера сборки: один запуск = одно число
-      # для APK, IPA, релиза и apps-beta.json (github.run_started_at в
+      # для APK, IPA, релиза и apps.json (github.run_started_at в
       # выражениях рендерится пустым — не полагаться на него).
       # Номер дев-сборки = прошлый номер той же линии +1 (имя релиза preview),
       # отменившиеся прогоны номер не съедают; смена RELEASE_VERSION → dev.1.
@@ -242,6 +242,9 @@ jobs:
           if-no-files-found: error
 
   publish_preview:
+    outputs:
+      apk_sha256: ${{ steps.publish.outputs.apk_sha256 }}
+      apk_size: ${{ steps.publish.outputs.apk_size }}
     name: 🚀 Publish Rolling Preview Release
     runs-on: ubuntu-latest
     needs: [resolve, build_apk, build_ipa]
@@ -270,6 +273,7 @@ jobs:
           python-version: '3.12'
 
       - name: 🚀 Publish rolling preview release
+        id: publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ needs.resolve.outputs.version }}
@@ -282,9 +286,13 @@ jobs:
           [ -n "$APK" ] && ARGS="$ARGS --apk $APK"
           [ -n "$IPA" ] && ARGS="$ARGS --ipa $IPA"
           python tools/publish_release.py --channel preview --version "$VERSION" --build-number "$BUILD" --commit-sha "$SHA" $ARGS
+          if [ -n "$APK" ]; then
+            echo "apk_sha256=$(sha256sum "$APK" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+            echo "apk_size=$(wc -c < "$APK" | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
+          fi
 
   update_preview_feed:
-    name: 📡 Update GBox Beta Source (rolling)
+    name: 📡 Update app catalogs
     runs-on: ubuntu-latest
     needs: [resolve, publish_preview]
     if: needs.publish_preview.result == 'success'
@@ -297,12 +305,19 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: 📝 Generate apps-beta.json (rolling GBox source)
+      - name: 📝 Generate app catalogs
         env:
           VERSION: ${{ needs.resolve.outputs.version }}
           BUILD: ${{ needs.resolve.outputs.build_id }}
           SHA: ${{ needs.resolve.outputs.commit_sha }}
-        run: python tools/update_version_feed.py --channel preview --version "$VERSION" --build-number "$BUILD" --commit-sha "$SHA" --out-dir dist_version
+          APK_SHA256: ${{ needs.publish_preview.outputs.apk_sha256 }}
+          APK_SIZE: ${{ needs.publish_preview.outputs.apk_size }}
+        run: |
+          APK_ARGS=()
+          if [ -n "$APK_SHA256" ]; then
+            APK_ARGS=(--apk-sha256 "$APK_SHA256" --apk-size "$APK_SIZE")
+          fi
+          python tools/update_version_feed.py --channel preview --version "$VERSION" --build-number "$BUILD" --commit-sha "$SHA" --out-dir dist_version "${APK_ARGS[@]}"
 
       - name: 📋 Copy remote config
         run: cp config.json dist_version/
