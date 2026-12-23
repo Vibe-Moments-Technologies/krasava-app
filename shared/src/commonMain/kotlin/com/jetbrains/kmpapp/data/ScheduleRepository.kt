@@ -219,6 +219,12 @@ class ScheduleRepository(
     val isNewYearTheme: StateFlow<Boolean> = storage.isNewYearTheme
     /** Новый год сейчас активен: сезон без отказа или ручное включение. */
     val isNewYearActive: StateFlow<Boolean> = storage.isNewYearActive
+    /** Новый год активен как украшение поверх другой темы. */
+    val isNewYearCombined: StateFlow<Boolean> = storage.isNewYearCombined
+    /** Разблокировано ли совмещение новогодних снежинок с другой темой. */
+    val newYearComboUnlocked: StateFlow<Boolean> = storage.newYearComboUnlocked
+    /** Одноразовое событие: комбинация разблокирована. */
+    val newYearComboUnlockedEvent = storage.newYearComboUnlockedEvent
     /** Строка Нового года видна после первой активации темы. */
     val isNewYearRowVisible: StateFlow<Boolean> = storage.isNewYearRowVisible
     val seasonalThemeOffer: StateFlow<com.jetbrains.kmpapp.theme.ThemeOverlay?> = storage.seasonalThemeOffer

@@ -21,6 +21,8 @@ import com.jetbrains.kmpapp.data.settings.SettingsRecoveryCenter
 import com.jetbrains.kmpapp.screens.components.AppTab
 import com.jetbrains.kmpapp.theme.CyberpunkVariant
 import com.jetbrains.kmpapp.theme.ThemeOverlay
+import com.jetbrains.kmpapp.theme.NewYearComboProgress
+import com.jetbrains.kmpapp.theme.recordNewYearComboStep
 import com.jetbrains.kmpapp.theme.shouldOfferSeasonalTheme
 import com.jetbrains.kmpapp.theme.isThemeAvailable
 import com.jetbrains.kmpapp.theme.themeReturnTarget
@@ -31,8 +33,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
@@ -146,6 +151,23 @@ class ScheduleStorage(
      */
     private val _previousTheme = MutableStateFlow(ThemeOverlay.NONE)
     val previousTheme: StateFlow<ThemeOverlay> = _previousTheme.asStateFlow()
+
+    /**
+     * Секретная разблокировка: после 8 переключений между одной и той же темой
+     * и Новым годом праздник можно рисовать поверх любой выбранной темы
+     * (снежинки остаются, палитра берётся от выбранной темы).
+     */
+    private val _newYearComboUnlocked = MutableStateFlow(false)
+    val newYearComboUnlocked: StateFlow<Boolean> = _newYearComboUnlocked.asStateFlow()
+
+    /** Одноразовое событие разблокировки — для сообщения «Настойчивым сопутствует удача». */
+    private val _newYearComboUnlockedEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val newYearComboUnlockedEvent: SharedFlow<Unit> = _newYearComboUnlockedEvent.asSharedFlow()
+
+    /** Новогодние украшения включены поверх другой темы (только после разблокировки). */
+    private val _newYearDecorationsEnabled = MutableStateFlow(false)
+
+    private var newYearComboProgress = NewYearComboProgress()
 
     val isSakuraTheme: StateFlow<Boolean> = themeOverlay.map { it == ThemeOverlay.SAKURA }
         .stateIn(scope, SharingStarted.Eagerly, false)
@@ -267,12 +289,29 @@ class ScheduleStorage(
             kotlin.time.Clock.System.now().toEpochMilliseconds()
         )
     }
+    /**
+     * Новый год действует прямо сейчас: либо выбран как основная тема, либо
+     * включён как украшение поверх другой темы после разблокировки.
+     */
+    private val _isNewYearActive: StateFlow<Boolean> = combine(
+        themeOverlay, _newYearDecorationsEnabled, _newYearComboUnlocked
+    ) { overlay, decorations, unlocked ->
+        overlay == ThemeOverlay.NEW_YEAR || (unlocked && decorations)
+    }.stateIn(scope, SharingStarted.Eagerly, false)
+
+    /** Новый год активен только как украшение: палитра остаётся от выбранной темы. */
+    val isNewYearCombined: StateFlow<Boolean> = combine(
+        _isNewYearActive, _newYearComboUnlocked, themeOverlay
+    ) { active, unlocked, overlay ->
+        active && unlocked && overlay != ThemeOverlay.NEW_YEAR
+    }.stateIn(scope, SharingStarted.Eagerly, false)
+
     private val newYearOffer = combine(
-        themeOverlay, _newYearDismissedYear, _newYearPromptCount, _newYearPromptAt, todayFlow
-    ) { overlay, dismissedYear, count, lastAt, today ->
+        _isNewYearActive, _newYearDismissedYear, _newYearPromptCount, _newYearPromptAt, todayFlow
+    ) { active, dismissedYear, count, lastAt, today ->
         shouldOfferSeasonalTheme(
             DateUtils.isNewYearSeason(today), dismissedYear == DateUtils.newYearSeasonYear(today),
-            overlay == ThemeOverlay.NEW_YEAR, count, lastAt,
+            active, count, lastAt,
             kotlin.time.Clock.System.now().toEpochMilliseconds()
         )
     }
@@ -296,22 +335,16 @@ class ScheduleStorage(
             overlay == ThemeOverlay.HALLOWEEN || DateUtils.isHalloweenSeason(today)
         }.stateIn(scope, SharingStarted.Eagerly, false)
 
-    /**
-     * Строка Нового года в «Тематических темах»: живёт с 23 декабря по 11
-     * января или пока сезонная тема явно включена пользователем.
-     */
-    val isNewYearActive: StateFlow<Boolean> =
-        themeOverlay.map { it == ThemeOverlay.NEW_YEAR }
-            .stateIn(scope, SharingStarted.Eagerly, false)
+    val isNewYearActive: StateFlow<Boolean> = _isNewYearActive
 
     /**
-     * Строка Нового года в «Тематических темах»: живёт, пока сезон идёт или
-     * тема включена вручную. После окончания сезона строка исчезает целиком
-     * (решение владельца) — раньше она оставалась навсегда из-за разблокировки.
+     * Строка Нового года в «Тематических темах»: живёт в сезон, пока тема
+     * включена вручную, и остаётся навсегда после разблокировки совмещения —
+     * иначе снежинки было бы нечем выключать вне сезона.
      */
     val isNewYearRowVisible: StateFlow<Boolean> =
-        combine(themeOverlay, todayFlow) { overlay, today ->
-            overlay == ThemeOverlay.NEW_YEAR || DateUtils.isNewYearSeason(today)
+        combine(_isNewYearActive, _newYearComboUnlocked, todayFlow) { active, unlocked, today ->
+            active || unlocked || DateUtils.isNewYearSeason(today)
         }.stateIn(scope, SharingStarted.Eagerly, false)
 
     private val _cheatsAgreed = MutableStateFlow<Boolean?>(null)
@@ -413,7 +446,11 @@ class ScheduleStorage(
                 val seasonEnded =
                     (overlay == ThemeOverlay.NEW_YEAR && !DateUtils.isNewYearSeason(today)) ||
                         (overlay == ThemeOverlay.HALLOWEEN && !DateUtils.isHalloweenSeason(today))
-                if (seasonEnded) applyThemeOverlay(_previousTheme.value, rememberAsPrevious = false)
+                if (seasonEnded) applyThemeOverlay(
+                    _previousTheme.value,
+                    rememberAsPrevious = false,
+                    trackCombo = false
+                )
             }
         }
         // Новогодняя «разблокировка» больше не нужна: строка видна только в
@@ -475,6 +512,8 @@ class ScheduleStorage(
         _halloweenPromptAt.value = platformStorage.getString(KEY_HALLOWEEN_PROMPT_AT)?.toLongOrNull()
         _newYearPromptCount.value = platformStorage.getString(KEY_NEW_YEAR_PROMPT_COUNT)?.toIntOrNull() ?: 0
         _newYearPromptAt.value = platformStorage.getString(KEY_NEW_YEAR_PROMPT_AT)?.toLongOrNull()
+        _newYearComboUnlocked.value = loadBooleanFlag(KEY_NEW_YEAR_COMBO_UNLOCKED, false)
+        _newYearDecorationsEnabled.value = loadBooleanFlag(KEY_NEW_YEAR_DECORATIONS, false)
         _coffeeVisitedRepositories.value = loadCoffeeRepositoryVisits()
         _coffeeNotificationPending.value =
             loadBooleanFlag(KEY_COFFEE_NOTIFICATION_PENDING, false)
@@ -925,7 +964,16 @@ class ScheduleStorage(
      * поверх через [isHalloweenActive]/[isNewYearActive], поэтому выбор
      * пользователя остаётся целым и возвращается сам, когда сезон кончится.
      */
-    private fun applyThemeOverlay(overlay: ThemeOverlay, rememberAsPrevious: Boolean = true) {
+    private fun applyThemeOverlay(
+        overlay: ThemeOverlay,
+        rememberAsPrevious: Boolean = true,
+        trackCombo: Boolean = true
+    ) {
+        if (trackCombo && !_newYearComboUnlocked.value) {
+            val (progress, justUnlocked) = recordNewYearComboStep(newYearComboProgress, overlay)
+            newYearComboProgress = progress
+            if (justUnlocked) unlockNewYearCombo(overlay)
+        }
         if (overlay != ThemeOverlay.NONE && rememberAsPrevious) {
             _previousTheme.value = overlay
             persistPreviousTheme(overlay)
@@ -948,6 +996,35 @@ class ScheduleStorage(
         // Тема изменилась — обновляем желаемую иконку; alias переключится
         // только когда пользователь выйдет из приложения.
         syncAppIconWanted()
+    }
+
+    /** Разблокировка совмещения: Новый год дальше рисуется отдельным слоем. */
+    private fun unlockNewYearCombo(selected: ThemeOverlay) {
+        _newYearComboUnlocked.value = true
+        setThemeUnlocked(ThemeOverlay.NEW_YEAR, true)
+        _newYearDecorationsEnabled.value = selected == ThemeOverlay.NEW_YEAR
+        persistNewYearComboState()
+        _newYearComboUnlockedEvent.tryEmit(Unit)
+    }
+
+    private fun persistNewYearComboState() {
+        scope.launch {
+            try {
+                platformStorage.saveString(
+                    KEY_NEW_YEAR_COMBO_UNLOCKED, _newYearComboUnlocked.value.toString()
+                )
+                platformStorage.saveString(
+                    KEY_NEW_YEAR_DECORATIONS, _newYearDecorationsEnabled.value.toString()
+                )
+            } catch (e: Exception) {
+                println("Failed to persist new year combo state: ${e.message}")
+            }
+        }
+    }
+
+    private fun setNewYearDecorationsEnabled(enabled: Boolean) {
+        _newYearDecorationsEnabled.value = enabled
+        persistNewYearComboState()
     }
 
     /**
@@ -1107,6 +1184,11 @@ class ScheduleStorage(
         val today = DateUtils.today()
         if (overlay == ThemeOverlay.NEW_YEAR && !DateUtils.isNewYearSeason(today)) return
         if (overlay == ThemeOverlay.HALLOWEEN && !DateUtils.isHalloweenSeason(today)) return
+        // После разблокировки праздник подключается украшением, не заменяя палитру.
+        if (overlay == ThemeOverlay.NEW_YEAR && _newYearComboUnlocked.value) {
+            setNewYearTheme(true)
+            return
+        }
         activateSeasonalTheme(overlay)
     }
 
@@ -1168,6 +1250,29 @@ class ScheduleStorage(
      * иначе автоматика включила бы тему снова. При выключении также
      * возвращаемся на предыдущую тему ([toggleTheme]). */
     fun setNewYearTheme(enabled: Boolean) {
+        if (_newYearComboUnlocked.value) {
+            // Разблокированный Новый год — это слой снежинок поверх любой темы.
+            if (enabled) {
+                clearNewYearSeasonDismissal()
+                setThemeUnlocked(ThemeOverlay.NEW_YEAR, true)
+                setNewYearDecorationsEnabled(true)
+            } else {
+                setNewYearDecorationsEnabled(false)
+                if (_themeOverlay.value == ThemeOverlay.NEW_YEAR) {
+                    applyThemeOverlay(
+                        themeReturnTarget(
+                            turningOff = ThemeOverlay.NEW_YEAR,
+                            lastChosen = _previousTheme.value,
+                            unlocked = _unlockedThemes.value,
+                            revoked = _revokedThemes.value
+                        ),
+                        trackCombo = false
+                    )
+                }
+                if (DateUtils.isNewYearSeason(DateUtils.today())) dismissNewYearSeason()
+            }
+            return
+        }
         if (enabled) {
             clearNewYearSeasonDismissal()
             setThemeUnlocked(ThemeOverlay.NEW_YEAR, true)
@@ -2198,6 +2303,8 @@ class ScheduleStorage(
         private const val KEY_NEW_YEAR_DISMISSED_YEAR = "krasava_new_year_dismissed_year"
         private const val KEY_NEW_YEAR_PROMPT_AT = "krasava_new_year_prompt_at"
         private const val KEY_NEW_YEAR_PROMPT_COUNT = "krasava_new_year_prompt_count"
+        private const val KEY_NEW_YEAR_COMBO_UNLOCKED = "krasava_new_year_combo_unlocked"
+        private const val KEY_NEW_YEAR_DECORATIONS = "krasava_new_year_decorations"
         private const val KEY_COFFEE_THEME = "krasava_coffee_theme_secret"
         private const val KEY_COFFEE_VISITED_REPOSITORIES = "krasava_coffee_visited_repositories"
         private const val KEY_COFFEE_NOTIFICATION_PENDING = "krasava_coffee_notification_pending"

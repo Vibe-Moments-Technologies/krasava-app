@@ -86,6 +86,7 @@ fun ThemedThemesScreen(
     val isHalloween by viewModel.isHalloweenActive.collectAsState()
     val halloweenVisible by viewModel.isHalloweenRowVisible.collectAsState()
     val isNewYear by viewModel.isNewYearActive.collectAsState()
+    val isNewYearCombined by viewModel.isNewYearCombined.collectAsState()
     val newYearVisible by viewModel.isNewYearRowVisible.collectAsState()
     val cyberpunkVariant by viewModel.cyberpunkVariant.collectAsState()
     val unlocked by viewModel.unlockedThemes.collectAsState()
@@ -101,8 +102,12 @@ fun ThemedThemesScreen(
      * приложение: пока идёт сезон Хэллоуина или Нового года, праздник
      * перекрывает выбранную тему, и иначе в списке выглядели бы
      * включёнными две строки сразу.
+     *
+     * Исключение: после разблокировки Новый год может быть включён как
+     * снежинки поверх другой темы — тогда базовая тема тоже должна выглядеть
+     * выбранной.
      */
-    fun acting(selected: Boolean): Boolean = selected && !isHalloween && !isNewYear
+    fun acting(selected: Boolean): Boolean = selected && !isHalloween && (!isNewYear || isNewYearCombined)
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),

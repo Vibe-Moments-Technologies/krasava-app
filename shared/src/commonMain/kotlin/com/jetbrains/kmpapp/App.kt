@@ -176,6 +176,12 @@ fun App() {
     val halloweenActive by repository.isHalloweenActive.collectAsState()
 
     val newYearActive by repository.isNewYearActive.collectAsState()
+    val newYearCombined by repository.isNewYearCombined.collectAsState()
+    var showNewYearComboUnlocked by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        repository.newYearComboUnlockedEvent.collect { showNewYearComboUnlocked = true }
+    }
     val isCoffeeTheme by repository.isCoffeeTheme.collectAsState()
     val coffeeNotificationPending by repository.coffeeNotificationPending.collectAsState()
 
@@ -184,7 +190,9 @@ fun App() {
     val reviewPromptVisible by repository.reviewPromptVisible.collectAsState()
     val installSource = remember { com.jetbrains.kmpapp.data.review.detectInstallSource() }
 
-    val colors = if (newYearActive) {
+    // Чистый Новый год красит всё в праздничную палитру. Когда снежинки
+    // совмещены с другой темой (разблокировка), палитра остаётся от выбранной темы.
+    val colors = if (newYearActive && !newYearCombined) {
         if (isDark) NewYearDarkColors else NewYearLightColors
     } else if (halloweenActive) {
         HalloweenDarkColors
@@ -210,7 +218,7 @@ fun App() {
 
     MaterialTheme(
         colorScheme = colors,
-        typography = if (errorActive && !newYearActive) ErrorTypography else MaterialTheme.typography
+        typography = if (errorActive && !(newYearActive && !newYearCombined)) ErrorTypography else MaterialTheme.typography
     ) {
         // Пока активна тема Error, все светлые (белые) надписи приложения —
         // расписание, сервисы, настройки — рисуются через GlitchText: те
@@ -219,9 +227,9 @@ fun App() {
         // как «страшный» эффект надписей.
         CompositionLocalProvider(
             LocalGlitchTextEnabled provides
-                ((errorActive || halloweenActive) && !newYearActive),
+                ((errorActive || halloweenActive) && !(newYearActive && !newYearCombined)),
             com.jetbrains.kmpapp.theme.LocalHalloweenEnabled provides
-                (halloweenActive && !newYearActive),
+                (halloweenActive && !(newYearActive && !newYearCombined)),
             com.jetbrains.kmpapp.theme.LocalNewYearEnabled provides newYearActive,
             LocalLessonTypeOverrides provides lessonTypeColors
         ) {
@@ -391,8 +399,26 @@ fun App() {
                 )
             }
 
+            if (showNewYearComboUnlocked) {
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { showNewYearComboUnlocked = false },
+                    title = { com.jetbrains.kmpapp.theme.GlitchText("Настойчивым сопутствует удача") },
+                    text = {
+                        com.jetbrains.kmpapp.theme.GlitchText(
+                            "Теперь новогодние снежинки можно совмещать с любой другой темой. " +
+                                "Выберите тему — снег останется."
+                        )
+                    },
+                    confirmButton = {
+                        androidx.compose.material3.TextButton(
+                            onClick = { showNewYearComboUnlocked = false }
+                        ) { com.jetbrains.kmpapp.theme.GlitchText("Хорошо") }
+                    }
+                )
+            }
+
             if (pendingSeasonalOffer != null &&
-                !showUpdateDialog && !coffeeNotificationPending && shareRequest == null
+                !showUpdateDialog && !coffeeNotificationPending && !showNewYearComboUnlocked && shareRequest == null
             ) {
                 val offer = pendingSeasonalOffer!!
                 val newYear = offer == ThemeOverlay.NEW_YEAR

@@ -159,6 +159,8 @@ class OtherViewModel(
     val isHalloweenRowVisible: StateFlow<Boolean> = repository.isHalloweenRowVisible
     /** Новый год действует прямо сейчас: сезон без отказа или включён вручную. */
     val isNewYearActive: StateFlow<Boolean> = repository.isNewYearActive
+    /** Новый год включён как снежинки поверх другой темы. */
+    val isNewYearCombined: StateFlow<Boolean> = repository.isNewYearCombined
     /** Строка Нового года видна после первой активации темы. */
     val isNewYearRowVisible: StateFlow<Boolean> = repository.isNewYearRowVisible
     val isCoffeeTheme: StateFlow<Boolean> = repository.isCoffeeTheme
