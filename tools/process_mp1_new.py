@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 Собирает шесть этажей Малой Пироговской из файлов «Геометрия» и
-«Маркеры» в new-map-mp-1/. Результат в files/maps/mp-1-new/ —
+«Маркеры» в maps/new-map-mp-1/. Результат в files/maps/mp-1-new/ —
 floor_0.svg для подвала и floor_1.svg … floor_5.svg для остальных этажей.
 
 Формат выгрузки идентичен process_official_maps.py: тот же генератор,
@@ -13,7 +13,7 @@ import re
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SOURCE_DIR = REPO_ROOT / "new-map-mp-1"
+SOURCE_DIR = REPO_ROOT / "maps" / "new-map-mp-1"
 TARGET_DIR = REPO_ROOT / "shared" / "src" / "commonMain" / "composeResources" / "files" / "maps" / "mp-1-new"
 
 FLOORS = [0, 1, 2, 3, 4, 5]

@@ -15,7 +15,7 @@ API предоставляет актуальную матрицу занято�
   ```
   *(Зеркало GitHub Pages: `https://vibe-moments-technologies.github.io/krasava-app/free_rooms.json`)*
 - **Периодичность обновления**:
-  - Автоматически каждое воскресенье в 03:00 UTC (06:00 МСК) через GitHub Actions ([`.github/workflows/sync-free-rooms.yml`](.github/workflows/sync-free-rooms.yml)).
+  - Автоматически каждое воскресенье в 03:00 UTC (06:00 МСК) через GitHub Actions ([`.github/workflows/sync-free-rooms.yml`](../.github/workflows/sync-free-rooms.yml)).
   - Охватывает более **700 аудиторий** пяти кампусов.
   - Средний размер payload: ~170–200 КБ.
 
