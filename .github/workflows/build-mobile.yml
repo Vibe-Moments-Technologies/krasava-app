@@ -314,7 +314,7 @@ jobs:
     name: 📡 Update Version Feeds & GBox Sources
     runs-on: ubuntu-latest
     needs: [resolve, publish_release]
-    if: needs.publish_release.result == 'success'
+    if: ${{ !cancelled() && needs.publish_release.result == 'success' }}
     steps:
       - name: 📚 Checkout Repository
         uses: actions/checkout@v4
