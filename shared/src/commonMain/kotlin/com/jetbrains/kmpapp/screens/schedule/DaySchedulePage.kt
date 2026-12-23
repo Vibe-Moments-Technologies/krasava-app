@@ -52,6 +52,7 @@ internal fun DaySchedulePage(
     slots: List<ScheduleSlot>,
     listState: LazyListState,
     errorMessage: String?,
+    loading: Boolean,
     currentMinutesState: State<Int>?,
     showLessonProgress: Boolean,
     showEmptyLessonProgress: Boolean,
@@ -135,6 +136,21 @@ internal fun DaySchedulePage(
         }
     }
 
+    if (slots.isEmpty() && (loading || errorMessage != null)) {
+        Box(modifier = modifier, contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                if (loading) {
+                    GlitchText("Загружаем расписание…")
+                } else {
+                    GlitchText(errorMessage.orEmpty(), color = MaterialTheme.colorScheme.error,
+                        fontSize = 12.sp, textAlign = TextAlign.Center)
+                    IconButton(onClick = onRetry) { Icon(Icons.Default.Refresh, contentDescription = "Повторить") }
+                }
+            }
+        }
+        return
+    }
+
     if (slots.isEmpty()) {
         // Тап по хлопушке — конфетти, как в Telegram.
         var burst by remember { mutableIntStateOf(0) }
@@ -153,11 +169,6 @@ internal fun DaySchedulePage(
                 GlitchText("На этот день пар нет", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(4.dp))
                 GlitchText("Отличный повод отдохнуть!", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (errorMessage != null) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    GlitchText(errorMessage, color = MaterialTheme.colorScheme.error, fontSize = 12.sp, textAlign = TextAlign.Center)
-                    IconButton(onClick = onRetry) { Icon(Icons.Default.Refresh, contentDescription = "Повторить") }
-                }
             }
             ConfettiBurst(trigger = burst)
         }

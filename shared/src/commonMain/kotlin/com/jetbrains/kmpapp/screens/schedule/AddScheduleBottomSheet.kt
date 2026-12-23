@@ -77,7 +77,9 @@ fun AddScheduleBottomSheet(
     var showCyberpunkDialog by remember { mutableStateOf(false) }
     val saved = remember(savedTargets) { savedTargets.map { it.id }.toSet() }
 
-    LaunchedEffect(query) {
+    var failed by remember(query) { mutableStateOf(false) }
+    var attempt by remember { mutableIntStateOf(0) }
+    LaunchedEffect(query, attempt) {
         if (query.equals("АВТОМАТ", ignoreCase = true)) {
             delay(200) // Даём допечатать более длинный запрос, например «автоматика».
             input.clearText()
@@ -90,7 +92,13 @@ fun AddScheduleBottomSheet(
             showCyberpunkDialog = true
         } else if (query.isNotEmpty()) {
             delay(200)
-            val found = onSearch(query)
+            val found = try {
+                onSearch(query)
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                failed = true
+                return@LaunchedEffect
+            }
             ensureActive()
             results = found.distinctBy { it.type to it.id }
         }
@@ -139,12 +147,16 @@ fun AddScheduleBottomSheet(
                             GlitchText("Попробовать «$example»")
                         }
                     }
+                    failed -> Column {
+                        GlitchText("Не удалось загрузить результаты. Проверьте подключение к сети.")
+                        TextButton(onClick = { failed = false; attempt++ }) { GlitchText("Повторить") }
+                    }
                     results == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
                     matches.isEmpty() -> Column(Modifier.verticalScroll(rememberScrollState())) {
                         GlitchText("Ничего не найдено", style = MaterialTheme.typography.titleMedium)
                         if (!results.isNullOrEmpty()) {
                             TextButton(onClick = { filter = null }) { GlitchText("Показать все результаты") }
-                        } else GlitchText("Проверьте написание или подключение к сети.",
+                        } else GlitchText("Проверьте написание.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     else -> LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 20.dp),

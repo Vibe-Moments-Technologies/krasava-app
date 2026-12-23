@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import com.jetbrains.kmpapp.theme.GlitchText
 
 /**
- * Экспериментальные параметры.
+ * Экспериментальные настройки.
  *
  * Отдельная кнопка-раздел в корне настроек. При первом открытии показывается
  * короткое предупреждение: ОК сохраняет подтверждение, Отмена — нет.
@@ -23,14 +23,13 @@ fun ExperimentalSettingsScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val fullResourcesEnabled by viewModel.fullResourcesEnabled.collectAsState()
     val warningConfirmed by viewModel.experimentalWarningConfirmed.collectAsState()
     val alternativeApiEnabled by viewModel.alternativeScheduleApiEnabled.collectAsState()
 
     var showWarning by remember { mutableStateOf(!warningConfirmed) }
 
     SettingsPageScaffold(
-        title = "Экспериментальные параметры",
+        title = "Экспериментальные настройки",
         onBack = onBack,
         modifier = modifier,
         scrollKey = "experimental"
@@ -41,15 +40,6 @@ fun ExperimentalSettingsScreen(
                 subtitle = "Если основной сервер недоступен, попробовать публичный API Mirea Ninja",
                 checked = alternativeApiEnabled,
                 onCheckedChange = viewModel::setAlternativeScheduleApiEnabled
-            )
-        }
-
-        SettingsGroup(title = "Ресурсы") {
-            SettingsSwitchRow(
-                title = "Полные ресурсы",
-                subtitle = "Показывать содержимое студенческих организаций",
-                checked = fullResourcesEnabled,
-                onCheckedChange = viewModel::setFullResourcesEnabled
             )
         }
     }

@@ -24,6 +24,8 @@ internal class ScheduleDays(
         }
     }
 
+    val isEmpty: Boolean get() = byDate.isEmpty()
+
     val summaries = byDate.mapValues { (_, slots) ->
         DayLessonSummary(slots.values.mapNotNull { slot ->
             slot.lessons.firstOrNull { it.id !in hiddenIds }?.lessonType

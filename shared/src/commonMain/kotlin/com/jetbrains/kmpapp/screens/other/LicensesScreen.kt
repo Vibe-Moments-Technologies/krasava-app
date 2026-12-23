@@ -92,22 +92,41 @@ fun LicensesScreen(
 
             SectionCard(title = "Сторонние библиотеки") {
                 LicenseItem(
-                    title = "Compose Multiplatform, Kotlin, Coroutines, Ktor, kotlinx.serialization",
+                    title = "Compose Multiplatform, Kotlin, Coroutines, Ktor, kotlinx.serialization, kotlinx.datetime",
                     description = "Apache License 2.0 — JetBrains s.r.o. и участники Kotlin."
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
                 LicenseItem(
                     title = "Coil 3",
-                    description = "Apache License 2.0 — Coil Contributors."
+                    description = "Apache License 2.0 — Coil Contributors.",
+                    onClick = { uriHandler.openUri("https://github.com/coil-kt/coil") }
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
                 LicenseItem(
-                    title = "Sentry SDK",
-                    description = "MIT License — Functional Software, Inc."
+                    title = "OkHttp и Okio",
+                    description = "Apache License 2.0 — Square, Inc.",
+                    onClick = { uriHandler.openUri("https://square.github.io/okhttp/") }
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
                 LicenseItem(
-                    title = "Material Design 3",
+                    title = "Koin",
+                    description = "Apache License 2.0 — Koin Contributors.",
+                    onClick = { uriHandler.openUri("https://github.com/InsertKoinIO/koin") }
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+                LicenseItem(
+                    title = "Google ML Kit",
+                    description = "Распознавание QR-кодов на Android. Условия использования Google.",
+                    onClick = { uriHandler.openUri("https://developers.google.com/ml-kit/terms") }
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+                LicenseItem(
+                    title = "Sentry Android и Cocoa",
+                    description = "MIT License — Functional Software, Inc. Диагностика через Better Stack."
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+                LicenseItem(
+                    title = "AndroidX, Material Design 3, CameraX, Glance",
                     description = "Apache License 2.0 — Google LLC."
                 )
             }
@@ -115,12 +134,14 @@ fun LicensesScreen(
             SectionCard(title = "Данные и карты") {
                 LicenseItem(
                     title = "Данные расписания занятий",
-                    description = "Официальный Schedule API университета."
+                    description = "РТУ МИРЭА · поиск и календари iCal. Резервный источник при включении в настройках — Mirea Ninja.",
+                    onClick = { uriHandler.openUri("https://schedule-of.mirea.ru/") }
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
                 LicenseItem(
                     title = "Схемы и карты корпусов",
-                    description = "Студенческие сервисы университета."
+                    description = "Планы этажей и указатель объектов в репозитории приложения.",
+                    onClick = { uriHandler.openUri("${AppVersion.GITHUB_REPO_URL}/tree/main/shared/src/commonMain/composeResources/files/maps") }
                 )
             }
 

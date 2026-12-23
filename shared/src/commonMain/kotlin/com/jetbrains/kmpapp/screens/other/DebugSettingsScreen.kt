@@ -20,7 +20,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Science
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -59,6 +64,41 @@ fun DebugSettingsScreen(
     modifier: Modifier = Modifier
 ) {
     PlatformBackHandler(onBack = onBack)
+    val page by viewModel.activeSubScreen.collectAsState()
+    var unlocked by remember(page) { mutableStateOf(false) }
+    var prompt by remember(page) { mutableStateOf(false) }
+    if (prompt) {
+        var pin by remember { mutableStateOf("") }
+        var invalid by remember { mutableStateOf(false) }
+        AlertDialog(
+            onDismissRequest = { prompt = false },
+            title = { GlitchText("Разблокировать тестовые действия") },
+            text = {
+                OutlinedTextField(
+                    value = pin,
+                    onValueChange = { pin = it.filter(Char::isDigit).take(4); invalid = false },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                    label = { GlitchText(if (invalid) "Неверный код" else "Код из четырёх цифр") },
+                    isError = invalid
+                )
+            },
+            confirmButton = {
+                Button(enabled = pin.length == 4, onClick = {
+                    if (pin == "4319") {
+                        unlocked = true
+                        prompt = false
+                    } else {
+                        pin = ""
+                        invalid = true
+                    }
+                }) { GlitchText("Разблокировать") }
+            },
+            dismissButton = { OutlinedButton(onClick = { prompt = false }) { GlitchText("Отмена") } }
+        )
+    }
     val simulateOffline by DebugConfig.isOfflineSimulated.collectAsState()
     val mapCoordinatePlane by DebugConfig.isMapCoordinatePlaneEnabled.collectAsState()
     val testVersionFeed by DebugConfig.isTestVersionFeed.collectAsState()
@@ -110,21 +150,10 @@ fun DebugSettingsScreen(
             )
             DebugSwitchCard(
                 title = "Координатная плоскость на картах",
-                subtitle = "Сетка координат поверх карт для отладки геометрии",
+                subtitle = "Коснитесь карты, чтобы закрепить точку в координатах SVG. X растёт вправо, Y — вниз.",
                 checked = mapCoordinatePlane,
                 onCheckedChange = DebugConfig::setMapCoordinatePlaneEnabled
             )
-            // Карты МП-1 (репорт владельца): по умолчанию — НОВАЯ съёмка
-            // (инверсия исходного тумблера); тумблер возвращает СТАРУЮ.
-            // Персистентен; обе версии карт лежат в ресурсах.
-            val oldMp1Map by DebugConfig.isOldMp1MapEnabled.collectAsState()
-            DebugSwitchCard(
-                title = "Старая съёмка МП-1",
-                subtitle = "Прежние карты Малой Пироговской (подвал -1). Выключено — новая съёмка (этажи 0–5, «0» — бывший подвал).",
-                checked = oldMp1Map,
-                onCheckedChange = DebugConfig::setOldMp1MapEnabled
-            )
-
             // Тестовый фид версионирования (репорт владельца): проверка
             // обновлений читает version-test.json на gh-pages — версии
             // меняются в файле как угодно, смотрим поведение приложения
@@ -190,12 +219,12 @@ fun DebugSettingsScreen(
                     fontWeight = FontWeight.SemiBold
                 )
                 GlitchText(
-                    "Отправляет тестовое событие в Sentry. Через минуту оно появится в проекте — " +
+                    "Отправляет тестовое событие в Better Stack через Sentry. Если оно появилось в проекте, " +
                         "значит, канал диагностики живой.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                OutlinedButton(
+                if (!unlocked) LockedTestButton { prompt = true } else OutlinedButton(
                     onClick = {
                         AppDiagnostics.sendTestEvent()
                         testEventSent = true
@@ -223,7 +252,7 @@ fun DebugSettingsScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                OutlinedButton(
+                if (!unlocked) LockedTestButton { prompt = true } else OutlinedButton(
                     onClick = viewModel::forceReviewPrompt,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -265,13 +294,13 @@ fun DebugSettingsScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    OutlinedButton(
+                    if (!unlocked) LockedTestButton { prompt = true } else OutlinedButton(
                         onClick = { NotificationsManager.sendTest(1_500L) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         GlitchText("Отправить сейчас")
                     }
-                    OutlinedButton(
+                    if (unlocked) OutlinedButton(
                         onClick = { NotificationsManager.sendTest(60_000L) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -291,13 +320,13 @@ fun DebugSettingsScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         GlitchText(
-                            text = "Экспериментальные параметры",
+                            text = "Экспериментальные настройки",
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.SemiBold
                         )
                         Spacer(Modifier.height(2.dp))
                         GlitchText(
-                            text = "Скрытые возможности и секреты",
+                            text = "Резервный источник расписания",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -454,6 +483,15 @@ fun DebugSettingsScreen(
                 OutlinedButton(onClick = { showResetDialog = false }) { GlitchText("Отмена") }
             }
         )
+    }
+}
+
+@Composable
+private fun LockedTestButton(onClick: () -> Unit) {
+    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Icon(Icons.Default.Lock, contentDescription = null)
+        Spacer(Modifier.width(8.dp))
+        GlitchText("Разблокировать")
     }
 }
 

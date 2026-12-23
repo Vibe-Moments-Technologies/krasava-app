@@ -16,15 +16,10 @@ object MapRepository {
     }
 
     suspend fun loadFloorSvg(campusId: String, floor: Int): String? = withContext(Dispatchers.IO) {
-        // Карты МП-1 (репорт владельца): ПО УМОЛЧАНИЮ — новая съёмка
-        // mp-1-new (инверсия исходного тумблера); старые карты mp-1
-        // включаются тумблером «Старая съёмка МП-1» в отладке. Ключ кеша
-        // различает версии, чтобы переключение не подмешивало этажи.
-        val oldMp1 = com.jetbrains.kmpapp.data.DebugConfig.isOldMp1MapEnabled.value
-        val cacheKey = "$campusId-$floor" + if (campusId == "mp-1" && oldMp1) "-old" else ""
+        val cacheKey = "$campusId-$floor"
         svgCache[cacheKey]?.let { return@withContext it }
 
-        val path = floorPath(campusId, floor, oldMp1)
+        val path = floorPath(campusId, floor)
         if (path.isEmpty()) return@withContext null
 
         try {
@@ -91,8 +86,7 @@ object MapRepository {
             add("files/maps/objects.json")
             CAMPUSES.forEach { campus ->
                 campus.floors.forEach { floor ->
-                    add(floorPath(campus.id, floor, oldMp1 = false))
-                    if (campus.id == "mp-1") add(floorPath(campus.id, floor, oldMp1 = true))
+                    add(floorPath(campus.id, floor))
                 }
             }
         }
@@ -105,16 +99,11 @@ object MapRepository {
     private var cachedMapsSize: Long? = null
 
     /** Путь к SVG этажа — общий для загрузки и подсчёта объёма. */
-    private fun floorPath(campusId: String, floor: Int, oldMp1: Boolean): String = when (campusId) {
+    private fun floorPath(campusId: String, floor: Int): String = when (campusId) {
         "s-20" -> "files/maps/s-20/floor_$floor.svg"
         "v-78" -> "files/maps/v-78/floor_$floor.svg"
         "v-86" -> "files/maps/v-86/floor_$floor.svg"
-        "mp-1" -> if (oldMp1) {
-            if (floor == -1) "files/maps/mp-1/floor_m1.svg" else "files/maps/mp-1/floor_$floor.svg"
-        } else {
-            if (floor == -1) "files/maps/mp-1-new/floor_0.svg"
-            else "files/maps/mp-1-new/floor_$floor.svg"
-        }
+        "mp-1" -> "files/maps/mp-1-new/floor_${if (floor == -1) 0 else floor}.svg"
         else -> ""
     }
 

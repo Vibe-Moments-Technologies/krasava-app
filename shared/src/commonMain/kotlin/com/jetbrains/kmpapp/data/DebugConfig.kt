@@ -60,22 +60,4 @@ object DebugConfig {
         _isTestVersionFeed.value = false
         runCatching { storage.remove(KEY_TEST_VERSION_FEED) }
     }
-
-    /**
-     * Карты Малой Пироговской (репорт владельца): ПО УМОЛЧАНИЮ — новая
-     * съёмка mp-1-new (инверсия исходного тумблера); старые карты mp-1
-     * включаются тумблером «Старая съёмка МП-1» в «Отладке и
-     * экспериментах». Персистентен (как тестовый фид).
-     */
-    private const val KEY_OLD_MP1_MAP = "krasava_debug_old_mp1_map"
-
-    private val _isOldMp1MapEnabled = MutableStateFlow(
-        runCatching { storage.getString(KEY_OLD_MP1_MAP) == "1" }.getOrDefault(false)
-    )
-    val isOldMp1MapEnabled: StateFlow<Boolean> = _isOldMp1MapEnabled.asStateFlow()
-
-    fun setOldMp1MapEnabled(enabled: Boolean) {
-        _isOldMp1MapEnabled.value = enabled
-        runCatching { storage.saveString(KEY_OLD_MP1_MAP, if (enabled) "1" else "0") }
-    }
 }

@@ -173,7 +173,7 @@ fun OtherScreen(
                     HeaderButtonsSettingsPage(viewModel = viewModel, onBack = back)
                 }
                 OtherSubScreen.RESOURCES -> {
-                    ResourcesScreen(viewModel = viewModel, onBack = back)
+                    ResourcesScreen(onBack = back)
                 }
                 OtherSubScreen.ABOUT -> {
                     AboutScreen(

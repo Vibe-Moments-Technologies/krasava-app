@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerDefaults
@@ -111,10 +112,13 @@ fun ScheduleScreen(
         // Возврат из другой вкладки с открытым детальным экраном — без въезда.
         initiallyRevealed = remember { selectedLessonForDetail != null },
         rootContent = {
-            ScheduleMainContent(
-                viewModel = viewModel,
-                onOpenQrScanner = onOpenQrScanner
-            )
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                ScheduleMainContent(
+                    viewModel = viewModel,
+                    shortWindow = maxHeight < 420.dp,
+                    onOpenQrScanner = onOpenQrScanner
+                )
+            }
         },
         screenContent = { screen, back ->
             val selection = screen as ScheduleViewModel.LessonSelection
@@ -154,7 +158,7 @@ fun ScheduleScreen(
 @Composable
 private fun ScheduleMainContent(
     viewModel: ScheduleViewModel,
-    modifier: Modifier = Modifier,
+    shortWindow: Boolean,
     onOpenQrScanner: (() -> Unit)? = null
 ) {
     val savedTargets by viewModel.savedTargets.collectAsState()
@@ -181,7 +185,7 @@ private fun ScheduleMainContent(
     val showLessonProgress by viewModel.showLessonProgress.collectAsState()
     val showEmptyLessonProgress by viewModel.showEmptyLessonProgress.collectAsState()
     val showBreakProgress by viewModel.showBreakProgress.collectAsState()
-    val calendarCollapsed by viewModel.calendarCollapsed.collectAsState()
+    val savedCalendarCollapsed by viewModel.calendarCollapsed.collectAsState()
     val calendarSwipeCollapse by viewModel.calendarSwipeCollapse.collectAsState()
     val calendarExpandState by viewModel.calendarExpandState.collectAsState()
     val autoScrollToCurrentLesson by viewModel.autoScrollToCurrentLesson.collectAsState()
@@ -258,6 +262,10 @@ private fun ScheduleMainContent(
         }
     }
 
+    val calendarCollapsed = savedCalendarCollapsed || shortWindow
+    fun openCalendar() {
+        if (shortWindow) showMonthPicker = true else viewModel.setCalendarCollapsed(false)
+    }
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -282,7 +290,7 @@ private fun ScheduleMainContent(
                     }
                 },
                 calendarBadgeDay = if (selectedTarget != null && calendarCollapsed) selectedDate.day else null,
-                onCalendarBadgeClick = { viewModel.setCalendarCollapsed(false) },
+                onCalendarBadgeClick = ::openCalendar,
                 onCalendarBadgeLongClick = { showMonthPicker = true },
                 // QR — обычная кнопка шапки, отдельного тумблера больше нет.
                 onQrScannerClick = onOpenQrScanner,
@@ -294,7 +302,7 @@ private fun ScheduleMainContent(
                 }
             )
         },
-        modifier = modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize()
             .onGloballyPositioned { origin = it.positionInRoot() }
             .pointerInput(Unit) {
                 // Наблюдаем до дочерних обработчиков, не забирая свайп у календаря и списка.
@@ -458,8 +466,9 @@ private fun ScheduleMainContent(
                         }
                     ) { page ->
                         val pageDate = dateForSchedulePage(anchor, basePage, page)
-                        val pageSlots = remember(pageDate, currentDays, showEmptyLessons) {
-                            currentDays.slots(pageDate, showEmptyLessons)
+                        val showGaps = showEmptyLessons && !(currentDays.isEmpty && (isLoading || errorMessage != null))
+                        val pageSlots = remember(pageDate, currentDays, showGaps) {
+                            currentDays.slots(pageDate, showGaps)
                         }
                         key(pageDate) {
                             // Стартуем с сохранённой позиции дня и пишем её
@@ -480,6 +489,7 @@ private fun ScheduleMainContent(
                                 slots = pageSlots,
                                 listState = pageListState,
                                 errorMessage = errorMessage,
+                                loading = isLoading,
                                 currentMinutesState = currentMinutesState,
                                 showLessonProgress = showLessonProgress,
                                 showEmptyLessonProgress = showEmptyLessonProgress,
@@ -544,7 +554,7 @@ private fun ScheduleMainContent(
                         showUserLessonSheet = true
                     }
                     HeaderButton.QR -> onOpenQrScanner?.invoke()
-                    HeaderButton.DAY_BADGE -> viewModel.setCalendarCollapsed(false)
+                    HeaderButton.DAY_BADGE -> openCalendar()
                     HeaderButton.MENU -> Unit // в пузырьке меню не показываем
                 }
             },

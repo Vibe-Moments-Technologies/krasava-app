@@ -557,11 +557,13 @@ object MapHtmlGenerator {
   }
 
   function fmtCoord(v) {
-    if (v === 0) return '0';
-    const av = Math.abs(v);
-    if (av >= 100) return Math.round(v).toString();
-    if (av >= 10) return (Math.round(v * 10) / 10).toString();
-    return (Math.round(v * 100) / 100).toString();
+    return Number(v.toFixed(2)).toString();
+  }
+
+  function gridStep() {
+    const m = svg.getScreenCTM();
+    const scale = m && Math.hypot(m.a, m.b);
+    return coordStep(GRID_TARGET_PX / (scale || 1));
   }
 
   function svgElNS(tag, attrs) {
@@ -587,8 +589,8 @@ object MapHtmlGenerator {
     const vH = viewport.clientHeight || window.innerHeight;
     if (!vW || !vH) return;
 
-    const step = coordStep(curVw / GRID_TARGET_PX);
-    const fontSvg = step * (GRID_LABEL_PX / GRID_TARGET_PX);
+    const step = gridStep();
+    const fontSvg = GRID_LABEL_PX * curVw / vW;
     const labelPad = fontSvg * 0.45;
 
     const x0 = Math.floor(curVx / step) * step;
@@ -644,14 +646,16 @@ object MapHtmlGenerator {
       }
     }
 
-    if (ptrActive) {
+    {
+      const px = ptrActive ? ptrSxVal : curVx + curVw / 2;
+      const py = ptrActive ? ptrSyVal : curVy + curVh / 2;
       g.appendChild(svgElNS('line', {
-        'x1': ptrSxVal, 'y1': curVy - step, 'x2': ptrSxVal, 'y2': curVy + curVh + step,
+        'x1': px, 'y1': curVy - step, 'x2': px, 'y2': curVy + curVh + step,
         'stroke': '$gridLabelFill', 'stroke-width': 1, 'stroke-dasharray': '6 4',
         'vector-effect': 'non-scaling-stroke'
       }));
       g.appendChild(svgElNS('line', {
-        'x1': curVx - step, 'y1': ptrSyVal, 'x2': curVx + curVw + step, 'y2': ptrSyVal,
+        'x1': curVx - step, 'y1': py, 'x2': curVx + curVw + step, 'y2': py,
         'stroke': '$gridLabelYFill', 'stroke-width': 1, 'stroke-dasharray': '6 4',
         'vector-effect': 'non-scaling-stroke'
       }));
@@ -675,33 +679,27 @@ object MapHtmlGenerator {
     }
     if (elX) elX.textContent = px.toFixed(2);
     if (elY) elY.textContent = py.toFixed(2);
-    const step = coordStep(curVw / GRID_TARGET_PX);
+    const step = gridStep();
     if (elSub) {
-      elSub.textContent = 'step ' + fmtCoord(step) + ' · view ' + Math.round(curVx) + ' ' + Math.round(curVy) + ' ' + Math.round(curVw) + 'x' + Math.round(curVh);
+      elSub.textContent = (ptrActive ? 'Выбранная точка' : 'Центр · коснитесь карты') + ' · шаг ' + fmtCoord(step) + ' SVG';
     }
   }
 
-  function updatePointerCoords(clientX, clientY, active) {
-    const vW = viewport.clientWidth || window.innerWidth;
-    const vH = viewport.clientHeight || window.innerHeight;
-    if (!vW || !vH) return;
-    ptrActive = active;
-    ptrSxVal = curVx + (clientX / vW) * curVw;
-    ptrSyVal = curVy + (clientY / vH) * curVh;
-    if (coordPlaneEnabled) { renderGrid(); renderHud(); }
+  function pinCoordinates(event) {
+    if (!coordPlaneEnabled) return;
+    const matrix = svg.getScreenCTM();
+    if (!matrix || matrix.a * matrix.d === matrix.b * matrix.c) return;
+    const point = svg.createSVGPoint();
+    point.x = event.clientX;
+    point.y = event.clientY;
+    const mapped = point.matrixTransform(matrix.inverse());
+    if (!Number.isFinite(mapped.x) || !Number.isFinite(mapped.y)) return;
+    ptrSxVal = mapped.x;
+    ptrSyVal = mapped.y;
+    ptrActive = true;
+    renderGrid();
+    renderHud();
   }
-
-  viewport.addEventListener('mousemove', (e) => { updatePointerCoords(e.clientX, e.clientY, true); });
-  viewport.addEventListener('mouseleave', () => {
-    if (ptrActive && coordPlaneEnabled) { ptrActive = false; renderGrid(); renderHud(); }
-  });
-  viewport.addEventListener('touchmove', (e) => {
-    const t = e.touches[0];
-    if (t) updatePointerCoords(t.clientX, t.clientY, true);
-  }, { passive: false });
-  viewport.addEventListener('touchend', () => {
-    if (ptrActive && coordPlaneEnabled) { ptrActive = false; renderGrid(); renderHud(); }
-  });
 
   if (coordPlaneEnabled) {
     const hud = document.getElementById('coord-hud');
@@ -929,6 +927,7 @@ object MapHtmlGenerator {
             zoomAt(touch.clientX, touch.clientY, 2.5, true);
           }
         } else {
+          pinCoordinates(touch);
           const target = document.elementFromPoint(touch.clientX, touch.clientY);
           handleTapTarget(target);
         }
@@ -980,6 +979,7 @@ object MapHtmlGenerator {
     if (!isMouseDown) return;
     isMouseDown = false;
     if (!mouseMoved) {
+      pinCoordinates(e);
       handleTapTarget(e.target);
     }
   });

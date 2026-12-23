@@ -7,6 +7,8 @@ import com.jetbrains.kmpapp.data.model.Lesson
 import com.jetbrains.kmpapp.data.model.LessonNoteIndex
 import com.jetbrains.kmpapp.data.model.LessonColor
 import com.jetbrains.kmpapp.data.model.LessonType
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import com.jetbrains.kmpapp.data.model.ScheduleDiff
 import com.jetbrains.kmpapp.data.model.ScheduleTarget
@@ -231,7 +233,6 @@ class ScheduleRepository(
     val cheatsAgreed: StateFlow<Boolean?> = storage.cheatsAgreed
     val cheatsBlocked: StateFlow<Boolean> = storage.cheatsBlocked
     val diagnosticsEnabled: StateFlow<Boolean> = storage.diagnosticsEnabled
-    val fullResourcesEnabled: StateFlow<Boolean> = storage.fullResourcesEnabled
     val experimentalWarningConfirmed: StateFlow<Boolean> = storage.experimentalWarningConfirmed
     val alternativeScheduleApiEnabled: StateFlow<Boolean> = storage.alternativeScheduleApiEnabled
     val appIcon: StateFlow<String> = storage.appIcon
@@ -379,7 +380,6 @@ class ScheduleRepository(
     fun setCheatsAgreed(agreed: Boolean?) = storage.setCheatsAgreed(agreed)
     fun setCheatsBlocked(blocked: Boolean) = storage.setCheatsBlocked(blocked)
     fun setDiagnosticsEnabled(enabled: Boolean) = storage.setDiagnosticsEnabled(enabled)
-    fun setFullResourcesEnabled(enabled: Boolean) = storage.setFullResourcesEnabled(enabled)
     fun confirmExperimentalWarning() = storage.confirmExperimentalWarning()
     fun setAlternativeScheduleApiEnabled(enabled: Boolean) =
         storage.setAlternativeScheduleApiEnabled(enabled)
@@ -431,17 +431,14 @@ class ScheduleRepository(
 
     init {
         scope.launch {
-            storage.selectedTarget.collect { target ->
+            storage.selectedTarget.collectLatest { target ->
+                _errorMessage.value = null
                 if (target != null) {
                     if (target.isCombo) {
                         refreshSchedule(target, silent = true)
-                        _errorMessage.value = null
-                        return@collect
+                        return@collectLatest
                     }
-                    if (target.isLocal) {
-                        _errorMessage.value = null
-                        return@collect
-                    }
+                    if (target.isLocal) return@collectLatest
                     val cached = storage.getLessons(target.id)
                     val hasCached = cached != null && cached.isNotEmpty()
                     val lastSync = storage.getLastSyncTime(target.id)
@@ -470,7 +467,7 @@ class ScheduleRepository(
         val mainResult = try {
             api.search(query)
         } catch (e: Exception) {
-            println("MireaScheduleApi.search failed: ${e.message}")
+            if (e is CancellationException || !alternativeScheduleApiEnabled.value) throw e
             emptyList()
         }
         if (mainResult.isNotEmpty()) return mainResult
@@ -478,24 +475,12 @@ class ScheduleRepository(
 
         // Экспериментальный fallback на публичный API Mirea Ninja.
         // Включение — в «Экспериментальных настройках».
-        return try {
-            alternativeApi.search(query)
-        } catch (e: Exception) {
-            println("AlternativeScheduleApi.search failed: ${e.message}")
-            emptyList()
-        }
+        return alternativeApi.search(query)
     }
 
     fun addAndSelectTarget(target: ScheduleTarget) {
+        // addTarget уже выбирает расписание. Загрузка запускается наблюдателем selectedTarget.
         storage.addTarget(target)
-        if (target.isCombo) {
-            scope.launch { refreshSchedule(target, silent = true) }
-            return
-        }
-        if (target.isLocal) return
-        scope.launch {
-            refreshSchedule(target, silent = false)
-        }
     }
 
     fun createEmptySchedule(name: String): ScheduleTarget? = storage.createEmptyTarget(name)
@@ -591,7 +576,7 @@ class ScheduleRepository(
                 ical = api.getIcal(target.type, target.id)
                 parsedLessons = MireaICalParser.parse(ical)
             } catch (e: Exception) {
-                if (!alternativeScheduleApiEnabled.value) throw e
+                if (e is CancellationException || !alternativeScheduleApiEnabled.value) throw e
                 println("Main schedule API failed, trying alternative: ${e.message}")
             }
             if (parsedLessons.isEmpty() && alternativeScheduleApiEnabled.value) {
@@ -627,7 +612,7 @@ class ScheduleRepository(
             }
             val now = Clock.System.now().toEpochMilliseconds()
             storage.setLastSyncTime(target.id, now)
-            _errorMessage.value = null
+            if (selectedTarget.value?.id == target.id) _errorMessage.value = null
             if (!silent) {
                 _refreshStatus.value = com.jetbrains.kmpapp.data.model.RefreshStatus.Success()
             }
@@ -642,13 +627,14 @@ class ScheduleRepository(
                 }
             }
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             println("refreshSchedule error for ${target.targetTitle}: ${e.message}")
             val code = com.jetbrains.kmpapp.data.model.AppErrorCode.fromException(e)
             _refreshStatus.value = com.jetbrains.kmpapp.data.model.RefreshStatus.Error(code)
             // Only show user-facing full-screen error if there is NO cached data at all
             val cached = storage.getLessons(target.id)
             val hasCached = cached != null && cached.isNotEmpty()
-            if (!hasCached) {
+            if (!hasCached && selectedTarget.value?.id == target.id) {
                 _errorMessage.value = "Ошибка (${code.code}): ${code.shortTitle}"
             }
         } finally {
