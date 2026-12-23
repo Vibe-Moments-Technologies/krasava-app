@@ -589,7 +589,8 @@ class ScheduleRepository(
                 throw IOException("Пустой ответ парсера iCal, кэш не затёрт")
             }
             val oldLessons = storage.getLessons(target.id)
-            storage.saveLessons(target.id, parsedLessons)
+            val mergedLessons = mergeRefreshedLessons(oldLessons, parsedLessons)
+            storage.saveLessons(target.id, mergedLessons)
             storage.saveWeekMarkers(
                 target.id,
                 ical?.let { MireaICalParser.parseWeekMarkers(it) } ?: emptyList()
@@ -598,14 +599,14 @@ class ScheduleRepository(
             // (дата/звонок изменились) заметка переезжает за ней
             // (remapLessonNotes), а не «отклеивается» навсегда.
             if (oldLessons != null && oldLessons.isNotEmpty()) {
-                lessonNotesStorage.remapLessonNotes(target.id, oldLessons, parsedLessons)
+                lessonNotesStorage.remapLessonNotes(target.id, oldLessons, mergedLessons)
                 for (combo in savedTargets.value) {
                     if (target.id !in combo.comboSourceIds ||
                         lessonNotesStorage.notes.value.none { it.targetId == combo.id }) continue
                     lessonNotesStorage.remapLessonNotes(
                         combo.id,
                         oldLessons.map { it.forComboSource(target.id) },
-                        parsedLessons.map { it.forComboSource(target.id) },
+                        mergedLessons.map { it.forComboSource(target.id) },
                         sourceOnly = true
                     )
                 }
@@ -621,7 +622,7 @@ class ScheduleRepository(
                 pending.update { current ->
                     // Сравниваем с последним просмотренным состоянием до явного подтверждения.
                     val baseline = current[target.id]?.baseline ?: oldLessons
-                    val diff = computeDiff(baseline, parsedLessons, target)
+                    val diff = computeDiff(baseline, mergedLessons, target)
                     if (diff == null || savedTargets.value.none { it.id == target.id }) current - target.id
                     else current + (target.id to PendingChanges(baseline, diff))
                 }
@@ -736,6 +737,22 @@ class ScheduleRepository(
             }
         }
         return result.sortedWith(compareBy({ it.date }, { it.bellNumber }))
+    }
+
+    /**
+     * Защита от частичного ответа API: если новый ответ покрывает только часть
+     * диапазона дат, сохраняем старые пары за пределами этого диапазона.
+     */
+    internal fun mergeRefreshedLessons(
+        oldLessons: List<Lesson>?,
+        parsedLessons: List<Lesson>
+    ): List<Lesson> {
+        if (oldLessons.isNullOrEmpty() || parsedLessons.isEmpty()) return parsedLessons
+        val minDate = parsedLessons.minOf { it.date }
+        val maxDate = parsedLessons.maxOf { it.date }
+        val outsideWindow = oldLessons.filter { it.date < minDate || it.date > maxDate }
+        if (outsideWindow.isEmpty()) return parsedLessons
+        return (outsideWindow + parsedLessons).sortedWith(compareBy({ it.date }, { it.bellNumber }, { it.id }))
     }
 
     fun clearCache() {
