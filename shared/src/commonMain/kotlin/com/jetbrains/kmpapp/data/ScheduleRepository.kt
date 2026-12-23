@@ -25,6 +25,7 @@ import com.jetbrains.kmpapp.data.share.SharedSchedule
 import com.jetbrains.kmpapp.data.parser.MireaICalParser
 import com.jetbrains.kmpapp.data.storage.ScheduleStorage
 import com.jetbrains.kmpapp.theme.CyberpunkVariant
+import com.jetbrains.kmpapp.theme.ThemeEffect
 import com.jetbrains.kmpapp.theme.ThemeOverlay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -219,6 +220,8 @@ class ScheduleRepository(
     val isNewYearTheme: StateFlow<Boolean> = storage.isNewYearTheme
     /** Новый год сейчас активен: сезон без отказа или ручное включение. */
     val isNewYearActive: StateFlow<Boolean> = storage.isNewYearActive
+    val activeThemeEffects: StateFlow<Set<ThemeEffect>> = storage.activeThemeEffects
+    val isNewYearSnowfallAvailable: StateFlow<Boolean> = storage.isNewYearSnowfallAvailable
     /** Строка Нового года видна после первой активации темы. */
     val isNewYearRowVisible: StateFlow<Boolean> = storage.isNewYearRowVisible
     val seasonalThemeOffer: StateFlow<com.jetbrains.kmpapp.theme.ThemeOverlay?> = storage.seasonalThemeOffer
@@ -368,7 +371,18 @@ class ScheduleRepository(
     fun dismissHalloweenSeason() = storage.dismissHalloweenSeason()
     fun clearHalloweenSeasonDismissal() = storage.clearHalloweenSeasonDismissal()
     fun setNewYearTheme(enabled: Boolean) = storage.setNewYearTheme(enabled)
-    fun enableSeasonalTheme(overlay: com.jetbrains.kmpapp.theme.ThemeOverlay) = storage.enableSeasonalTheme(overlay)
+    fun setThemeEffect(effect: ThemeEffect, enabled: Boolean) {
+        if (powerManager.isLowPowerMode.value) return
+        storage.setThemeEffect(effect, enabled)
+    }
+    fun setNewYearSnowfall(enabled: Boolean) {
+        if (powerManager.isLowPowerMode.value) return
+        storage.setNewYearSnowfall(enabled)
+    }
+    fun enableSeasonalTheme(overlay: com.jetbrains.kmpapp.theme.ThemeOverlay) {
+        if (overlay == ThemeOverlay.NEW_YEAR && powerManager.isLowPowerMode.value) return
+        storage.enableSeasonalTheme(overlay)
+    }
     fun recordSeasonalThemeOffer(overlay: com.jetbrains.kmpapp.theme.ThemeOverlay) =
         storage.recordSeasonalThemeOffer(overlay)
     fun dismissNewYearSeason() = storage.dismissNewYearSeason()

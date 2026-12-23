@@ -1,5 +1,8 @@
 package com.jetbrains.kmpapp.theme
 
+import com.jetbrains.kmpapp.data.model.DateUtils
+import kotlinx.datetime.LocalDate
+
 enum class ThemeOverlay {
     NONE,
     SAKURA,
@@ -9,6 +12,12 @@ enum class ThemeOverlay {
     HALLOWEEN,
     NEW_YEAR,
     COFFEE
+}
+
+internal fun ThemeOverlay.isAvailableOn(date: LocalDate): Boolean = when (this) {
+    ThemeOverlay.NEW_YEAR -> DateUtils.isNewYearSeason(date)
+    ThemeOverlay.HALLOWEEN -> DateUtils.isHalloweenSeason(date)
+    else -> true
 }
 
 /**
@@ -82,25 +91,6 @@ internal fun isThemeAvailable(
     return theme !in QUEST_THEMES || theme in unlocked
 }
 
-/**
- * Какая тема рисует приложение прямо сейчас.
- *
- * Сезон СИЛЬНЕЕ явно выбранной темы (решение владельца): пока идёт сезон
- * Хэллоуина или Нового года, праздник перекрывает выбранную тему. Новый год
- * приоритетнее Хэллоуина, потому что их сезоны не пересекаются, а при
- * ручном включении одного из них «поверх» другого ожидаемо выигрывает тот,
- * что включили последним.
- */
-internal fun effectiveTheme(
-    chosen: ThemeOverlay,
-    halloweenSeason: Boolean,
-    newYearSeason: Boolean
-): ThemeOverlay = when {
-    newYearSeason -> ThemeOverlay.NEW_YEAR
-    halloweenSeason -> ThemeOverlay.HALLOWEEN
-    else -> chosen
-}
-
 /** Offers once at season start, then after 5 and 9 days if the user picks Later. */
 internal fun shouldOfferSeasonalTheme(
     inSeason: Boolean,
@@ -110,8 +100,12 @@ internal fun shouldOfferSeasonalTheme(
     lastShownAtMillis: Long?,
     nowMillis: Long
 ): Boolean {
-    if (!inSeason || dismissedThisSeason || active || shownCount >= 3) return false
-    val lastShown = lastShownAtMillis ?: return true
+    if (!inSeason || dismissedThisSeason || active) return false
+    val lastShown = lastShownAtMillis ?: return shownCount < 3
+    if (nowMillis - lastShown > SEASONAL_PROMPT_RESET_MS) return true
+    if (shownCount >= 3) return false
     val daysBeforeReminder = if (shownCount == 1) 5 else 9
     return nowMillis - lastShown >= daysBeforeReminder * 24L * 60 * 60 * 1000
 }
+
+internal const val SEASONAL_PROMPT_RESET_MS = 180L * 24 * 60 * 60 * 1000

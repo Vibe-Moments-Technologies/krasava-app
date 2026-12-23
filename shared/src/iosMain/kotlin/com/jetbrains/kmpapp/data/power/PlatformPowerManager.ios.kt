@@ -11,7 +11,7 @@ import platform.UIKit.UIApplicationWillEnterForegroundNotification
 import platform.UIKit.UIApplicationWillResignActiveNotification
 
 actual class PlatformPowerManager actual constructor() {
-    private val _isLowPowerMode = MutableStateFlow(false)
+    private val _isLowPowerMode = MutableStateFlow(latestLowPowerMode)
     actual val isLowPowerMode: StateFlow<Boolean> = _isLowPowerMode.asStateFlow()
 
     private val _isAppInForeground = MutableStateFlow(true)
@@ -61,10 +61,12 @@ actual class PlatformPowerManager actual constructor() {
     }
 
     companion object {
+        private var latestLowPowerMode = false
         var sharedInstance: PlatformPowerManager? = null
             private set
 
         fun updateLowPowerMode(enabled: Boolean) {
+            latestLowPowerMode = enabled
             sharedInstance?.setLowPowerMode(enabled)
         }
     }

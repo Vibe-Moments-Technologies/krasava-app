@@ -75,6 +75,7 @@ import com.jetbrains.kmpapp.theme.MatrixLightColors
 import com.jetbrains.kmpapp.theme.NewYearDarkColors
 import com.jetbrains.kmpapp.theme.NewYearLightColors
 import com.jetbrains.kmpapp.theme.NewYearSnowfall
+import com.jetbrains.kmpapp.theme.ThemeEffect
 import com.jetbrains.kmpapp.theme.SakuraDarkColors
 import com.jetbrains.kmpapp.theme.SakuraLightColors
 import com.jetbrains.kmpapp.theme.ThemeOverlay
@@ -132,7 +133,6 @@ fun App() {
     LaunchedEffect(seasonalOffer) {
         seasonalOffer?.let {
             pendingSeasonalOffer = it
-            repository.recordSeasonalThemeOffer(it)
         }
     }
     val themeMode by repository.themeMode.collectAsState()
@@ -175,7 +175,28 @@ fun App() {
     // Сезонные темы показываем только после согласия; дата управляет доступностью.
     val halloweenActive by repository.isHalloweenActive.collectAsState()
 
-    val newYearActive by repository.isNewYearActive.collectAsState()
+    val newYearPaletteActive by repository.isNewYearActive.collectAsState()
+    val snowfallAvailable by repository.isNewYearSnowfallAvailable.collectAsState()
+    val halloweenAvailable by repository.isHalloweenRowVisible.collectAsState()
+    val activeThemeEffects by repository.activeThemeEffects.collectAsState()
+    val lowPowerMode by repository.isLowPowerMode.collectAsState()
+    val newYearSnowfallActive = ThemeEffect.NEW_YEAR_SNOWFALL in activeThemeEffects && !lowPowerMode
+    val halloweenGlitchActive = ThemeEffect.HALLOWEEN_GLITCH in activeThemeEffects && !lowPowerMode
+    val coffeeGlowActive = ThemeEffect.COFFEE_GLOW in activeThemeEffects && !lowPowerMode
+    val newYearOfferValid = snowfallAvailable && ThemeEffect.NEW_YEAR_SNOWFALL !in activeThemeEffects
+    val halloweenOfferValid = halloweenAvailable && !halloweenActive
+    val visibleSeasonalOffer = pendingSeasonalOffer?.takeIf {
+        when (it) {
+            ThemeOverlay.NEW_YEAR -> newYearOfferValid && !lowPowerMode
+            ThemeOverlay.HALLOWEEN -> halloweenOfferValid
+            else -> false
+        }
+    }
+    LaunchedEffect(newYearOfferValid, halloweenOfferValid) {
+        if ((pendingSeasonalOffer == ThemeOverlay.NEW_YEAR && !newYearOfferValid) ||
+            (pendingSeasonalOffer == ThemeOverlay.HALLOWEEN && !halloweenOfferValid)
+        ) pendingSeasonalOffer = null
+    }
     val isCoffeeTheme by repository.isCoffeeTheme.collectAsState()
     val coffeeNotificationPending by repository.coffeeNotificationPending.collectAsState()
 
@@ -184,7 +205,7 @@ fun App() {
     val reviewPromptVisible by repository.reviewPromptVisible.collectAsState()
     val installSource = remember { com.jetbrains.kmpapp.data.review.detectInstallSource() }
 
-    val colors = if (newYearActive) {
+    val colors = if (newYearPaletteActive) {
         if (isDark) NewYearDarkColors else NewYearLightColors
     } else if (halloweenActive) {
         HalloweenDarkColors
@@ -210,7 +231,7 @@ fun App() {
 
     MaterialTheme(
         colorScheme = colors,
-        typography = if (errorActive && !newYearActive) ErrorTypography else MaterialTheme.typography
+        typography = if (errorActive && !newYearPaletteActive) ErrorTypography else MaterialTheme.typography
     ) {
         // Пока активна тема Error, все светлые (белые) надписи приложения —
         // расписание, сервисы, настройки — рисуются через GlitchText: те
@@ -219,10 +240,10 @@ fun App() {
         // как «страшный» эффект надписей.
         CompositionLocalProvider(
             LocalGlitchTextEnabled provides
-                ((errorActive || halloweenActive) && !newYearActive),
+                ((errorActive && !newYearPaletteActive && !lowPowerMode) || halloweenGlitchActive),
             com.jetbrains.kmpapp.theme.LocalHalloweenEnabled provides
-                (halloweenActive && !newYearActive),
-            com.jetbrains.kmpapp.theme.LocalNewYearEnabled provides newYearActive,
+                halloweenGlitchActive,
+            com.jetbrains.kmpapp.theme.LocalNewYearEnabled provides newYearSnowfallActive,
             LocalLessonTypeOverrides provides lessonTypeColors
         ) {
         Surface(
@@ -391,24 +412,28 @@ fun App() {
                 )
             }
 
-            if (pendingSeasonalOffer != null &&
+            if (visibleSeasonalOffer != null &&
                 !showUpdateDialog && !coffeeNotificationPending && shareRequest == null
             ) {
-                val offer = pendingSeasonalOffer!!
+                val offer = visibleSeasonalOffer
                 val newYear = offer == ThemeOverlay.NEW_YEAR
+                val closeOffer = {
+                    repository.recordSeasonalThemeOffer(offer)
+                    pendingSeasonalOffer = null
+                }
                 androidx.compose.material3.AlertDialog(
-                    onDismissRequest = { pendingSeasonalOffer = null },
+                    onDismissRequest = closeOffer,
                     title = { com.jetbrains.kmpapp.theme.GlitchText(
                         if (newYear) "Новогоднее настроение?" else "Время Хэллоуина!"
                     ) },
                     text = { com.jetbrains.kmpapp.theme.GlitchText(
-                        if (newYear) "Включить праздничное оформление до 11 января?"
+                        if (newYear) "Включить новогодний снег до 11 января?"
                         else "Включить хэллоуинское оформление до конца сезона?"
                     ) },
                     confirmButton = {
                         androidx.compose.material3.TextButton(onClick = {
                             repository.enableSeasonalTheme(offer)
-                            pendingSeasonalOffer = null
+                            closeOffer()
                         }) { com.jetbrains.kmpapp.theme.GlitchText("Включить") }
                     },
                     dismissButton = {
@@ -416,10 +441,10 @@ fun App() {
                             androidx.compose.material3.TextButton(onClick = {
                                 if (newYear) repository.dismissNewYearSeason()
                                 else repository.dismissHalloweenSeason()
-                                pendingSeasonalOffer = null
+                                closeOffer()
                             }) { com.jetbrains.kmpapp.theme.GlitchText("Не предлагать") }
                             androidx.compose.material3.TextButton(onClick = {
-                                pendingSeasonalOffer = null
+                                closeOffer()
                             }) { com.jetbrains.kmpapp.theme.GlitchText("Позже") }
                         }
                     }
@@ -429,7 +454,7 @@ fun App() {
             // Восстановление настроек: если ключ пропал/битый и функцию пришлось
             // отключить — объясняем один раз и просим настроить вручную.
             if (recoveryIssues.isNotEmpty() &&
-                pendingSeasonalOffer == null &&
+                visibleSeasonalOffer == null &&
                 !showUpdateDialog && !coffeeNotificationPending && shareRequest == null
             ) {
                 val issue = recoveryIssues.first()
@@ -672,13 +697,13 @@ fun App() {
                 // Однотонные поверхности приложения во время темы Error дают
                 // те же «глюковатые полосы», что и поле «Сапёра»: скан-строка
                 // и полосы порчи проезжают по всему экрану поверх контента.
-                ErrorScanlines(enabled = errorActive && !newYearActive)
+                ErrorScanlines(enabled = errorActive && !newYearPaletteActive && !lowPowerMode)
 
-                CoffeeGlow(enabled = isCoffeeTheme)
+                CoffeeGlow(enabled = coffeeGlowActive)
 
                 // Снегопад — самый верхний слой: он не ловит жесты и не
                 // мешает управлению, но заметен на любой поверхности темы.
-                NewYearSnowfall(enabled = newYearActive)
+                NewYearSnowfall(enabled = newYearSnowfallActive)
             }
         }
         }

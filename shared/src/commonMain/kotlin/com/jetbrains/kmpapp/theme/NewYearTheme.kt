@@ -5,7 +5,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-/** Активна ли новогодняя тема: сезонная или выбранная вручную. */
+/** Активны ли новогодние декорации (снег и тематические детали). */
 val LocalNewYearEnabled = compositionLocalOf { false }
 
 // Новогодняя тема: морозное небо, лёд и тёплое золото праздничных огней.

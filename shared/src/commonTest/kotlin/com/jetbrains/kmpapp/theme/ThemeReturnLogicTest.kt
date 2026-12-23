@@ -5,8 +5,7 @@ import kotlin.test.assertEquals
 
 /**
  * Новая логика тем (решение владельца):
- * 1) выключение темы возвращает на последнюю выбранную, а не на дефолт;
- * 2) сезон Хэллоуина/Нового года СИЛЬНЕЕ явно выбранной темы.
+ * Выключение темы возвращает на последнюю выбранную, а не на дефолт.
  */
 class ThemeReturnLogicTest {
 
@@ -60,68 +59,6 @@ class ThemeReturnLogicTest {
         )
     }
 
-    // --- effectiveTheme ---
-
-    @Test
-    fun seasonOverridesChosenTheme() {
-        // В сезон Хэллоуина праздник сильнее выбранной Сакуры.
-        assertEquals(
-            ThemeOverlay.HALLOWEEN,
-            effectiveTheme(
-                chosen = ThemeOverlay.SAKURA,
-                halloweenSeason = true,
-                newYearSeason = false
-            )
-        )
-    }
-
-    @Test
-    fun newYearSeasonWinsOverHalloween() {
-        // Сезоны не пересекаются, но при ручном включении порядок фиксирован:
-        // Новый год приоритетнее (проверка на детерминизм).
-        assertEquals(
-            ThemeOverlay.NEW_YEAR,
-            effectiveTheme(
-                chosen = ThemeOverlay.CYBERPUNK,
-                halloweenSeason = true,
-                newYearSeason = true
-            )
-        )
-    }
-
-    @Test
-    fun noSeasonKeepsChosenTheme() {
-        assertEquals(
-            ThemeOverlay.KAWAII,
-            effectiveTheme(
-                chosen = ThemeOverlay.KAWAII,
-                halloweenSeason = false,
-                newYearSeason = false
-            )
-        )
-        assertEquals(
-            ThemeOverlay.NONE,
-            effectiveTheme(
-                chosen = ThemeOverlay.NONE,
-                halloweenSeason = false,
-                newYearSeason = false
-            )
-        )
-    }
-
-    @Test
-    fun chosenHalloweenOutsideSeasonStaysHalloween() {
-        // Ручное включение Хэллоуина вне сезона работает как обычный выбор.
-        assertEquals(
-            ThemeOverlay.HALLOWEEN,
-            effectiveTheme(
-                chosen = ThemeOverlay.HALLOWEEN,
-                halloweenSeason = false,
-                newYearSeason = false
-            )
-        )
-    }
-
     @Test
     fun seasonalOfferStartsImmediatelyAndRemindsAfterFiveDays() {
         val day = 24L * 60 * 60 * 1000
@@ -135,5 +72,11 @@ class ThemeReturnLogicTest {
         assertEquals(false, shouldOfferSeasonalTheme(true, true, false, 0, null, 0))
         assertEquals(false, shouldOfferSeasonalTheme(true, false, false, 3, null, 0))
         assertEquals(false, shouldOfferSeasonalTheme(false, false, false, 0, null, 0))
+    }
+
+    @Test
+    fun previousSeasonPromptLimitDoesNotBlockNextSeason() {
+        val previousSeason = 365L * 24 * 60 * 60 * 1000
+        assertEquals(true, shouldOfferSeasonalTheme(true, false, false, 3, 0, previousSeason))
     }
 }

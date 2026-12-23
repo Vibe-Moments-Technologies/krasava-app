@@ -20,9 +20,13 @@ import com.jetbrains.kmpapp.data.settings.RecoveryIssue
 import com.jetbrains.kmpapp.data.settings.SettingsRecoveryCenter
 import com.jetbrains.kmpapp.screens.components.AppTab
 import com.jetbrains.kmpapp.theme.CyberpunkVariant
+import com.jetbrains.kmpapp.theme.ThemeEffect
+import com.jetbrains.kmpapp.theme.SEASONAL_PROMPT_RESET_MS
 import com.jetbrains.kmpapp.theme.ThemeOverlay
+import com.jetbrains.kmpapp.theme.resolveThemeEffects
 import com.jetbrains.kmpapp.theme.shouldOfferSeasonalTheme
 import com.jetbrains.kmpapp.theme.isThemeAvailable
+import com.jetbrains.kmpapp.theme.isAvailableOn
 import com.jetbrains.kmpapp.theme.themeReturnTarget
 import com.jetbrains.kmpapp.theme.addCoffeeRepositoryVisit
 import com.jetbrains.kmpapp.theme.isCoffeeQuestComplete
@@ -227,6 +231,8 @@ class ScheduleStorage(
     private val _halloweenPromptAt = MutableStateFlow<Long?>(null)
     private val _newYearPromptCount = MutableStateFlow(0)
     private val _newYearPromptAt = MutableStateFlow<Long?>(null)
+    private val _disabledThemeEffects = MutableStateFlow<Set<ThemeEffect>>(emptySet())
+    private val _seasonalThemeEffectYears = MutableStateFlow<Map<ThemeEffect, Int>>(emptyMap())
 
     /**
      * Текущая дата как поток: сезонные правила должны переключаться сами,
@@ -244,6 +250,16 @@ class ScheduleStorage(
         }
             .distinctUntilChanged()
             .stateIn(scope, SharingStarted.Eagerly, DateUtils.today())
+
+    val activeThemeEffects: StateFlow<Set<ThemeEffect>> = combine(
+        themeOverlay, _disabledThemeEffects, _seasonalThemeEffectYears, todayFlow
+    ) { theme, disabled, seasonalYears, today ->
+        resolveThemeEffects(theme, disabled, seasonalYears, today)
+    }.stateIn(scope, SharingStarted.Eagerly, emptySet())
+
+    val isNewYearSnowfallAvailable: StateFlow<Boolean> = todayFlow
+        .map(DateUtils::isNewYearSeason)
+        .stateIn(scope, SharingStarted.Eagerly, DateUtils.isNewYearSeason(DateUtils.today()))
 
     /**
      * Показывать/включать ли Хэллоуин прямо сейчас (оформление приложения).
@@ -268,11 +284,11 @@ class ScheduleStorage(
         )
     }
     private val newYearOffer = combine(
-        themeOverlay, _newYearDismissedYear, _newYearPromptCount, _newYearPromptAt, todayFlow
-    ) { overlay, dismissedYear, count, lastAt, today ->
+        activeThemeEffects, _newYearDismissedYear, _newYearPromptCount, _newYearPromptAt, todayFlow
+    ) { effects, dismissedYear, count, lastAt, today ->
         shouldOfferSeasonalTheme(
             DateUtils.isNewYearSeason(today), dismissedYear == DateUtils.newYearSeasonYear(today),
-            overlay == ThemeOverlay.NEW_YEAR, count, lastAt,
+            ThemeEffect.NEW_YEAR_SNOWFALL in effects, count, lastAt,
             kotlin.time.Clock.System.now().toEpochMilliseconds()
         )
     }
@@ -296,18 +312,13 @@ class ScheduleStorage(
             overlay == ThemeOverlay.HALLOWEEN || DateUtils.isHalloweenSeason(today)
         }.stateIn(scope, SharingStarted.Eagerly, false)
 
-    /**
-     * Строка Нового года в «Тематических темах»: живёт с 23 декабря по 11
-     * января или пока сезонная тема явно включена пользователем.
-     */
+    /** Whether the New Year palette is the selected palette. */
     val isNewYearActive: StateFlow<Boolean> =
         themeOverlay.map { it == ThemeOverlay.NEW_YEAR }
             .stateIn(scope, SharingStarted.Eagerly, false)
 
     /**
-     * Строка Нового года в «Тематических темах»: живёт, пока сезон идёт или
-     * тема включена вручную. После окончания сезона строка исчезает целиком
-     * (решение владельца) — раньше она оставалась навсегда из-за разблокировки.
+     * The New Year palette row is available in its season or while selected.
      */
     val isNewYearRowVisible: StateFlow<Boolean> =
         combine(themeOverlay, todayFlow) { overlay, today ->
@@ -410,10 +421,7 @@ class ScheduleStorage(
         scope.launch {
             todayFlow.collect { today ->
                 val overlay = _themeOverlay.value
-                val seasonEnded =
-                    (overlay == ThemeOverlay.NEW_YEAR && !DateUtils.isNewYearSeason(today)) ||
-                        (overlay == ThemeOverlay.HALLOWEEN && !DateUtils.isHalloweenSeason(today))
-                if (seasonEnded) applyThemeOverlay(_previousTheme.value, rememberAsPrevious = false)
+                if (!overlay.isAvailableOn(today)) restoreThemeAfterSeason(overlay, today)
             }
         }
         // Новогодняя «разблокировка» больше не нужна: строка видна только в
@@ -475,6 +483,17 @@ class ScheduleStorage(
         _halloweenPromptAt.value = platformStorage.getString(KEY_HALLOWEEN_PROMPT_AT)?.toLongOrNull()
         _newYearPromptCount.value = platformStorage.getString(KEY_NEW_YEAR_PROMPT_COUNT)?.toIntOrNull() ?: 0
         _newYearPromptAt.value = platformStorage.getString(KEY_NEW_YEAR_PROMPT_AT)?.toLongOrNull()
+        _disabledThemeEffects.value = platformStorage.getString(KEY_DISABLED_THEME_EFFECTS)
+            .orEmpty().split(',').mapNotNull { name ->
+                name.takeIf(String::isNotBlank)?.let { runCatching { ThemeEffect.valueOf(it) }.getOrNull() }
+            }.toSet()
+        _seasonalThemeEffectYears.value = platformStorage.getString(KEY_SEASONAL_THEME_EFFECT_YEARS)
+            .orEmpty().split(',').mapNotNull { entry ->
+                val parts = entry.split(':', limit = 2)
+                val effect = parts.firstOrNull()?.let { runCatching { ThemeEffect.valueOf(it) }.getOrNull() }
+                val year = parts.getOrNull(1)?.toIntOrNull()
+                if (effect != null && year != null) effect to year else null
+            }.toMap()
         _coffeeVisitedRepositories.value = loadCoffeeRepositoryVisits()
         _coffeeNotificationPending.value =
             loadBooleanFlag(KEY_COFFEE_NOTIFICATION_PENDING, false)
@@ -1100,19 +1119,23 @@ class ScheduleStorage(
     }
 
     private fun nextSeasonalPromptCount(lastAt: Long?, count: Int, now: Long): Int =
-        if (lastAt == null || now - lastAt > 180L * 24 * 60 * 60 * 1000) 1 else count + 1
+        if (lastAt == null || now - lastAt > SEASONAL_PROMPT_RESET_MS) 1 else count + 1
 
     fun enableSeasonalTheme(overlay: ThemeOverlay) {
         if (overlay != ThemeOverlay.HALLOWEEN && overlay != ThemeOverlay.NEW_YEAR) return
         val today = DateUtils.today()
-        if (overlay == ThemeOverlay.NEW_YEAR && !DateUtils.isNewYearSeason(today)) return
+        if (overlay == ThemeOverlay.NEW_YEAR) {
+            if (!DateUtils.isNewYearSeason(today)) return
+            setNewYearSnowfall(true)
+            return
+        }
         if (overlay == ThemeOverlay.HALLOWEEN && !DateUtils.isHalloweenSeason(today)) return
         activateSeasonalTheme(overlay)
     }
 
     private fun activateSeasonalTheme(overlay: ThemeOverlay) {
         val current = _themeOverlay.value
-        if (current != overlay) {
+        if (current !in setOf(ThemeOverlay.NEW_YEAR, ThemeOverlay.HALLOWEEN)) {
             _previousTheme.value = current
             persistPreviousTheme(current)
         }
@@ -1120,12 +1143,17 @@ class ScheduleStorage(
         applyThemeOverlay(overlay, rememberAsPrevious = false)
     }
 
+    private fun restoreThemeAfterSeason(overlay: ThemeOverlay, today: kotlinx.datetime.LocalDate = DateUtils.today()) {
+        val previous = themeReturnTarget(overlay, _previousTheme.value, _unlockedThemes.value, _revokedThemes.value)
+        applyThemeOverlay(previous.takeIf { it.isAvailableOn(today) } ?: ThemeOverlay.NONE, rememberAsPrevious = false)
+    }
+
     fun setHalloweenTheme(enabled: Boolean) {
         if (enabled) {
             clearHalloweenSeasonDismissal()
             activateSeasonalTheme(ThemeOverlay.HALLOWEEN)
         } else {
-            toggleTheme(ThemeOverlay.HALLOWEEN, enabled = false)
+            if (_themeOverlay.value == ThemeOverlay.HALLOWEEN) restoreThemeAfterSeason(ThemeOverlay.HALLOWEEN)
             if (DateUtils.isHalloweenSeason(DateUtils.today())) dismissHalloweenSeason()
         }
     }
@@ -1155,26 +1183,50 @@ class ScheduleStorage(
         }
     }
 
-    /**
-     * Новогодняя тема: 23 декабря — 11 января приложение предлагает включить
-     * её, но применяет только после согласия; тумблер нужен для проверки
-     * вне сезона и ручного управления.
-     *
-     * Сезон СИЛЬНЕЕ выбранной темы (решение владельца): пока идёт сезон,
-     * праздник рисуется поверх любой темы. Первая активация (автоматическая
-     * или ручная) добавляет Новый год в разблокированные темы.
-     *
-     * Выключение внутри сезона запоминается как отказ до его конца —
-     * иначе автоматика включила бы тему снова. При выключении также
-     * возвращаемся на предыдущую тему ([toggleTheme]). */
+    /** Select the New Year palette without changing the independent effects. */
     fun setNewYearTheme(enabled: Boolean) {
         if (enabled) {
-            clearNewYearSeasonDismissal()
-            setThemeUnlocked(ThemeOverlay.NEW_YEAR, true)
             activateSeasonalTheme(ThemeOverlay.NEW_YEAR)
+        } else if (_themeOverlay.value == ThemeOverlay.NEW_YEAR) {
+            restoreThemeAfterSeason(ThemeOverlay.NEW_YEAR)
+        }
+    }
+
+    /** Enable or disable a seasonal effect independently from its palette. */
+    fun setThemeEffect(effect: ThemeEffect, enabled: Boolean) {
+        val today = DateUtils.today()
+        if (!effect.isInSeason(today)) return
+        val disabled = _disabledThemeEffects.value.toMutableSet()
+        val seasonalYears = _seasonalThemeEffectYears.value.toMutableMap()
+        if (enabled) {
+            disabled.remove(effect)
+            if (effect.seasonal) seasonalYears[effect] = effect.seasonYear(today)
+            else seasonalYears.remove(effect)
         } else {
-            toggleTheme(ThemeOverlay.NEW_YEAR, enabled = false)
-            if (DateUtils.isNewYearSeason(DateUtils.today())) dismissNewYearSeason()
+            disabled.add(effect)
+            seasonalYears.remove(effect)
+        }
+        _disabledThemeEffects.value = disabled
+        _seasonalThemeEffectYears.value = seasonalYears
+        persistThemeEffects()
+    }
+
+    fun setNewYearSnowfall(enabled: Boolean) {
+        if (!DateUtils.isNewYearSeason(DateUtils.today())) return
+        if (enabled) clearNewYearSeasonDismissal() else dismissNewYearSeason()
+        setThemeEffect(ThemeEffect.NEW_YEAR_SNOWFALL, enabled)
+    }
+
+    private fun persistThemeEffects() {
+        val disabled = _disabledThemeEffects.value.joinToString(",") { it.name }
+        val seasonal = _seasonalThemeEffectYears.value.entries.joinToString(",") {
+            "${it.key.name}:${it.value}"
+        }
+        try {
+            platformStorage.saveString(KEY_DISABLED_THEME_EFFECTS, disabled)
+            platformStorage.saveString(KEY_SEASONAL_THEME_EFFECT_YEARS, seasonal)
+        } catch (e: Exception) {
+            println("Failed to persist theme effects: ${e.message}")
         }
     }
 
@@ -2070,6 +2122,8 @@ class ScheduleStorage(
         _halloweenPromptAt.value = null
         _newYearPromptCount.value = 0
         _newYearPromptAt.value = null
+        _disabledThemeEffects.value = emptySet()
+        _seasonalThemeEffectYears.value = emptyMap()
         _cheatsAgreed.value = cheatsAgreedBefore
         _cheatsBlocked.value = cheatsBlockedBefore
         _diagnosticsEnabled.value = diagnosticsEnabledBefore
@@ -2195,6 +2249,8 @@ class ScheduleStorage(
         private const val KEY_HALLOWEEN_PROMPT_AT = "krasava_halloween_prompt_at"
         private const val KEY_HALLOWEEN_PROMPT_COUNT = "krasava_halloween_prompt_count"
         private const val KEY_NEW_YEAR_THEME = "krasava_new_year_theme_secret"
+        private const val KEY_DISABLED_THEME_EFFECTS = "krasava_disabled_theme_effects"
+        private const val KEY_SEASONAL_THEME_EFFECT_YEARS = "krasava_seasonal_theme_effect_years"
         private const val KEY_NEW_YEAR_DISMISSED_YEAR = "krasava_new_year_dismissed_year"
         private const val KEY_NEW_YEAR_PROMPT_AT = "krasava_new_year_prompt_at"
         private const val KEY_NEW_YEAR_PROMPT_COUNT = "krasava_new_year_prompt_count"

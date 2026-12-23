@@ -14,6 +14,7 @@ import com.jetbrains.kmpapp.data.model.StorageStats
 import com.jetbrains.kmpapp.data.model.matchesFilter
 import com.jetbrains.kmpapp.data.model.ThemeMode
 import com.jetbrains.kmpapp.theme.CyberpunkVariant
+import com.jetbrains.kmpapp.theme.ThemeEffect
 import com.jetbrains.kmpapp.theme.ThemeOverlay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -159,6 +160,9 @@ class OtherViewModel(
     val isHalloweenRowVisible: StateFlow<Boolean> = repository.isHalloweenRowVisible
     /** Новый год действует прямо сейчас: сезон без отказа или включён вручную. */
     val isNewYearActive: StateFlow<Boolean> = repository.isNewYearActive
+    val activeThemeEffects: StateFlow<Set<ThemeEffect>> = repository.activeThemeEffects
+    val isNewYearSnowfallAvailable: StateFlow<Boolean> = repository.isNewYearSnowfallAvailable
+    val isLowPowerMode: StateFlow<Boolean> = repository.isLowPowerMode
     /** Строка Нового года видна после первой активации темы. */
     val isNewYearRowVisible: StateFlow<Boolean> = repository.isNewYearRowVisible
     val isCoffeeTheme: StateFlow<Boolean> = repository.isCoffeeTheme
@@ -262,6 +266,8 @@ class OtherViewModel(
     fun setMatrixTheme(enabled: Boolean) = repository.setMatrixTheme(enabled)
     fun setHalloweenTheme(enabled: Boolean) = repository.setHalloweenTheme(enabled)
     fun setNewYearTheme(enabled: Boolean) = repository.setNewYearTheme(enabled)
+    fun setThemeEffect(effect: ThemeEffect, enabled: Boolean) = repository.setThemeEffect(effect, enabled)
+    fun setNewYearSnowfall(enabled: Boolean) = repository.setNewYearSnowfall(enabled)
     fun setCoffeeTheme(enabled: Boolean) = repository.setCoffeeTheme(enabled)
     fun recordDeveloperRepositoryVisit(url: String) =
         repository.recordDeveloperRepositoryVisit(url)

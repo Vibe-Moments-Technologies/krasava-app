@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import com.jetbrains.kmpapp.screens.components.PlatformBackHandler
 import com.jetbrains.kmpapp.theme.CyberpunkVariant
 import com.jetbrains.kmpapp.theme.GlitchText
+import com.jetbrains.kmpapp.theme.ThemeEffect
 import com.jetbrains.kmpapp.theme.ThemeOverlay
 
 /**
@@ -54,10 +55,9 @@ import com.jetbrains.kmpapp.theme.ThemeOverlay
  * - Кавай, Киберпанк, Матрица — видны всегда. Пока тема не найдена, строка
  *   заблокирована: нажатие показывает подсказку, но не включает её;
  * - Кофе — после разблокировки квестом по GitHub-репозиториям;
- * - Хэллоуин — строка появляется в сезон (28 октября — 3 ноября) и остаётся
- *   навсегда после первого включения: вручную из списка, в сезон или через
- *   «Отладку и эксперименты». Так вне сезона её можно включить повторно;
- * - Новый год — после первой активации остаётся в списке навсегда.
+ * - Хэллоуин — строка доступна в сезон и пока выбрана;
+ * - палитра Нового года доступна в сезон и пока выбрана, а снегопад
+ *   настраивается отдельно и работает в сезон поверх любой палитры.
  *
  * Отозванная тема (например, Матрица за нарушение правил) остаётся в списке,
  * но показывает отдельное сообщение и не может быть включена.
@@ -87,22 +87,16 @@ fun ThemedThemesScreen(
     val halloweenVisible by viewModel.isHalloweenRowVisible.collectAsState()
     val isNewYear by viewModel.isNewYearActive.collectAsState()
     val newYearVisible by viewModel.isNewYearRowVisible.collectAsState()
+    val effects by viewModel.activeThemeEffects.collectAsState()
+    val snowfallAvailable by viewModel.isNewYearSnowfallAvailable.collectAsState()
+    val isLowPowerMode by viewModel.isLowPowerMode.collectAsState()
     val cyberpunkVariant by viewModel.cyberpunkVariant.collectAsState()
     val unlocked by viewModel.unlockedThemes.collectAsState()
     val revoked by viewModel.revokedThemes.collectAsState()
     var lockDialog by remember { mutableStateOf<ThemeLockDialog?>(null) }
 
-    // Сезонные темы теперь рисуются ПОВЕРХ выбранной (решение владельца):
-    // тумблер «включена» в списке показывает фактическую тему приложения,
-    // чтобы в сезон не выглядели включёнными две темы одновременно.
-
-    /**
-     * Тумблер «включён» показываем только для темы, которая реально рисует
-     * приложение: пока идёт сезон Хэллоуина или Нового года, праздник
-     * перекрывает выбранную тему, и иначе в списке выглядели бы
-     * включёнными две строки сразу.
-     */
-    fun acting(selected: Boolean): Boolean = selected && !isHalloween && !isNewYear
+    // Палитра и эффекты независимы: сезонный снег не меняет выбранные цвета.
+    fun acting(selected: Boolean): Boolean = selected && !isHalloween
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -244,15 +238,41 @@ fun ThemedThemesScreen(
                             onCheckedChange = viewModel::setHalloweenTheme
                         )
                     }
+                    if (isHalloween) {
+                        ThemeRow(
+                            title = if (isLowPowerMode) "Хэллоуинский глитч · пауза" else "Хэллоуинский глитч",
+                            checked = ThemeEffect.HALLOWEEN_GLITCH in effects,
+                            onCheckedChange = { viewModel.setThemeEffect(ThemeEffect.HALLOWEEN_GLITCH, it) },
+                            enabled = !isLowPowerMode
+                        )
+                    }
+                    if (isCoffee) {
+                        ThemeRowDivider()
+                        ThemeRow(
+                            title = if (isLowPowerMode) "Кофейное свечение · пауза" else "Кофейное свечение",
+                            checked = ThemeEffect.COFFEE_GLOW in effects,
+                            onCheckedChange = { viewModel.setThemeEffect(ThemeEffect.COFFEE_GLOW, it) },
+                            enabled = !isLowPowerMode
+                        )
+                    }
 
-                    // Новый год появляется здесь после первой активации
-                    // (в сезон или вручную) и больше не исчезает.
                     if (newYearVisible) {
                         ThemeRowDivider()
                         ThemeRow(
-                            title = "Новый год",
+                            title = "Палитра Нового года",
                             checked = isNewYear,
                             onCheckedChange = viewModel::setNewYearTheme
+                        )
+                    }
+                    if (snowfallAvailable) {
+                        ThemeRowDivider()
+                        ThemeRow(
+                            title = if (isLowPowerMode) "Новогодний снегопад · приостановлен" else "Новогодний снегопад",
+                            checked = ThemeEffect.NEW_YEAR_SNOWFALL in effects,
+                            onCheckedChange = {
+                                viewModel.setNewYearSnowfall(it)
+                            },
+                            enabled = !isLowPowerMode
                         )
                     }
                 }
@@ -326,7 +346,8 @@ private fun ThemeRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     locked: Boolean = false,
-    onLockedClick: (() -> Unit)? = null
+    onLockedClick: (() -> Unit)? = null,
+    enabled: Boolean = true
 ) {
     val clickModifier = if (locked && onLockedClick != null) {
         Modifier.clickable(onClick = onLockedClick)
@@ -356,7 +377,7 @@ private fun ThemeRow(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else {
-            Switch(checked = checked, onCheckedChange = onCheckedChange)
+            Switch(checked = checked, enabled = enabled, onCheckedChange = onCheckedChange)
         }
     }
 }
