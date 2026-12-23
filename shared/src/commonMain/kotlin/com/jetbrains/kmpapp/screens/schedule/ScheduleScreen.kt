@@ -238,11 +238,10 @@ private fun ScheduleMainContent(
     val userLessonSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val scope = rememberCoroutineScope()
-    // Пузырёк не должен висеть поверх шторок и месячного календаря: любое
-    // из этих окон закрывает его. Иначе пузырёк оставался бы «сиротой» над
-    // открытой шторкой и ловил бы тапы, предназначенные ей.
-    LaunchedEffect(showAddSheet, showDiffSheet, showUserLessonSheet, showMonthPicker) {
-        if (showAddSheet || showDiffSheet || showUserLessonSheet || showMonthPicker) {
+    // Пузырёк закрывается над модальными шторками, но остаётся доступен над
+    // календарём, где им можно пользоваться для переключения расписаний.
+    LaunchedEffect(showAddSheet, showDiffSheet, showUserLessonSheet) {
+        if (showAddSheet || showDiffSheet || showUserLessonSheet) {
             headerMenuOpen = false
             selectorOpen = false
         }
@@ -511,59 +510,6 @@ private fun ScheduleMainContent(
             }
         }
 
-        // В том же слое, что и календарь: касание снаружи не перехватывает отдельное окно.
-        if (selectorOpen && savedTargets.isNotEmpty()) {
-            val width = with(LocalDensity.current) { selectorAnchor.width.toDp() }
-            ScheduleSelector(
-                targets = savedTargets,
-                selected = selectedTarget,
-                onSelect = {
-                    selectorOpen = false
-                    if (it.id != selectedTarget?.id) viewModel.selectTarget(it)
-                },
-                modifier = Modifier.align(Alignment.TopStart)
-                    .padding(start = 16.dp, end = 16.dp, bottom = 100.dp)
-                    .width(width.coerceAtLeast(168.dp))
-                    .onGloballyPositioned { selectorBounds = it.boundsInRoot() }
-            )
-        }
-
-        // Пузырёк меню кнопок шапки — НАД областью «Ноябрь 2026 • 12 неделя».
-        //
-        // Оверлей, а не элемент Column (как бейдж обновления ниже): пузырёк
-        // НАКРЫВАЕТ заголовок календаря и ничего не сдвигает. Если бы он лежал
-        // в Column, лента и весь список прыгали бы вниз при каждом открытии.
-        // Показан и без выбранного расписания: кнопка меню есть всегда,
-        // значит до неё должно быть можно добраться в любом состоянии.
-        val bubbleButtons = rememberBubbleHeaderButtons(
-            hasTarget = selectedTarget != null,
-            calendarCollapsed = calendarCollapsed,
-            selectedButtons = headerButtons
-        )
-        HeaderButtonBubble(
-            buttons = bubbleButtons,
-            // Пузырёк имеет смысл только если кнопка меню выбрана.
-            visible = headerMenuOpen && HeaderButton.MENU in headerButtons,
-            calendarBadgeDay = if (calendarCollapsed) selectedDate.day else null,
-            onButtonClick = { button ->
-                headerMenuOpen = false
-                when (button) {
-                    HeaderButton.ADD -> showAddSheet = true
-                    HeaderButton.USER_LESSON -> {
-                        userLessonForm = UserLessonForm(date = selectedDate)
-                        showUserLessonSheet = true
-                    }
-                    HeaderButton.QR -> onOpenQrScanner?.invoke()
-                    HeaderButton.DAY_BADGE -> openCalendar()
-                    HeaderButton.MENU -> Unit // в пузырьке меню не показываем
-                }
-            },
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 6.dp, start = 16.dp, end = 16.dp)
-                .onGloballyPositioned { bubbleBounds = it.boundsInRoot() }
-        )
-
         // Floating update badge overlay (appears OVER the calendar and cards without shifting anything)
         androidx.compose.animation.AnimatedVisibility(
             visible = refreshStatus != null,
@@ -637,6 +583,59 @@ private fun ScheduleMainContent(
                     showUserLessonDatePicker = false
                 },
                 onDismiss = { showUserLessonDatePicker = false }
+            )
+        }
+
+        // Keep header actions above the expanded calendar, like the schedule selector.
+        val bubbleButtons = rememberBubbleHeaderButtons(
+            hasTarget = selectedTarget != null,
+            calendarCollapsed = calendarCollapsed,
+            selectedButtons = headerButtons
+        )
+        HeaderButtonBubble(
+            buttons = bubbleButtons,
+            visible = headerMenuOpen && HeaderButton.MENU in headerButtons,
+            calendarBadgeDay = if (calendarCollapsed) selectedDate.day else null,
+            onButtonClick = { button ->
+                headerMenuOpen = false
+                when (button) {
+                    HeaderButton.ADD -> showAddSheet = true
+                    HeaderButton.USER_LESSON -> {
+                        userLessonForm = UserLessonForm(date = selectedDate)
+                        showUserLessonSheet = true
+                    }
+                    HeaderButton.QR -> onOpenQrScanner?.invoke()
+                    HeaderButton.DAY_BADGE -> openCalendar()
+                    HeaderButton.MENU -> Unit
+                }
+            },
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = 6.dp, start = 16.dp, end = 16.dp)
+                .onGloballyPositioned { bubbleBounds = it.boundsInRoot() }
+        )
+
+        // Schedule selector is the topmost overlay so it stays usable while
+        // the expanded month calendar is open.
+        val selectorWidth = with(LocalDensity.current) { selectorAnchor.width.toDp() }
+        androidx.compose.animation.AnimatedVisibility(
+            visible = selectorOpen && savedTargets.isNotEmpty(),
+            enter = androidx.compose.animation.fadeIn() +
+                androidx.compose.animation.expandVertically(expandFrom = Alignment.Top),
+            exit = androidx.compose.animation.fadeOut() +
+                androidx.compose.animation.shrinkVertically(shrinkTowards = Alignment.Top),
+            modifier = Modifier.align(Alignment.TopStart)
+                .padding(start = 16.dp, end = 16.dp, bottom = 100.dp)
+                .width(selectorWidth.coerceAtLeast(168.dp))
+                .onGloballyPositioned { selectorBounds = it.boundsInRoot() }
+        ) {
+            ScheduleSelector(
+                targets = savedTargets,
+                selected = selectedTarget,
+                onSelect = {
+                    selectorOpen = false
+                    if (it.id != selectedTarget?.id) viewModel.selectTarget(it)
+                }
             )
         }
         }
