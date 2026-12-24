@@ -64,12 +64,6 @@ actual open class NotesFileStorage {
     @OptIn(ExperimentalForeignApi::class)
     actual open fun write(content: String): Boolean = try {
         val path = filePath() ?: return false
-        // Прошлая схема createFileAtPath(tmp) + moveItemAtPath(tmp → path)
-        // тихо падала при повторной записи: moveItemAtPath НЕ перезаписывает
-        // существующий адресат (writeToFile:atomically: в Kotlin/Native не
-        // экспортирован). Поэтому: tmp → remove старого → move. Окно риска
-        // (между remove и move) — миллисекунды; при обрыве контент остаётся
-        // в RAM хранилища и записывается следующим сохранением.
         val tmp = "$path.tmp"
         val bytes = content.encodeToByteArray()
         val data: NSData = bytes.usePinned { pinned ->
@@ -77,11 +71,7 @@ actual open class NotesFileStorage {
         }
         val fm = NSFileManager.defaultManager
         if (!fm.createFileAtPath(tmp, contents = data, attributes = null)) return false
-        if (fm.fileExistsAtPath(path) && !fm.removeItemAtPath(path, error = null)) {
-            // Старый файл остался — не перезаписываем его новым и не теряем данные.
-            return false
-        }
-        return fm.moveItemAtPath(tmp, toPath = path, error = null)
+        platform.posix.rename(tmp, path) == 0
     } catch (_: Throwable) {
         false
     }

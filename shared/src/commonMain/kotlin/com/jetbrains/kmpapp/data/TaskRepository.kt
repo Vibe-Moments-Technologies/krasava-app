@@ -53,8 +53,15 @@ class TaskRepository(
     val tasks: StateFlow<List<StudyTask>> = _tasks.asStateFlow()
 
     init {
-        loadSubjects()
-        loadTasks()
+        val saved = storage.getString("saved_study_snapshot")
+        if (saved == null) {
+            loadSubjects()
+            loadTasks()
+        } else {
+            runCatching { json.decodeFromString<TaskBackup>(saved) }
+                .onSuccess { _subjects.value = it.subjects; _tasks.value = it.tasks }
+                .onFailure { reportWriteError() }
+        }
     }
 
     private val _plannerEnabled = MutableStateFlow(storage.getString("tasks_planner").toBoolean())
@@ -82,10 +89,26 @@ class TaskRepository(
 
     internal fun snapshot() = TaskBackup(subjects.value, tasks.value)
 
-    internal fun importTasks(backup: TaskBackup) {
-        val merged = snapshot().merge(backup)
-        persistSubjects(merged.subjects)
-        persistTasks(merged.tasks)
+    internal fun importTasks(backup: TaskBackup): Boolean = persist(snapshot().merge(backup))
+
+    private fun reportWriteError() {
+        com.jetbrains.kmpapp.data.settings.SettingsRecoveryCenter.report(
+            com.jetbrains.kmpapp.data.settings.RecoveryIssue(
+                "tasks-storage", "Ошибка хранилища задач", "Проверьте доступное место и резервную копию задач."
+            )
+        )
+    }
+
+    private fun persist(data: TaskBackup): Boolean = try {
+        val encoded = json.encodeToString(data)
+        storage.saveString("saved_study_snapshot", encoded)
+        check(storage.getString("saved_study_snapshot") == encoded)
+        _subjects.value = data.subjects
+        _tasks.value = data.tasks
+        true
+    } catch (e: Exception) {
+        reportWriteError()
+        false
     }
 
     fun clearTasks(completedOnly: Boolean) {
@@ -104,13 +127,7 @@ class TaskRepository(
     }
 
     private fun persistSubjects(list: List<Subject>) {
-        _subjects.value = list
-        try {
-            val encoded = json.encodeToString(list)
-            storage.saveString(keySubjects, encoded)
-        } catch (e: Exception) {
-            println("TaskRepository: failed to save subjects: ${e.message}")
-        }
+        persist(snapshot().copy(subjects = list))
     }
 
     fun addSubject(subject: Subject) {
@@ -121,16 +138,14 @@ class TaskRepository(
 
     fun updateSubject(updated: Subject) {
         val current = _subjects.value.map { if (it.id == updated.id) updated else it }
-        persistSubjects(current)
-        persistTasks(_tasks.value.map { if (it.subjectId == updated.id) it.copy(subjectTitle = updated.name) else it })
+        persist(TaskBackup(current, _tasks.value.map { if (it.subjectId == updated.id) it.copy(subjectTitle = updated.name) else it }))
     }
 
     fun deleteSubject(subjectId: String) {
         val current = _subjects.value.filterNot { it.id == subjectId }
-        persistSubjects(current)
         // Also remove tasks belonging to this subject
         val updatedTasks = _tasks.value.filterNot { it.subjectId == subjectId }
-        persistTasks(updatedTasks)
+        persist(TaskBackup(current, updatedTasks))
     }
 
     private fun loadTasks() {
@@ -145,13 +160,7 @@ class TaskRepository(
     }
 
     private fun persistTasks(list: List<StudyTask>) {
-        _tasks.value = list
-        try {
-            val encoded = json.encodeToString(list)
-            storage.saveString(keyStudyTasks, encoded)
-        } catch (e: Exception) {
-            println("TaskRepository: failed to save tasks: ${e.message}")
-        }
+        persist(snapshot().copy(tasks = list))
     }
 
     fun addTask(task: StudyTask) {
@@ -226,7 +235,9 @@ class TaskRepository(
     }
 
     fun clearAllData() {
-        persistTasks(emptyList())
-        persistSubjects(emptyList())
+        persist(TaskBackup(emptyList(), emptyList()))
+        _plannerEnabled.value = false
+        _startToday.value = false
+        _useLessonDate.value = true
     }
 }

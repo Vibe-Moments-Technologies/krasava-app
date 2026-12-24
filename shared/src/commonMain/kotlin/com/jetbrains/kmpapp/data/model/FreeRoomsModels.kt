@@ -34,12 +34,14 @@ data class FreeRoomItem(
     val fullTitle: String,
     val campus: String,
     val floor: Int? = null,
-    val busy: Map<String, List<Int>> = emptyMap()
+    val busy: Map<String, List<Int>> = emptyMap(),
+    val knownBell: Int? = null
 ) {
     /**
      * Checks if room is free at given date (YYYY-MM-DD) and bell number (1..7).
      */
     fun isFreeAt(dateIso: String, bellNumber: Int): Boolean {
+        if (knownBell != null && knownBell != bellNumber) return false
         val busyBells = busy[dateIso] ?: return true
         return bellNumber !in busyBells
     }
@@ -48,14 +50,14 @@ data class FreeRoomItem(
      * Returns the list of free bell numbers (1..maxBells) on the specified day.
      */
     fun getFreeBells(dateIso: String, maxBells: Int = 7): List<Int> {
-        val busyBells = busy[dateIso]?.toSet() ?: emptySet()
-        return (1..maxBells).filter { it !in busyBells }
+        return (1..maxBells).filter { isFreeAt(dateIso, it) }
     }
 
     /**
      * Calculates until when this room remains free starting from the specified bell.
      */
     fun getFreeUntilDescription(dateIso: String, currentBell: Int, bellSlots: List<FreeRoomBellSlot>): String {
+        knownBell?.let { return "Свободна на $it-й паре" }
         val busyBells = busy[dateIso]?.toSet() ?: emptySet()
         if (busyBells.isEmpty()) {
             return "Весь день"
@@ -73,6 +75,7 @@ data class FreeRoomItem(
      * Returns a summary description of room availability across all bells on given date.
      */
     fun getFreeSummaryDescription(dateIso: String, maxBells: Int = 7): String {
+        knownBell?.let { return "Свободна на $it-й паре" }
         val busyBells = busy[dateIso]?.toSet() ?: emptySet()
         if (busyBells.isEmpty()) return "Весь день"
         val freeCount = (1..maxBells).count { it !in busyBells }

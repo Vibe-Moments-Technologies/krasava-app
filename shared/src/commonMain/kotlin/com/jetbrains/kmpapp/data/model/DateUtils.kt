@@ -5,7 +5,6 @@ import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
@@ -14,7 +13,7 @@ import kotlinx.datetime.toLocalDateTime
 object DateUtils {
 
     fun today(): LocalDate {
-        val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+        val now = Clock.System.now().toLocalDateTime(com.jetbrains.kmpapp.data.widget.scheduleTimeZone())
         return now.date
     }
 
@@ -141,7 +140,7 @@ object DateUtils {
     }
 
     fun currentTimeMinutes(): Int {
-        val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+        val now = Clock.System.now().toLocalDateTime(com.jetbrains.kmpapp.data.widget.scheduleTimeZone())
         return now.hour * 60 + now.minute
     }
 
@@ -175,7 +174,7 @@ object DateUtils {
      */
     fun formatDateTime(epochMillis: Long): String {
         val moment = kotlin.time.Instant.fromEpochMilliseconds(epochMillis)
-            .toLocalDateTime(TimeZone.currentSystemDefault())
+            .toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
         val day = moment.dayOfMonth.toString().padStart(2, '0')
         val month = moment.monthNumber.toString().padStart(2, '0')
         val hour = moment.hour.toString().padStart(2, '0')

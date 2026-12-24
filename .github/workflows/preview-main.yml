@@ -244,6 +244,7 @@ jobs:
   publish_preview:
     outputs:
       apk_sha256: ${{ steps.publish.outputs.apk_sha256 }}
+      has_ipa: ${{ steps.publish.outputs.has_ipa }}
       apk_size: ${{ steps.publish.outputs.apk_size }}
     name: 🚀 Publish Rolling Preview Release
     runs-on: ubuntu-latest
@@ -286,6 +287,7 @@ jobs:
           [ -n "$APK" ] && ARGS="$ARGS --apk $APK"
           [ -n "$IPA" ] && ARGS="$ARGS --ipa $IPA"
           python tools/publish_release.py --channel preview --version "$VERSION" --build-number "$BUILD" --commit-sha "$SHA" $ARGS
+          if [ -n "$IPA" ]; then echo "has_ipa=true" >> "$GITHUB_OUTPUT"; fi
           if [ -n "$APK" ]; then
             echo "apk_sha256=$(sha256sum "$APK" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
             echo "apk_size=$(wc -c < "$APK" | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
@@ -310,12 +312,14 @@ jobs:
           VERSION: ${{ needs.resolve.outputs.version }}
           BUILD: ${{ needs.resolve.outputs.build_id }}
           SHA: ${{ needs.resolve.outputs.commit_sha }}
+          HAS_IPA: ${{ needs.publish_preview.outputs.has_ipa }}
           APK_SHA256: ${{ needs.publish_preview.outputs.apk_sha256 }}
           APK_SIZE: ${{ needs.publish_preview.outputs.apk_size }}
         run: |
           APK_ARGS=()
+          if [ "$HAS_IPA" != "true" ]; then APK_ARGS+=(--skip-ipa); fi
           if [ -n "$APK_SHA256" ]; then
-            APK_ARGS=(--apk-sha256 "$APK_SHA256" --apk-size "$APK_SIZE")
+            APK_ARGS+=(--apk-sha256 "$APK_SHA256" --apk-size "$APK_SIZE")
           fi
           python tools/update_version_feed.py --channel preview --version "$VERSION" --build-number "$BUILD" --commit-sha "$SHA" --out-dir dist_version "${APK_ARGS[@]}"
 

@@ -3,6 +3,7 @@ package com.jetbrains.kmpapp.data
 import com.jetbrains.kmpapp.data.api.MireaScheduleApi
 import com.jetbrains.kmpapp.data.model.CalendarExpandState
 import com.jetbrains.kmpapp.data.model.DateUtils
+import com.jetbrains.kmpapp.data.model.RefreshStatus
 import com.jetbrains.kmpapp.data.model.Lesson
 import com.jetbrains.kmpapp.data.model.LessonNoteIndex
 import com.jetbrains.kmpapp.data.model.LessonColor
@@ -56,6 +57,7 @@ class ScheduleRepository(
     private val lessonNotesStorage: com.jetbrains.kmpapp.data.storage.LessonNotesStorage
 ) {
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+    private val sourceLocks = List(32) { Mutex() }
     private val notificationRescheduleMutex = Mutex()
 
     val isLowPowerMode: StateFlow<Boolean> = powerManager.isLowPowerMode
@@ -94,6 +96,8 @@ class ScheduleRepository(
     val dockTabs: StateFlow<List<com.jetbrains.kmpapp.screens.components.AppTab>> = storage.dockTabs
     val notePages: StateFlow<List<com.jetbrains.kmpapp.data.model.NotePage>> = storage.notePages
     val noteGroups: StateFlow<List<com.jetbrains.kmpapp.data.model.NoteGroup>> = storage.noteGroups
+
+    fun flushNotePages() = storage.flushNotePages()
 
     fun updateNotePages(pages: List<com.jetbrains.kmpapp.data.model.NotePage>) {
         storage.saveNotePages(pages)
@@ -564,18 +568,30 @@ class ScheduleRepository(
 
     private suspend fun refreshSchedule(target: ScheduleTarget, silent: Boolean = false) {
         if (target.isCombo) {
-            val targets = storage.savedTargets.value
-            target.comboSourceIds.forEach { id ->
-                val source = targets.firstOrNull { it.id == id } ?: return@forEach
-                if (source.isLocal || source.isCombo) return@forEach
-                refreshSchedule(source, silent = true)
+            val sources = storage.savedTargets.value.filter {
+                it.id in target.comboSourceIds && !it.isLocal && !it.isCombo
             }
-            if (!silent) {
-                _refreshStatus.value = com.jetbrains.kmpapp.data.model.RefreshStatus.Success()
+            val failures = sources.mapNotNull { refreshSource(it, silent = true) }
+            if (!silent || failures.isNotEmpty()) {
+                _refreshStatus.value = failures.firstOrNull()?.let {
+                    it.copy(message = "Обновлено расписаний: " + (sources.size - failures.size) + " из " + sources.size)
+                } ?: RefreshStatus.Success()
             }
             return
         }
-        if (target.isLocal) return
+        if (!target.isLocal) refreshSource(target, silent)
+    }
+
+    private suspend fun refreshSource(target: ScheduleTarget, silent: Boolean): RefreshStatus.Error? {
+        val before = storage.getLessons(target.id)
+        return sourceLocks[target.id.mod(sourceLocks.size)].withLock {
+            if (savedTargets.value.none { it.id == target.id }) return@withLock null
+            if (before !== storage.getLessons(target.id)) return@withLock null
+            downloadSource(target, silent)
+        }
+    }
+
+    private suspend fun downloadSource(target: ScheduleTarget, silent: Boolean): RefreshStatus.Error? {
         if (!silent) {
             _isLoading.value = true
             _errorMessage.value = null
@@ -602,21 +618,25 @@ class ScheduleRepository(
             if (parsedLessons.isEmpty()) {
                 throw IOException("Пустой ответ парсера iCal, кэш не затёрт")
             }
+            if (savedTargets.value.none { it.id == target.id }) return null
             val oldLessons = storage.getLessons(target.id)
-            val mergedLessons = mergeRefreshedLessons(oldLessons, parsedLessons)
+            val markers = ical?.let { MireaICalParser.parseWeekMarkers(it) }.orEmpty()
+            val mergedLessons = mergeRefreshedLessons(oldLessons, parsedLessons, DateUtils.today(), markers)
             storage.saveLessons(target.id, mergedLessons)
-            storage.saveWeekMarkers(
-                target.id,
-                ical?.let { MireaICalParser.parseWeekMarkers(it) } ?: emptyList()
-            )
+            storage.saveWeekMarkers(target.id, markers)
             // Заметки к парам переживают обновление: при сдвиге пары
             // (дата/звонок изменились) заметка переезжает за ней
             // (remapLessonNotes), а не «отклеивается» навсегда.
             if (oldLessons != null && oldLessons.isNotEmpty()) {
+                storage.remapHidden(target, oldLessons, mergedLessons)
                 lessonNotesStorage.remapLessonNotes(target.id, oldLessons, mergedLessons)
                 for (combo in savedTargets.value) {
-                    if (target.id !in combo.comboSourceIds ||
-                        lessonNotesStorage.notes.value.none { it.targetId == combo.id }) continue
+                    if (target.id !in combo.comboSourceIds) continue
+                    if (storage.hiddenLessonIdsFor(combo).isNotEmpty()) {
+                        storage.remapHidden(combo, oldLessons.map { it.forComboSource(target.id) },
+                            mergedLessons.map { it.forComboSource(target.id) })
+                    }
+                    if (lessonNotesStorage.notes.value.none { it.targetId == combo.id }) continue
                     lessonNotesStorage.remapLessonNotes(
                         combo.id,
                         oldLessons.map { it.forComboSource(target.id) },
@@ -645,18 +665,21 @@ class ScheduleRepository(
             if (e is CancellationException) throw e
             println("refreshSchedule error for ${target.targetTitle}: ${e.message}")
             val code = com.jetbrains.kmpapp.data.model.AppErrorCode.fromException(e)
-            _refreshStatus.value = com.jetbrains.kmpapp.data.model.RefreshStatus.Error(code)
+            val failure = RefreshStatus.Error(code)
+            _refreshStatus.value = failure
             // Only show user-facing full-screen error if there is NO cached data at all
             val cached = storage.getLessons(target.id)
             val hasCached = cached != null && cached.isNotEmpty()
             if (!hasCached && selectedTarget.value?.id == target.id) {
                 _errorMessage.value = "Ошибка (${code.code}): ${code.shortTitle}"
             }
+            return failure
         } finally {
             if (!silent) {
                 _isLoading.value = false
             }
         }
+        return null
     }
 
     private fun lessonsForTarget(
@@ -753,22 +776,6 @@ class ScheduleRepository(
         return result.sortedWith(compareBy({ it.date }, { it.bellNumber }))
     }
 
-    /**
-     * Защита от частичного ответа API: если новый ответ покрывает только часть
-     * диапазона дат, сохраняем старые пары за пределами этого диапазона.
-     */
-    internal fun mergeRefreshedLessons(
-        oldLessons: List<Lesson>?,
-        parsedLessons: List<Lesson>
-    ): List<Lesson> {
-        if (oldLessons.isNullOrEmpty() || parsedLessons.isEmpty()) return parsedLessons
-        val minDate = parsedLessons.minOf { it.date }
-        val maxDate = parsedLessons.maxOf { it.date }
-        val outsideWindow = oldLessons.filter { it.date < minDate || it.date > maxDate }
-        if (outsideWindow.isEmpty()) return parsedLessons
-        return (outsideWindow + parsedLessons).sortedWith(compareBy({ it.date }, { it.bellNumber }, { it.id }))
-    }
-
     fun clearCache() {
         pending.value = emptyMap()
         storage.clearCache()
@@ -780,6 +787,26 @@ class ScheduleRepository(
     }
 
     fun resetAllData() {
+        pending.value = emptyMap()
         storage.resetAllData()
     }
+}
+
+internal fun mergeRefreshedLessons(
+    old: List<Lesson>?, fresh: List<Lesson>, today: LocalDate,
+    markers: List<com.jetbrains.kmpapp.data.model.WeekMarker> = emptyList()
+): List<Lesson> {
+    if (fresh.isEmpty()) return old.orEmpty()
+    if (old.isNullOrEmpty()) return fresh
+    val start = fresh.minOf { it.date }
+    val end = fresh.maxOf { it.date }
+    val coveredWeeks = markers.mapTo(mutableSetOf()) { it.monday }
+    val retained = old.filter { lesson ->
+        when {
+            lesson.date in start..end -> false
+            coveredWeeks.isEmpty() -> lesson.date < start && lesson.date < today
+            else -> DateUtils.getWeekDates(lesson.date).first() !in coveredWeeks
+        }
+    }
+    return (retained + fresh).sortedWith(compareBy({ it.date }, { it.bellNumber }))
 }

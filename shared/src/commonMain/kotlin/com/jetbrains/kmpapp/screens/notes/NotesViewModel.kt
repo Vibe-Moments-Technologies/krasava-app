@@ -61,6 +61,7 @@ class NotesViewModel(
     }
 
     fun closeNote() {
+        repository.flushNotePages()
         _selectedNoteId.value = null
     }
 

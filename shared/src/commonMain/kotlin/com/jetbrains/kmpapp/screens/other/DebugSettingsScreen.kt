@@ -439,7 +439,7 @@ fun DebugSettingsScreen(
                         GlitchText("Полный сброс", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     }
                     GlitchText(
-                        "Удалит расписания, задачи, кеши и все настройки. Приложение вернётся к состоянию после установки.",
+                        "Удалит расписания, задачи, конспекты и кеши. Часть настроек сохранится.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onErrorContainer
                     )
@@ -471,7 +471,7 @@ fun DebugSettingsScreen(
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
             title = { GlitchText("Сбросить все данные?") },
-            text = { GlitchText("Это удалит все сохранённые данные и настройки без возможности восстановления.") },
+            text = { GlitchText("Расписания, задачи и конспекты будут удалены. Пометки к парам и предметам, настройки диагностики и уведомлений сохранятся. После сброса перезапустите приложение.") },
             confirmButton = {
                 Button(onClick = {
                     viewModel.resetAllData()

@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.datetime.DatePeriod
@@ -62,12 +63,13 @@ class ScheduleViewModel(
      * сверху открывается карточка пары), и позиция дня «прыгала» к первой
      * паре. Здесь она переживает любые пересборки.
      */
-    private val dayScrollPositions = mutableMapOf<LocalDate, Int>()
+    private val dayScrollPositions = mutableMapOf<Pair<Int?, LocalDate>, Pair<Int, Int>>()
 
-    fun scrollPositionFor(date: LocalDate): Int = dayScrollPositions[date] ?: 0
+    fun scrollPositionFor(date: LocalDate, id: Int?) = dayScrollPositions[id to date] ?: (0 to 0)
 
-    fun saveScrollPosition(date: LocalDate, index: Int) {
-        dayScrollPositions[date] = index
+    fun saveScrollPosition(date: LocalDate, id: Int?, position: Pair<Int, Int>) {
+        dayScrollPositions[id to date] = position
+        if (dayScrollPositions.size > 90) dayScrollPositions.remove(dayScrollPositions.keys.first())
     }
 
     fun canAutoScroll(date: LocalDate, targetId: Int?): Boolean {
@@ -98,11 +100,11 @@ class ScheduleViewModel(
 
     init {
         viewModelScope.launch {
-            repository.refreshStatus.collect { status ->
+            repository.refreshStatus.collectLatest { status ->
                 if (status != null) {
                     val delayMs = if (status is com.jetbrains.kmpapp.data.model.RefreshStatus.Error) 3500L else 2500L
                     kotlinx.coroutines.delay(delayMs)
-                    repository.clearRefreshStatus()
+                    if (repository.refreshStatus.value === status) repository.clearRefreshStatus()
                 }
             }
         }

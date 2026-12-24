@@ -8,7 +8,6 @@ import com.jetbrains.kmpapp.data.model.ScheduleTarget
 import com.jetbrains.kmpapp.data.model.orderedForDisplay
 import androidx.compose.ui.graphics.toArgb
 import kotlinx.datetime.DatePeriod
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.EncodeDefault
@@ -115,7 +114,7 @@ object WidgetSnapshotBuilder {
     ): String? {
         if (targets.isEmpty()) return null
         val today = kotlin.time.Clock.System.now()
-            .toLocalDateTime(TimeZone.currentSystemDefault()).date
+            .toLocalDateTime(scheduleTimeZone()).date
         val lastDay = today + DatePeriod(days = DAYS_AHEAD - 1)
 
         val payload = WidgetPayload(

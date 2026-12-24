@@ -35,10 +35,10 @@ class ScheduleApp : Application() {
         AppIconManager.deferredApply = true
         // Storage создаётся после регистрации движка иконки — его загрузка
         // сохранённых настроек сразу синхронизирует желаемую иконку.
-        repository = org.koin.core.context.GlobalContext.get().get()
         // Движок напоминаний: секция «Уведомления» в настройках видна там,
         // где движок зарегистрирован (Android и iOS симметричны).
         NotificationsManager.setEngine(AndroidNotificationsEngine)
+        repository = org.koin.core.context.GlobalContext.get().get()
 
         // Pre-warm Android InputMethodManager and Compose text classes on main thread idle
         android.os.Looper.myQueue().addIdleHandler {

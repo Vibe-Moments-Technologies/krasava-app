@@ -56,8 +56,7 @@ class LessonNotesStorage(
             if (!legacy.isNullOrBlank()) {
                 val parsed = json.decodeFromString<List<LessonNote>>(legacy)
                 _notes.value = parsed
-                fileStorage.write(json.encodeToString(parsed))
-                legacyStore.remove(KEY_LEGACY)
+                if (fileStorage.write(json.encodeToString(parsed))) legacyStore.remove(KEY_LEGACY)
             }
         } catch (t: Throwable) {
             println("LessonNotesStorage: failed to load: ${t.message}")
@@ -74,9 +73,13 @@ class LessonNotesStorage(
      */
     private fun persist() {
         try {
-            fileStorage.write(json.encodeToString(_notes.value))
+            check(fileStorage.write(json.encodeToString(_notes.value))) { "Не удалось записать пометки" }
         } catch (e: Exception) {
-            println("LessonNotesStorage: failed to persist: ${e.message}")
+            com.jetbrains.kmpapp.data.settings.SettingsRecoveryCenter.report(
+                com.jetbrains.kmpapp.data.settings.RecoveryIssue(
+                    "lesson-write", "Пометки не записаны", "Скопируйте изменения перед выходом из приложения."
+                )
+            )
         }
     }
 

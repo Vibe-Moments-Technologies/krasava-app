@@ -12,6 +12,25 @@ import kotlinx.datetime.LocalDate
  */
 class MireaICalParserLessonsTest {
 
+    @Test
+    fun boundedRecurrencesAndCancelledLastDay() {
+        fun parse(rule: String) = MireaICalParser.parse(event("ЛК", rrule = rule))
+        assertEquals(0, parse("FREQ=WEEKLY;INTERVAL=0").size)
+        val old = parse("FREQ=WEEKLY;COUNT=3")
+        assertEquals(3, old.size)
+        val fresh = old.dropLast(1)
+        assertEquals(fresh, com.jetbrains.kmpapp.data.mergeRefreshedLessons(old, fresh, old.first().date))
+    }
+
+    @Test
+    fun partialFeedRetainsUncoveredWeeks() {
+        val old = MireaICalParser.parse(event("ЛК", rrule = "FREQ=WEEKLY;COUNT=3"))
+        val marker = com.jetbrains.kmpapp.data.model.WeekMarker(1,
+            com.jetbrains.kmpapp.data.model.DateUtils.getWeekDates(old.first().date).first())
+        assertEquals(old, com.jetbrains.kmpapp.data.mergeRefreshedLessons(
+            old, old.take(1), old.first().date, listOf(marker)))
+    }
+
     private fun event(
         type: String,
         fullType: String? = null,

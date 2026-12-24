@@ -152,12 +152,15 @@ object MireaICalParser {
         val exdates = props["EXDATE"]?.flatMap { it.split(',') }?.mapNotNull { parseDate(it) }?.toSet() ?: emptySet()
 
         if (rrule != null) {
-            val interval = parseRruleInterval(rrule)
+            val interval = parseRruleInterval(rrule).takeIf { it in 1..520 } ?: return null
+            // Bound expansion even if a feed supplies a distant UNTIL.
+            var remaining = rrule.split(';').firstOrNull { it.startsWith("COUNT=", true) }
+                ?.substringAfter('=')?.toIntOrNull()?.coerceAtMost(520) ?: 520
             val untilDate = parseRruleUntil(rrule)
             var current = startDate
             val limit = untilDate ?: startDate.plus(DatePeriod(months = 5))
 
-            while (current <= limit) {
+            while (current <= limit && remaining-- > 0) {
                 if (current !in exdates) {
                     dates.add(current)
                 }

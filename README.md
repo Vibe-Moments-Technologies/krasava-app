@@ -92,7 +92,7 @@ xcodebuild -scheme iosApp -configuration Release -sdk iphoneos \
 
 Тесты общего кода: `./gradlew :shared:allTests`.
 
-Стек: Kotlin Multiplatform, Compose Multiplatform, Ktor Client, kotlinx.serialization, Multiplatform Settings, Koin, Яндекс AppMetrica.
+Стек: Kotlin Multiplatform, Compose Multiplatform, Ktor Client, kotlinx.serialization, Multiplatform Settings, Koin, Sentry SDK.
 
 ---
 
@@ -102,7 +102,7 @@ xcodebuild -scheme iosApp -configuration Release -sdk iphoneos \
 - **Свободные аудитории:** собственная база, которую CI собирает из расписания ([FREE_ROOMS_API.md](docs/FREE_ROOMS_API.md)).
 - **Карты корпусов:** официальные схемы [pulse.mirea.ru](https://pulse.mirea.ru/services/maps) и векторные схемы проекта [university-app](https://github.com/0niel/university-app) ([0niel](https://github.com/0niel)).
 - Приложение не отправляет данные пользователей: сетевые запросы только на чтение (API расписания и GitHub — проверка обновлений, база свободных аудиторий, список контрибьюторов).
-- Анонимная статистика (AppMetrica) передаёт только события использования: разделы, ошибки загрузки, платформу и версию приложения. Без имён, групп, текстов конспектов и других персональных данных. Отключается в настройках.
+- Диагностика сбоев через Sentry SDK и Better Stack по умолчанию отключена. Включить её можно в меню отладки.
 
 ## Лицензия
 

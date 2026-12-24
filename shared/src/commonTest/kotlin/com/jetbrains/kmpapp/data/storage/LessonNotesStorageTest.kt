@@ -68,6 +68,11 @@ class LessonNotesStorageTest {
         val json = Json { ignoreUnknownKeys = true }
         platform.saved["krasava_lesson_notes"] = json.encodeToString(listOf(legacyNote))
 
+        LessonNotesStorage(platform, object : NotesFileStorage() {
+            override fun read(): String? = null
+            override fun write(content: String) = false
+        })
+        assertTrue(platform.saved.containsKey("krasava_lesson_notes"))
         val migrated = LessonNotesStorage(platform, file)
         assertEquals("Старая заметка из prefs", migrated.getSubjectNote(7, "физика")?.text)
         // Ключ снят, файл стал источником истины.

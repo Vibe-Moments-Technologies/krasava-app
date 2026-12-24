@@ -128,8 +128,7 @@ internal fun TasksSettingsScreen(onBack: () -> Unit) {
             confirmButton = {
                 TextButton(onClick = {
                     if (importing) {
-                        backup?.let(repo::importTasks)
-                        message = "Импорт завершён"
+                        message = if (backup?.let(repo::importTasks) == true) "Импорт завершён" else "Не удалось сохранить задачи"
                     } else {
                         repo.clearTasks(choice == TaskAction.CLEAR_DONE)
                         message = ""

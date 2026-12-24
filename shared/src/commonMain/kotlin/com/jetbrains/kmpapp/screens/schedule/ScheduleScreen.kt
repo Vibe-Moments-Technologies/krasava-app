@@ -473,14 +473,14 @@ private fun ScheduleMainContent(
                             // Стартуем с сохранённой позиции дня и пишем её
                             // обратно: открытие подстраницы больше не сбрасывает
                             // день к первой паре.
-                            val pageListState = remember(pageDate) {
-                                LazyListState(
-                                    firstVisibleItemIndex = viewModel.scrollPositionFor(pageDate)
-                                )
+                            val ownerId = selectedTarget?.id
+                            val pageListState = remember(pageDate, ownerId) {
+                                val (index, offset) = viewModel.scrollPositionFor(pageDate, ownerId)
+                                LazyListState(index, offset)
                             }
                             LaunchedEffect(pageListState) {
-                                snapshotFlow { pageListState.firstVisibleItemIndex }
-                                    .collect { viewModel.saveScrollPosition(pageDate, it) }
+                                snapshotFlow { pageListState.firstVisibleItemIndex to pageListState.firstVisibleItemScrollOffset }
+                                    .collect { viewModel.saveScrollPosition(pageDate, ownerId, it) }
                             }
                             DaySchedulePage(
                                 date = pageDate,
@@ -526,7 +526,7 @@ private fun ScheduleMainContent(
                     val textColor = if (isSuccess) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer
                     val text = when (status) {
                         is RefreshStatus.Success -> status.message
-                        is RefreshStatus.Error -> "Ошибка (${status.code.code}): ${status.code.shortTitle}"
+                        is RefreshStatus.Error -> "${status.message}: ${status.code.shortTitle}"
                     }
                     val icon = if (isSuccess) Icons.Default.Check else Icons.Default.Warning
 

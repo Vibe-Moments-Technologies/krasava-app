@@ -51,9 +51,10 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 class ScheduleStorage(
-    private val platformStorage: PlatformStorage
+    private val platformStorage: PlatformStorage,
+    private val lessonNotes: LessonNotesStorage
 ) {
-    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+    private val scope = CoroutineScope(Dispatchers.Default.limitedParallelism(1) + SupervisorJob())
     private val json = Json {
         ignoreUnknownKeys = true
         isLenient = true
@@ -414,7 +415,7 @@ class ScheduleStorage(
     )
     val noteGroups: StateFlow<List<com.jetbrains.kmpapp.data.model.NoteGroup>> = _noteGroups.asStateFlow()
 
-    private val lastSyncTimes = mutableMapOf<Int, Long>()
+    private val lastSyncTimes = MutableStateFlow<Map<Int, Long>>(emptyMap())
 
     init {
         loadPersistedState()
@@ -685,7 +686,7 @@ class ScheduleStorage(
                     } catch (_: Throwable) {}
                 }
                 val syncTimeStr = platformStorage.getString(KEY_LAST_SYNC_PREFIX + target.id)
-                syncTimeStr?.toLongOrNull()?.let { lastSyncTimes[target.id] = it }
+                syncTimeStr?.toLongOrNull()?.let { lastSyncTimes.value = lastSyncTimes.value + (target.id to it) }
             } catch (_: Throwable) {}
         }
         _cachedLessons.value = loadedCache
@@ -708,7 +709,12 @@ class ScheduleStorage(
             val loaded: List<com.jetbrains.kmpapp.data.model.NotePage> = if (!pagesJson.isNullOrBlank()) {
                 try {
                     json.decodeFromString(pagesJson)
-                } catch (_: Throwable) {
+                } catch (_: Exception) {
+                    platformStorage.saveString(KEY_NOTES + "_recovery", pagesJson)
+                    SettingsRecoveryCenter.report(RecoveryIssue(
+                        id = "note-pages", title = "Не удалось прочитать конспекты",
+                        message = "Исходные данные сохранены отдельно. Не сбрасывайте приложение."
+                    ))
                     com.jetbrains.kmpapp.data.model.defaultNotePages()
                 }
             } else {
@@ -756,12 +762,22 @@ class ScheduleStorage(
         scope.launch {
             for (request in requests) {
                 delay(300)
-                try {
-                    platformStorage.saveString(KEY_NOTES, json.encodeToString(_notePages.value))
-                } catch (e: Exception) {
-                    println("Failed to persist note pages: ${e.message}")
-                }
+                writeNotePages()
             }
+        }
+    }
+
+    fun flushNotePages() {
+        scope.launch { writeNotePages() }
+    }
+
+    private fun writeNotePages() {
+        try {
+            platformStorage.saveString(KEY_NOTES, json.encodeToString(_notePages.value))
+        } catch (e: Exception) {
+            SettingsRecoveryCenter.report(RecoveryIssue(
+                "notes-write", "Не удалось записать конспекты", "Скопируйте изменения перед выходом."
+            ))
         }
     }
 
@@ -930,24 +946,13 @@ class ScheduleStorage(
         applyThemeOverlay(overlay)
     }
 
-    /**
-     * Смена активной темы.
-     *
-     * Новая семантика (решение владельца о «возврате на предыдущую»):
-     * - [overlay] != NONE — это осознанный выбор: он пишется и в активную
-     *   тему, и в «последнюю выбранную» ([_previousTheme]);
-     * - [overlay] == NONE — выключение: вместо дефолта возвращается
-     *   [_previousTheme] (если она не совпадает с выключаемой темой),
-     *   иначе NONE.
-     *
-     * Сезонные темы (Хэллоуин/Новый год) сюда НЕ пишутся: они рисуются
-     * поверх через [isHalloweenActive]/[isNewYearActive], поэтому выбор
-     * пользователя остаётся целым и возвращается сам, когда сезон кончится.
-     */
+    /** Одна предыдущая обычная палитра. Сезонные переходы управляют возвратом отдельно. */
     private fun applyThemeOverlay(overlay: ThemeOverlay, rememberAsPrevious: Boolean = true) {
-        if (overlay != ThemeOverlay.NONE && rememberAsPrevious) {
-            _previousTheme.value = overlay
-            persistPreviousTheme(overlay)
+        val outgoing = _themeOverlay.value
+        if (overlay != ThemeOverlay.NONE && rememberAsPrevious && outgoing != overlay &&
+            outgoing != ThemeOverlay.NEW_YEAR && outgoing != ThemeOverlay.HALLOWEEN) {
+            _previousTheme.value = outgoing
+            persistPreviousTheme(outgoing)
         }
         _themeOverlay.value = overlay
         scope.launch {
@@ -1820,7 +1825,7 @@ class ScheduleStorage(
 
     private fun nextLocalTargetId(): Int {
         var id = -1
-        while (_savedTargets.value.any { it.id == id }) id--
+        while (_savedTargets.value.any { it.id == id } || lessonNotes.notes.value.any { it.targetId == id }) id--
         return id
     }
 
@@ -1853,7 +1858,7 @@ class ScheduleStorage(
             persistNotificationsTargetId(fallback)
         }
         idsToRemove.forEach { id ->
-            lastSyncTimes.remove(id)
+            lastSyncTimes.update { it - id }
             platformStorage.remove(KEY_LESSONS_PREFIX + id)
             platformStorage.remove(KEY_LAST_SYNC_PREFIX + id)
             platformStorage.remove(KEY_WEEK_MARKERS_PREFIX + id)
@@ -1891,7 +1896,8 @@ class ScheduleStorage(
         }
         scope.launch {
             try {
-                platformStorage.saveString(KEY_LESSONS_PREFIX + targetId, json.encodeToString(lessons))
+                val encoded = json.encodeToString(lessons)
+                if (getLessons(targetId) == lessons) platformStorage.saveString(KEY_LESSONS_PREFIX + targetId, encoded)
             } catch (e: Exception) {
                 println("Failed to persist lessons for $targetId: ${e.message}")
             }
@@ -1944,6 +1950,26 @@ class ScheduleStorage(
         target: ScheduleTarget,
         map: Map<String, Set<String>> = _hiddenLessons.value
     ): Set<String> = map[userLessonsKey(target)].orEmpty()
+
+    fun remapHidden(target: ScheduleTarget, old: List<Lesson>, fresh: List<Lesson>) {
+        val key = userLessonsKey(target)
+        val hidden = hiddenLessonIdsFor(target)
+        if (hidden.isEmpty()) return
+        val ids = fresh.mapTo(mutableSetOf()) { it.id }
+        val replacements = old.filter { it.id in hidden && it.id !in ids }.mapNotNull { previous ->
+            val next = fresh.singleOrNull {
+                it.date == previous.date && it.bellNumber == previous.bellNumber &&
+                    it.subject == previous.subject && it.lessonType == previous.lessonType &&
+                    it.teachers.toSet() == previous.teachers.toSet() && it.classrooms.toSet() == previous.classrooms.toSet()
+            } ?: return@mapNotNull null
+            previous.id to next.id
+        }.toMap()
+        if (replacements.isEmpty()) return
+        _hiddenLessons.update { map ->
+            map + (key to map[key].orEmpty().mapTo(mutableSetOf()) { replacements[it] ?: it })
+        }
+        persistHiddenLessons()
+    }
 
     fun hideLesson(target: ScheduleTarget, lessonId: String) {
         val key = userLessonsKey(target)
@@ -2038,19 +2064,19 @@ class ScheduleStorage(
     }
 
     fun getLastSyncTime(targetId: Int): Long {
-        val cached = lastSyncTimes[targetId]
+        val cached = lastSyncTimes.value[targetId]
         if (cached != null) return cached
         val str = platformStorage.getString(KEY_LAST_SYNC_PREFIX + targetId)
         val time = str?.toLongOrNull() ?: 0L
-        lastSyncTimes[targetId] = time
+        lastSyncTimes.update { it + (targetId to time) }
         return time
     }
 
     fun setLastSyncTime(targetId: Int, time: Long) {
-        lastSyncTimes[targetId] = time
+        lastSyncTimes.update { it + (targetId to time) }
         scope.launch {
             try {
-                platformStorage.saveString(KEY_LAST_SYNC_PREFIX + targetId, time.toString())
+                if (lastSyncTimes.value[targetId] == time) platformStorage.saveString(KEY_LAST_SYNC_PREFIX + targetId, time.toString())
             } catch (e: Exception) {
                 println("Failed to persist lastSyncTime for $targetId: ${e.message}")
             }
@@ -2059,7 +2085,7 @@ class ScheduleStorage(
 
     fun clearCache() {
         _cachedLessons.value = emptyMap()
-        lastSyncTimes.clear()
+        lastSyncTimes.value = emptyMap()
         for (target in _savedTargets.value) {
             platformStorage.remove(KEY_LESSONS_PREFIX + target.id)
             platformStorage.remove(KEY_LAST_SYNC_PREFIX + target.id)
@@ -2077,6 +2103,9 @@ class ScheduleStorage(
         val notifyMinutesBeforeBefore = _notifyMinutesBefore.value
         val askBeforeNoteDeleteBefore = _askBeforeNoteDelete.value
         platformStorage.clearAll()
+        _experimentalWarningConfirmed.value = false
+        _alternativeScheduleApiEnabled.value = false
+        _headerButtons.value = HeaderButton.DEFAULT_SELECTION
         _savedTargets.value = emptyList()
         _selectedTarget.value = null
         _cachedLessons.value = emptyMap()
@@ -2142,7 +2171,7 @@ class ScheduleStorage(
         _reviewPromptVisible.value = false
         _notePages.value = com.jetbrains.kmpapp.data.model.defaultNotePages()
         _noteGroups.value = com.jetbrains.kmpapp.data.model.defaultNoteGroups()
-        lastSyncTimes.clear()
+        lastSyncTimes.value = emptyMap()
         com.jetbrains.kmpapp.data.model.SemesterWeeks.set(emptyList())
         scope.launch {
             if (cheatsAgreedBefore == null) platformStorage.remove(KEY_CHEATS_AGREED)

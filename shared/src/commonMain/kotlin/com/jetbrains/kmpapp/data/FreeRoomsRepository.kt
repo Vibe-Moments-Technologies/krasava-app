@@ -89,7 +89,7 @@ class FreeRoomsRepository(
         val allPairs = freeByBell.values.flatten().toSet().toList()
         val rooms = allPairs.mapIndexed { index, (room, campus) ->
             val busyBells = when {
-                requestedBell != null -> defaultBells.map { it.number }.filter { it != requestedBell }
+                requestedBell != null -> emptyList()
                 bellNumber == com.jetbrains.kmpapp.data.model.FREE_ROOMS_ALL_DAY_BELL -> emptyList()
                 else -> defaultBells.map { it.number }.filter { bell ->
                     (room to campus) !in (freeByBell[bell] ?: emptySet())
@@ -101,6 +101,7 @@ class FreeRoomsRepository(
                 fullTitle = "$room ($campus)",
                 campus = campus,
                 floor = null,
+                knownBell = requestedBell,
                 busy = mapOf(dateIso to busyBells)
             )
         }

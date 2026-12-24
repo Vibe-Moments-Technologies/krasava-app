@@ -6,7 +6,7 @@ import com.jetbrains.kmpapp.data.presentation.reminderText
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
+import com.jetbrains.kmpapp.data.widget.scheduleTimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -107,7 +107,7 @@ object NotificationsManager {
 
         // Фиктивная пара «сейчас + N минут»: время начала подогнано, чтобы
         // текст был правдоподобным относительно настройки напоминаний.
-        val nowLocal = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+        val nowLocal = Clock.System.now().toLocalDateTime(scheduleTimeZone())
         val lessonStart = nowLocal.time.let { LocalTime(it.hour, it.minute) }
         val fakeLesson = Lesson(
             id = "test-lesson",
@@ -141,7 +141,7 @@ object NotificationsManager {
         eng.cancelAll()
         if (minutesBefore <= 0) return
 
-        val nowLocal = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+        val nowLocal = Clock.System.now().toLocalDateTime(scheduleTimeZone())
         val horizonDate = nowLocal.date.plus(DatePeriod(days = DAYS_AHEAD))
 
         var scheduled = 0
@@ -159,7 +159,7 @@ object NotificationsManager {
                     title = "Через $minutesBefore мин",
                     subtitle = "",
                     body = lesson.reminderText(),
-                    dateEpochMillis = fireAt.toInstant(TimeZone.currentSystemDefault())
+                    dateEpochMillis = fireAt.toInstant(scheduleTimeZone())
                         .toEpochMilliseconds()
                 )
                 scheduled++

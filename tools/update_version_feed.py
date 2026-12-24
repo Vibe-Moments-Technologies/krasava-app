@@ -217,6 +217,7 @@ def main():
     ap.add_argument("--apk-size", type=int, default=0)
     ap.add_argument("--out-dir", default="dist_version")
     ap.add_argument("--app-version-file", default=APP_VERSION_FILE)
+    ap.add_argument("--skip-ipa", action="store_true")
     args = ap.parse_args()
     if (args.apk_sha256 or args.apk_size) and (
         not re.fullmatch(r"[a-f0-9]{64}", args.apk_sha256) or args.apk_size <= 0
@@ -264,7 +265,7 @@ def main():
             json.dumps(feed, indent=2, ensure_ascii=False), encoding="utf-8")
         written.append(feed_name)
 
-    sources = {"apps.json": build_source(repo, channel, args.version, urls["ipa_url"])}
+    sources = {} if args.skip_ipa else {"apps.json": build_source(repo, channel, args.version, urls["ipa_url"])}
     if args.apk_sha256:
         sources["apps-android.json"] = build_android_source(
             repo, channel, args.version, args.build_number, args.apk_sha256, args.apk_size,

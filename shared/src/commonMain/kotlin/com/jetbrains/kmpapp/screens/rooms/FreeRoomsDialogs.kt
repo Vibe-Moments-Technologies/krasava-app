@@ -123,13 +123,13 @@ internal fun RoomDetailDialog(
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 GlitchText(
-                    text = "Расписание занятости на сегодня:",
+                    text = "Занятость на $dateIso",
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(bottom = 10.dp)
                 )
 
-                bellSlots.forEach { slot ->
+                bellSlots.filter { room.knownBell == null || room.knownBell == it.bell }.forEach { slot ->
                     val isFree = room.isFreeAt(dateIso, slot.bell)
                     Row(
                         modifier = Modifier
