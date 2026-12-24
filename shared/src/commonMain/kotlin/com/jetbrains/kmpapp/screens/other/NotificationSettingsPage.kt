@@ -127,11 +127,11 @@ fun NotificationSettingsPage(
                 Switch(
                     checked = notificationsEnabled,
                     onCheckedChange = { wanted ->
-                        // Статус читается в момент клика (без remember-кэша):
-                        // после выдачи прав повторное включение проходит сразу.
                         if (wanted && !NotificationsManager.isAuthorized()) {
-                            NotificationsManager.requestAuthorization()
-                            showDeniedDialog = true
+                            NotificationsManager.requestAuthorization { granted ->
+                                if (granted) viewModel.setNotificationsEnabled(true)
+                                else showDeniedDialog = true
+                            }
                         } else {
                             viewModel.setNotificationsEnabled(wanted)
                         }

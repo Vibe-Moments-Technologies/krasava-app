@@ -29,7 +29,7 @@ object AndroidNotificationsEngine : NotificationsManager.NotificationEngine {
         get() = AndroidContextProvider.context
 
     override fun requestAuthorization() {
-        permissionRequester?.invoke()
+        permissionRequester?.invoke() ?: NotificationsManager.completeAuthorization()
     }
 
     /**

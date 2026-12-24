@@ -29,13 +29,11 @@ final class NotificationsEngine: NotificationsManagerNotificationEngine {
         // Без .badge: красный кружок с цифрой на иконке не используем,
         // просить на него разрешение — лишняя галочка в системном окне.
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, _ in
-            // Ответ системного диалога сразу попадает в кэш: тумблер в
-            // настройках читает его синхронно при следующем включении.
-            UserDefaults.standard.set(granted, forKey: Self.authorizedKey)
+            DispatchQueue.main.async {
+                UserDefaults.standard.set(granted, forKey: Self.authorizedKey)
+                NotificationsManager.shared.completeAuthorization()
+            }
         }
-        // Статус мог измениться и без нас (переход в системные настройки
-        // и обратно) — сверяемся при каждом запросе.
-        Self.refreshAuthorizationCache()
     }
 
     func isAuthorized() -> Bool {

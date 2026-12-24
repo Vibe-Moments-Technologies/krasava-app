@@ -1,6 +1,7 @@
 package com.jetbrains.kmpapp
 
 import android.Manifest
+import com.jetbrains.kmpapp.data.notifications.NotificationsManager
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
@@ -26,7 +27,9 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     private val requestNotificationPermission =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+            NotificationsManager.completeAuthorization()
+        }
 
     /** Одна lifecycle-задача публикации виджета: onResume/onPause не плодят корутины. */
     private var widgetPublishJob: Job? = null
@@ -48,6 +51,8 @@ class MainActivity : ComponentActivity() {
                 lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
             ) {
                 requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                NotificationsManager.completeAuthorization()
             }
         }
         // Точные будильники на API 31+ — special app access; без него

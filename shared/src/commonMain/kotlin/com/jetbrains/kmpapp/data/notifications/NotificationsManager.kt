@@ -71,8 +71,24 @@ object NotificationsManager {
         engine = newEngine
     }
 
-    fun requestAuthorization() {
-        engine?.requestAuthorization()
+    private var authorizationResult: ((Boolean) -> Unit)? = null
+
+    fun requestAuthorization(onResult: ((Boolean) -> Unit)? = null) {
+        val currentEngine = engine
+        if (currentEngine == null || isAuthorized()) {
+            onResult?.invoke(isAuthorized())
+            return
+        }
+        if (authorizationResult != null) return
+        authorizationResult = onResult
+        currentEngine.requestAuthorization()
+    }
+
+    /** Platform permission callbacks deliver the final status on the main thread. */
+    fun completeAuthorization() {
+        val callback = authorizationResult
+        authorizationResult = null
+        callback?.invoke(isAuthorized())
     }
 
     /** Показывать настройку точных напоминаний только на поддерживаемых ОС. */
