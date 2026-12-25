@@ -152,19 +152,21 @@ object MireaICalParser {
         val exdates = props["EXDATE"]?.flatMap { it.split(',') }?.mapNotNull { parseDate(it) }?.toSet() ?: emptySet()
 
         if (rrule != null) {
-            val interval = parseRruleInterval(rrule).takeIf { it in 1..520 } ?: return null
-            // Bound expansion even if a feed supplies a distant UNTIL.
-            var remaining = rrule.split(';').firstOrNull { it.startsWith("COUNT=", true) }
-                ?.substringAfter('=')?.toIntOrNull()?.coerceAtMost(520) ?: 520
-            val untilDate = parseRruleUntil(rrule)
+            val fields = rrule.uppercase().split(';').associate { it.substringBefore('=') to it.substringAfter('=') }
+            val days = when (fields["FREQ"]) {
+                "DAILY" -> 1
+                "WEEKLY" -> 7
+                else -> 0 // Preserve DTSTART alone for unsupported frequencies.
+            }
+            val interval = (fields["INTERVAL"] ?: "1").toIntOrNull()?.takeIf { it in 1..520 } ?: return null
+            val count = fields["COUNT"]?.let { it.toLongOrNull()?.takeIf { n -> n > 0 } ?: return null }
+            var remaining = if (days == 0) 1 else minOf(count ?: 520L, 520L).toInt()
+            val until = fields["UNTIL"]?.let { parseDate(it) ?: return null }
+            val limit = until ?: if (count == null) startDate.plus(DatePeriod(months = 5)) else null
             var current = startDate
-            val limit = untilDate ?: startDate.plus(DatePeriod(months = 5))
-
-            while (current <= limit && remaining-- > 0) {
-                if (current !in exdates) {
-                    dates.add(current)
-                }
-                current = current.plus(DatePeriod(days = 7 * interval))
+            while ((limit == null || current <= limit) && remaining-- > 0) {
+                if (current !in exdates) dates.add(current)
+                current = current.plus(DatePeriod(days = days * interval))
             }
         } else {
             if (startDate !in exdates) {
@@ -290,25 +292,5 @@ object MireaICalParser {
             time.startsWith("19:") || time.startsWith("20:") -> 7
             else -> 1
         }
-    }
-
-    private fun parseRruleInterval(rrule: String): Int {
-        val parts = rrule.split(';')
-        for (part in parts) {
-            if (part.startsWith("INTERVAL=", ignoreCase = true)) {
-                return part.substring(9).toIntOrNull() ?: 1
-            }
-        }
-        return 1
-    }
-
-    private fun parseRruleUntil(rrule: String): LocalDate? {
-        val parts = rrule.split(';')
-        for (part in parts) {
-            if (part.startsWith("UNTIL=", ignoreCase = true)) {
-                return parseDate(part.substring(6))
-            }
-        }
-        return null
     }
 }

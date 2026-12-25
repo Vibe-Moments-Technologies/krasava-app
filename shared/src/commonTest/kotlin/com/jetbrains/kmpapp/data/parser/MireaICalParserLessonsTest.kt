@@ -16,6 +16,17 @@ import kotlinx.datetime.LocalDate
 class MireaICalParserLessonsTest {
 
     @Test
+    fun explicitCountsOverrideDefaultHorizon() {
+        fun parse(rule: String) = MireaICalParser.parse(event("ЛК", rrule = rule))
+        assertEquals(30, parse("FREQ=WEEKLY;COUNT=30").size)
+        assertEquals(520, parse("FREQ=WEEKLY;COUNT=999999").size)
+        assertEquals(0, parse("FREQ=WEEKLY;COUNT=bad").size)
+        assertEquals(1, parse("FREQ=MONTHLY;COUNT=3").size)
+        val daily = parse("FREQ=DAILY;INTERVAL=2;COUNT=2")
+        assertEquals(2, daily.last().date.toEpochDays() - daily.first().date.toEpochDays())
+    }
+
+    @Test
     fun boundedRecurrencesAndCancelledLastDay() {
         fun parse(rule: String) = MireaICalParser.parse(event("ЛК", rrule = rule))
         assertEquals(0, parse("FREQ=WEEKLY;INTERVAL=0").size)
@@ -23,6 +34,14 @@ class MireaICalParserLessonsTest {
         assertEquals(3, old.size)
         val fresh = old.dropLast(1)
         assertEquals(fresh, com.jetbrains.kmpapp.data.mergeRefreshedLessons(old, fresh, old.first().date))
+    }
+
+    @Test
+    fun singleUnmarkedWeekDoesNotEraseSeveralFutureWeeks() {
+        val old = MireaICalParser.parse(event("ЛК", rrule = "FREQ=WEEKLY;COUNT=6"))
+        val changed = old.first().copy(subject = "Замена")
+        assertEquals(listOf(changed) + old.drop(1),
+            mergeRefreshedLessons(old, listOf(changed), changed.date))
     }
 
     @Test

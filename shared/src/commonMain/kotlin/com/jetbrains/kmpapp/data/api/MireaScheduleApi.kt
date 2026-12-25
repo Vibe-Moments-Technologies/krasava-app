@@ -86,6 +86,7 @@ class MireaScheduleApi(private val client: HttpClient) {
             if (!response.status.isSuccess()) {
                 throw ScheduleHttpError(response.status.value)
             }
+            if (response.status.value == 206) throw IOException("Частичный ответ iCal")
             requireCalendar(response.bodyAsText())
         }
     }

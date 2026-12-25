@@ -799,6 +799,14 @@ internal fun mergeRefreshedLessons(
     if (old.isNullOrEmpty()) return fresh
     val start = fresh.minOf { it.date }
     val coveredWeeks = markers.mapTo(mutableSetOf()) { it.monday }
+    // A single unmarked week cannot reliably cancel several weeks of future lessons.
+    if (coveredWeeks.isEmpty()) {
+        val week = DateUtils.getWeekDates(start)
+        if (fresh.all { it.date <= week.last() } &&
+            old.any { it.date >= today && it.date.toEpochDays() > week.last().toEpochDays() + 7 }) {
+            coveredWeeks.add(week.first())
+        }
+    }
     val retained = if (coveredWeeks.isEmpty()) {
         old.filter { it.date < start && it.date < today }
     } else {

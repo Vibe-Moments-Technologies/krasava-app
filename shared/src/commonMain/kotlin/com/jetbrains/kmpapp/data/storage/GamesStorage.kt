@@ -53,6 +53,22 @@ class GamesStorage(private val platformStorage: PlatformStorage) {
     private val _casino = MutableStateFlow(platformStorage.getString("casino_open") == "true")
     val casino = _casino.asStateFlow()
 
+    // Queue behind pending writes before the shared preferences are cleared.
+    suspend fun prepareFullReset() {
+        scope.launch {
+            _casino.value = false
+            _spin.value = null
+            _records.value = emptyMap()
+            _tetrisRecord.value = null
+            _boardVertical.value = true
+            _smallCellHintEnabled.value = false
+            _shadowBattle.value = false
+            _tetrisControlVariant.value = TetrisControlVariant.TYPE_1
+            _tetrisDifficulty.value = TetrisDifficulty.EASY
+            _errorThemeSeen.value = false
+        }.join()
+    }
+
     fun revealCasino() {
         platformStorage.saveString("casino_open", "true")
         _casino.value = true
@@ -69,7 +85,7 @@ class GamesStorage(private val platformStorage: PlatformStorage) {
 
     // Тот же принцип, что в ScheduleStorage: своя scope на весь экран,
     // запись рекорда не должна отменять другие.
-    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+    private val scope = CoroutineScope(Dispatchers.Default.limitedParallelism(1) + SupervisorJob())
 
     private val _records = MutableStateFlow<Map<String, GameRecord>>(emptyMap())
     val records: StateFlow<Map<String, GameRecord>> = _records.asStateFlow()

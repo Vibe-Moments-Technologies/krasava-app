@@ -188,7 +188,7 @@ fun DebugSettingsScreen(
                 subtitle = if (AppDiagnostics.isForced) {
                     "Тестовая сборка (канал ${AppVersion.BUILD_CHANNEL}): диагностика включена всегда."
                 } else {
-                    "Краши и ошибки уходят в Sentry. Только для тестировщиков: " +
+                    "Отчёты об ошибках уходят в Better Stack через SDK Sentry. Только для тестировщиков: " +
                         "включайте на время отладки, данные покидают устройство."
                 },
                 checked = diagnosticsEnabled || AppDiagnostics.isForced,

@@ -126,6 +126,7 @@ fun AppTab.toServiceSubScreen(): OtherSubScreen? = when (this) {
 class OtherViewModel(
     private val repository: ScheduleRepository,
     private val updateChecker: AppUpdateChecker,
+    private val gamesStorage: com.jetbrains.kmpapp.data.storage.GamesStorage,
     private val taskRepository: TaskRepository
 ) : ViewModel() {
 
@@ -449,6 +450,7 @@ class OtherViewModel(
     fun resetAllData() {
         viewModelScope.launch {
             taskRepository.clearAllData()
+            gamesStorage.prepareFullReset()
             repository.resetAllData()
             DebugConfig.reset()
             _storageStats.value = repository.getStorageStats()

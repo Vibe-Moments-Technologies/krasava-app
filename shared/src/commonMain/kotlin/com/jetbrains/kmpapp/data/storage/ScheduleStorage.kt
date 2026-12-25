@@ -790,7 +790,6 @@ class ScheduleStorage(
     ).also { requests ->
         scope.launch {
             for (request in requests) {
-                delay(300)
                 writeNotePages()
             }
         }
