@@ -3,60 +3,23 @@ package com.jetbrains.kmpapp.theme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Новая логика тем (решение владельца):
- * Выключение темы возвращает на последнюю выбранную, а не на дефолт.
- */
 class ThemeReturnLogicTest {
-
-    // --- themeAfterDisable ---
-
     @Test
-    fun disableReturnsToLastChosenTheme() {
-        // Выбрал Кавай поверх Сакуры, выключил Кавай → вернулась Сакура.
-        assertEquals(
-            ThemeOverlay.SAKURA,
-            themeAfterDisable(
-                turningOff = ThemeOverlay.KAWAII,
-                lastChosen = ThemeOverlay.SAKURA
-            )
-        )
+    fun manualDisableAlwaysReturnsToStandardPalette() {
+        for (theme in ThemeOverlay.entries) {
+            assertEquals(ThemeOverlay.NONE, theme.afterManualDisable(theme))
+        }
     }
 
     @Test
-    fun disableLastChosenItselfFallsToNone() {
-        // Единственная выбранная тема выключена → дефолт.
-        assertEquals(
-            ThemeOverlay.NONE,
-            themeAfterDisable(
-                turningOff = ThemeOverlay.SAKURA,
-                lastChosen = ThemeOverlay.SAKURA
-            )
-        )
+    fun staleSwitchCannotDisableAnotherTheme() {
+        assertEquals(ThemeOverlay.COFFEE, ThemeOverlay.COFFEE.afterManualDisable(ThemeOverlay.SAKURA))
     }
 
     @Test
-    fun disableWithoutHistoryFallsToNone() {
-        assertEquals(
-            ThemeOverlay.NONE,
-            themeAfterDisable(
-                turningOff = ThemeOverlay.MATRIX,
-                lastChosen = ThemeOverlay.NONE
-            )
-        )
-    }
-
-    @Test
-    fun disableChainRemembersOnlyLatestChoice() {
-        // Сакура → Киберпанк → Матрица: выключение Матрицы возвращает
-        // на последнюю ВЫБРАННУЮ до неё, а не на весь стек.
-        assertEquals(
-            ThemeOverlay.CYBERPUNK,
-            themeAfterDisable(
-                turningOff = ThemeOverlay.MATRIX,
-                lastChosen = ThemeOverlay.CYBERPUNK
-            )
-        )
+    fun seasonEndStillRestoresPreviousPalette() {
+        assertEquals(ThemeOverlay.SAKURA,
+            themeReturnTarget(ThemeOverlay.NEW_YEAR, ThemeOverlay.SAKURA, emptySet(), emptySet()))
     }
 
     @Test

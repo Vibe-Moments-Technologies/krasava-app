@@ -27,6 +27,7 @@ import com.jetbrains.kmpapp.theme.resolveThemeEffects
 import com.jetbrains.kmpapp.theme.shouldOfferSeasonalTheme
 import com.jetbrains.kmpapp.theme.isThemeAvailable
 import com.jetbrains.kmpapp.theme.isAvailableOn
+import com.jetbrains.kmpapp.theme.afterManualDisable
 import com.jetbrains.kmpapp.theme.themeReturnTarget
 import com.jetbrains.kmpapp.theme.addCoffeeRepositoryVisit
 import com.jetbrains.kmpapp.theme.isCoffeeQuestComplete
@@ -266,15 +267,6 @@ class ScheduleStorage(
         .map(DateUtils::isNewYearSeason)
         .stateIn(scope, SharingStarted.Eagerly, DateUtils.isNewYearSeason(DateUtils.today()))
 
-    /**
-     * Показывать/включать ли Хэллоуин прямо сейчас (оформление приложения).
-     *
-     * Сезон (28 октября — 3 ноября) СИЛЬНЕЕ явно выбранной темы (решение
-     * владельца): пока сезон идёт, праздник рисуется поверх любой темы, а
-     * выбор пользователя остаётся в [themeOverlay] и возвращается сам, как
-     * только сезон кончится. Ручное включение вне сезона работает как раньше;
-     * ручное выключение в сезон запоминается как отказ до конца сезона.
-     */
     val isHalloweenActive: StateFlow<Boolean> =
         themeOverlay.map { it == ThemeOverlay.HALLOWEEN }
             .stateIn(scope, SharingStarted.Eagerly, false)
@@ -997,31 +989,10 @@ class ScheduleStorage(
         syncAppIconWanted()
     }
 
-    /**
-     * Включение/выключение произвольной темы тумблером.
-     *
-     * Включение — прямой выбор: тема становится активной и запоминается как
-     * «последняя выбранная». Выключение — возврат на предыдущую (решение
-     * владельца): если до этого была другая тема — она возвращается, если не
-     * было — NONE.
-     */
-    fun toggleTheme(overlay: ThemeOverlay, enabled: Boolean) {
-        if (enabled) {
-            applyThemeOverlay(overlay)
-        } else {
-            // Возврат на предыдущую с проверкой доступности: design_fix
-            // ужесточил кофе (не «находится» сама из легаси-ключа), и в
-            // «последней выбранной» мог остаться заблокированный COFFEE.
-            // Возвращаться на него нельзя — тему не включить и не выключить.
-            applyThemeOverlay(
-                themeReturnTarget(
-                    turningOff = overlay,
-                    lastChosen = _previousTheme.value,
-                    unlocked = _unlockedThemes.value,
-                    revoked = _revokedThemes.value
-                )
-            )
-        }
+    private fun toggleTheme(overlay: ThemeOverlay, enabled: Boolean) {
+        val current = _themeOverlay.value
+        val next = if (enabled) overlay else current.afterManualDisable(overlay)
+        if (next != current) applyThemeOverlay(next)
     }
 
     fun setCyberpunkTheme(enabled: Boolean) {
@@ -1101,19 +1072,6 @@ class ScheduleStorage(
         emptySet()
     }
 
-    /** Хэллоуинская тема: в сезон (28 октября — 3 ноября) включается сама,
-     *  тумблер — для проверки вне сезона и ручного управления.
-     *
-     *  Сезон теперь СИЛЬНЕЕ выбранной темы (решение владельца): пока идёт
-     *  сезон, праздник рисуется поверх любой темы, а выбор пользователя
-     *  остаётся в [setThemeOverlay]/[_previousTheme]. Поэтому ручное
-     *  включение здесь — просто явный выбор оверлея.
-     *
-     *  Выключение внутри сезона запоминается как отказ от сезона: иначе
-     *  автоматическое правило снова «покрыло» бы всё на следующей
-     *  рекомпозиции. Вне сезона отказ не пишется — иначе выключенный летом
-     *  «на пробу» тумблер тихо отменил бы осенний показ. Сама активная
-     *  тема при выключении возвращается на предыдущую ([toggleTheme]). */
     val seasonalThemeOffer: StateFlow<ThemeOverlay?> get() = _seasonalThemeOffer
 
     fun recordSeasonalThemeOffer(overlay: ThemeOverlay) {
@@ -1172,6 +1130,7 @@ class ScheduleStorage(
     }
 
     private fun restoreThemeAfterSeason(overlay: ThemeOverlay, today: kotlinx.datetime.LocalDate = DateUtils.today()) {
+        if (_themeOverlay.value != overlay) return
         val previous = themeReturnTarget(overlay, _previousTheme.value, _unlockedThemes.value, _revokedThemes.value)
         applyThemeOverlay(previous.takeIf { it.isAvailableOn(today) } ?: ThemeOverlay.NONE, rememberAsPrevious = false)
     }
@@ -1181,7 +1140,7 @@ class ScheduleStorage(
             clearHalloweenSeasonDismissal()
             activateSeasonalTheme(ThemeOverlay.HALLOWEEN)
         } else {
-            if (_themeOverlay.value == ThemeOverlay.HALLOWEEN) restoreThemeAfterSeason(ThemeOverlay.HALLOWEEN)
+            toggleTheme(ThemeOverlay.HALLOWEEN, false)
             if (DateUtils.isHalloweenSeason(DateUtils.today())) dismissHalloweenSeason()
         }
     }
@@ -1215,8 +1174,8 @@ class ScheduleStorage(
     fun setNewYearTheme(enabled: Boolean) {
         if (enabled) {
             activateSeasonalTheme(ThemeOverlay.NEW_YEAR)
-        } else if (_themeOverlay.value == ThemeOverlay.NEW_YEAR) {
-            restoreThemeAfterSeason(ThemeOverlay.NEW_YEAR)
+        } else {
+            toggleTheme(ThemeOverlay.NEW_YEAR, false)
         }
     }
 

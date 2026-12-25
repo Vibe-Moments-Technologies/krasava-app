@@ -20,49 +20,18 @@ internal fun ThemeOverlay.isAvailableOn(date: LocalDate): Boolean = when (this) 
     else -> true
 }
 
-/**
- * Какая тема должна быть активна после выключения [turningOff].
- *
- * Решение владельца: выключение темы возвращает не на дефолт, а на
- * **последнюю явно выбранную** тему. Если последняя выбранная — это и есть
- * выключаемая тема (или её нет вовсе), возвращаемся на [ThemeOverlay.NONE].
- *
- * Сезонные темы сюда не попадают: они не «выбираются», а включаются
- * правилом сезона, поэтому в [lastChosen] их быть не должно.
- */
-internal fun themeAfterDisable(
-    turningOff: ThemeOverlay,
-    lastChosen: ThemeOverlay
-): ThemeOverlay =
-    if (lastChosen != ThemeOverlay.NONE && lastChosen != turningOff) lastChosen
-    else ThemeOverlay.NONE
+/** Отключение тумблера не должно менять уже выбранную другую тему. */
+internal fun ThemeOverlay.afterManualDisable(disabled: ThemeOverlay): ThemeOverlay =
+    if (this == disabled) ThemeOverlay.NONE else this
 
-/**
- * Куда возвращаться после выключения темы, если «последняя выбранная» могла
- * оказаться заблокированной.
- *
- * Зачем: ветка design_fix ужесточила кофе — она больше не «находится» сама из
- * легаси-ключа активности, а сохранённый оверлей COFFEE без разблокировки
- * откатывается на Сакуру. Но «последняя явно выбранная» тема ([lastChosen])
- * при этом не чистилась: у пользователя, который когда-то включал кофе, там
- * мог остаться COFFEE. Возврат на него вернул бы тему, которую нельзя ни
- * включить, ни выключить тумблером.
- *
- * Правило: возвращаемся на [lastChosen] только если он сейчас РАЗБЛОКИРОВАН и
- * не отозван; иначе — на [ThemeOverlay.NONE]. Проверка не меняет саму логику
- * разблокировки (она осталась как в design_fix), а только фильтрует цель
- * возврата, поэтому найденные темы не теряются.
- *
- * [unlocked] — найденные квестовые темы; [revoked] — отозванные за нарушения.
- * Темы без квеста (Сакура, сезонные) возвращать можно всегда: они не блокируются.
- */
+/** Автовозврат только при завершении сезона, с проверкой доступности палитры. */
 internal fun themeReturnTarget(
     turningOff: ThemeOverlay,
     lastChosen: ThemeOverlay,
     unlocked: Set<ThemeOverlay>,
     revoked: Set<ThemeOverlay>
 ): ThemeOverlay {
-    val candidate = themeAfterDisable(turningOff, lastChosen)
+    val candidate = lastChosen.afterManualDisable(turningOff)
     return if (isThemeAvailable(candidate, unlocked, revoked)) candidate else ThemeOverlay.NONE
 }
 

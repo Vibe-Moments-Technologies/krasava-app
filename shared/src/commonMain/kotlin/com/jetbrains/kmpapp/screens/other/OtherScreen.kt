@@ -159,6 +159,7 @@ fun OtherScreen(
                 OtherSubScreen.ADVANCED_SETTINGS -> {
                     AdvancedSettingsPage(viewModel = viewModel, onBack = back)
                 }
+                OtherSubScreen.THEME_EFFECTS -> ThemeEffectsPage(viewModel, back)
                 OtherSubScreen.THEMED_THEMES -> {
                     ThemedThemesScreen(
                         viewModel = viewModel,

@@ -57,6 +57,7 @@ enum class OtherSubScreen(val depth: Int) {
     LESSON_COLORS(3),
     HEADER_BUTTONS(3),
     THEMED_THEMES(2),
+    THEME_EFFECTS(3),
     RESOURCES(1),
     ABOUT(1),
     TEAM(2),
@@ -89,6 +90,7 @@ private val SUB_SCREEN_PARENT = mapOf(
     OtherSubScreen.ADVANCED_SETTINGS to OtherSubScreen.SETTINGS,
     // «Внешний вид» остаётся инлайн в корне: его подстраницы — дети корня.
     OtherSubScreen.THEMED_THEMES to OtherSubScreen.SETTINGS,
+    OtherSubScreen.THEME_EFFECTS to OtherSubScreen.THEMED_THEMES,
     // Вложенные подстраницы расписания: цвета и кнопки шапки.
     OtherSubScreen.LESSON_COLORS to OtherSubScreen.SCHEDULE_SETTINGS,
     OtherSubScreen.HEADER_BUTTONS to OtherSubScreen.SCHEDULE_SETTINGS,

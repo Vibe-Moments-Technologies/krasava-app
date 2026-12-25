@@ -78,25 +78,13 @@ fun ThemedThemesScreen(
 ) {
     PlatformBackHandler(onBack = onBack)
 
-    val isSakura by viewModel.isSakuraTheme.collectAsState()
-    val isKawaii by viewModel.isKawaiiTheme.collectAsState()
-    val isCyberpunk by viewModel.isCyberpunkTheme.collectAsState()
-    val isMatrix by viewModel.isMatrixTheme.collectAsState()
-    val isCoffee by viewModel.isCoffeeTheme.collectAsState()
-    val isHalloween by viewModel.isHalloweenActive.collectAsState()
+    val palette by viewModel.themeOverlay.collectAsState()
     val halloweenVisible by viewModel.isHalloweenRowVisible.collectAsState()
-    val isNewYear by viewModel.isNewYearActive.collectAsState()
     val newYearVisible by viewModel.isNewYearRowVisible.collectAsState()
-    val effects by viewModel.activeThemeEffects.collectAsState()
-    val snowfallAvailable by viewModel.isNewYearSnowfallAvailable.collectAsState()
-    val isLowPowerMode by viewModel.isLowPowerMode.collectAsState()
     val cyberpunkVariant by viewModel.cyberpunkVariant.collectAsState()
     val unlocked by viewModel.unlockedThemes.collectAsState()
     val revoked by viewModel.revokedThemes.collectAsState()
     var lockDialog by remember { mutableStateOf<ThemeLockDialog?>(null) }
-
-    // Палитра и эффекты независимы: сезонный снег не меняет выбранные цвета.
-    fun acting(selected: Boolean): Boolean = selected && !isHalloween
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -141,7 +129,7 @@ fun ThemedThemesScreen(
                 Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp)) {
                     ThemeRow(
                         title = "Сакура",
-                        checked = acting(isSakura),
+                        checked = palette == ThemeOverlay.SAKURA,
                         onCheckedChange = viewModel::setSakuraTheme
                     )
 
@@ -152,26 +140,26 @@ fun ThemedThemesScreen(
                         ThemeRowData(
                             title = "Кавай",
                             overlay = ThemeOverlay.KAWAII,
-                            checked = acting(isKawaii),
+                            checked = palette == ThemeOverlay.KAWAII,
                             onCheckedChange = viewModel::setKawaiiTheme
                         ),
                         ThemeRowData(
                             title = "Киберпанк",
                             overlay = ThemeOverlay.CYBERPUNK,
-                            checked = acting(isCyberpunk),
+                            checked = palette == ThemeOverlay.CYBERPUNK,
                             onCheckedChange = viewModel::setCyberpunkTheme,
                             hasVariantPicker = true
                         ),
                         ThemeRowData(
                             title = "Матрица",
                             overlay = ThemeOverlay.MATRIX,
-                            checked = acting(isMatrix),
+                            checked = palette == ThemeOverlay.MATRIX,
                             onCheckedChange = viewModel::setMatrixTheme
                         ),
                         ThemeRowData(
                             title = "Кофе",
                             overlay = ThemeOverlay.COFFEE,
-                            checked = acting(isCoffee),
+                            checked = palette == ThemeOverlay.COFFEE,
                             onCheckedChange = viewModel::setCoffeeTheme
                         )
                     )
@@ -234,58 +222,39 @@ fun ThemedThemesScreen(
                         ThemeRowDivider()
                         ThemeRow(
                             title = "Хэллоуин",
-                            checked = isHalloween,
+                            checked = palette == ThemeOverlay.HALLOWEEN,
                             onCheckedChange = viewModel::setHalloweenTheme
                         )
                     }
-                    if (isHalloween) {
-                        ThemeRow(
-                            title = if (isLowPowerMode) "Хэллоуинский глитч · пауза" else "Хэллоуинский глитч",
-                            checked = ThemeEffect.HALLOWEEN_GLITCH in effects,
-                            onCheckedChange = { viewModel.setThemeEffect(ThemeEffect.HALLOWEEN_GLITCH, it) },
-                            enabled = !isLowPowerMode
-                        )
-                    }
-                    if (isCoffee) {
-                        ThemeRowDivider()
-                        ThemeRow(
-                            title = if (isLowPowerMode) "Кофейное свечение · пауза" else "Кофейное свечение",
-                            checked = ThemeEffect.COFFEE_GLOW in effects,
-                            onCheckedChange = { viewModel.setThemeEffect(ThemeEffect.COFFEE_GLOW, it) },
-                            enabled = !isLowPowerMode
-                        )
-                    }
-
                     if (newYearVisible) {
                         ThemeRowDivider()
                         ThemeRow(
                             title = "Палитра Нового года",
-                            checked = isNewYear,
+                            checked = palette == ThemeOverlay.NEW_YEAR,
                             onCheckedChange = viewModel::setNewYearTheme
-                        )
-                    }
-                    if (snowfallAvailable) {
-                        ThemeRowDivider()
-                        ThemeRow(
-                            title = if (isLowPowerMode) "Новогодний снегопад · приостановлен" else "Новогодний снегопад",
-                            checked = ThemeEffect.NEW_YEAR_SNOWFALL in effects,
-                            onCheckedChange = {
-                                viewModel.setNewYearSnowfall(it)
-                            },
-                            enabled = !isLowPowerMode
                         )
                     }
                 }
             }
 
-            // Подсказка о квестах: заблокированные строки видны заранее
-            // и мотивируют искать остальные темы.
             Text(
-                text = "Недоступные темы видны заранее, но включатся только " +
-                    "после того, как вы их найдёте.",
+                text = if (palette == ThemeOverlay.NONE) "Сейчас используется стандартное оформление."
+                    else "Чтобы вернуть стандартное оформление, выключите активную тему.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+            ) {
+                Column(Modifier.padding(18.dp)) {
+                    SettingsLinkRow(
+                        title = "Эффекты",
+                        subtitle = "Снегопад, глитч и свечение",
+                        onClick = { viewModel.navigateToSubScreen(OtherSubScreen.THEME_EFFECTS) }
+                    )
+                }
+            }
         }
     }
 
@@ -300,6 +269,47 @@ fun ThemedThemesScreen(
                 }
             }
         )
+    }
+}
+
+@Composable
+internal fun ThemeEffectsPage(viewModel: OtherViewModel, onBack: () -> Unit) {
+    val palette by viewModel.themeOverlay.collectAsState()
+    val effects by viewModel.activeThemeEffects.collectAsState()
+    val winter by viewModel.isNewYearSnowfallAvailable.collectAsState()
+    val paused by viewModel.isLowPowerMode.collectAsState()
+
+    SettingsPageScaffold(title = "Эффекты", onBack = onBack, scrollKey = "theme_effects") {
+        if (paused) {
+            Text("Эффекты приостановлены до отключения энергосбережения.",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        SettingsGroup("Для любой темы") {
+            SettingsSwitchRow(
+                title = "Новогодний снегопад",
+                subtitle = if (winter) "Снежинки поверх любой палитры" else "Доступен в новогодний сезон",
+                checked = ThemeEffect.NEW_YEAR_SNOWFALL in effects,
+                enabled = winter && !paused,
+                onCheckedChange = viewModel::setNewYearSnowfall
+            )
+        }
+        SettingsGroup("Эффекты тем") {
+            SettingsSwitchRow(
+                title = "Хэллоуинский глитч",
+                subtitle = "Искажение текста в теме «Хэллоуин»",
+                checked = ThemeEffect.HALLOWEEN_GLITCH in effects,
+                enabled = palette == ThemeOverlay.HALLOWEEN && !paused,
+                onCheckedChange = { viewModel.setThemeEffect(ThemeEffect.HALLOWEEN_GLITCH, it) }
+            )
+            SettingsRowDivider()
+            SettingsSwitchRow(
+                title = "Кофейное свечение",
+                subtitle = "Мягкое свечение в теме «Кофе»",
+                checked = ThemeEffect.COFFEE_GLOW in effects,
+                enabled = palette == ThemeOverlay.COFFEE && !paused,
+                onCheckedChange = { viewModel.setThemeEffect(ThemeEffect.COFFEE_GLOW, it) }
+            )
+        }
     }
 }
 
