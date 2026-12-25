@@ -33,6 +33,7 @@ import com.jetbrains.kmpapp.theme.isCoffeeQuestComplete
 import com.jetbrains.kmpapp.theme.normalizeCoffeeRepositoryUrl
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -418,6 +419,9 @@ class ScheduleStorage(
     )
     val noteGroups: StateFlow<List<com.jetbrains.kmpapp.data.model.NoteGroup>> = _noteGroups.asStateFlow()
 
+    private var remainingCacheRestore: Job? = null
+    private var cacheGeneration = 0
+
     private val lastSyncTimes = MutableStateFlow<Map<Int, Long>>(emptyMap())
 
     init {
@@ -677,33 +681,55 @@ class ScheduleStorage(
             )
         }
 
-        // IMPORTANT: Restore cached lessons for all targets BEFORE setting selected target!
-        val loadedCache = mutableMapOf<Int, List<Lesson>>()
+        val activeId = platformStorage.getString(KEY_SELECTED_TARGET_ID)?.toIntOrNull()
+        val selected = restoredTargets.firstOrNull { it.id == activeId } ?: restoredTargets.firstOrNull()
+        val reminderTarget = if (_notificationsEnabled.value) {
+            restoredTargets.firstOrNull { it.id == _notificationsTargetId.value } ?: selected
+        } else null
+        val priorityIds = listOfNotNull(selected, reminderTarget).flatMap {
+            if (it.isCombo) it.comboSourceIds else listOf(it.id)
+        }.toSet()
+        val (priority, remaining) = restoredTargets.filterNot { it.isLocal || it.isCombo }
+            .partition { it.id in priorityIds }
+
+        _cachedLessons.value = restoreLessons(priority)
+        _selectedTarget.value = selected
+        selected?.let { com.jetbrains.kmpapp.data.model.SemesterWeeks.set(loadWeekMarkers(it.id)) }
+
+        if (remaining.isNotEmpty()) {
+            val generation = cacheGeneration
+            remainingCacheRestore = scope.launch {
+                val restored = restoreLessons(remaining)
+                scheduleMutationMutex.withLock {
+                    if (generation != cacheGeneration) return@withLock
+                    val currentTargets = _savedTargets.value
+                    val validIds = remaining.filter { target -> currentTargets.any { it === target } }
+                        .mapTo(mutableSetOf()) { it.id }
+                    _cachedLessons.update { current -> restored.filterKeys { it in validIds } + current }
+                }
+            }
+        }
+    }
+
+    private fun restoreLessons(targets: List<ScheduleTarget>): Map<Int, List<Lesson>> = buildMap {
         for (target in targets) {
             try {
-                val lessonsJson = platformStorage.getString(KEY_LESSONS_PREFIX + target.id)
-                if (!lessonsJson.isNullOrBlank()) {
-                    try {
-                        val lessons: List<Lesson> = json.decodeFromString(lessonsJson)
-                        loadedCache[target.id] = lessons
-                    } catch (_: Throwable) {}
-                }
-                val syncTimeStr = platformStorage.getString(KEY_LAST_SYNC_PREFIX + target.id)
-                syncTimeStr?.toLongOrNull()?.let { lastSyncTimes.value = lastSyncTimes.value + (target.id to it) }
-            } catch (_: Throwable) {}
-        }
-        _cachedLessons.value = loadedCache
-
-        // Now that cached lessons and timestamps are ready, restore selected target!
-        try {
-            val activeIdStr = platformStorage.getString(KEY_SELECTED_TARGET_ID)
-            val activeId = activeIdStr?.toIntOrNull()
-            val selected = targets.firstOrNull { it.id == activeId } ?: targets.firstOrNull()
-            _selectedTarget.value = selected
-            selected?.let {
-                com.jetbrains.kmpapp.data.model.SemesterWeeks.set(loadWeekMarkers(it.id))
+                val data = platformStorage.getString(KEY_LESSONS_PREFIX + target.id)
+                if (!data.isNullOrBlank()) put(target.id, json.decodeFromString<List<Lesson>>(data))
+            } catch (_: Exception) {
+                // A damaged entry must not prevent other schedules from loading.
             }
-        } catch (_: Throwable) {}
+        }
+    }
+
+    suspend fun awaitCachedLessons(targetId: Int) {
+        if (getLessons(targetId) == null) awaitScheduleCache()
+    }
+
+    val isScheduleCacheReady: Boolean get() = remainingCacheRestore?.isCompleted != false
+
+    suspend fun awaitScheduleCache() {
+        remainingCacheRestore?.join()
     }
 
     private fun loadNotePages() {
@@ -2102,6 +2128,7 @@ class ScheduleStorage(
     }
 
     fun clearCache() {
+        cacheGeneration++
         _cachedLessons.value = emptyMap()
         lastSyncTimes.value = emptyMap()
         for (target in _savedTargets.value) {
@@ -2113,6 +2140,7 @@ class ScheduleStorage(
     }
 
     fun resetAllData() {
+        cacheGeneration++
         val cheatsAgreedBefore = _cheatsAgreed.value
         val cheatsBlockedBefore = _cheatsBlocked.value
         val revokedThemesBefore = _revokedThemes.value

@@ -175,8 +175,13 @@ object WidgetBridge {
         this.repository = repository
     }
 
+    suspend fun awaitScheduleCache() {
+        repository?.awaitScheduleCache()
+    }
+
     fun payloadJson(): String? {
         val repo = repository ?: return null
+        if (!repo.isScheduleCacheReady) return null
         return try {
             WidgetSnapshotBuilder.build(
                 targets = repo.savedTargets.value,

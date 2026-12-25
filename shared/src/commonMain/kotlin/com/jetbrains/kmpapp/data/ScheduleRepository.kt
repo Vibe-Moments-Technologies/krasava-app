@@ -285,6 +285,10 @@ class ScheduleRepository(
         }
     }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
+    internal val isScheduleCacheReady: Boolean get() = storage.isScheduleCacheReady
+
+    internal suspend fun awaitScheduleCache() = storage.awaitScheduleCache()
+
     init {
         // Единая точка перепланирования напоминаний: кэш расписания, выбранная
         // цель, тумблер или минуты — любое изменение (и старт приложения)
@@ -459,6 +463,7 @@ class ScheduleRepository(
                         return@collectLatest
                     }
                     if (target.isLocal) return@collectLatest
+                    storage.awaitCachedLessons(target.id)
                     val cached = storage.getLessons(target.id)
                     val hasCached = cached != null && cached.isNotEmpty()
                     val lastSync = storage.getLastSyncTime(target.id)
@@ -577,6 +582,7 @@ class ScheduleRepository(
                 it.id in current.comboSourceIds && !it.isLocal && !it.isCombo
             } else listOf(current)
             val results = sources.mapNotNull { source ->
+                storage.awaitCachedLessons(source.id)
                 refreshState.refresh(source) { downloadSource(source) }
             }
             refreshState.commit(current) {

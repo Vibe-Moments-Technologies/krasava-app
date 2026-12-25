@@ -33,6 +33,7 @@ object ScheduleWidgetStore {
      */
     suspend fun publish(context: Context) {
         val appContext = context.applicationContext
+        WidgetBridge.awaitScheduleCache()
         val json = runCatching { WidgetBridge.payloadJson() }.getOrNull()
         val themeJson = runCatching {
             WidgetBridge.themeJson(appContext.isNightMode())
