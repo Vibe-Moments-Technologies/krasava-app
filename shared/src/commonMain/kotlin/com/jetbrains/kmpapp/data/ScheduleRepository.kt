@@ -57,7 +57,9 @@ class ScheduleRepository(
     private val lessonNotesStorage: com.jetbrains.kmpapp.data.storage.LessonNotesStorage
 ) {
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
-    private val sourceLocks = List(32) { Mutex() }
+    private val refreshState = ScheduleRefreshState(
+        storage.scheduleMutationMutex, { savedTargets.value }, storage::getLessons
+    )
     private val notificationRescheduleMutex = Mutex()
 
     val isLowPowerMode: StateFlow<Boolean> = powerManager.isLowPowerMode
@@ -125,8 +127,8 @@ class ScheduleRepository(
         }
     }
 
-    private val _isLoading = MutableStateFlow(false)
-    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+    val isLoading: StateFlow<Boolean> = refreshState.active.map { it > 0 }
+        .stateIn(scope, SharingStarted.Eagerly, false)
 
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
@@ -535,7 +537,7 @@ class ScheduleRepository(
         storage.selectTarget(target)
     }
 
-    fun removeTarget(targetId: Int) {
+    suspend fun removeTarget(targetId: Int) = storage.scheduleMutationMutex.withLock {
         val before = savedTargets.value
         storage.removeTarget(targetId)
         // При удалении источника может исчезнуть и комбо. Локальные id используются повторно.
@@ -567,36 +569,32 @@ class ScheduleRepository(
     }
 
     private suspend fun refreshSchedule(target: ScheduleTarget, silent: Boolean = false) {
-        if (target.isCombo) {
-            val sources = storage.savedTargets.value.filter {
-                it.id in target.comboSourceIds && !it.isLocal && !it.isCombo
+        val current = savedTargets.value.firstOrNull { it.id == target.id } ?: return
+        if (current.isLocal && !current.isCombo) return
+        refreshState.track(visible = !silent) {
+            if (!silent) _errorMessage.value = null
+            val sources = if (current.isCombo) savedTargets.value.filter {
+                it.id in current.comboSourceIds && !it.isLocal && !it.isCombo
+            } else listOf(current)
+            val results = sources.mapNotNull { source ->
+                refreshState.refresh(source) { downloadSource(source) }
             }
-            val failures = sources.mapNotNull { refreshSource(it, silent = true) }
-            if (!silent || failures.isNotEmpty()) {
-                _refreshStatus.value = failures.firstOrNull()?.let {
-                    it.copy(message = "Обновлено расписаний: " + (sources.size - failures.size) + " из " + sources.size)
-                } ?: RefreshStatus.Success()
+            refreshState.commit(current) {
+                val failure = results.filterIsInstance<RefreshStatus.Error>().firstOrNull()
+                if (failure != null) {
+                    _refreshStatus.value = if (current.isCombo) {
+                        val updated = results.count { it is RefreshStatus.Success }
+                        failure.copy(message = "Обновлено расписаний: ${updated} из ${sources.size}")
+                    } else failure
+                } else if (!silent && results.isNotEmpty()) {
+                    _refreshStatus.value = RefreshStatus.Success()
+                }
             }
-            return
         }
-        if (!target.isLocal) refreshSource(target, silent)
     }
 
-    private suspend fun refreshSource(target: ScheduleTarget, silent: Boolean): RefreshStatus.Error? {
-        val before = storage.getLessons(target.id)
-        return sourceLocks[target.id.mod(sourceLocks.size)].withLock {
-            if (savedTargets.value.none { it.id == target.id }) return@withLock null
-            if (before !== storage.getLessons(target.id)) return@withLock null
-            downloadSource(target, silent)
-        }
-    }
-
-    private suspend fun downloadSource(target: ScheduleTarget, silent: Boolean): RefreshStatus.Error? {
-        if (!silent) {
-            _isLoading.value = true
-            _errorMessage.value = null
-        }
-        try {
+    private suspend fun downloadSource(target: ScheduleTarget): RefreshStatus? {
+        return try {
             // Основной источник; при включённом experimental-тумблере
             // автоматически пробуем альтернативный API, если основной упал
             // или вернул пусто.
@@ -611,6 +609,7 @@ class ScheduleRepository(
             }
             if (parsedLessons.isEmpty() && alternativeScheduleApiEnabled.value) {
                 parsedLessons = alternativeApi.getSchedule(target.type, target.targetTitle)
+                ical = null
             }
             // Защита от затирания кэша: пустой результат парсинга
             // (сервер отдал мусор/пустой iCal) не должен стирать
@@ -618,68 +617,60 @@ class ScheduleRepository(
             if (parsedLessons.isEmpty()) {
                 throw IOException("Пустой ответ парсера iCal, кэш не затёрт")
             }
-            if (savedTargets.value.none { it.id == target.id }) return null
-            val oldLessons = storage.getLessons(target.id)
             val markers = ical?.let { MireaICalParser.parseWeekMarkers(it) }.orEmpty()
-            val mergedLessons = mergeRefreshedLessons(oldLessons, parsedLessons, DateUtils.today(), markers)
-            storage.saveLessons(target.id, mergedLessons)
-            storage.saveWeekMarkers(target.id, markers)
-            // Заметки к парам переживают обновление: при сдвиге пары
-            // (дата/звонок изменились) заметка переезжает за ней
-            // (remapLessonNotes), а не «отклеивается» навсегда.
-            if (oldLessons != null && oldLessons.isNotEmpty()) {
-                storage.remapHidden(target, oldLessons, mergedLessons)
-                lessonNotesStorage.remapLessonNotes(target.id, oldLessons, mergedLessons)
-                for (combo in savedTargets.value) {
-                    if (target.id !in combo.comboSourceIds) continue
-                    if (storage.hiddenLessonIdsFor(combo).isNotEmpty()) {
-                        storage.remapHidden(combo, oldLessons.map { it.forComboSource(target.id) },
-                            mergedLessons.map { it.forComboSource(target.id) })
+            refreshState.commit(target) {
+                val oldLessons = storage.getLessons(target.id)
+                val mergedLessons = mergeRefreshedLessons(oldLessons, parsedLessons, DateUtils.today(), markers)
+                storage.saveLessons(target.id, mergedLessons)
+                storage.saveWeekMarkers(target.id, markers)
+                // Заметки к парам переживают обновление: при сдвиге пары
+                // (дата/звонок изменились) заметка переезжает за ней
+                // (remapLessonNotes), а не «отклеивается» навсегда.
+                if (oldLessons != null && oldLessons.isNotEmpty()) {
+                    storage.remapHidden(target, oldLessons, mergedLessons)
+                    lessonNotesStorage.remapLessonNotes(target.id, oldLessons, mergedLessons)
+                    for (combo in savedTargets.value) {
+                        if (target.id !in combo.comboSourceIds) continue
+                        if (storage.hiddenLessonIdsFor(combo).isNotEmpty()) {
+                            storage.remapHidden(combo, oldLessons.map { it.forComboSource(target.id) },
+                                mergedLessons.map { it.forComboSource(target.id) })
+                        }
+                        if (lessonNotesStorage.notes.value.none { it.targetId == combo.id }) continue
+                        lessonNotesStorage.remapLessonNotes(
+                            combo.id,
+                            oldLessons.map { it.forComboSource(target.id) },
+                            mergedLessons.map { it.forComboSource(target.id) },
+                            sourceOnly = true
+                        )
                     }
-                    if (lessonNotesStorage.notes.value.none { it.targetId == combo.id }) continue
-                    lessonNotesStorage.remapLessonNotes(
-                        combo.id,
-                        oldLessons.map { it.forComboSource(target.id) },
-                        mergedLessons.map { it.forComboSource(target.id) },
-                        sourceOnly = true
-                    )
                 }
-            }
-            val now = Clock.System.now().toEpochMilliseconds()
-            storage.setLastSyncTime(target.id, now)
-            if (selectedTarget.value?.id == target.id) _errorMessage.value = null
-            if (!silent) {
-                _refreshStatus.value = com.jetbrains.kmpapp.data.model.RefreshStatus.Success()
-            }
+                val now = Clock.System.now().toEpochMilliseconds()
+                storage.setLastSyncTime(target.id, now)
+                if (selectedTarget.value?.id == target.id) _errorMessage.value = null
 
-            if (oldLessons != null && oldLessons.isNotEmpty()) {
-                pending.update { current ->
-                    // Сравниваем с последним просмотренным состоянием до явного подтверждения.
-                    val baseline = current[target.id]?.baseline ?: oldLessons
-                    val diff = computeDiff(baseline, mergedLessons, target)
-                    if (diff == null || savedTargets.value.none { it.id == target.id }) current - target.id
-                    else current + (target.id to PendingChanges(baseline, diff))
+                if (oldLessons != null && oldLessons.isNotEmpty()) {
+                    pending.update { current ->
+                        // Сравниваем с последним просмотренным состоянием до явного подтверждения.
+                        val baseline = current[target.id]?.baseline ?: oldLessons
+                        val diff = computeDiff(baseline, mergedLessons, target)
+                        if (diff == null || savedTargets.value.none { it.id == target.id }) current - target.id
+                        else current + (target.id to PendingChanges(baseline, diff))
+                    }
                 }
+                RefreshStatus.Success()
             }
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             println("refreshSchedule error for ${target.targetTitle}: ${e.message}")
             val code = com.jetbrains.kmpapp.data.model.AppErrorCode.fromException(e)
             val failure = RefreshStatus.Error(code)
-            _refreshStatus.value = failure
-            // Only show user-facing full-screen error if there is NO cached data at all
-            val cached = storage.getLessons(target.id)
-            val hasCached = cached != null && cached.isNotEmpty()
-            if (!hasCached && selectedTarget.value?.id == target.id) {
-                _errorMessage.value = "Ошибка (${code.code}): ${code.shortTitle}"
-            }
-            return failure
-        } finally {
-            if (!silent) {
-                _isLoading.value = false
+            refreshState.commit(target) {
+                if (storage.getLessons(target.id).isNullOrEmpty() && selectedTarget.value?.id == target.id) {
+                    _errorMessage.value = "Ошибка (${code.code}): ${code.shortTitle}"
+                }
+                failure
             }
         }
-        return null
     }
 
     private fun lessonsForTarget(
@@ -776,9 +767,11 @@ class ScheduleRepository(
         return result.sortedWith(compareBy({ it.date }, { it.bellNumber }))
     }
 
-    fun clearCache() {
-        pending.value = emptyMap()
-        storage.clearCache()
+    suspend fun clearCache() {
+        storage.scheduleMutationMutex.withLock {
+            pending.value = emptyMap()
+            storage.clearCache()
+        }
         selectedTarget.value?.let { current ->
             scope.launch {
                 refreshSchedule(current, silent = false)
@@ -786,7 +779,7 @@ class ScheduleRepository(
         }
     }
 
-    fun resetAllData() {
+    suspend fun resetAllData() = storage.scheduleMutationMutex.withLock {
         pending.value = emptyMap()
         storage.resetAllData()
     }
@@ -799,13 +792,13 @@ internal fun mergeRefreshedLessons(
     if (fresh.isEmpty()) return old.orEmpty()
     if (old.isNullOrEmpty()) return fresh
     val start = fresh.minOf { it.date }
-    val end = fresh.maxOf { it.date }
     val coveredWeeks = markers.mapTo(mutableSetOf()) { it.monday }
-    val retained = old.filter { lesson ->
-        when {
-            lesson.date in start..end -> false
-            coveredWeeks.isEmpty() -> lesson.date < start && lesson.date < today
-            else -> DateUtils.getWeekDates(lesson.date).first() !in coveredWeeks
+    val retained = if (coveredWeeks.isEmpty()) {
+        old.filter { it.date < start && it.date < today }
+    } else {
+        val refreshedDates = fresh.mapTo(mutableSetOf()) { it.date }
+        old.filter { lesson ->
+            lesson.date !in refreshedDates && DateUtils.getWeekDates(lesson.date).first() !in coveredWeeks
         }
     }
     return (retained + fresh).sortedWith(compareBy({ it.date }, { it.bellNumber }))

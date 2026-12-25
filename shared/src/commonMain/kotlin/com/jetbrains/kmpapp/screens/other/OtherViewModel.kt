@@ -432,7 +432,7 @@ class OtherViewModel(
     }
 
     fun removeTarget(targetId: Int) {
-        repository.removeTarget(targetId)
+        viewModelScope.launch { repository.removeTarget(targetId) }
     }
 
     fun refreshSchedule() {
@@ -440,15 +440,19 @@ class OtherViewModel(
     }
 
     fun clearCache() {
-        repository.clearCache()
-        _storageStats.value = repository.getStorageStats()
+        viewModelScope.launch {
+            repository.clearCache()
+            _storageStats.value = repository.getStorageStats()
+        }
     }
 
     fun resetAllData() {
-        taskRepository.clearAllData()
-        repository.resetAllData()
-        DebugConfig.reset()
-        _storageStats.value = repository.getStorageStats()
+        viewModelScope.launch {
+            taskRepository.clearAllData()
+            repository.resetAllData()
+            DebugConfig.reset()
+            _storageStats.value = repository.getStorageStats()
+        }
     }
 
     suspend fun search(query: String): List<ScheduleTarget> {

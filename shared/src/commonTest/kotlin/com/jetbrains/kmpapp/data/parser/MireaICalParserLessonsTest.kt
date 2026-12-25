@@ -1,6 +1,9 @@
 package com.jetbrains.kmpapp.data.parser
 
+import com.jetbrains.kmpapp.data.mergeRefreshedLessons
+import com.jetbrains.kmpapp.data.model.DateUtils
 import com.jetbrains.kmpapp.data.model.LessonType
+import com.jetbrains.kmpapp.data.model.WeekMarker
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -29,6 +32,18 @@ class MireaICalParserLessonsTest {
             com.jetbrains.kmpapp.data.model.DateUtils.getWeekDates(old.first().date).first())
         assertEquals(old, com.jetbrains.kmpapp.data.mergeRefreshedLessons(
             old, old.take(1), old.first().date, listOf(marker)))
+    }
+
+    @Test
+    fun partialFeedDistinguishesMissingWeekFromCancelledWeek() {
+        val old = MireaICalParser.parse(event("ЛК", rrule = "FREQ=WEEKLY;COUNT=3"))
+        val fresh = listOf(old.first(), old.last())
+        val weeks = old.mapIndexed { index, lesson ->
+            WeekMarker(index + 1, DateUtils.getWeekDates(lesson.date).first())
+        }
+
+        assertEquals(old, mergeRefreshedLessons(old, fresh, old.first().date, listOf(weeks.first(), weeks.last())))
+        assertEquals(fresh, mergeRefreshedLessons(old, fresh, old.first().date, weeks))
     }
 
     private fun event(

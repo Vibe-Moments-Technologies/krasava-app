@@ -47,6 +47,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -55,6 +57,7 @@ class ScheduleStorage(
     private val lessonNotes: LessonNotesStorage
 ) {
     private val scope = CoroutineScope(Dispatchers.Default.limitedParallelism(1) + SupervisorJob())
+    internal val scheduleMutationMutex = Mutex()
     private val json = Json {
         ignoreUnknownKeys = true
         isLenient = true
@@ -1897,7 +1900,11 @@ class ScheduleStorage(
         scope.launch {
             try {
                 val encoded = json.encodeToString(lessons)
-                if (getLessons(targetId) == lessons) platformStorage.saveString(KEY_LESSONS_PREFIX + targetId, encoded)
+                scheduleMutationMutex.withLock {
+                    if (getLessons(targetId) === lessons) {
+                        platformStorage.saveString(KEY_LESSONS_PREFIX + targetId, encoded)
+                    }
+                }
             } catch (e: Exception) {
                 println("Failed to persist lessons for $targetId: ${e.message}")
             }
@@ -2039,9 +2046,16 @@ class ScheduleStorage(
     /** Маркеры недель из iCal-фида: активная цель определяет нумерацию в UI. */
     fun saveWeekMarkers(targetId: Int, markers: List<com.jetbrains.kmpapp.data.model.WeekMarker>) {
         if (markers.isEmpty()) return
+        val target = savedTargets.value.firstOrNull { it.id == targetId } ?: return
+        val lessons = getLessons(targetId)
         scope.launch {
             try {
-                platformStorage.saveString(KEY_WEEK_MARKERS_PREFIX + targetId, json.encodeToString(markers))
+                val encoded = json.encodeToString(markers)
+                scheduleMutationMutex.withLock {
+                    if (getLessons(targetId) === lessons && savedTargets.value.any { it === target }) {
+                        platformStorage.saveString(KEY_WEEK_MARKERS_PREFIX + targetId, encoded)
+                    }
+                }
             } catch (e: Exception) {
                 println("Failed to persist week markers for $targetId: ${e.message}")
             }
@@ -2076,7 +2090,11 @@ class ScheduleStorage(
         lastSyncTimes.update { it + (targetId to time) }
         scope.launch {
             try {
-                if (lastSyncTimes.value[targetId] == time) platformStorage.saveString(KEY_LAST_SYNC_PREFIX + targetId, time.toString())
+                scheduleMutationMutex.withLock {
+                    if (lastSyncTimes.value[targetId] == time) {
+                        platformStorage.saveString(KEY_LAST_SYNC_PREFIX + targetId, time.toString())
+                    }
+                }
             } catch (e: Exception) {
                 println("Failed to persist lastSyncTime for $targetId: ${e.message}")
             }
