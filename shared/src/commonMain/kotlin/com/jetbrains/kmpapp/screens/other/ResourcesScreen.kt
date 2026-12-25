@@ -67,6 +67,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -766,12 +767,29 @@ val OTHER_RESOURCES_ROOT = ResourceFolder(
     )
 )
 
+fun otherResourcesRoot(fullResources: Boolean): ResourceFolder =
+    if (fullResources) {
+        OTHER_RESOURCES_ROOT
+    } else {
+        OTHER_RESOURCES_ROOT.copy(
+            children = OTHER_RESOURCES_ROOT.children.map { child ->
+                if (child is ResourceFolder && child.title == "Студенческие организации") {
+                    child.copy(children = emptyList())
+                } else {
+                    child
+                }
+            }
+        )
+    }
+
 @Composable
 fun ResourcesScreen(
+    viewModel: OtherViewModel,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val resourcesRoot = OTHER_RESOURCES_ROOT
+    val fullResources by viewModel.fullResourcesEnabled.collectAsState()
+    val resourcesRoot = remember(fullResources) { otherResourcesRoot(fullResources) }
     val uriHandler = LocalUriHandler.current
     val avatarLoader: VkAvatarLoader = koinInject()
 

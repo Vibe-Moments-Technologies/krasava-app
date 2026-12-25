@@ -61,6 +61,10 @@ class SettingsNavigationTest {
         // Решение владельца: отдельная кнопка-раздел в корне настроек.
         assertEquals(OtherSubScreen.SETTINGS, OtherSubScreen.EXPERIMENTAL_SETTINGS.parent())
         assertEquals(OtherSubScreen.ABOUT, OtherSubScreen.DEBUG_SETTINGS.parent())
+        assertEquals(OtherSubScreen.DEBUG_SETTINGS, OtherSubScreen.DEBUG_MODES.parent())
+        assertEquals(OtherSubScreen.DEBUG_SETTINGS, OtherSubScreen.DEBUG_INFO.parent())
+        assertEquals(OtherSubScreen.DEBUG_SETTINGS, OtherSubScreen.DEBUG_TESTS.parent())
+        assertEquals(OtherSubScreen.DEBUG_SETTINGS, OtherSubScreen.DEBUG_STORAGE.parent())
     }
 
     @Test

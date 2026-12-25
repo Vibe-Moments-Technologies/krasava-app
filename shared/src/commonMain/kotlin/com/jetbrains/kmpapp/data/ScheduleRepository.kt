@@ -242,6 +242,7 @@ class ScheduleRepository(
     val cheatsAgreed: StateFlow<Boolean?> = storage.cheatsAgreed
     val cheatsBlocked: StateFlow<Boolean> = storage.cheatsBlocked
     val diagnosticsEnabled: StateFlow<Boolean> = storage.diagnosticsEnabled
+    val fullResourcesEnabled: StateFlow<Boolean> = storage.fullResourcesEnabled
     val experimentalWarningConfirmed: StateFlow<Boolean> = storage.experimentalWarningConfirmed
     val alternativeScheduleApiEnabled: StateFlow<Boolean> = storage.alternativeScheduleApiEnabled
     val appIcon: StateFlow<String> = storage.appIcon
@@ -404,6 +405,7 @@ class ScheduleRepository(
     fun setCheatsAgreed(agreed: Boolean?) = storage.setCheatsAgreed(agreed)
     fun setCheatsBlocked(blocked: Boolean) = storage.setCheatsBlocked(blocked)
     fun setDiagnosticsEnabled(enabled: Boolean) = storage.setDiagnosticsEnabled(enabled)
+    fun setFullResourcesEnabled(enabled: Boolean) = storage.setFullResourcesEnabled(enabled)
     fun confirmExperimentalWarning() = storage.confirmExperimentalWarning()
     fun setAlternativeScheduleApiEnabled(enabled: Boolean) =
         storage.setAlternativeScheduleApiEnabled(enabled)

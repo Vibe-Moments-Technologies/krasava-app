@@ -175,7 +175,7 @@ fun OtherScreen(
                     HeaderButtonsSettingsPage(viewModel = viewModel, onBack = back)
                 }
                 OtherSubScreen.RESOURCES -> {
-                    ResourcesScreen(onBack = back)
+                    ResourcesScreen(viewModel = viewModel, onBack = back)
                 }
                 OtherSubScreen.ABOUT -> {
                     AboutScreen(
@@ -194,13 +194,14 @@ fun OtherScreen(
                 OtherSubScreen.LICENSES -> {
                     LicensesScreen(onBack = back)
                 }
-                OtherSubScreen.DEBUG_SETTINGS -> {
-                    DebugSettingsScreen(
-                        viewModel = viewModel,
-                        onBack = back,
-                        onOpenExperimentalSettings = { viewModel.navigateToSubScreen(OtherSubScreen.EXPERIMENTAL_SETTINGS) }
-                    )
-                }
+                OtherSubScreen.DEBUG_SETTINGS -> DebugSettingsScreen(
+                    onBack = back,
+                    onOpen = { viewModel.navigateToSubScreen(it) }
+                )
+                OtherSubScreen.DEBUG_MODES -> DebugModesScreen(viewModel, back)
+                OtherSubScreen.DEBUG_INFO -> DebugInfoScreen(viewModel, back)
+                OtherSubScreen.DEBUG_TESTS -> DebugTestsScreen(viewModel, back)
+                OtherSubScreen.DEBUG_STORAGE -> DebugStorageScreen(viewModel, back)
                 OtherSubScreen.EXPERIMENTAL_SETTINGS -> {
                     ExperimentalSettingsScreen(viewModel = viewModel, onBack = back)
                 }

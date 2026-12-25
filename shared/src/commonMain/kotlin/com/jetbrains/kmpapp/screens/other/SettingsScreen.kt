@@ -302,7 +302,7 @@ private fun SettingsSectionDivider() {
 }
 
 @Composable
-private fun SettingsNavigationRow(
+internal fun SettingsNavigationRow(
     title: String,
     subtitle: String,
     onClick: () -> Unit,

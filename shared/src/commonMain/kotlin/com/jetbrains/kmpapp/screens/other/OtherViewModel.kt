@@ -63,6 +63,10 @@ enum class OtherSubScreen(val depth: Int) {
     TEAM(2),
     LICENSES(2),
     DEBUG_SETTINGS(2),
+    DEBUG_MODES(3),
+    DEBUG_INFO(3),
+    DEBUG_TESTS(3),
+    DEBUG_STORAGE(3),
     EXPERIMENTAL_SETTINGS(3),
     // Сервисы, открытые через блок «Сервисы» на главной «Другого».
     SERVICE_ROOMS(1),
@@ -99,6 +103,10 @@ private val SUB_SCREEN_PARENT = mapOf(
     OtherSubScreen.TEAM to OtherSubScreen.ABOUT,
     OtherSubScreen.LICENSES to OtherSubScreen.ABOUT,
     OtherSubScreen.DEBUG_SETTINGS to OtherSubScreen.ABOUT,
+    OtherSubScreen.DEBUG_MODES to OtherSubScreen.DEBUG_SETTINGS,
+    OtherSubScreen.DEBUG_INFO to OtherSubScreen.DEBUG_SETTINGS,
+    OtherSubScreen.DEBUG_TESTS to OtherSubScreen.DEBUG_SETTINGS,
+    OtherSubScreen.DEBUG_STORAGE to OtherSubScreen.DEBUG_SETTINGS,
     // Решение владельца: experimental — отдельная кнопка в корне настроек.
     OtherSubScreen.EXPERIMENTAL_SETTINGS to OtherSubScreen.SETTINGS,
     OtherSubScreen.SERVICE_ROOMS to OtherSubScreen.ROOT,
@@ -197,6 +205,7 @@ class OtherViewModel(
     val cheatsAgreed: StateFlow<Boolean?> = repository.cheatsAgreed
     val cheatsBlocked: StateFlow<Boolean> = repository.cheatsBlocked
     val diagnosticsEnabled: StateFlow<Boolean> = repository.diagnosticsEnabled
+    val fullResourcesEnabled: StateFlow<Boolean> = repository.fullResourcesEnabled
     val experimentalWarningConfirmed: StateFlow<Boolean> = repository.experimentalWarningConfirmed
     val alternativeScheduleApiEnabled: StateFlow<Boolean> = repository.alternativeScheduleApiEnabled
 
@@ -286,6 +295,7 @@ class OtherViewModel(
     fun setCheatsAgreed(agreed: Boolean?) = repository.setCheatsAgreed(agreed)
     fun setCheatsBlocked(blocked: Boolean) = repository.setCheatsBlocked(blocked)
     fun setDiagnosticsEnabled(enabled: Boolean) = repository.setDiagnosticsEnabled(enabled)
+    fun setFullResourcesEnabled(enabled: Boolean) = repository.setFullResourcesEnabled(enabled)
     fun setAppIcon(name: String) = repository.setAppIcon(name)
     fun setNotificationsEnabled(enabled: Boolean) = repository.setNotificationsEnabled(enabled)
     fun setNotifyMinutesBefore(minutes: Int) = repository.setNotifyMinutesBefore(minutes)
