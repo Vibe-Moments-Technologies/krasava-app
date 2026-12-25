@@ -17,6 +17,15 @@ class ScheduleRefreshStateTest {
     private val group = ScheduleTarget(1, "БИСО-02-23", "БИСО-02-23")
 
     @Test
+    fun automaticRefreshChecksEachSourceIndividually() {
+        assertEquals(true, needsScheduleFetch(false, 0, false))
+        assertEquals(false, needsScheduleFetch(true, 1_799_999, true))
+        assertEquals(true, needsScheduleFetch(true, 1_800_000, true))
+        assertEquals(false, needsScheduleFetch(true, 1_800_000, false))
+        assertEquals(true, needsScheduleFetch(true, -1, true))
+    }
+
+    @Test
     fun lateResponseCannotWriteAfterRemovingAndReaddingGroup() = runBlocking {
         val mutex = Mutex()
         var targets = listOf(group)

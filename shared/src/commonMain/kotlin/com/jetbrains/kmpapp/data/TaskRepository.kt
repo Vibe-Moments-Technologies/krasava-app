@@ -24,6 +24,11 @@ internal data class TaskBackup(val subjects: List<Subject>, val tasks: List<Stud
         tasks.forEach { task ->
             require(task.id.isNotBlank() && task.title.isNotBlank() && task.subjectId in ids)
             require(task.subtasks.distinctBy { it.id }.size == task.subtasks.size)
+            require(task.subtasks.all { it.id.isNotBlank() && it.title.isNotBlank() })
+            task.lesson?.let {
+                require(it.lessonId.isNotBlank())
+                kotlinx.datetime.LocalDate.parse(it.dateIso)
+            }
             task.dueDateIso?.let { kotlinx.datetime.LocalDate.parse(it) }
         }
         return this
@@ -38,6 +43,8 @@ internal data class TaskBackup(val subjects: List<Subject>, val tasks: List<Stud
 class TaskRepository(
     private val storage: PlatformStorage
 ) {
+    private val snapshotKey = "saved_study_snapshot"
+    private var damagedSnapshot: String? = null
     private val keySubjects = "saved_study_subjects_list"
     private val keyStudyTasks = "saved_study_tasks_list"
 
@@ -53,14 +60,17 @@ class TaskRepository(
     val tasks: StateFlow<List<StudyTask>> = _tasks.asStateFlow()
 
     init {
-        val saved = storage.getString("saved_study_snapshot")
+        val saved = storage.getString(snapshotKey)
         if (saved == null) {
             loadSubjects()
             loadTasks()
         } else {
             runCatching { json.decodeFromString<TaskBackup>(saved) }
                 .onSuccess { _subjects.value = it.subjects; _tasks.value = it.tasks }
-                .onFailure { reportWriteError() }
+                .onFailure {
+                    damagedSnapshot = saved
+                    reportWriteError()
+                }
         }
     }
 
@@ -101,8 +111,14 @@ class TaskRepository(
 
     private fun persist(data: TaskBackup): Boolean = try {
         val encoded = json.encodeToString(data)
-        storage.saveString("saved_study_snapshot", encoded)
-        check(storage.getString("saved_study_snapshot") == encoded)
+        damagedSnapshot?.let { raw ->
+            val key = "${snapshotKey}_recovery"
+            storage.saveString(key, raw)
+            check(storage.getString(key) == raw)
+            damagedSnapshot = null
+        }
+        storage.saveString(snapshotKey, encoded)
+        check(storage.getString(snapshotKey) == encoded)
         _subjects.value = data.subjects
         _tasks.value = data.tasks
         true
@@ -235,7 +251,15 @@ class TaskRepository(
     }
 
     fun clearAllData() {
-        persist(TaskBackup(emptyList(), emptyList()))
+        damagedSnapshot = null
+        _subjects.value = emptyList()
+        _tasks.value = emptyList()
+        storage.remove(snapshotKey)
+        storage.remove(keySubjects)
+        storage.remove(keyStudyTasks)
+        storage.remove("tasks_planner")
+        storage.remove("tasks_start_today")
+        storage.remove("tasks_lesson_date")
         _plannerEnabled.value = false
         _startToday.value = false
         _useLessonDate.value = true

@@ -447,13 +447,16 @@ class OtherViewModel(
         }
     }
 
-    fun resetAllData() {
+    fun resetAllData(onComplete: () -> Unit) {
         viewModelScope.launch {
-            taskRepository.clearAllData()
-            gamesStorage.prepareFullReset()
-            repository.resetAllData()
-            DebugConfig.reset()
-            _storageStats.value = repository.getStorageStats()
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                gamesStorage.prepareFullReset()
+                taskRepository.clearAllData()
+                repository.resetAllData()
+                DebugConfig.reset()
+                _storageStats.value = repository.getStorageStats()
+            }
+            onComplete()
         }
     }
 

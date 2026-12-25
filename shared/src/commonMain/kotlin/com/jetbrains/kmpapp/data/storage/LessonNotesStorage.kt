@@ -43,12 +43,24 @@ class LessonNotesStorage(
         load()
     }
 
+    private var unreadableFile: String? = null
+
     private fun load() {
         try {
             val fromFile = fileStorage.read()
             if (!fromFile.isNullOrBlank()) {
-                _notes.value = json.decodeFromString(fromFile)
-                return
+                try {
+                    _notes.value = json.decodeFromString(fromFile)
+                    return
+                } catch (_: IllegalArgumentException) {
+                    unreadableFile = fromFile
+                    com.jetbrains.kmpapp.data.settings.SettingsRecoveryCenter.report(
+                        com.jetbrains.kmpapp.data.settings.RecoveryIssue(
+                            "lesson-read", "Файл пометок повреждён",
+                            "Не сбрасывайте данные. Проверьте пометки и сохраните доступные записи."
+                        )
+                    )
+                }
             }
             // Миграция со старого ключа prefs: заметки, записанные до
             // перевода на файл, не должны потеряться.
@@ -56,7 +68,7 @@ class LessonNotesStorage(
             if (!legacy.isNullOrBlank()) {
                 val parsed = json.decodeFromString<List<LessonNote>>(legacy)
                 _notes.value = parsed
-                if (fileStorage.write(json.encodeToString(parsed))) legacyStore.remove(KEY_LEGACY)
+                persist()
             }
         } catch (t: Throwable) {
             println("LessonNotesStorage: failed to load: ${t.message}")
@@ -73,7 +85,14 @@ class LessonNotesStorage(
      */
     private fun persist() {
         try {
+            unreadableFile?.let { raw ->
+                val key = "${KEY_LEGACY}_recovery"
+                legacyStore.saveString(key, raw)
+                check(legacyStore.getString(key) == raw)
+                unreadableFile = null
+            }
             check(fileStorage.write(json.encodeToString(_notes.value))) { "Не удалось записать пометки" }
+            legacyStore.remove(KEY_LEGACY)
         } catch (e: Exception) {
             com.jetbrains.kmpapp.data.settings.SettingsRecoveryCenter.report(
                 com.jetbrains.kmpapp.data.settings.RecoveryIssue(

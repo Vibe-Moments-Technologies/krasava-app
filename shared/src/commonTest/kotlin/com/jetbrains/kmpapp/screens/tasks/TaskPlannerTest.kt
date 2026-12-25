@@ -56,6 +56,10 @@ class TaskPlannerTest {
         val local = backup.copy(tasks = listOf(task.copy(subjectId = "s", title = "Изменено")))
         assertEquals(local, local.merge(copy).merge(copy))
         assertEquals(backup, TaskBackup(emptyList(), emptyList()).merge(copy))
+        val invalidDate = task.copy(subjectId = "s", lesson = TaskLessonRef(1, "lesson", "bad", 1))
+        assertFails { copy.copy(tasks = listOf(invalidDate)).checked() }
+        val invalidStep = task.copy(subjectId = "s", subtasks = listOf(Subtask("", "Шаг")))
+        assertFails { copy.copy(tasks = listOf(invalidStep)).checked() }
         assertFails { copy.copy(version = 2).checked() }
         assertFails { copy.copy(subjects = emptyList()).checked() }
         assertFails { copy.copy(tasks = copy.tasks + copy.tasks).checked() }

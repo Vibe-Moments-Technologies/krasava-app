@@ -457,32 +457,9 @@ class ScheduleRepository(
         scope.launch {
             storage.selectedTarget.collectLatest { target ->
                 _errorMessage.value = null
-                if (target != null) {
-                    if (target.isCombo) {
-                        refreshSchedule(target, silent = true)
-                        return@collectLatest
-                    }
-                    if (target.isLocal) return@collectLatest
-                    storage.awaitCachedLessons(target.id)
-                    val cached = storage.getLessons(target.id)
-                    val hasCached = cached != null && cached.isNotEmpty()
-                    val lastSync = storage.getLastSyncTime(target.id)
-                    val now = Clock.System.now().toEpochMilliseconds()
-                    val isFresh = (now - lastSync) < 30 * 60 * 1000L // 30 minutes TTL
-
-                    if (!hasCached) {
-                        // First load for this target: fetch from network with loading indicator
-                        refreshSchedule(target, silent = false)
-                    } else if (!isFresh) {
-                        // Power saving policy:
-                        // If system is in Low Power Mode / Battery Saver OR the app is in background,
-                        // do not wake up the cellular/Wi-Fi radio for silent background sync! Use cached lessons.
-                        val shouldSkipSilentSync = powerManager.isLowPowerMode.value || !powerManager.isAppInForeground.value
-                        if (!shouldSkipSilentSync) {
-                            refreshSchedule(target, silent = true)
-                        }
-                    }
-                    // Otherwise: cache is fresh (< 30 min), do not make network call!
+                _refreshStatus.value = null
+                if (target != null && (!target.isLocal || target.isCombo)) {
+                    refreshSchedule(target, automatic = true)
                 }
             }
         }
@@ -510,18 +487,8 @@ class ScheduleRepository(
 
     fun createEmptySchedule(name: String): ScheduleTarget? = storage.createEmptyTarget(name)
 
-    fun createComboSchedule(name: String, sourceIds: List<Int>): ScheduleTarget? {
-        val target = storage.createComboTarget(name, sourceIds) ?: return null
-        val targets = storage.savedTargets.value
-        target.comboSourceIds.forEach { id ->
-            val source = targets.firstOrNull { it.id == id } ?: return@forEach
-            if (source.isLocal || source.isCombo) return@forEach
-            if (storage.getLessons(id).isNullOrEmpty()) {
-                scope.launch { refreshSchedule(source, silent = true) }
-            }
-        }
-        return target
-    }
+    fun createComboSchedule(name: String, sourceIds: List<Int>): ScheduleTarget? =
+        storage.createComboTarget(name, sourceIds)
 
     fun createShareLink(target: ScheduleTarget): String? {
         if (!target.isLocal || target.isCombo) return null
@@ -563,34 +530,44 @@ class ScheduleRepository(
     fun refreshCurrentSchedule() {
         val current = selectedTarget.value ?: return
         scope.launch {
-            refreshSchedule(current, silent = false)
+            refreshSchedule(current)
         }
     }
 
     fun refreshTarget(target: ScheduleTarget) {
         scope.launch {
-            refreshSchedule(target, silent = false)
+            refreshSchedule(target)
         }
     }
 
-    private suspend fun refreshSchedule(target: ScheduleTarget, silent: Boolean = false) {
-        val current = savedTargets.value.firstOrNull { it.id == target.id } ?: return
+    private suspend fun refreshSchedule(target: ScheduleTarget, automatic: Boolean = false) {
+        val current = savedTargets.value.firstOrNull { it === target } ?: return
         if (current.isLocal && !current.isCombo) return
+        val sources = if (current.isCombo) savedTargets.value.filter {
+            it.id in current.comboSourceIds && !it.isLocal && !it.isCombo
+        } else listOf(current)
+        val requested = sources.filter { source ->
+            storage.awaitCachedLessons(source.id)
+            !automatic || needsScheduleFetch(
+                hasCache = !storage.getLessons(source.id).isNullOrEmpty(),
+                ageMs = Clock.System.now().toEpochMilliseconds() - storage.getLastSyncTime(source.id),
+                backgroundSyncAllowed = powerManager.isAppInForeground.value && !powerManager.isLowPowerMode.value
+            )
+        }
+        if (requested.isEmpty()) return
+        val silent = automatic && requested.all { !storage.getLessons(it.id).isNullOrEmpty() }
         refreshState.track(visible = !silent) {
-            if (!silent) _errorMessage.value = null
-            val sources = if (current.isCombo) savedTargets.value.filter {
-                it.id in current.comboSourceIds && !it.isLocal && !it.isCombo
-            } else listOf(current)
-            val results = sources.mapNotNull { source ->
-                storage.awaitCachedLessons(source.id)
+            if (!silent && selectedTarget.value?.id == current.id) _errorMessage.value = null
+            val results = requested.mapNotNull { source ->
                 refreshState.refresh(source) { downloadSource(source) }
             }
             refreshState.commit(current) {
+                if (selectedTarget.value?.id != current.id) return@commit
                 val failure = results.filterIsInstance<RefreshStatus.Error>().firstOrNull()
                 if (failure != null) {
                     _refreshStatus.value = if (current.isCombo) {
                         val updated = results.count { it is RefreshStatus.Success }
-                        failure.copy(message = "Обновлено расписаний: ${updated} из ${sources.size}")
+                        failure.copy(message = "Обновлено расписаний: ${updated} из ${requested.size}")
                     } else failure
                 } else if (!silent && results.isNotEmpty()) {
                     _refreshStatus.value = RefreshStatus.Success()
@@ -780,16 +757,21 @@ class ScheduleRepository(
         }
         selectedTarget.value?.let { current ->
             scope.launch {
-                refreshSchedule(current, silent = false)
+                refreshSchedule(current)
             }
         }
     }
 
     suspend fun resetAllData() = storage.scheduleMutationMutex.withLock {
         pending.value = emptyMap()
+        _errorMessage.value = null
+        _refreshStatus.value = null
         storage.resetAllData()
     }
 }
+
+internal fun needsScheduleFetch(hasCache: Boolean, ageMs: Long, backgroundSyncAllowed: Boolean): Boolean =
+    !hasCache || (backgroundSyncAllowed && ageMs !in 0L until 30 * 60 * 1000L)
 
 internal fun mergeRefreshedLessons(
     old: List<Lesson>?, fresh: List<Lesson>, today: LocalDate,

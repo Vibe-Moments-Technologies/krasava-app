@@ -105,6 +105,7 @@ fun DebugSettingsScreen(
     val diagnosticsEnabled by viewModel.diagnosticsEnabled.collectAsState()
     val storageStats by viewModel.storageStats.collectAsState()
     var showClearCacheDialog by remember { mutableStateOf(false) }
+    var resetting by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
     var testEventSent by remember { mutableStateOf(false) }
     var themesExpanded by remember { mutableStateOf(false) }
@@ -469,18 +470,21 @@ fun DebugSettingsScreen(
 
     if (showResetDialog) {
         AlertDialog(
-            onDismissRequest = { showResetDialog = false },
+            onDismissRequest = { if (!resetting) showResetDialog = false },
             title = { GlitchText("Сбросить все данные?") },
             text = { GlitchText("Расписания, задачи и конспекты будут удалены. Пометки к парам и предметам, настройки диагностики и уведомлений сохранятся. После сброса перезапустите приложение.") },
             confirmButton = {
-                Button(onClick = {
-                    viewModel.resetAllData()
-                    showResetDialog = false
-                    onBack()
+                Button(enabled = !resetting, onClick = {
+                    resetting = true
+                    viewModel.resetAllData {
+                        resetting = false
+                        showResetDialog = false
+                        onBack()
+                    }
                 }) { GlitchText("Сбросить всё") }
             },
             dismissButton = {
-                OutlinedButton(onClick = { showResetDialog = false }) { GlitchText("Отмена") }
+                OutlinedButton(enabled = !resetting, onClick = { showResetDialog = false }) { GlitchText("Отмена") }
             }
         )
     }

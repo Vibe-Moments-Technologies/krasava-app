@@ -749,12 +749,6 @@ class ScheduleStorage(
             } else {
                 com.jetbrains.kmpapp.data.model.defaultNotePages()
             }
-            // Миграция: старые заметки без группы переносятся в «Мои заметки».
-            _notePages.value = loaded.map { page ->
-                if (page.groupId == null) {
-                    page.copy(groupId = com.jetbrains.kmpapp.data.model.DEFAULT_NOTE_GROUP_ID)
-                } else page
-            }
             val groupsJson = platformStorage.getString(KEY_NOTE_GROUPS)
             val decodedGroups: List<com.jetbrains.kmpapp.data.model.NoteGroup>? = if (!groupsJson.isNullOrBlank()) {
                 try {
@@ -771,13 +765,14 @@ class ScheduleStorage(
                 }
             } else null
             val groups = decodedGroups ?: com.jetbrains.kmpapp.data.model.defaultNoteGroups()
-            // Пустой список — это валидное состояние пользователя, не подменяем
-            // его дефолтом. Если заметки есть, гарантируем хотя бы базовую группу.
-            _noteGroups.value = if (groups.isEmpty() && _notePages.value.isNotEmpty()) {
-                com.jetbrains.kmpapp.data.model.defaultNoteGroups()
-            } else {
-                groups
+            val defaultId = com.jetbrains.kmpapp.data.model.DEFAULT_NOTE_GROUP_ID
+            val ids = groups.mapTo(mutableSetOf()) { it.id }
+            _notePages.value = loaded.map { page ->
+                if (page.groupId in ids) page else page.copy(groupId = defaultId)
             }
+            _noteGroups.value = if (loaded.isNotEmpty() && defaultId !in ids) {
+                com.jetbrains.kmpapp.data.model.defaultNoteGroups() + groups
+            } else groups
         } catch (_: Throwable) {
             _notePages.value = com.jetbrains.kmpapp.data.model.defaultNotePages()
             _noteGroups.value = com.jetbrains.kmpapp.data.model.defaultNoteGroups()
@@ -1763,7 +1758,6 @@ class ScheduleStorage(
 
 
     fun addTarget(target: ScheduleTarget) {
-        val wasNew = _savedTargets.value.none { it.id == target.id }
         _savedTargets.update { list ->
             if (list.any { it.id == target.id }) list
             else list + target
@@ -1774,10 +1768,6 @@ class ScheduleStorage(
             persistNotificationsTargetId(target.id)
         }
         persistTargets()
-        // Аналитика: только тип (GROUP/TEACHER/AUDITORIUM) и количество —
-        // ни id, ни название группы/преподавателя наружу не уходят.
-        if (wasNew) {
-        }
     }
 
     fun createEmptyTarget(name: String): ScheduleTarget? {
@@ -1874,9 +1864,8 @@ class ScheduleStorage(
             }
         }
         val selectedId = _selectedTarget.value?.id
-        if (selectedId != null && selectedId in idsToRemove) {
-            _selectedTarget.value = _savedTargets.value.firstOrNull()
-            persistSelectedTargetId(_selectedTarget.value?.id)
+        if (selectedId != null) {
+            selectTarget(_savedTargets.value.firstOrNull { it.id == selectedId } ?: _savedTargets.value.firstOrNull())
         }
         _cachedLessons.update { map -> map.filterKeys { it !in idsToRemove } }
         val notificationTargetId = _notificationsTargetId.value
@@ -1897,17 +1886,15 @@ class ScheduleStorage(
             _hiddenLessons.update { map -> map - removedUserLessonKeys }
             persistHiddenLessons()
         }
-        _selectedTarget.value?.let {
-            com.jetbrains.kmpapp.data.model.SemesterWeeks.set(loadWeekMarkers(it.id))
-        }
         persistTargets()
     }
 
     fun selectTarget(target: ScheduleTarget?) {
-        _selectedTarget.value = target
-        persistSelectedTargetId(target?.id)
+        val selected = if (target == null) null else _savedTargets.value.firstOrNull { it.id == target.id } ?: return
+        _selectedTarget.value = selected
+        persistSelectedTargetId(selected?.id)
         com.jetbrains.kmpapp.data.model.SemesterWeeks.set(
-            target?.let { loadWeekMarkers(it.id) } ?: emptyList()
+            selected?.let { loadWeekMarkers(it.id) } ?: emptyList()
         )
     }
 
@@ -2070,7 +2057,6 @@ class ScheduleStorage(
 
     /** Маркеры недель из iCal-фида: активная цель определяет нумерацию в UI. */
     fun saveWeekMarkers(targetId: Int, markers: List<com.jetbrains.kmpapp.data.model.WeekMarker>) {
-        if (markers.isEmpty()) return
         val target = savedTargets.value.firstOrNull { it.id == targetId } ?: return
         val lessons = getLessons(targetId)
         scope.launch {
@@ -2078,7 +2064,8 @@ class ScheduleStorage(
                 val encoded = json.encodeToString(markers)
                 scheduleMutationMutex.withLock {
                     if (getLessons(targetId) === lessons && savedTargets.value.any { it === target }) {
-                        platformStorage.saveString(KEY_WEEK_MARKERS_PREFIX + targetId, encoded)
+                        if (markers.isEmpty()) platformStorage.remove(KEY_WEEK_MARKERS_PREFIX + targetId)
+                        else platformStorage.saveString(KEY_WEEK_MARKERS_PREFIX + targetId, encoded)
                     }
                 }
             } catch (e: Exception) {

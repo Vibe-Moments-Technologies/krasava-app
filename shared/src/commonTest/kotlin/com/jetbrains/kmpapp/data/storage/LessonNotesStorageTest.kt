@@ -81,6 +81,17 @@ class LessonNotesStorageTest {
     }
 
     @Test
+    fun damagedFileIsPreservedBeforeLegacyRecovery() {
+        storage.saveSubjectNote(1, "Физика", "Текст")
+        platform.saved["krasava_lesson_notes"] = file.content!!
+        file.content = "[broken"
+        val restored = LessonNotesStorage(platform, file)
+        assertEquals("Текст", restored.getSubjectNote(1, "Физика")?.text)
+        assertEquals("[broken", platform.saved["krasava_lesson_notes_recovery"])
+        assertEquals(restored.notes.value, LessonNotesStorage(platform, file).notes.value)
+    }
+
+    @Test
     fun fileWinsWhenBothExist() {
         // Файл уже есть (прошлая миграция), а в prefs кто-то снова положил
         // старый ключ: файл приоритетен, данные не откатываются.
