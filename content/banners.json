@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "banners": [
+    {
+      "title": "Красава! Новости и обновления в Telegram",
+      "url": "https://t.me/krasava_app",
+      "seconds": 7,
+      "html": "<style>body{height:100vh;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;padding:0 31% 9px 18px;background:radial-gradient(ellipse at 98% 20%,#7458ef,transparent 71%),linear-gradient(115deg,#161236,#432b94)}small{font-size:10px;font-weight:700;letter-spacing:1.6px;color:#ddd5ff}b{font-size:clamp(16px,5.3vw,23px);line-height:1.1;margin:4px 0;letter-spacing:-.4px}span{font-size:12px;color:#ede8ff}svg{position:absolute;right:2%;top:0;height:100%;width:30%;overflow:visible}g{animation:float 3s ease-in-out infinite alternate}@keyframes float{to{transform:translateY(-5px)}}</style><small>КРАСАВА!  /  TELEGRAM</small><b>Новинки из первых рук</b><span>Читать канал ↗</span><svg viewBox=\"0 0 110 104\"><ellipse cx=\"57\" cy=\"50\" rx=\"66\" ry=\"25\" transform=\"rotate(-35 57 50)\" fill=\"none\" stroke=\"#ffffff55\"/><g><path fill=\"#fff\" d=\"M7 47 97 14 67 86 43 60 24 68Z\"/><path fill=\"#a5a1ff\" d=\"M24 68 82 26 43 60 39 79Z\"/><path fill=\"#7064d1\" d=\"M39 79 43 60 53 71Z\"/></g><circle cx=\"19\" cy=\"25\" r=\"3\" fill=\"#ffc985\"/></svg>"
+    },
+    {
+      "title": "Предложи идею команде Красавы",
+      "url": "https://t.me/krasava_sbot",
+      "seconds": 8,
+      "html": "<style>body{height:100vh;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;padding:0 31% 9px 18px;background:radial-gradient(ellipse at 98% 20%,#168c82,transparent 71%),linear-gradient(115deg,#072c39,#0a5658)}small{font-size:10px;font-weight:700;letter-spacing:1.6px;color:#baf7dd}b{font-size:clamp(16px,5.3vw,23px);line-height:1.1;margin:4px 0;letter-spacing:-.4px}span{font-size:12px;color:#ede8ff}svg{position:absolute;right:2%;top:0;height:100%;width:30%;overflow:visible}g{animation:float 3s ease-in-out infinite alternate}@keyframes float{to{transform:translateY(-5px)}}</style><small>ОБРАТНАЯ СВЯЗЬ</small><b>Есть идея для приложения?</b><span>Написать команде ↗</span><svg viewBox=\"0 0 110 104\"><g><path fill=\"#baffcc\" d=\"M53 7Q56 43 95 50Q56 54 53 94Q48 54 10 50Q48 43 53 7\"/><path fill=\"#ffdb78\" d=\"M88 7L92 18 103 22 92 26 88 37 84 26 73 22 84 18Z\"/></g></svg><script>document.querySelector('g').style.animationDuration='2s'</script>"
+    }
+  ]
+}

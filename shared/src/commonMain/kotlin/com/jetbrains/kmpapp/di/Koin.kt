@@ -83,6 +83,7 @@ val dataModule = module {
     singleOf(::FreeRoomsRepository)
     singleOf(::TaskRepository)
     singleOf(::RemoteConfigLoader)
+    single { com.jetbrains.kmpapp.data.config.BannerFeed(get(), get()) }
 }
 
 val viewModelModule = module {

@@ -2,6 +2,7 @@ package com.jetbrains.kmpapp.screens.other
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -251,6 +252,7 @@ private fun OtherMainContent(
     modifier: Modifier = Modifier
 ) {
     val savedTargets by viewModel.savedTargets.collectAsState()
+    val page by viewModel.activeSubScreen.collectAsState()
     val isCheckingUpdate by viewModel.isCheckingUpdate.collectAsState()
     val updateResult by viewModel.updateResult.collectAsState()
     val dockTabs by viewModel.dockTabs.collectAsState()
@@ -334,7 +336,8 @@ private fun OtherMainContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .verticalScroll(viewModel.scrollState("other_home"))
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 108.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             // Adaptive Concentrator Block (only visible if any tabs are hidden from the dock)
@@ -379,19 +382,7 @@ private fun OtherMainContent(
                 onClick = { onNavigate(OtherSubScreen.ABOUT) }
             )
 
-            // 5. App Version / Auto-Update Card — СКРЫТА (репорт владельца):
-            // заменена мини-виджетом в шапке. Код оставлен «на всякий»:
-            // вернуть — раскомментировать блок ниже.
-            // UpdateStatusCard(
-            //     updateResult = updateResult,
-            //     isCheckingUpdate = isCheckingUpdate,
-            //     onCheckForUpdates = { viewModel.checkForUpdates() }
-            // )
-
-            // 5. Ссылки на соцсети проекта — намеренно без рамок и фона.
-            // «Есть проблема или идея?» живёт в «О программе» — дубль с
-            // главной убран ради вертикального бюджета страницы.
-            Spacer(modifier = Modifier.height(2.dp))
+            BannerCarousel(active = page == OtherSubScreen.ROOT)
             ProjectSocialLinks()
         }
     }
