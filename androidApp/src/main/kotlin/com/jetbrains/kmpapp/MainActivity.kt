@@ -3,6 +3,7 @@ package com.jetbrains.kmpapp
 import android.Manifest
 import com.jetbrains.kmpapp.data.notifications.NotificationsManager
 import android.content.Intent
+import com.jetbrains.kmpapp.data.config.ScheduleEntryPoint
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -94,6 +95,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleShareIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra(ScheduleEntryPoint.EXTRA_DIRECT, false) == true) {
+            ScheduleEntryPoint.fromLesson()
+        }
         val data = intent?.data ?: return
         if (data.scheme.equals("krasava", ignoreCase = true) &&
             data.host.equals("my", ignoreCase = true)

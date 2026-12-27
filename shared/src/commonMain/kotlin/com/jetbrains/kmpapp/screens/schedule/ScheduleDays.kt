@@ -26,6 +26,15 @@ internal class ScheduleDays(
 
     val isEmpty: Boolean get() = byDate.isEmpty()
 
+    fun hasImminentLesson(date: LocalDate, minute: Int): Boolean =
+        byDate[date]?.values?.any { slot ->
+            slot.lessons.any { lesson ->
+                val start = com.jetbrains.kmpapp.data.model.DateUtils.parseTimeToMinutes(lesson.startTime)
+                val end = com.jetbrains.kmpapp.data.model.DateUtils.parseTimeToMinutes(lesson.endTime)
+                lesson.id !in hiddenIds && start != null && end != null && minute in (start - 10) until end
+            }
+        } == true
+
     val summaries = byDate.mapValues { (_, slots) ->
         DayLessonSummary(slots.values.mapNotNull { slot ->
             slot.lessons.firstOrNull { it.id !in hiddenIds }?.lessonType

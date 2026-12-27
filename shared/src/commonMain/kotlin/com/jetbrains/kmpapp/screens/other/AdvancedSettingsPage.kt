@@ -20,14 +20,22 @@ fun AdvancedSettingsPage(
     modifier: Modifier = Modifier
 ) {
     val vpnWarningEnabled by viewModel.vpnWarningEnabled.collectAsState()
+    val schedulePromosEnabled by viewModel.schedulePromosEnabled.collectAsState()
 
     SettingsPageScaffold(title = "Дополнительно", onBack = onBack, modifier = modifier) {
-        SettingsGroup(title = "Сеть") {
+        SettingsGroup(title = "Сообщения на расписании") {
             SettingsSwitchRow(
                 title = "Предупреждения о VPN",
                 subtitle = "Показывать предупреждение, если VPN может помешать обновлению расписания",
                 checked = vpnWarningEnabled,
                 onCheckedChange = viewModel::setVpnWarningEnabled
+            )
+            SettingsRowDivider()
+            SettingsSwitchRow(
+                title = "Объявления на расписании",
+                subtitle = "Показывать приоритетные сообщения команды поверх расписания",
+                checked = schedulePromosEnabled,
+                onCheckedChange = viewModel::setSchedulePromosEnabled
             )
         }
     }

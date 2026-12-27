@@ -47,6 +47,7 @@ struct WidgetAppTheme: Decodable, Equatable {
 }
 
 struct WidgetThemes: Decodable, Equatable {
+    let forcedDark: Bool?
     let light: WidgetAppTheme
     let dark: WidgetAppTheme
     let lessonColors: [String: WTypeColor]
@@ -95,7 +96,7 @@ enum WidgetData {
         if let themes = try? decoder.decode(WidgetThemes.self, from: data) { return themes }
         // До первого запуска обновлённого приложения в контейнере одна палитра.
         guard let old = try? decoder.decode(WidgetAppTheme.self, from: data) else { return nil }
-        return WidgetThemes(light: old, dark: old, lessonColors: [:])
+        return WidgetThemes(forcedDark: nil, light: old, dark: old, lessonColors: [:])
     }
 
     /// Список расписаний для экрана «Изменить виджет»: пустой массив, если

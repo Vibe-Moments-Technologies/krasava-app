@@ -323,7 +323,7 @@ struct ScheduleWidgetEntryView: View {
 
     /// `krasava://lesson?target=…&id=…` — id пары из shared `Lesson.id`.
     private var deepLinkURL: URL? {
-        guard let lesson = entry.state?.primaryLesson else { return nil }
+        guard let lesson = entry.state?.primaryLesson else { return URL(string: "krasava://lesson") }
         var components = URLComponents()
         components.scheme = "krasava"
         components.host = "lesson"
@@ -337,11 +337,12 @@ struct ScheduleWidgetEntryView: View {
 
     private func makePalette(isTinted: Bool) -> WidgetPalette {
         let colors = entry.appTheme?.lessonColors ?? [:]
+        let dark = entry.appTheme?.forcedDark ?? (colorScheme == .dark)
         return WidgetPalette(
-            colorScheme: colorScheme,
+            colorScheme: dark ? .dark : .light,
             isTinted: isTinted,
             typeColorOverrides: colors.isEmpty ? entry.typeColorOverrides : colors,
-            appTheme: colorScheme == .dark ? entry.appTheme?.dark : entry.appTheme?.light
+            appTheme: dark ? entry.appTheme?.dark : entry.appTheme?.light
         )
     }
 
@@ -363,6 +364,7 @@ struct ScheduleWidgetEntryView: View {
         // Фон задаётся через containerBackground: рисовать поверх системного
         // фона собственный прямоугольник со скруглением не нужно (ТЗ п. 15.1).
         .widgetContainerBackground(palette: palette)
+        .environment(\.colorScheme, palette.colorScheme)
     }
 
     @ViewBuilder

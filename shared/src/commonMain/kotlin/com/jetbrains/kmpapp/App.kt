@@ -180,6 +180,18 @@ fun App() {
     val halloweenAvailable by repository.isHalloweenRowVisible.collectAsState()
     val activeThemeEffects by repository.activeThemeEffects.collectAsState()
     val lowPowerMode by repository.isLowPowerMode.collectAsState()
+    val bannerFeed = koinInject<com.jetbrains.kmpapp.data.config.BannerFeed>()
+    val foreground by repository.appForeground.collectAsState()
+    val simulatedOffline by com.jetbrains.kmpapp.data.DebugConfig.isOfflineSimulated.collectAsState()
+    LaunchedEffect(foreground, lowPowerMode, simulatedOffline) {
+        if (!foreground || lowPowerMode) return@LaunchedEffect
+        repository.awaitScheduleCache()
+        bannerFeed.warmCache()
+        while (!simulatedOffline) {
+            bannerFeed.refresh()
+            kotlinx.coroutines.delay(bannerFeed.delayUntilRefresh().coerceAtLeast(1000L))
+        }
+    }
     val newYearSnowfallActive = ThemeEffect.NEW_YEAR_SNOWFALL in activeThemeEffects && !lowPowerMode
     val halloweenGlitchActive = ThemeEffect.HALLOWEEN_GLITCH in activeThemeEffects && !lowPowerMode
     val coffeeGlowActive = ThemeEffect.COFFEE_GLOW in activeThemeEffects && !lowPowerMode
@@ -229,6 +241,10 @@ fun App() {
         }
     }
 
+    LaunchedEffect(colors, themeMode, lessonTypeColors) {
+        com.jetbrains.kmpapp.data.widget.WidgetBridge.themeListener?.themeChanged()
+    }
+
     MaterialTheme(
         colorScheme = colors,
         typography = if (errorActive && !newYearPaletteActive) ErrorTypography else MaterialTheme.typography
@@ -251,6 +267,11 @@ fun App() {
             color = MaterialTheme.colorScheme.background
         ) {
             var currentTab by remember { mutableStateOf(AppTab.SCHEDULE) }
+            LaunchedEffect(currentTab) {
+                if (currentTab != AppTab.SCHEDULE) {
+                    com.jetbrains.kmpapp.data.config.ScheduleEntryPoint.leaveSchedule()
+                }
+            }
             // Сканер открыт значком из шапки расписания (не из дока):
             // тогда у страницы есть «назад» в расписание.
             var qrFromSchedule by remember { mutableStateOf(false) }
@@ -595,6 +616,9 @@ fun App() {
                             AppTab.SCHEDULE -> {
                                 ScheduleScreen(
                                     viewModel = scheduleViewModel,
+                                    overlayAllowed = tab == currentTab && foreground &&
+                                        !showUpdateDialog && !coffeeNotificationPending && shareRequest == null &&
+                                        visibleSeasonalOffer == null && recoveryIssues.isEmpty() && !reviewPromptVisible,
                                     // Значок QR в шапке: открывает страницу
                                     // сканера с «назад» в расписание.
                                     onOpenQrScanner = {

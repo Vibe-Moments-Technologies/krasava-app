@@ -3,6 +3,14 @@ package com.jetbrains.kmpapp.screens.schedule
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jetbrains.kmpapp.data.ScheduleRepository
+import com.jetbrains.kmpapp.data.config.Banner
+import com.jetbrains.kmpapp.data.config.BannerStackCooldownMs
+import com.jetbrains.kmpapp.data.config.BannerFeed
+import com.jetbrains.kmpapp.data.config.BannerPriorityHistoryStore
+import com.jetbrains.kmpapp.data.config.choosePriorityBanners
+import com.jetbrains.kmpapp.data.config.recordBannerOpened
+import com.jetbrains.kmpapp.data.config.recordBannerSeen
+import com.jetbrains.kmpapp.data.config.BannerPriorityHistory
 import com.jetbrains.kmpapp.data.model.CalendarExpandState
 import com.jetbrains.kmpapp.data.model.DateUtils
 import com.jetbrains.kmpapp.data.model.Lesson
@@ -26,8 +34,10 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
-class ScheduleViewModel(
-    private val repository: ScheduleRepository
+class ScheduleViewModel internal constructor(
+    private val repository: ScheduleRepository,
+    private val bannerFeed: BannerFeed,
+    private val historyStore: BannerPriorityHistoryStore
 ) : ViewModel() {
 
     val savedTargets: StateFlow<List<ScheduleTarget>> = repository.savedTargets
@@ -47,6 +57,13 @@ class ScheduleViewModel(
     val showAbbreviatedNames: StateFlow<Boolean> = repository.showAbbreviatedNames
     val lessonCardSize = repository.lessonCardSize
     val vpnWarningEnabled: StateFlow<Boolean> = repository.vpnWarningEnabled
+    val schedulePromosEnabled: StateFlow<Boolean> = repository.schedulePromosEnabled
+    internal val promoFeed = bannerFeed.banners
+    internal val lowPowerMode = repository.isLowPowerMode
+    private var priorityHistory = BannerPriorityHistory()
+    private val priorityHistoryReady = kotlinx.coroutines.CompletableDeferred<Unit>()
+    private val _vpnDismissed = MutableStateFlow(false)
+    val vpnDismissed: StateFlow<Boolean> = _vpnDismissed.asStateFlow()
     val qrButtonEnabled: StateFlow<Boolean> = repository.qrButtonEnabled
     /** Кнопки шапки расписания (до трёх, включая меню). */
     val headerButtons: StateFlow<List<com.jetbrains.kmpapp.data.model.HeaderButton>> =
@@ -100,6 +117,13 @@ class ScheduleViewModel(
 
     init {
         viewModelScope.launch {
+            vpnWarningEnabled.collectLatest { if (!it) _vpnDismissed.value = false }
+        }
+        viewModelScope.launch {
+            priorityHistory = historyStore.load()
+            priorityHistoryReady.complete(Unit)
+        }
+        viewModelScope.launch {
             repository.refreshStatus.collectLatest { status ->
                 if (status != null) {
                     val delayMs = if (status is com.jetbrains.kmpapp.data.model.RefreshStatus.Error) 3500L else 2500L
@@ -110,18 +134,43 @@ class ScheduleViewModel(
         }
 
         viewModelScope.launch {
-            while (true) {
-                // Power-saving tick: pause or sleep longer when in background
-                val isForeground = repository.isLowPowerMode.value.let { lowPower ->
+            repository.appForeground.collectLatest { foreground ->
+                while (foreground) {
+                    val lowPower = repository.isLowPowerMode.value
                     _today.value = DateUtils.today()
                     _currentMinutes.value = DateUtils.currentTimeMinutes()
                     _isVpnActive.value = com.jetbrains.kmpapp.data.network.detectVpnActive()
+                    if (!_isVpnActive.value || !vpnWarningEnabled.value) _vpnDismissed.value = false
                     val sleepTime = if (lowPower) 60_000L else 30_000L
                     kotlinx.coroutines.delay(sleepTime)
                 }
             }
         }
     }
+
+    internal suspend fun priorityBanners(vpnVisible: Boolean, interacted: Boolean): List<Banner> {
+        priorityHistoryReady.await()
+        val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
+        val checkedAt = bannerFeed.lastSuccess.value
+        val target = selectedTarget.value ?: return emptyList()
+        val current = days.value
+        return choosePriorityBanners(
+            banners = promoFeed.value, history = priorityHistory, now = now, vpnActive = vpnVisible,
+            enabled = schedulePromosEnabled.value && !lowPowerMode.value,
+            launchCount = repository.launchCount.value, hasSchedule = current.targetId == target.id,
+            urgentLesson = current.hasImminentLesson(DateUtils.today(), DateUtils.currentTimeMinutes()),
+            freshFeed = checkedAt > 0 && now - checkedAt in 0..BannerStackCooldownMs,
+            interactedBeforeDelay = interacted
+        )
+    }
+
+    internal fun recordPromo(id: String, opened: Boolean) {
+        val seen = recordBannerSeen(priorityHistory, id, kotlin.time.Clock.System.now().toEpochMilliseconds())
+        priorityHistory = if (opened) recordBannerOpened(seen, id) else seen
+        viewModelScope.launch { historyStore.save(priorityHistory) }
+    }
+
+    internal fun dismissVpnWarning() { _vpnDismissed.value = true }
 
     fun dismissStatusBadge() {
         repository.clearRefreshStatus()

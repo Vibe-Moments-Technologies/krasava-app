@@ -225,6 +225,7 @@ class OtherViewModel(
     val notifyMinutesBefore: StateFlow<Int> = repository.notifyMinutesBefore
     val notificationsTargetId: StateFlow<Int?> = repository.notificationsTargetId
     val vpnWarningEnabled: StateFlow<Boolean> = repository.vpnWarningEnabled
+    val schedulePromosEnabled: StateFlow<Boolean> = repository.schedulePromosEnabled
     val qrButtonEnabled: StateFlow<Boolean> = repository.qrButtonEnabled
     /** Выбранные кнопки шапки расписания (до трёх, включая меню). */
     val headerButtons: StateFlow<List<com.jetbrains.kmpapp.data.model.HeaderButton>> =
@@ -301,6 +302,7 @@ class OtherViewModel(
     fun setNotifyMinutesBefore(minutes: Int) = repository.setNotifyMinutesBefore(minutes)
     fun setNotificationsTargetId(targetId: Int?) = repository.setNotificationsTargetId(targetId)
     fun setVpnWarningEnabled(enabled: Boolean) = repository.setVpnWarningEnabled(enabled)
+    fun setSchedulePromosEnabled(enabled: Boolean) = repository.setSchedulePromosEnabled(enabled)
     fun setQrButtonEnabled(enabled: Boolean) = repository.setQrButtonEnabled(enabled)
     fun setAskBeforeNoteDelete(ask: Boolean) = repository.setAskBeforeNoteDelete(ask)
 

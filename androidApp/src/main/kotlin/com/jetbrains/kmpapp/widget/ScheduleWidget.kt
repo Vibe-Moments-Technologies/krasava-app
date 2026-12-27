@@ -10,7 +10,10 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.LocalSize
-import androidx.glance.action.actionStartActivity
+import android.content.Intent
+import androidx.glance.LocalContext
+import androidx.glance.appwidget.action.actionStartActivity
+import com.jetbrains.kmpapp.data.config.ScheduleEntryPoint
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
@@ -168,7 +171,10 @@ private fun WidgetRoot(
             .fillMaxSize()
             .background(palette.background)
             .cornerRadius(22.dp)
-            .clickable(actionStartActivity<MainActivity>())
+            .clickable(actionStartActivity(
+                Intent(LocalContext.current, MainActivity::class.java)
+                    .putExtra(ScheduleEntryPoint.EXTRA_DIRECT, true)
+            ))
             .padding(
                 horizontal = if (compact) 10.dp else 14.dp,
                 vertical = if (compact) 10.dp else 12.dp

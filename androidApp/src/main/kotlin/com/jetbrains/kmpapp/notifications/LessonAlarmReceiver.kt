@@ -3,6 +3,7 @@ package com.jetbrains.kmpapp.notifications
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import com.jetbrains.kmpapp.data.config.ScheduleEntryPoint
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -21,6 +22,7 @@ class LessonAlarmReceiver : BroadcastReceiver() {
 
         ensureChannel(context)
         val openApp = context.packageManager.getLaunchIntentForPackage(context.packageName)
+            ?.putExtra(ScheduleEntryPoint.EXTRA_DIRECT, true)
         val contentIntent = openApp?.let {
             PendingIntent.getActivity(
                 context, id.hashCode(), it,

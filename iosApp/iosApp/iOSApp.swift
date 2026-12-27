@@ -17,7 +17,11 @@ final class AppGroupInfoEngine: AppRuntimeInfoEngine {
 /// (GBox/esign/дистрибутив) — см. AppGroupLocator. Нет контейнера — молча
 /// пропускаем: UserDefaults(suiteName:) без entitlements не падает, а пишет
 /// в изолированную песочницу — проверяем контейнер явно.
-enum WidgetSync {
+final class WidgetSync: WidgetThemeListener {
+    func themeChanged() {
+        Self.push(themeOnly: true)
+    }
+
     /// Ключ снапшота; должен совпадать с WidgetData.key в таргете виджета.
     static let key = "widget_payload"
     private static let themeKey = "widget_theme"
@@ -27,19 +31,19 @@ enum WidgetSync {
     /// Публикует снапшот и тему. false — bridge ещё не прикреплён (например,
     /// Swift onAppear сработал раньше LaunchedEffect(Unit) в commonMain).
     @discardableResult
-    static func push() -> Bool {
+    static func push(themeOnly: Bool = false) -> Bool {
         guard let suite = AppGroupLocator.availableSuiteName(),
               let defaults = UserDefaults(suiteName: suite) else { return false }
         let theme = WidgetBridge.shared.iosThemeJson()
-        let payload = WidgetBridge.shared.payloadJson()
+        let payload = themeOnly ? nil : WidgetBridge.shared.payloadJson()
         let themeChanged = theme != nil && theme != defaults.string(forKey: themeKey)
         if themeChanged { defaults.set(theme, forKey: themeKey) }
         if let payload { defaults.set(payload, forKey: key) }
         if themeChanged || payload != nil {
             defaults.synchronize()
-            WidgetCenter.shared.reloadAllTimelines()
+            WidgetCenter.shared.reloadTimelines(ofKind: "KrasavaWidget")
         }
-        return payload != nil && theme != nil
+        return (themeOnly || payload != nil) && theme != nil
     }
 
     /// Ограниченный повтор вместо частого опроса: bridge attach асинхронный,
@@ -96,6 +100,7 @@ struct iOSApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        WidgetBridge.shared.themeListener = WidgetSync()
         KoinKt.doInitKoin()
         // Диагностика (Sentry) поднимется сама, если включён тумблер в отладке.
         AppDiagnostics.shared.setEngine(engine: SentryDiagnosticsEngine())
@@ -117,6 +122,7 @@ struct iOSApp: App {
                 .onOpenURL { url in
                     guard url.scheme?.caseInsensitiveCompare("krasava") == .orderedSame else { return }
                     if url.host?.caseInsensitiveCompare("lesson") == .orderedSame {
+                        ScheduleEntryPoint.shared.fromLesson()
                         LessonDeepLink.remember(url)
                         return
                     }

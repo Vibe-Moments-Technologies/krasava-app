@@ -23,6 +23,13 @@ import kotlin.test.assertNull
 
 class WidgetThemeTest {
     @Test
+    fun onlyAutomaticModeFollowsWidgetAppearance() {
+        assertEquals(false, forcedWidgetDark(ThemeMode.LIGHT))
+        assertEquals(true, forcedWidgetDark(ThemeMode.DARK))
+        assertNull(forcedWidgetDark(ThemeMode.SYSTEM))
+    }
+
+    @Test
     fun iosLessonColorsCoverEveryTypeAndRespectCustomChoices() {
         val colors = widgetLessonColors(mapOf(LessonType.LAB to LessonColor.PINK))
         assertEquals(LessonType.entries.size, colors.size)

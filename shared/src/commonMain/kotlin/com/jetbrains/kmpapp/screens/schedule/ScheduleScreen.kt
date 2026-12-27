@@ -28,14 +28,11 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.VpnKey
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Surface
 import com.jetbrains.kmpapp.data.model.CalendarExpandState
@@ -98,6 +95,7 @@ internal fun dateForSchedulePage(
 @Composable
 fun ScheduleScreen(
     viewModel: ScheduleViewModel,
+    overlayAllowed: Boolean = true,
     modifier: Modifier = Modifier,
     // Значок QR в шапке: переход в раздел сканера (не null, когда
     // настройка «Кнопка сканера QR» включена).
@@ -115,6 +113,7 @@ fun ScheduleScreen(
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 ScheduleMainContent(
                     viewModel = viewModel,
+                    overlayAllowed = overlayAllowed && selectedLessonForDetail == null,
                     shortWindow = maxHeight < 420.dp,
                     onOpenQrScanner = onOpenQrScanner
                 )
@@ -158,6 +157,7 @@ fun ScheduleScreen(
 @Composable
 private fun ScheduleMainContent(
     viewModel: ScheduleViewModel,
+    overlayAllowed: Boolean,
     shortWindow: Boolean,
     onOpenQrScanner: (() -> Unit)? = null
 ) {
@@ -202,8 +202,6 @@ private fun ScheduleMainContent(
     // всё дерево расписания. State уходит вниз и читается только в карточках
     // «сегодня» (см. LessonCard).
     val currentMinutesState = viewModel.currentMinutes.collectAsState()
-    val isVpnActive by viewModel.isVpnActive.collectAsState()
-    val vpnWarningEnabled by viewModel.vpnWarningEnabled.collectAsState()
     // Слот доп. кнопки в шапке (одна кнопка + меню): выбор живёт в настройках
     // («Кнопки шапки расписания»), здесь только читаем и рисуем.
     val headerButtons by viewModel.headerButtons.collectAsState()
@@ -220,7 +218,7 @@ private fun ScheduleMainContent(
     var menuBounds by remember { mutableStateOf(Rect.Zero) }
     var bubbleBounds by remember { mutableStateOf(Rect.Zero) }
     var origin by remember { mutableStateOf(Offset.Zero) }
-    var isVpnBannerDismissed by remember(isVpnActive, vpnWarningEnabled) { mutableStateOf(false) }
+    val scheduleTouched = remember { mutableStateOf(false) }
 
     var showAddSheet by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -307,6 +305,7 @@ private fun ScheduleMainContent(
                 // Наблюдаем до дочерних обработчиков, не забирая свайп у календаря и списка.
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    scheduleTouched.value = true
                     val point = origin + down.position
                     if (selectorOpen && point !in selectorAnchor && point !in selectorBounds) {
                         selectorOpen = false
@@ -397,50 +396,6 @@ private fun ScheduleMainContent(
                         },
                         modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)
                     )
-                }
-
-                // Серверы МИРЭА доступны только с IP России: при включённом
-                // VPN расписание не обновится — предупреждаем заранее.
-                if (isVpnActive && vpnWarningEnabled && !isVpnBannerDismissed) {
-                    LaunchedEffect(Unit) {
-                    }
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFFFFE0B2),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 2.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.VpnKey,
-                                contentDescription = null,
-                                tint = Color(0xFF8A4B08),
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            GlitchText(
-                                text = "Включён VPN — расписание может не обновиться",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFF5D3508),
-                                modifier = Modifier.weight(1f)
-                            )
-                            IconButton(
-                                onClick = { isVpnBannerDismissed = true },
-                                modifier = Modifier.size(28.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Скрыть предупреждение",
-                                    tint = Color(0xFF8A4B08),
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-                    }
                 }
 
                 PullToRefreshBox(
@@ -640,6 +595,14 @@ private fun ScheduleMainContent(
         }
         }
     }
+
+    SchedulePriorityStack(
+        viewModel = viewModel,
+        allowed = overlayAllowed && !selectorOpen && !headerMenuOpen && !showMonthPicker &&
+            !showAddSheet && !showDiffSheet && !showUserLessonSheet && !showUserLessonDatePicker,
+        compact = shortWindow || calendarCollapsed || selectedTarget == null,
+        touched = scheduleTouched
+    )
 
     if (showAddSheet) {
         AddScheduleBottomSheet(

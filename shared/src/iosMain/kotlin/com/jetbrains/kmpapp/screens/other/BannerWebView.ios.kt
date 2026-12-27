@@ -1,21 +1,37 @@
 package com.jetbrains.kmpapp.screens.other
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.interop.UIKitView
+import kotlinx.coroutines.delay
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.readValue
 import platform.CoreGraphics.CGRectZero
+import platform.darwin.NSObject
+import platform.WebKit.WKNavigation
+import platform.WebKit.WKNavigationDelegateProtocol
 import platform.UIKit.UIScrollViewContentInsetAdjustmentBehavior
 import platform.WebKit.WKWebView
 import platform.WebKit.WKWebViewConfiguration
 import platform.WebKit.WKWebsiteDataStore
 
 @OptIn(ExperimentalForeignApi::class)
+private class BannerNavigationDelegate(private val onFinish: () -> Unit) : NSObject(), WKNavigationDelegateProtocol {
+    override fun webView(webView: WKWebView, didFinishNavigation: WKNavigation?) = onFinish()
+}
+
+@OptIn(ExperimentalForeignApi::class)
 @Composable
-internal actual fun BannerWebView(document: String, index: Int, modifier: Modifier) {
-    val initial = remember { index }
+internal actual fun BannerWebView(document: String, index: Int, modifier: Modifier, onReady: () -> Unit) {
+    val loadedState = remember { mutableStateOf<Pair<Int, String>?>(null) }
+    val webViewState = remember { mutableStateOf<WKWebView?>(null) }
+    val delegateState = remember { mutableStateOf<BannerNavigationDelegate?>(null) }
+    val loaded = remember { mutableStateOf(false) }
     UIKitView(
         modifier = modifier,
         interactive = false,
@@ -30,16 +46,50 @@ internal actual fun BannerWebView(document: String, index: Int, modifier: Modifi
                 scrollView.scrollEnabled = false
                 scrollView.contentInsetAdjustmentBehavior =
                     UIScrollViewContentInsetAdjustmentBehavior.UIScrollViewContentInsetAdjustmentNever
-                tag = initial.toLong()
+                loadedState.value = index to document
+                webViewState.value = this
+                BannerNavigationDelegate { loaded.value = true }.also {
+                    delegateState.value = it
+                    navigationDelegate = it
+                }
                 loadHTMLString(document, null)
             }
         },
         update = {
-            if (it.tag != index.toLong()) {
-                it.tag = index.toLong()
+            val old = loadedState.value
+            if (old?.second != document) {
+                loadedState.value = index to document
+                loaded.value = false
+                it.loadHTMLString(document, null)
+            } else if (old.first != index) {
+                loadedState.value = index to document
                 it.evaluateJavaScript("window.show && show($index)", null)
             }
         },
-        onRelease = { it.stopLoading() }
+        onRelease = {
+            it.navigationDelegate = null
+            it.stopLoading()
+            webViewState.value = null
+            delegateState.value = null
+        }
     )
+    LaunchedEffect(webViewState.value, loaded.value, index, document) {
+        val view = webViewState.value ?: return@LaunchedEffect
+        if (!loaded.value) return@LaunchedEffect
+        view.evaluateJavaScript("window.show && show($index)", null)
+        kotlinx.coroutines.withTimeoutOrNull(2000L) {
+            while (true) {
+                val ready = suspendCancellableCoroutine<Boolean> { continuation ->
+                    view.evaluateJavaScript("String(window.__bannerFrameReady)") { value, _ ->
+                        continuation.resume(value == index.toString())
+                    }
+                }
+                if (ready) {
+                    onReady()
+                    return@withTimeoutOrNull
+                }
+                delay(40)
+            }
+        }
+    }
 }

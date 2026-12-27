@@ -354,6 +354,8 @@ class ScheduleStorage(
 
     private val _vpnWarningEnabled = MutableStateFlow(true)
     val vpnWarningEnabled: StateFlow<Boolean> = _vpnWarningEnabled.asStateFlow()
+    private val _schedulePromosEnabled = MutableStateFlow(true)
+    val schedulePromosEnabled: StateFlow<Boolean> = _schedulePromosEnabled.asStateFlow()
 
     /**
      * Кнопка сканера QR в шапке расписания (сервис по умолчанию включён;
@@ -550,6 +552,7 @@ class ScheduleStorage(
             )
         }
         _vpnWarningEnabled.value = loadBooleanFlag(KEY_VPN_WARNING_ENABLED, true)
+        _schedulePromosEnabled.value = loadBooleanFlag(KEY_SCHEDULE_PROMOS_ENABLED, true)
         _qrButtonEnabled.value = loadBooleanFlag(KEY_QR_BUTTON_ENABLED, false)
         val storedHeaderButtons = HeaderButton.decodeSelection(
             platformStorage.getString(KEY_HEADER_BUTTONS)
@@ -1637,6 +1640,11 @@ class ScheduleStorage(
         scope.launch { platformStorage.saveString(KEY_VPN_WARNING_ENABLED, enabled.toString()) }
     }
 
+    fun setSchedulePromosEnabled(enabled: Boolean) {
+        _schedulePromosEnabled.value = enabled
+        scope.launch { platformStorage.saveString(KEY_SCHEDULE_PROMOS_ENABLED, enabled.toString()) }
+    }
+
     fun setQrButtonEnabled(enabled: Boolean) {
         _qrButtonEnabled.value = enabled
         scope.launch { platformStorage.saveString(KEY_QR_BUTTON_ENABLED, enabled.toString()) }
@@ -2161,6 +2169,7 @@ class ScheduleStorage(
         _notificationsEnabled.value = notificationsEnabledBefore
         _notificationsTargetId.value = null
         _vpnWarningEnabled.value = true
+        _schedulePromosEnabled.value = true
         _qrButtonEnabled.value = false
         _notifyMinutesBefore.value = notifyMinutesBeforeBefore
         _askBeforeNoteDelete.value = askBeforeNoteDeleteBefore
@@ -2186,6 +2195,7 @@ class ScheduleStorage(
             platformStorage.remove(KEY_LESSON_TYPE_COLORS)
             platformStorage.remove(KEY_CYBERPUNK_VARIANT)
             platformStorage.saveString(KEY_VPN_WARNING_ENABLED, true.toString())
+            platformStorage.saveString(KEY_SCHEDULE_PROMOS_ENABLED, true.toString())
             platformStorage.saveString(KEY_NOTIFY_MINUTES_BEFORE, notifyMinutesBeforeBefore.toString())
             platformStorage.saveString(KEY_ASK_BEFORE_NOTE_DELETE, askBeforeNoteDeleteBefore.toString())
             platformStorage.remove(KEY_DOCK_HIDDEN)
@@ -2313,6 +2323,7 @@ class ScheduleStorage(
         private const val KEY_NOTIFICATIONS_ENABLED = "krasava_notifications_enabled"
         private const val KEY_NOTIFICATIONS_TARGET_ID = "krasava_notifications_target_id"
         private const val KEY_VPN_WARNING_ENABLED = "krasava_vpn_warning_enabled"
+        private const val KEY_SCHEDULE_PROMOS_ENABLED = "krasava_schedule_promos_enabled"
         private const val KEY_QR_BUTTON_ENABLED = "krasava_qr_button_enabled"
         private const val KEY_HEADER_SLOT_BUTTON = "krasava_header_slot_button"
         private const val KEY_HEADER_BUTTONS = "krasava_header_buttons"

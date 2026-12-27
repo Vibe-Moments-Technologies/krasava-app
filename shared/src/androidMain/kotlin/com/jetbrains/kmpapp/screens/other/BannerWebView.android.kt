@@ -3,12 +3,15 @@ package com.jetbrains.kmpapp.screens.other
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 
+private data class BannerWebViewTag(val index: Int, val document: String, val onReady: () -> Unit)
+
 @Composable
-internal actual fun BannerWebView(document: String, index: Int, modifier: Modifier) {
+internal actual fun BannerWebView(document: String, index: Int, modifier: Modifier, onReady: () -> Unit) {
     AndroidView(
         modifier = modifier,
         factory = { context ->
@@ -21,22 +24,45 @@ internal actual fun BannerWebView(document: String, index: Int, modifier: Modifi
                 isFocusable = false
                 importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
                 setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                tag = BannerWebViewTag(index, document, onReady)
                 webViewClient = object : WebViewClient() {
                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
                         request.url.scheme != "about"
                     override fun onPageFinished(view: WebView, url: String) {
-                        view.evaluateJavascript("window.show && show(" + (view.tag as? Int ?: 0) + ")", null)
+                        val state = view.tag as? BannerWebViewTag ?: return
+                        view.evaluateJavascript("window.show && show(${state.index})") { _ -> waitForFrame(view, state) }
                     }
                 }
                 loadDataWithBaseURL(null, document, "text/html", "UTF-8", null)
             }
         },
         update = {
-            if (it.tag != index) {
-                it.tag = index
-                it.evaluateJavascript("window.show && show($index)", null)
+            val old = it.tag as? BannerWebViewTag
+            if (old?.document != document) {
+                it.tag = BannerWebViewTag(index, document, onReady)
+                it.loadDataWithBaseURL(null, document, "text/html", "UTF-8", null)
+            } else if (old.index != index) {
+                val state = BannerWebViewTag(index, document, onReady)
+                it.tag = state
+                it.evaluateJavascript("window.show && show($index)") { _ -> waitForFrame(it, state) }
+            } else if (old.onReady !== onReady) {
+                it.tag = old.copy(onReady = onReady)
             }
         },
-        onRelease = { it.stopLoading(); it.destroy() }
+        onRelease = { it.tag = null; it.stopLoading(); it.destroy() }
     )
+}
+
+private fun waitForFrame(view: WebView, state: BannerWebViewTag) {
+    val startedAt = SystemClock.uptimeMillis()
+    fun check() {
+        val current = view.tag as? BannerWebViewTag ?: return
+        if (current.index != state.index || current.document != state.document) return
+        view.evaluateJavascript("window.__bannerFrameReady === ${state.index}") { ready ->
+            if (view.tag != current) return@evaluateJavascript
+            if (ready == "true") current.onReady()
+            else if (SystemClock.uptimeMillis() - startedAt < 2000L) view.postDelayed(::check, 40L)
+        }
+    }
+    check()
 }

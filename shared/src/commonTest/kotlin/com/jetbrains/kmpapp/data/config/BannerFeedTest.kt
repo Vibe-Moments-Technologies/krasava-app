@@ -13,12 +13,12 @@ class BannerFeedTest {
     @Test
     fun rejectsInvalidUpdatesAndAllowsExplicitClear() {
         val valid = Banner("Новости", "<b>Текст</b>", "https://t.me/krasava_app")
-        assertEquals(listOf(valid), parseBanners(feed(valid)))
-        assertTrue(parseBanners("""{"version":1,"banners":[]}""").isEmpty())
-        assertFails { parseBanners(feed(valid.copy(url = "javascript:alert(1)"))) }
-        assertFails { parseBanners(feed(valid.copy(seconds = 0))) }
-        assertFails { parseBanners(feed(valid.copy(html = "x".repeat(48001)))) }
-        assertFails { parseBanners("""{"version":2,"banners":[]}""") }
+        assertEquals(listOf(valid), parseBanners(feed(valid), "android"))
+        assertTrue(parseBanners("""{"version":1,"banners":[]}""", "android").isEmpty())
+        assertFails { parseBanners(feed(valid.copy(url = "javascript:alert(1)")), "android") }
+        assertFails { parseBanners(feed(valid.copy(seconds = 0)), "android") }
+        assertFails { parseBanners(feed(valid.copy(html = "x".repeat(48001))), "android") }
+        assertFails { parseBanners("""{"version":2,"banners":[]}""", "android") }
     }
 
     @Test
@@ -26,5 +26,24 @@ class BannerFeedTest {
         val doc = bannerDocument(listOf(Banner("Test", "</script><script>test()</script>")))
         assertEquals(1, Regex("</script>").findAll(doc).count())
         assertTrue("allow-scripts" in doc && "allow-same-origin" !in doc)
+    }
+
+    @Test
+    fun filtersPlatformsAndRequiresUniqueValidPriorityId() {
+        val common = """{"version":1,"banners":[
+            {"id":"same","title":"A","html":"<b>A</b>","url":"https://example.com/a","priority":true,"compact":{"title":"A","style":"unknown"}},
+            {"id":"same","title":"B","html":"<b>B</b>","url":"https://example.com/b","priority":true,"compact":{"title":"B"}},
+            {"id":"ios-only","title":"iOS","html":"<b>i</b>","platforms":["ios"]},
+            {"id":"hidden","title":"Hidden","html":"<b>x</b>","platforms":[]},
+            {"title":"Legacy","html":"<b>old</b>"}
+        ]}"""
+        val android = parseBanners(common, "android")
+        assertEquals(listOf("A", "B", "Legacy"), android.map { it.title })
+        assertTrue(android.none { it.priority })
+        assertEquals("iris", android.first().compact?.style)
+        assertEquals(listOf("A", "B", "iOS", "Legacy"), parseBanners(common, "ios").map { it.title })
+        val unknownStyle = parseBanners("""{"version":1,"banners":[{"id":"unique","title":"A","html":"x","url":"https://example.com","priority":true,"compact":{"title":"A","style":"unknown"}}]}""", "android").single()
+        assertTrue(unknownStyle.priority)
+        assertEquals("iris", unknownStyle.compact?.style)
     }
 }

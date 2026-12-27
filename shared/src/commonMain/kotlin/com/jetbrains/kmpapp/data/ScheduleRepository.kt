@@ -62,6 +62,7 @@ class ScheduleRepository(
     )
     private val notificationRescheduleMutex = Mutex()
 
+    internal val appForeground = powerManager.isAppInForeground
     val isLowPowerMode: StateFlow<Boolean> = powerManager.isLowPowerMode
     val savedTargets: StateFlow<List<ScheduleTarget>> = storage.savedTargets
     val selectedTarget: StateFlow<ScheduleTarget?> = storage.selectedTarget
@@ -250,6 +251,7 @@ class ScheduleRepository(
     val notifyMinutesBefore: StateFlow<Int> = storage.notifyMinutesBefore
     val notificationsTargetId: StateFlow<Int?> = storage.notificationsTargetId
     val vpnWarningEnabled: StateFlow<Boolean> = storage.vpnWarningEnabled
+    val schedulePromosEnabled: StateFlow<Boolean> = storage.schedulePromosEnabled
     val qrButtonEnabled: StateFlow<Boolean> = storage.qrButtonEnabled
     /** Выбранные кнопки шапки расписания (до трёх, включая меню). */
     val headerButtons: StateFlow<List<com.jetbrains.kmpapp.data.model.HeaderButton>> =
@@ -414,6 +416,7 @@ class ScheduleRepository(
     fun setNotifyMinutesBefore(minutes: Int) = storage.setNotifyMinutesBefore(minutes)
     fun setNotificationsTargetId(targetId: Int?) = storage.setNotificationsTargetId(targetId)
     fun setVpnWarningEnabled(enabled: Boolean) = storage.setVpnWarningEnabled(enabled)
+    fun setSchedulePromosEnabled(enabled: Boolean) = storage.setSchedulePromosEnabled(enabled)
     fun setQrButtonEnabled(enabled: Boolean) = storage.setQrButtonEnabled(enabled)
     fun setHeaderButtons(buttons: List<com.jetbrains.kmpapp.data.model.HeaderButton>) =
         storage.setHeaderButtons(buttons)

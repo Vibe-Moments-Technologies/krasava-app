@@ -84,6 +84,7 @@ val dataModule = module {
     singleOf(::TaskRepository)
     singleOf(::RemoteConfigLoader)
     single { com.jetbrains.kmpapp.data.config.BannerFeed(get(), get()) }
+    single { com.jetbrains.kmpapp.data.config.BannerPriorityHistoryStore(get()) }
 }
 
 val viewModelModule = module {

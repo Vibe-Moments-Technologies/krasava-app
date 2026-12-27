@@ -5,6 +5,7 @@ import com.jetbrains.kmpapp.data.model.Lesson
 import com.jetbrains.kmpapp.data.model.LessonColor
 import com.jetbrains.kmpapp.data.model.LessonType
 import com.jetbrains.kmpapp.data.model.ScheduleTarget
+import com.jetbrains.kmpapp.data.model.ThemeMode
 import com.jetbrains.kmpapp.data.model.orderedForDisplay
 import com.jetbrains.kmpapp.data.model.resolvedLessonColor
 import androidx.compose.ui.graphics.toArgb
@@ -170,6 +171,7 @@ object WidgetSnapshotBuilder {
  * код не лезет внутрь Koin.
  */
 object WidgetBridge {
+    var themeListener: WidgetThemeListener? = null
     private var repository: ScheduleRepository? = null
 
     fun attach(repository: ScheduleRepository) {
@@ -205,6 +207,7 @@ object WidgetBridge {
         val repo = repository ?: return null
         return runCatching {
             Json.encodeToString(IosWidgetTheme(
+                forcedDark = forcedWidgetDark(repo.themeMode.value),
                 light = repo.widgetColors(false),
                 dark = repo.widgetColors(true),
                 lessonColors = widgetLessonColors(repo.lessonTypeColors.value)
@@ -225,10 +228,21 @@ object WidgetBridge {
 
 @Serializable
 internal data class IosWidgetTheme(
+    val forcedDark: Boolean?,
     val light: WidgetThemeColors,
     val dark: WidgetThemeColors,
     val lessonColors: Map<String, WidgetTypeColor>
 )
+
+interface WidgetThemeListener {
+    fun themeChanged()
+}
+
+internal fun forcedWidgetDark(mode: ThemeMode): Boolean? = when (mode) {
+    ThemeMode.LIGHT -> false
+    ThemeMode.DARK -> true
+    ThemeMode.SYSTEM -> null
+}
 
 internal fun widgetLessonColors(overrides: Map<LessonType, LessonColor>) =
     LessonType.entries.associate { type ->
