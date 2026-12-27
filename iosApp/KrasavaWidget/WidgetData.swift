@@ -46,11 +46,17 @@ struct WidgetAppTheme: Decodable, Equatable {
     var subtleSurfaceColor: Color { color(subtleSurface) }
 }
 
+struct WidgetThemes: Decodable, Equatable {
+    let light: WidgetAppTheme
+    let dark: WidgetAppTheme
+    let lessonColors: [String: WTypeColor]
+}
+
 enum WidgetData {
     /// Ключ снапшота. Старый "widget_snapshot" (одно активное расписание)
     /// не читаем: контракт изменился на список всех сохранённых расписаний.
     static let key = "widget_payload"
-    /// Цвета активной темы приложения (JSON из `WidgetBridge.themeJson`).
+    /// Цвета активной темы приложения (JSON из `WidgetBridge.iosThemeJson`).
     static let themeKey = "widget_theme"
 
     /// Причина, по которой данных нет. Отдельный тип, а не Bool: по ТЗ (п. 27)
@@ -80,24 +86,16 @@ enum WidgetData {
 
     /// Активная тема приложения из общего контейнера. nil — виджет рисует
     /// встроенную палитру (старый снапшот или приложение ещё не записало тему).
-    static func loadTheme() -> WidgetAppTheme? {
+    static func loadTheme() -> WidgetThemes? {
         guard let suite = AppGroupLocator.availableSuiteName(),
               let defaults = UserDefaults(suiteName: suite),
-              let json = defaults.string(forKey: themeKey),
-              let theme = try? JSONDecoder().decode(WidgetAppTheme.self, from: Data(json.utf8)) else {
-            return nil
-        }
-        return theme
-    }
-
-    /// Запись темы рядом со снапшотом. Возвращает false, если контейнера нет.
-    @discardableResult
-    static func storeTheme(_ json: String?) -> Bool {
-        guard let json, let suite = AppGroupLocator.availableSuiteName(),
-              let defaults = UserDefaults(suiteName: suite) else { return false }
-        defaults.set(json, forKey: themeKey)
-        defaults.synchronize()
-        return true
+              let json = defaults.string(forKey: themeKey) else { return nil }
+        let data = Data(json.utf8)
+        let decoder = JSONDecoder()
+        if let themes = try? decoder.decode(WidgetThemes.self, from: data) { return themes }
+        // До первого запуска обновлённого приложения в контейнере одна палитра.
+        guard let old = try? decoder.decode(WidgetAppTheme.self, from: data) else { return nil }
+        return WidgetThemes(light: old, dark: old, lessonColors: [:])
     }
 
     /// Список расписаний для экрана «Изменить виджет»: пустой массив, если

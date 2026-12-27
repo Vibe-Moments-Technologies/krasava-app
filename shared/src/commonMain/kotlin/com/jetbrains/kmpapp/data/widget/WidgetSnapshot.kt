@@ -6,6 +6,7 @@ import com.jetbrains.kmpapp.data.model.LessonColor
 import com.jetbrains.kmpapp.data.model.LessonType
 import com.jetbrains.kmpapp.data.model.ScheduleTarget
 import com.jetbrains.kmpapp.data.model.orderedForDisplay
+import com.jetbrains.kmpapp.data.model.resolvedLessonColor
 import androidx.compose.ui.graphics.toArgb
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.plus
@@ -197,21 +198,40 @@ object WidgetBridge {
 
     fun themeJson(systemDark: Boolean): String? {
         val repo = repository ?: return null
-        return try {
-            WidgetThemeCodec.encode(
-                WidgetThemeResolver.resolve(
-                    themeMode = repo.themeMode.value,
-                    overlay = repo.themeOverlay.value,
-                    systemDark = systemDark,
-                    halloweenActive = repo.isHalloweenActive.value,
-                    newYearActive = repo.isNewYearActive.value,
-                    // Вариант палитры Киберпанка пробрасывается в виджет:
-                    // «Старая» маджента должна жить и вне приложения.
-                    cyberpunkVariant = repo.cyberpunkVariant.value
-                )
-            )
-        } catch (_: Throwable) {
-            null
-        }
+        return runCatching { WidgetThemeCodec.encode(repo.widgetColors(systemDark)) }.getOrNull()
     }
+
+    fun iosThemeJson(): String? {
+        val repo = repository ?: return null
+        return runCatching {
+            Json.encodeToString(IosWidgetTheme(
+                light = repo.widgetColors(false),
+                dark = repo.widgetColors(true),
+                lessonColors = widgetLessonColors(repo.lessonTypeColors.value)
+            ))
+        }.getOrNull()
+    }
+
+    private fun ScheduleRepository.widgetColors(systemDark: Boolean) =
+        WidgetThemeResolver.resolve(
+            themeMode = themeMode.value,
+            overlay = themeOverlay.value,
+            systemDark = systemDark,
+            halloweenActive = isHalloweenActive.value,
+            newYearActive = isNewYearActive.value,
+            cyberpunkVariant = cyberpunkVariant.value
+        )
 }
+
+@Serializable
+internal data class IosWidgetTheme(
+    val light: WidgetThemeColors,
+    val dark: WidgetThemeColors,
+    val lessonColors: Map<String, WidgetTypeColor>
+)
+
+internal fun widgetLessonColors(overrides: Map<LessonType, LessonColor>) =
+    LessonType.entries.associate { type ->
+        val color = resolvedLessonColor(type, overrides)
+        type.shortName to WidgetTypeColor(color.light.toArgb(), color.dark.toArgb())
+    }

@@ -29,17 +29,17 @@ enum WidgetSync {
     @discardableResult
     static func push() -> Bool {
         guard let suite = AppGroupLocator.availableSuiteName(),
-              let defaults = UserDefaults(suiteName: suite),
-              let payloadJson = WidgetBridge.shared.payloadJson() else { return false }
-        defaults.set(payloadJson, forKey: key)
-
-        let systemDark = UITraitCollection.current.userInterfaceStyle == .dark
-        if let themeJson = WidgetBridge.shared.themeJson(systemDark: systemDark) {
-            defaults.set(themeJson, forKey: themeKey)
+              let defaults = UserDefaults(suiteName: suite) else { return false }
+        let theme = WidgetBridge.shared.iosThemeJson()
+        let payload = WidgetBridge.shared.payloadJson()
+        let themeChanged = theme != nil && theme != defaults.string(forKey: themeKey)
+        if themeChanged { defaults.set(theme, forKey: themeKey) }
+        if let payload { defaults.set(payload, forKey: key) }
+        if themeChanged || payload != nil {
+            defaults.synchronize()
+            WidgetCenter.shared.reloadAllTimelines()
         }
-        defaults.synchronize()
-        WidgetCenter.shared.reloadAllTimelines()
-        return true
+        return payload != nil && theme != nil
     }
 
     /// Ограниченный повтор вместо частого опроса: bridge attach асинхронный,

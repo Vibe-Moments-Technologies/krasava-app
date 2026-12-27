@@ -24,7 +24,7 @@ struct ScheduleEntry: TimelineEntry {
     /// Значение по умолчанию — для placeholder'ов и Preview.
     var shortSubjectNames: Bool = false
     /// Цвета активной темы приложения, если приложение успело их записать.
-    var appTheme: WidgetAppTheme? = nil
+    var appTheme: WidgetThemes? = nil
 }
 
 // MARK: - Построение таймлайна
@@ -51,7 +51,7 @@ enum WidgetTimelineBuilder {
         now: Date,
         shortSubjectNames: Bool = false,
         calendar: Calendar = ScheduleClock.calendar(),
-        appTheme: WidgetAppTheme? = nil
+        appTheme: WidgetThemes? = nil
     ) -> [ScheduleEntry] {
         var dates: [Date] = [now]
 
@@ -336,11 +336,12 @@ struct ScheduleWidgetEntryView: View {
     }
 
     private func makePalette(isTinted: Bool) -> WidgetPalette {
-        WidgetPalette(
+        let colors = entry.appTheme?.lessonColors ?? [:]
+        return WidgetPalette(
             colorScheme: colorScheme,
             isTinted: isTinted,
-            typeColorOverrides: entry.typeColorOverrides,
-            appTheme: entry.appTheme
+            typeColorOverrides: colors.isEmpty ? entry.typeColorOverrides : colors,
+            appTheme: colorScheme == .dark ? entry.appTheme?.dark : entry.appTheme?.light
         )
     }
 

@@ -1,6 +1,8 @@
 package com.jetbrains.kmpapp.data.widget
 
 import androidx.compose.ui.graphics.toArgb
+import com.jetbrains.kmpapp.data.model.LessonColor
+import com.jetbrains.kmpapp.data.model.LessonType
 import com.jetbrains.kmpapp.data.model.ThemeMode
 import com.jetbrains.kmpapp.theme.CoffeeDarkColors
 import com.jetbrains.kmpapp.theme.CoffeeLightColors
@@ -20,6 +22,15 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 
 class WidgetThemeTest {
+    @Test
+    fun iosLessonColorsCoverEveryTypeAndRespectCustomChoices() {
+        val colors = widgetLessonColors(mapOf(LessonType.LAB to LessonColor.PINK))
+        assertEquals(LessonType.entries.size, colors.size)
+        assertEquals(LessonColor.PINK.light.toArgb(), colors.getValue("ЛАБ").light)
+        assertEquals(LessonColor.TEAL.dark.toArgb(), colors.getValue("ЗАЧ").dark)
+        assertEquals(LessonColor.YELLOW.light.toArgb(), colors.getValue("КР").light)
+    }
+
 
     @Test
     fun lightAndDarkFollowThemeMode() {

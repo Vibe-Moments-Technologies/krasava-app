@@ -310,7 +310,7 @@ struct WidgetPalette {
         case "ЭКЗ", "ЗАЧ", "КР":
             return isDark ? Color(hex: 0xE58C8C) : Color(hex: 0xA02B2B)
         default:
-            return secondaryText
+            return Color(hex: isDark ? 0xCBD5E1 : 0x475569)
         }
     }
 
