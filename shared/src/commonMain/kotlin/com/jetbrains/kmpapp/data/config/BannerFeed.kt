@@ -37,7 +37,7 @@ internal data class Banner(
 internal data class BannerCompact(val title: String, val subtitle: String = "", val style: String = "iris")
 
 @Serializable
-private data class Feed(val version: Int, val banners: List<Banner>)
+private data class Feed(val version: Int, val banners: List<Banner>, val code: String? = null)
 
 @Serializable
 private data class CachedFeed(val body: String, val etag: String?, val checkedAt: Long)
@@ -53,6 +53,7 @@ internal fun parseBanners(body: String, platform: String = currentBannerPlatform
     require(body.length <= MAX_BYTES)
     val feed = json.decodeFromString<Feed>(body)
     require(feed.version == 1 && feed.banners.size <= 10)
+    require(if (feed.banners.isEmpty()) feed.code == "NO_BANNERS" else feed.code == null)
     for (item in feed.banners) {
         require(item.title.isNotBlank() && item.title.length <= 120)
         require(item.html.isNotBlank() && item.html.length <= 48000)
@@ -82,6 +83,8 @@ internal class BannerFeed(private val client: HttpClient, private val storage: P
     val banners = items.asStateFlow()
     private val _ready = MutableStateFlow(false)
     val ready = _ready.asStateFlow()
+    private val _unavailable = MutableStateFlow(false)
+    val unavailable = _unavailable.asStateFlow()
     private val _lastSuccess = MutableStateFlow(0L)
     val lastSuccess = _lastSuccess.asStateFlow()
     private var nextCheck = 0L
@@ -106,7 +109,9 @@ internal class BannerFeed(private val client: HttpClient, private val storage: P
 
     fun selectCarouselIndex(cards: List<Banner>, index: Int) {
         if (cards.isEmpty()) return
-        _carouselIdentity.value = identity(cards[index.mod(cards.size)], cards)
+        val selected = identity(cards[index.mod(cards.size)], cards)
+        if (_carouselIdentity.value == selected) return
+        _carouselIdentity.value = selected
         timerIdentity = null
         timerStartedAt = null
         timerRemainingMs = 0L
@@ -201,6 +206,7 @@ internal class BannerFeed(private val client: HttpClient, private val storage: P
             } catch (_: Exception) {
                 // Keep the last validated feed offline or during a broken publication.
             }
+            _unavailable.value = !_ready.value
             nextCheck = now + if (refreshed) HOUR else 300000L
         }
     }

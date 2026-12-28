@@ -7,9 +7,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.RocketLaunch
 import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -136,12 +137,19 @@ internal fun SchedulePriorityStack(
                 LaunchedEffect(Unit) { enter.animateTo(1f, androidx.compose.animation.core.tween(165)) }
                 val tone = front?.tone() ?: Color(0xFF985023)
                 val link = front?.url != null
+                val style = front?.compact?.style
+                val startColor = when {
+                    vpn -> Color(0xFF502A20)
+                    style == "mint" -> Color(0xFF072C39)
+                    style == "sunset" -> Color(0xFF35102C)
+                    else -> Color(0xFF21194B)
+                }
                 Row(
                     Modifier.fillMaxSize().graphicsLayer {
                         translationY = -10.dp.toPx() * (1f - enter.value * opacity.value)
                         alpha = (.8f + .2f * enter.value) * opacity.value
                     }.clip(shape).background(Brush.horizontalGradient(listOf(
-                        if (vpn) Color(0xFF502A20) else Color(0xFF26223D), tone)))
+                        startColor, tone)))
                         .pointerInput(frontId) {
                             var dy = 0f
                             detectVerticalDragGestures(
@@ -157,8 +165,13 @@ internal fun SchedulePriorityStack(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (!short) {
-                        Icon(if (vpn) Icons.Default.Shield else if (link) Icons.AutoMirrored.Filled.OpenInNew else Icons.Default.Campaign,
-                            null, tint = if (vpn) Color(0xFFFFCF85) else Color.White,
+                        val (symbol, tint) = when {
+                            vpn -> Icons.Default.Shield to Color(0xFFFFCF85)
+                            style == "mint" -> Icons.Default.AutoAwesome to Color(0xFFBAFFCC)
+                            style == "sunset" -> Icons.Default.RocketLaunch to Color(0xFFFFDF83)
+                            else -> Icons.AutoMirrored.Filled.Send to Color(0xFFDDD5FF)
+                        }
+                        Icon(symbol, null, tint = tint,
                             modifier = Modifier.size(36.dp).background(Color.White.copy(alpha = .12f), CircleShape).padding(7.dp))
                         Spacer(Modifier.width(10.dp))
                     }
@@ -171,7 +184,7 @@ internal fun SchedulePriorityStack(
                         val subtitle = if (vpn) "Если расписание не обновляется, отключите VPN."
                             else front?.compact?.subtitle.orEmpty()
                         if (!short && subtitle.isNotBlank()) Text(subtitle, Modifier.padding(top = 3.dp), fontSize = 13.sp,
-                            lineHeight = 16.sp, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            lineHeight = 16.sp, color = Color.White.copy(alpha = .9f), maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                     IconButton(onClick = { close(false) }, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.Default.Close,

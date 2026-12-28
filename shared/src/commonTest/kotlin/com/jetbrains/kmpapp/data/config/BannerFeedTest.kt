@@ -14,7 +14,11 @@ class BannerFeedTest {
     fun rejectsInvalidUpdatesAndAllowsExplicitClear() {
         val valid = Banner("Новости", "<b>Текст</b>", "https://t.me/krasava_app")
         assertEquals(listOf(valid), parseBanners(feed(valid), "android"))
-        assertTrue(parseBanners("""{"version":1,"banners":[]}""", "android").isEmpty())
+        assertFails { parseBanners("""{"version":1,"banners":[]}""", "android") }
+        assertFails { parseBanners("""{"version":1,"code":"oops","banners":[]}""", "android") }
+        assertFails { parseBanners("""{"version":1,"code":"NO_BANNERS","banners":[{"title":"A","html":"B"}]}""", "android") }
+        assertTrue(parseBanners("""{"version":1,"code":"NO_BANNERS","banners":[]}""", "android").isEmpty())
+        assertTrue(parseBanners(feed(valid.copy(platforms = listOf("ios"))), "android").isEmpty())
         assertFails { parseBanners(feed(valid.copy(url = "javascript:alert(1)")), "android") }
         assertFails { parseBanners(feed(valid.copy(seconds = 0)), "android") }
         assertFails { parseBanners(feed(valid.copy(html = "x".repeat(48001))), "android") }

@@ -7,13 +7,22 @@ import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.interop.UIKitView
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.readValue
 import platform.CoreGraphics.CGRectZero
 import platform.darwin.NSObject
 import platform.WebKit.WKNavigation
+import platform.UIKit.UIImagePNGRepresentation
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.usePinned
+import platform.posix.memcpy
+import androidx.compose.ui.graphics.toComposeImageBitmap
+import org.jetbrains.skia.Image
 import platform.WebKit.WKNavigationDelegateProtocol
 import platform.UIKit.UIScrollViewContentInsetAdjustmentBehavior
 import platform.WebKit.WKWebView
@@ -27,7 +36,7 @@ private class BannerNavigationDelegate(private val onFinish: () -> Unit) : NSObj
 
 @OptIn(ExperimentalForeignApi::class)
 @Composable
-internal actual fun BannerWebView(document: String, index: Int, modifier: Modifier, onReady: () -> Unit) {
+internal actual fun BannerWebView(document: String, index: Int, modifier: Modifier, capture: ((ImageBitmap) -> Unit)?, onReady: () -> Unit) {
     val loadedState = remember { mutableStateOf<Pair<Int, String>?>(null) }
     val webViewState = remember { mutableStateOf<WKWebView?>(null) }
     val delegateState = remember { mutableStateOf<BannerNavigationDelegate?>(null) }
@@ -86,6 +95,18 @@ internal actual fun BannerWebView(document: String, index: Int, modifier: Modifi
                 }
                 if (ready) {
                     onReady()
+                    if (capture != null) {
+                        val image = suspendCancellableCoroutine<platform.UIKit.UIImage?> { continuation ->
+                            view.takeSnapshotWithConfiguration(null) { result, _ -> continuation.resume(result) }
+                        } ?: return@withTimeoutOrNull
+                        val bitmap = withContext(Dispatchers.Default) {
+                            val data = UIImagePNGRepresentation(image) ?: return@withContext null
+                            val bytes = ByteArray(data.length.toInt())
+                            bytes.usePinned { memcpy(it.addressOf(0), data.bytes, data.length) }
+                            Image.makeFromEncoded(bytes).toComposeImageBitmap()
+                        }
+                        if (bitmap != null) capture(bitmap)
+                    }
                     return@withTimeoutOrNull
                 }
                 delay(40)

@@ -3,7 +3,9 @@ package com.jetbrains.kmpapp.screens.other
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -22,6 +24,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.StrokeCap
@@ -43,7 +46,7 @@ internal fun BannerCarousel(active: Boolean) {
     val power = koinInject<PlatformPowerManager>()
     val lowPower by power.isLowPowerMode.collectAsState()
     if (lowPower) {
-        SleepingBanner()
+        SunnyBanner(sleeping = true)
         return
     }
     val feed = koinInject<BannerFeed>()
@@ -51,17 +54,24 @@ internal fun BannerCarousel(active: Boolean) {
     val cards by feed.banners.collectAsState()
     val ready by feed.ready.collectAsState()
     val running = active && foreground
-    var keepPoster by remember(active) { mutableStateOf(!ready || cards.isNotEmpty()) }
-    LaunchedEffect(cards) { if (cards.isNotEmpty()) keepPoster = true }
     if (cards.isEmpty()) {
-        if (!ready || keepPoster && active) BannerPoster(null, Modifier.fillMaxWidth().height(104.dp))
+        val unavailable by feed.unavailable.collectAsState()
+        when {
+            ready -> SunnyBanner(sleeping = false)
+            unavailable -> Box(Modifier.fillMaxWidth().height(104.dp)
+                .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(20.dp)),
+                contentAlignment = Alignment.Center) {
+                Text("Не удалось загрузить объявления", style = MaterialTheme.typography.bodyMedium)
+            }
+            else -> BannerBackdrop(null, Modifier.fillMaxWidth().height(104.dp))
+        }
         return
     }
     BannerDeck(cards, running, feed)
 }
 
 @Composable
-private fun SleepingBanner() {
+private fun SunnyBanner(sleeping: Boolean) {
     val colors = MaterialTheme.colorScheme
     Row(
         Modifier.fillMaxWidth().heightIn(min = 104.dp).clip(RoundedCornerShape(20.dp))
@@ -70,23 +80,32 @@ private fun SleepingBanner() {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Тс-с-с… Баннер задремал, чтобы не съесть ваш заряд.",
+            Text(if (sleeping) "Тс-с-с… Баннер задремал, чтобы не съесть ваш заряд."
+                else "Пока без объявлений",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium, color = colors.onPrimaryContainer)
             Spacer(Modifier.height(6.dp))
-            Text("С заботой, команда VMT", style = MaterialTheme.typography.labelSmall,
+            Text(if (sleeping) "С заботой, команда VMT" else "Лови немного солнышка!", style = MaterialTheme.typography.labelSmall,
                 color = colors.onPrimaryContainer)
         }
         Canvas(Modifier.size(76.dp)) {
             val u = size.width / 76
             drawCircle(colors.onSecondaryContainer.copy(alpha = .08f), 35*u)
+            if (!sleeping) repeat(12) { i ->
+                rotate(30f * i) {
+                    drawLine(Color(0xFFFFB647), Offset(38*u, 5*u), Offset(38*u, 9*u), 3*u, StrokeCap.Round)
+                }
+            }
             drawCircle(Color(0xFFFFDC86), 25*u)
             for (x in listOf(29f, 47f)) {
-                drawArc(Color(0xFF553552), 12f, 156f, false, Offset((x-5)*u, 32*u),
+                if (!sleeping) drawCircle(Color(0xFF553552), 2.4f*u, Offset(x*u, 34*u))
+                else drawArc(Color(0xFF553552), 12f, 156f, false, Offset((x-5)*u, 32*u),
                     Size(10*u, 8*u), style = Stroke(2*u, cap = StrokeCap.Round))
                 drawCircle(Color(0xFFFFAB83), 3*u, Offset((x + if (x < 38) -5 else 5)*u, 44*u))
             }
-            drawCircle(Color(0xFF553552), 2*u, Offset(38*u, 45*u))
+            if (sleeping) drawCircle(Color(0xFF553552), 2*u, Offset(38*u, 45*u))
+            else drawArc(Color(0xFF553552), 15f, 150f, false, Offset(32*u, 39*u),
+                Size(12*u, 9*u), style = Stroke(2*u, cap = StrokeCap.Round))
             for (p in listOf(Offset(12*u, 19*u), Offset(61*u, 9*u), Offset(66*u, 53*u))) {
                 drawLine(colors.onSecondaryContainer, p - Offset(3*u, 0f), p + Offset(3*u, 0f), 1.5f*u)
                 drawLine(colors.onSecondaryContainer, p - Offset(0f, 3*u), p + Offset(0f, 3*u), 1.5f*u)
@@ -109,7 +128,7 @@ private fun BannerDeck(cards: List<Banner>, running: Boolean, feed: BannerFeed) 
     var settled by remember(running, visible) { mutableStateOf(false) }
     LaunchedEffect(running, visible) {
         if (running && visible) {
-            kotlinx.coroutines.delay(300)
+            kotlinx.coroutines.delay(120)
             settled = true
         }
     }
@@ -122,7 +141,7 @@ private fun BannerDeck(cards: List<Banner>, running: Boolean, feed: BannerFeed) 
             timedOut = true
         }
     }
-    val posterAlpha = remember(cards, index, animate) { Animatable(1f) }
+    val posterAlpha = remember(cards, animate) { Animatable(1f) }
     LaunchedEffect(frameReady) { if (frameReady) posterAlpha.animateTo(0f, tween(130)) }
     LaunchedEffect(card, index, animate, dragging, cards.size) {
         if (cards.size > 1 && animate && !dragging) {
@@ -141,17 +160,28 @@ private fun BannerDeck(cards: List<Banner>, running: Boolean, feed: BannerFeed) 
         }
     }
 
-    Box(Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(20.dp))
+    BoxWithConstraints(Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(20.dp))
         .background(MaterialTheme.colorScheme.surfaceContainer)
         .onGloballyPositioned { visible = it.boundsInWindow().height > 0f }) {
+        val width = constraints.maxWidth
+        val still = remember(card, width, animate) {
+            frames.firstOrNull { it.html == card.html && it.width == width }?.image
+        }
         if (animate && !timedOut) {
             val html = remember(cards) { bannerDocument(cards, index) }
-            BannerWebView(html, index, Modifier.matchParentSize()) { frameReady = true }
+            BannerWebView(html, index, Modifier.matchParentSize(), if (still != null) null else { image ->
+                frames = (listOf(BannerFrame(card.html, width, image)) + frames).take(3)
+            }) { frameReady = true }
         }
-        if (posterAlpha.value > 0f) BannerPoster(card, Modifier.matchParentSize().alpha(posterAlpha.value))
+        if (timedOut || posterAlpha.value > 0f) {
+            val layer = Modifier.matchParentSize().alpha(if (timedOut) 1f else posterAlpha.value)
+            if (still != null) Image(still, null, layer, contentScale = ContentScale.FillBounds)
+            else if (timedOut) BannerSummary(card, layer)
+            else BannerBackdrop(card, layer)
+        }
         Box(Modifier.matchParentSize()
             .semantics { contentDescription = card.title + ", " + (index + 1) + " из " + cards.size }
-            .then(if (cards.size == 1) Modifier else Modifier.pointerInput(cards) {
+            .then(if (cards.size == 1) Modifier else Modifier.pointerInput(cards, index) {
                 var distance = 0f
                 detectHorizontalDragGestures(
                     onDragStart = { distance = 0f; dragging = true },
@@ -168,7 +198,7 @@ private fun BannerDeck(cards: List<Banner>, running: Boolean, feed: BannerFeed) 
                 runCatching { uri.openUri(card.url) }
             }))
         if (cards.size > 1) {
-            val tint = if (animate) Color.White else MaterialTheme.colorScheme.onSurface
+            val tint = Color.White
             val expansion = cards.indices.map { i ->
                 animateFloatAsState(if (i == index) 1f else 0f, tween(if (animate) 260 else 0))
             }
@@ -194,31 +224,49 @@ private fun BannerDeck(cards: List<Banner>, running: Boolean, feed: BannerFeed) 
     }
 }
 
+// Bound the cache to three cards and never retain the WebView or its host.
+private data class BannerFrame(val html: String, val width: Int, val image: ImageBitmap)
+private var frames = emptyList<BannerFrame>()
+
 @Composable
-private fun BannerPoster(card: Banner?, modifier: Modifier = Modifier) {
+private fun bannerShades(card: Banner?): List<Color> {
     val colors = MaterialTheme.colorScheme
-    val tint = when (card?.compact?.style) {
-        "mint" -> Color(0xFF0F665D)
-        "sunset" -> Color(0xFF8F334B)
-        else -> Color(0xFF5144A3)
+    return when (card?.compact?.style) {
+        "mint" -> listOf(Color(0xFF072C39), Color(0xFF168C82))
+        "sunset" -> listOf(Color(0xFF35102C), Color(0xFFB34351))
+        else -> if (card == null) listOf(colors.primaryContainer, colors.secondaryContainer)
+            else listOf(Color(0xFF161236), Color(0xFF7458EF))
     }
-    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-        .background(if (card == null) Brush.horizontalGradient(listOf(colors.primaryContainer, colors.secondaryContainer))
-            else Brush.linearGradient(listOf(tint, tint.copy(alpha = .8f))))
-        .padding(horizontal = 18.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(card?.compact?.title ?: card?.title ?: "Красава! Новости и обновления",
+}
+
+@Composable
+private fun BannerBackdrop(card: Banner?, modifier: Modifier) {
+    val shades = bannerShades(card)
+    Canvas(modifier.clip(RoundedCornerShape(20.dp)).background(Brush.horizontalGradient(shades))) {
+        for (i in 0..2) drawCircle(Color.White.copy(alpha = .55f), 3.dp.toPx(),
+            center + Offset((i - 1) * 13.dp.toPx(), 0f))
+    }
+}
+
+@Composable
+private fun BannerSummary(card: Banner, modifier: Modifier) {
+    Row(modifier.background(Brush.horizontalGradient(bannerShades(card)))
+        .padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 16.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Column {
+            Text(card.compact?.title ?: card.title, color = Color.White,
                 style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
-                color = if (card == null) colors.onPrimaryContainer else Color.White, maxLines = 2)
-            val subtitle = card?.compact?.subtitle?.takeIf { it.isNotBlank() }
-            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = .9f), maxLines = 1)
+                maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            card.compact?.subtitle?.takeIf { it.isNotBlank() }?.let {
+                Text(it, color = Color.White.copy(alpha = .9f), style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
         }
     }
 }
 
 @Composable
-internal expect fun BannerWebView(document: String, index: Int, modifier: Modifier, onReady: () -> Unit)
+internal expect fun BannerWebView(document: String, index: Int, modifier: Modifier, capture: ((ImageBitmap) -> Unit)?, onReady: () -> Unit)
 
 // Keep feed scripts in an opaque sandbox. Only the native overlay handles taps and URLs.
 internal fun bannerDocument(cards: List<Banner>, initial: Int = 0): String {
@@ -226,25 +274,35 @@ internal fun bannerDocument(cards: List<Banner>, initial: Int = 0): String {
     return """
         <!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; frame-src about:; base-uri 'none'; form-action 'none'">
-        <style>html,body{margin:0;background:#242440}iframe{display:block;border:0;width:100%;pointer-events:none}iframe.enter{animation:enter .32s ease-out}@keyframes enter{from{opacity:0;transform:translateX(12px)}}</style>
+        <style>html,body{margin:0;background:#242440}iframe{position:absolute;inset:0;display:block;border:0;width:100%;pointer-events:none}</style>
         <body><script>
         const pages = $pages;
+        let displayed, pending;
         let current = -1;
         function show(i) {
           if (current === i) return;
-          const transition = current !== -1;
           current = i;
           window.__bannerFrameReady = -1;
           const frame = document.createElement('iframe');
-          if (transition) frame.className = 'enter';
           frame.sandbox = 'allow-scripts';
+          frame.style.opacity = '0';
           frame.onload = () => requestAnimationFrame(() => {
-            if (current === i && frame.parentNode) window.__bannerFrameReady = i;
+            if (frame !== pending) return;
+            frame.style.opacity = '1';
+            requestAnimationFrame(() => {
+              if (frame !== pending) return;
+              if (displayed) displayed.remove();
+              displayed = frame;
+              pending = null;
+              window.__bannerFrameReady = i;
+            });
           });
           frame.srcdoc = '<!doctype html><style>body{margin:0;overflow:hidden;font-family:system-ui;color:white}</style>' + pages[i];
           // Android WebView can resolve viewport-relative heights to zero inside a scrolling column.
           frame.style.height = '104px';
-          document.body.replaceChildren(frame);
+          if (pending) pending.remove();
+          pending = frame;
+          document.body.appendChild(frame);
         }
         show($initial);
         </script>
