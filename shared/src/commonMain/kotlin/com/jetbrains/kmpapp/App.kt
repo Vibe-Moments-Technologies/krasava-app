@@ -648,6 +648,7 @@ fun App() {
                                     otherViewModel = otherViewModel
                                 )
                             }
+                            AppTab.NEWS -> com.jetbrains.kmpapp.screens.news.NewsScreen()
                             AppTab.QR_SCANNER -> {
                                 com.jetbrains.kmpapp.screens.qr.QrScannerScreen(
                                     // Из дока — чистый раздел; из шапки

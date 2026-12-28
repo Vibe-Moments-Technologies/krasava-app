@@ -81,6 +81,10 @@ val dataModule = module {
     singleOf(::ScheduleRepository)
     singleOf(::AppUpdateChecker)
     singleOf(::FreeRoomsRepository)
+    single {
+        val client = get<HttpClient>()
+        com.jetbrains.kmpapp.data.news.NewsRepository(get()) { com.jetbrains.kmpapp.data.news.fetchNews(client) }
+    }
     singleOf(::TaskRepository)
     singleOf(::RemoteConfigLoader)
     single { com.jetbrains.kmpapp.data.config.BannerFeed(get(), get()) }

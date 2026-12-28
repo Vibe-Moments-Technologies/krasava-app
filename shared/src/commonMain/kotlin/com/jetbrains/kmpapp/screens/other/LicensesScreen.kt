@@ -133,6 +133,12 @@ fun LicensesScreen(
 
             SectionCard(title = "Данные и карты") {
                 LicenseItem(
+                    title = "Новости МИРЭА",
+                    description = "РТУ МИРЭА, Центр карьеры и приёмная комиссия · публикации из Telegram через Mirea Ninja.",
+                    onClick = { uriHandler.openUri("https://t.me/rtumirea_official") }
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+                LicenseItem(
                     title = "Данные расписания занятий",
                     description = "РТУ МИРЭА · поиск и календари iCal. Резервный источник при включении в настройках — Mirea Ninja.",
                     onClick = { uriHandler.openUri("https://schedule-of.mirea.ru/") }

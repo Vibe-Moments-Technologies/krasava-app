@@ -83,6 +83,7 @@ private val SERVICE_DESCRIPTIONS = mapOf(
     AppTab.NOTES to "Предметы, конспекты и подготовка к занятиям",
     AppTab.COMPARE to "Сравнение расписаний нескольких групп",
     AppTab.GAMES to "Раздел игр: сейчас внутри «Сапер», новые игры в будущих обновлениях",
+    AppTab.NEWS to "Университет, карьера и поступление в РТУ МИРЭА",
     AppTab.QR_SCANNER to "Отметка на «Пульсе» и другие коды: распознаём даже сложные"
 )
 
@@ -178,6 +179,10 @@ fun ServicesScreen(
                         viewModel = gamesViewModel,
                         otherViewModel = otherViewModel
                     )
+                }
+                AppTab.NEWS -> {
+                    PlatformBackHandler(onBack = back)
+                    com.jetbrains.kmpapp.screens.news.NewsScreen()
                 }
                 AppTab.QR_SCANNER -> {
                     // Сканер без свайпа-назад: жесты не нужны, но

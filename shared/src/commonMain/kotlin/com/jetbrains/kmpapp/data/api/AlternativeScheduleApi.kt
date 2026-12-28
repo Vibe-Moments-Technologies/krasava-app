@@ -6,6 +6,7 @@ import com.jetbrains.kmpapp.data.model.ScheduleTarget
 import com.jetbrains.kmpapp.data.model.ScheduleTargetType
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -25,6 +26,16 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
+internal const val ninjaRpcUrl = "https://ejzybbyjwtzbibrrwrli.supabase.co/rest/v1/rpc"
+private val publishableKey = "sb_publishable_l4qxhUYyypOh4Zqqnn7dBw_zPS_CO2y"
+
+internal fun HttpRequestBuilder.ninjaHeaders() {
+    header(HttpHeaders.Accept, "application/json")
+    header(HttpHeaders.ContentType, "application/json")
+    header("apikey", publishableKey)
+    header(HttpHeaders.Authorization, "Bearer $publishableKey")
+}
+
 /**
  * Экспериментальный альтернативный API расписания (Mirea Ninja / Supabase).
  *
@@ -37,10 +48,6 @@ import kotlinx.serialization.json.contentOrNull
  * используется ТОЛЬКО для поиска, не для загрузки iCal.
  */
 class AlternativeScheduleApi(private val client: HttpClient) {
-
-    private val baseUrl = "https://ejzybbyjwtzbibrrwrli.supabase.co/rest/v1/rpc"
-    private val publishableKey = "sb_publishable_l4qxhUYyypOh4Zqqnn7dBw_zPS_CO2y"
-
 
     @Serializable
     private data class SearchRequest(
@@ -62,11 +69,8 @@ class AlternativeScheduleApi(private val client: HttpClient) {
         if (trimmed.isEmpty()) return emptyList()
         val result = mutableListOf<ScheduleTarget>()
         for (type in TYPES) {
-            val response = client.post("$baseUrl/search_schedule_targets") {
-                header(HttpHeaders.Accept, "application/json")
-                header(HttpHeaders.ContentType, "application/json")
-                header("apikey", publishableKey)
-                header(HttpHeaders.Authorization, "Bearer $publishableKey")
+            val response = client.post("$ninjaRpcUrl/search_schedule_targets") {
+                ninjaHeaders()
                 setBody(SearchRequest(p_target_type = type, p_query = trimmed))
             }
             if (!response.status.isSuccess()) {
@@ -98,11 +102,8 @@ class AlternativeScheduleApi(private val client: HttpClient) {
      * когда их база наполнится, конвертер ниже превратит wire-формат в Lesson.
      */
     suspend fun getSchedule(type: ScheduleTargetType, target: String): List<Lesson> {
-        val response = client.post("$baseUrl/get_schedule_for_target") {
-            header(HttpHeaders.Accept, "application/json")
-            header(HttpHeaders.ContentType, "application/json")
-            header("apikey", publishableKey)
-            header(HttpHeaders.Authorization, "Bearer $publishableKey")
+        val response = client.post("$ninjaRpcUrl/get_schedule_for_target") {
+            ninjaHeaders()
             setBody(ScheduleRequest(p_target_type = type.wireName(), p_target = target))
         }
         if (!response.status.isSuccess()) {
@@ -118,11 +119,8 @@ class AlternativeScheduleApi(private val client: HttpClient) {
      * сопоставить с аудиториями).
      */
     suspend fun getCampusLabels(): List<String> {
-        val response = client.post("$baseUrl/get_map_catalog") {
-            header(HttpHeaders.Accept, "application/json")
-            header(HttpHeaders.ContentType, "application/json")
-            header("apikey", publishableKey)
-            header(HttpHeaders.Authorization, "Bearer $publishableKey")
+        val response = client.post("$ninjaRpcUrl/get_map_catalog") {
+            ninjaHeaders()
             setBody("{}")
         }
         if (!response.status.isSuccess()) {
@@ -139,11 +137,8 @@ class AlternativeScheduleApi(private val client: HttpClient) {
 
     /** Свободные аудитории на интервал: плоский список {room, campus}. */
     suspend fun getFreeRooms(fromIso: String, toIso: String): List<Pair<String, String>> {
-        val response = client.post("$baseUrl/get_free_rooms_window") {
-            header(HttpHeaders.Accept, "application/json")
-            header(HttpHeaders.ContentType, "application/json")
-            header("apikey", publishableKey)
-            header(HttpHeaders.Authorization, "Bearer $publishableKey")
+        val response = client.post("$ninjaRpcUrl/get_free_rooms_window") {
+            ninjaHeaders()
             setBody(
                 TextContent(
                     buildFreeRoomsRequestBody("mirea", fromIso, toIso),

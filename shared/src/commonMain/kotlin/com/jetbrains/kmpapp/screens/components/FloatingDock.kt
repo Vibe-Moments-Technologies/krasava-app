@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Newspaper
+import androidx.compose.material.icons.outlined.Newspaper
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Apps
@@ -77,6 +79,7 @@ enum class AppTab(
     // Сканер QR — сервис с камерой (отметки на «Пульсе» и др.): как
     // остальные сервисы, добавляется в панель по желанию.
     QR_SCANNER("Сканер", Icons.Filled.QrCodeScanner, Icons.Outlined.QrCodeScanner, isFixed = false),
+    NEWS("Новости", Icons.Filled.Newspaper, Icons.Outlined.Newspaper),
     // Раздел-концентратор сервисов: сам не экран приложения, а «папка» —
     // по умолчанию скрыт, добавляется в док как обычная вкладка.
     SERVICES("Сервисы", Icons.Filled.Apps, Icons.Outlined.Apps, isFixed = false),

@@ -235,6 +235,10 @@ fun OtherScreen(
                         otherViewModel = viewModel
                     )
                 }
+                OtherSubScreen.SERVICE_NEWS -> {
+                    PlatformBackHandler(onBack = back)
+                    com.jetbrains.kmpapp.screens.news.NewsScreen()
+                }
                 OtherSubScreen.SERVICE_QR_SCANNER -> {
                     com.jetbrains.kmpapp.screens.qr.QrScannerScreen(onBack = back)
                 }

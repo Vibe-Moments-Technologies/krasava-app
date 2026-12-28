@@ -75,6 +75,7 @@ enum class OtherSubScreen(val depth: Int) {
     SERVICE_NOTES(1),
     SERVICE_COMPARE(1),
     SERVICE_GAMES(1),
+    SERVICE_NEWS(1),
     SERVICE_QR_SCANNER(1)
 }
 
@@ -115,6 +116,7 @@ private val SUB_SCREEN_PARENT = mapOf(
     OtherSubScreen.SERVICE_NOTES to OtherSubScreen.ROOT,
     OtherSubScreen.SERVICE_COMPARE to OtherSubScreen.ROOT,
     OtherSubScreen.SERVICE_GAMES to OtherSubScreen.ROOT,
+    OtherSubScreen.SERVICE_NEWS to OtherSubScreen.ROOT,
     OtherSubScreen.SERVICE_QR_SCANNER to OtherSubScreen.ROOT
 )
 
@@ -129,6 +131,7 @@ fun AppTab.toServiceSubScreen(): OtherSubScreen? = when (this) {
     AppTab.NOTES -> OtherSubScreen.SERVICE_NOTES
     AppTab.COMPARE -> OtherSubScreen.SERVICE_COMPARE
     AppTab.GAMES -> OtherSubScreen.SERVICE_GAMES
+    AppTab.NEWS -> OtherSubScreen.SERVICE_NEWS
     AppTab.QR_SCANNER -> OtherSubScreen.SERVICE_QR_SCANNER
     else -> null
 }
