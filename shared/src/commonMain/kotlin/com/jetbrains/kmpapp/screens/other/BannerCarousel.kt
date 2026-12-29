@@ -4,12 +4,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.foundation.Image
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.RocketLaunch
-import androidx.compose.material3.Icon
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.unit.sp
 import com.jetbrains.kmpapp.screens.components.LocalBackHandlerEnabled
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -267,37 +263,43 @@ private fun BannerBackdrop(card: Banner?, modifier: Modifier) {
 
 @Composable
 private fun BannerSummary(card: Banner, modifier: Modifier) {
-    val art = card.art
+    val art = when (card.art) {
+        "plane" -> bannerPlane
+        "spark" -> bannerSpark
+        "rocket" -> bannerRocket
+        else -> null
+    }
     val shades = bannerShades(card)
-    Row(modifier.background(Brush.linearGradient(shades))
-        .padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 16.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
+    val light = when (card.compact?.style) {
+        "mint" -> Color(0xFF28C7A6)
+        "sunset" -> Color(0xFFFF9956)
+        else -> Color(0xFFA18AFF)
+    }
+    Row(modifier.drawWithCache {
+        val base = Brush.linearGradient(shades, Offset.Zero, Offset(size.width, size.height * 2))
+        val glow = Brush.radialGradient(
+            listOf(light, light.copy(alpha = 0f)), Offset(size.width * .93f, 0f),
+            minOf(size.width * .43f, size.height * 1.65f)
+        )
+        onDrawBehind {
+            drawRect(base)
+            drawRect(glow)
+        }
+    }.padding(start = 18.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).padding(top = 6.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(card.compact?.title ?: card.title, color = Color.White,
                 style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                fontSize = 18.sp, lineHeight = 20.sp, letterSpacing = (-.3).sp,
                 maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             card.compact?.subtitle?.takeIf { it.isNotBlank() }?.let {
-                Text(it, color = Color.White.copy(alpha = .9f), style = MaterialTheme.typography.bodySmall,
-                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Text(if (card.url != null) "$it\u00A0↗" else it,
+                    color = Color.White.copy(alpha = .92f), style = MaterialTheme.typography.bodySmall,
+                    lineHeight = 14.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
         if (art != null) {
-            val (icon, ink) = when (art) {
-                "rocket" -> Icons.Default.RocketLaunch to Color(0xFFFFDF83)
-                "spark" -> Icons.Default.AutoAwesome to Color(0xFFBAFFCC)
-                else -> Icons.AutoMirrored.Filled.Send to Color(0xFFDDD5FF)
-            }
-            Spacer(Modifier.width(10.dp))
-            Box(Modifier.size(68.dp), contentAlignment = Alignment.Center) {
-                Canvas(Modifier.matchParentSize()) {
-                    val u = size.width / 68
-                    drawCircle(ink.copy(alpha = .09f), 44*u)
-                    drawCircle(ink.copy(alpha = .25f), 32*u, style = Stroke(u))
-                    drawCircle(ink, 3*u, Offset(60*u, 15*u))
-                    drawCircle(Color.White, 2*u, Offset(7*u, 52*u))
-                }
-                Icon(icon, null, Modifier.size(42.dp).rotate(if (art == "plane") -27f else -8f), tint = ink)
-            }
+            Image(art, contentDescription = null, modifier = Modifier.fillMaxWidth(.3f).fillMaxHeight())
         }
     }
 }
