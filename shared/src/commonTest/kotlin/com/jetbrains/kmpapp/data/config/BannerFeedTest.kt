@@ -11,6 +11,17 @@ class BannerFeedTest {
     private fun feed(card: Banner) = """{"version":1,"banners":[${Json.encodeToString(card)}]}"""
 
     @Test
+    fun nativePostersRequireSupportedArtAndReadableCopy() {
+        val poster = Banner("Title", "<b>Fallback</b>", compact = BannerCompact("Hello"), art = "plane")
+        fun parsed(card: Banner) = parseBanners(feed(card), "ios").single()
+        assertEquals(poster, parsed(poster))
+        assertEquals(null, parsed(poster.copy(compact = null)).art)
+        assertEquals(null, parsed(poster.copy(compact = BannerCompact(" "))).art)
+        assertEquals(null, parsed(poster.copy(art = "future")).art)
+        assertEquals(null, parsed(poster.copy(art = null)).art)
+    }
+
+    @Test
     fun rejectsInvalidUpdatesAndAllowsExplicitClear() {
         val valid = Banner("Новости", "<b>Текст</b>", "https://t.me/krasava_app")
         assertEquals(listOf(valid), parseBanners(feed(valid), "android"))

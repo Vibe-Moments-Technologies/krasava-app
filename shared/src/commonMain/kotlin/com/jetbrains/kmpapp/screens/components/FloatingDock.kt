@@ -4,7 +4,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -49,7 +48,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
@@ -146,7 +146,7 @@ fun FloatingDock(
                         if (isSelected) MaterialTheme.colorScheme.primaryContainer
                         else MaterialTheme.colorScheme.surfaceContainerHigh
                     )
-                    val contentColor by animateColorAsState(
+                    val contentColor = animateColorAsState(
                         if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
                         else MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -166,7 +166,7 @@ fun FloatingDock(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(22.dp))
-                            .background(backgroundColor)
+                            .drawBehind { drawRect(backgroundColor) }
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null
@@ -184,7 +184,7 @@ fun FloatingDock(
                             androidx.compose.material3.Text(
                                 text = tab.halloweenEmoji,
                                 modifier = Modifier
-                                    .scale(scale)
+                                    .graphicsLayer { scaleX = scale; scaleY = scale }
                                     // Эмодзи не даёт текста для скринридера — возвращаем
                                     // название вкладки для TalkBack/VoiceOver.
                                     .semantics { contentDescription = tab.title },
@@ -192,18 +192,18 @@ fun FloatingDock(
                             )
                         } else {
                             Icon(
-                                imageVector = if (tab == backModeTab) {
+                                painter = androidx.compose.ui.graphics.vector.rememberVectorPainter(if (tab == backModeTab) {
                                     Icons.AutoMirrored.Filled.ArrowBack
                                 } else if (isSelected) {
                                     tab.selectedIcon
                                 } else {
                                     tab.unselectedIcon
-                                },
+                                }),
                                 contentDescription = if (tab == backModeTab) "Назад" else tab.title,
-                                tint = contentColor,
+                                tint = { contentColor.value },
                                 modifier = Modifier
                                     .size(24.dp)
-                                    .scale(scale)
+                                    .graphicsLayer { scaleX = scale; scaleY = scale }
                             )
                         }
                     }

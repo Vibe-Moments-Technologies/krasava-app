@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -131,12 +131,11 @@ fun ServicesScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
-                    LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        // Свободное место под плавающую панель страниц.
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 110.dp)
+                    Column(
+                        modifier = Modifier.verticalScroll(rememberScrollState()).padding(bottom = 110.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        items(services, key = { it.name }) { tab ->
+                        services.forEach { tab ->
                             ServiceCard(tab = tab, onClick = { viewModel.openService(tab) })
                         }
                     }

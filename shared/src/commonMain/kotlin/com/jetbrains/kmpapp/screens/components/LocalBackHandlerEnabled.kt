@@ -1,6 +1,6 @@
 package com.jetbrains.kmpapp.screens.components
 
-import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.compositionLocalOf
 
 /**
  * Включает/выключает обработку системного «назад» для всего поддерева.
@@ -9,4 +9,4 @@ import androidx.compose.runtime.staticCompositionLocalOf
  * обработчик пустого родительского слоя (добавленный позже) выигрывает у
  * реального обработчика дочернего экрана (Android: LIFO).
  */
-val LocalBackHandlerEnabled = staticCompositionLocalOf { true }
+val LocalBackHandlerEnabled = compositionLocalOf { true }

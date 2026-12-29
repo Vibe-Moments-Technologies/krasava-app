@@ -8,6 +8,11 @@ import com.jetbrains.kmpapp.screens.components.LocalBackHandlerEnabled
 import com.jetbrains.kmpapp.screens.components.BackLayer
 import com.jetbrains.kmpapp.screens.components.LocalBackLayer
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.updateTransition
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -124,6 +129,7 @@ private fun Spacer12() {
 /** Ченджлог, состоящий ИЗ ОДНОЙ ссылки (тестовый фид version-test.json). */
 private val BARE_URL = Regex("""https?://\S+""")
 
+@OptIn(androidx.compose.animation.ExperimentalAnimationApi::class)
 @Composable
 fun App() {
     val repository: ScheduleRepository = koinInject()
@@ -585,26 +591,43 @@ fun App() {
 
             Box(modifier = Modifier.fillMaxSize()) {
                 val layers = remember { AppTab.entries.associateWith { BackLayer() } }
-                Crossfade(targetState = currentTab) { tab ->
+                // Keep only the timetable warm. When covered, it is neither measured nor placed.
+                val tabs = updateTransition(currentTab)
+                val onSchedule = currentTab == AppTab.SCHEDULE
+                val scheduleAlpha = tabs.animateFloat({ tween() }) { if (it == AppTab.SCHEDULE) 1f else 0f }
+                Box(Modifier.fillMaxSize().layout { measurable, constraints ->
+                    if (onSchedule || tabs.currentState == AppTab.SCHEDULE) {
+                        val page = measurable.measure(constraints)
+                        layout(page.width, page.height) { page.place(0, 0) }
+                    } else {
+                        layout(constraints.maxWidth, constraints.maxHeight) {}
+                    }
+                }.graphicsLayer { alpha = scheduleAlpha.value }) {
+                    CompositionLocalProvider(
+                        LocalBackLayer provides layers.getValue(AppTab.SCHEDULE),
+                        LocalBackHandlerEnabled provides onSchedule
+                    ) {
+                        ScheduleScreen(
+                            viewModel = scheduleViewModel,
+                            overlayAllowed = onSchedule && foreground &&
+                                !showUpdateDialog && !coffeeNotificationPending && shareRequest == null &&
+                                visibleSeasonalOffer == null && recoveryIssues.isEmpty() && !reviewPromptVisible,
+                            // Значок QR в шапке: открывает страницу
+                            // сканера с «назад» в расписание.
+                            onOpenQrScanner = {
+                                qrFromSchedule = true
+                                currentTab = AppTab.QR_SCANNER
+                            }
+                        )
+                    }
+                }
+                tabs.Crossfade { tab ->
                     CompositionLocalProvider(
                         LocalBackLayer provides layers.getValue(tab),
                         LocalBackHandlerEnabled provides (tab == currentTab)
                     ) {
                         when (tab) {
-                            AppTab.SCHEDULE -> {
-                                ScheduleScreen(
-                                    viewModel = scheduleViewModel,
-                                    overlayAllowed = tab == currentTab && foreground &&
-                                        !showUpdateDialog && !coffeeNotificationPending && shareRequest == null &&
-                                        visibleSeasonalOffer == null && recoveryIssues.isEmpty() && !reviewPromptVisible,
-                                    // Значок QR в шапке: открывает страницу
-                                    // сканера с «назад» в расписание.
-                                    onOpenQrScanner = {
-                                        qrFromSchedule = true
-                                        currentTab = AppTab.QR_SCANNER
-                                    }
-                                )
-                            }
+                            AppTab.SCHEDULE -> Unit
                             AppTab.FREE_ROOMS -> {
                                 FreeRoomsScreen(viewModel = koinViewModel(), onExit = { openTab(previousTab) })
                             }

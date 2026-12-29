@@ -118,6 +118,7 @@ fun ScheduleScreen(
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 ScheduleMainContent(
                     viewModel = viewModel,
+                    tabVisible = visible,
                     overlayAllowed = overlayAllowed && selectedLessonForDetail == null,
                     shortWindow = maxHeight < 420.dp,
                     onOpenQrScanner = onOpenQrScanner
@@ -162,6 +163,7 @@ fun ScheduleScreen(
 @Composable
 private fun ScheduleMainContent(
     viewModel: ScheduleViewModel,
+    tabVisible: Boolean,
     overlayAllowed: Boolean,
     shortWindow: Boolean,
     onOpenQrScanner: (() -> Unit)? = null
@@ -223,22 +225,26 @@ private fun ScheduleMainContent(
     var menuBounds by remember { mutableStateOf(Rect.Zero) }
     var bubbleBounds by remember { mutableStateOf(Rect.Zero) }
     var origin by remember { mutableStateOf(Offset.Zero) }
-    val scheduleTouched = remember { mutableStateOf(false) }
-
-    var showAddSheet by remember { mutableStateOf(false) }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-
     // Месячный календарь: по тапу на «Сентябрь 2026 • N неделя» или долгому
     // нажатию на кружок дня в топбаре (когда лента свёрнута).
     var showMonthPicker by remember { mutableStateOf(false) }
+    val scheduleTouched = remember { mutableStateOf(false) }
+    LaunchedEffect(tabVisible) {
+        if (!tabVisible) {
+            selectorOpen = false
+            headerMenuOpen = false
+            showMonthPicker = false
+            scheduleTouched.value = false
+        }
+    }
+
+    var showAddSheet by remember { mutableStateOf(false) }
 
     var showDiffSheet by remember(selectedTarget?.id, activeDiff != null) { mutableStateOf(false) }
-    val diffSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     var showUserLessonSheet by remember { mutableStateOf(false) }
     var showUserLessonDatePicker by remember { mutableStateOf(false) }
     var userLessonForm by remember { mutableStateOf(UserLessonForm(date = viewModel.selectedDate.value)) }
-    val userLessonSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val scope = rememberCoroutineScope()
     // Пузырёк закрывается над модальными шторками, но остаётся доступен над
@@ -612,7 +618,7 @@ private fun ScheduleMainContent(
         }
     }
 
-    SchedulePriorityStack(
+    if (tabVisible) SchedulePriorityStack(
         viewModel = viewModel,
         allowed = overlayAllowed && !selectorOpen && !headerMenuOpen && !showMonthPicker &&
             !showAddSheet && !showDiffSheet && !showUserLessonSheet && !showUserLessonDatePicker,
@@ -621,6 +627,7 @@ private fun ScheduleMainContent(
     )
 
     if (showAddSheet) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         AddScheduleBottomSheet(
             savedTargets = savedTargets,
             sheetState = sheetState,
@@ -637,6 +644,7 @@ private fun ScheduleMainContent(
     }
 
     if (showDiffSheet && activeDiff != null) {
+        val diffSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         fun closeDiff(after: () -> Unit = {}) {
             scope.launch {
                 diffSheetState.hide()
@@ -656,6 +664,7 @@ private fun ScheduleMainContent(
     }
 
     if (showUserLessonSheet && !showUserLessonDatePicker) {
+        val userLessonSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         UserLessonBottomSheet(
             sheetState = userLessonSheetState,
             form = userLessonForm,

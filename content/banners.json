@@ -4,6 +4,7 @@
     {
       "title": "Красава! Новости и обновления в Telegram",
       "id": "krasava-telegram",
+      "art": "plane",
       "compact": { "title": "Новинки из первых рук", "subtitle": "Канал Красавы в Telegram", "style": "iris" },
       "url": "https://t.me/krasava_app",
       "seconds": 7,
@@ -12,6 +13,7 @@
     {
       "title": "Предложи идею команде VMT",
       "id": "krasava-feedback",
+      "art": "spark",
       "priority": true,
       "compact": { "title": "Есть идея для приложения?", "subtitle": "Написать команде VMT", "style": "mint" },
       "url": "https://t.me/krasava_sbot",
@@ -21,6 +23,7 @@
     {
       "title": "VMT Insider Program — попробуй новые функции до релиза на Android",
       "id": "vmt-insider-android",
+      "art": "rocket",
       "platforms": ["android"],
       "compact": { "title": "Пробуй новинки до релиза", "subtitle": "VMT Insider Program для Android", "style": "sunset" },
       "url": "https://vibe-moments-technologies.github.io/VMTIS-Android/",

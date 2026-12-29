@@ -99,21 +99,27 @@ fun LayeredNavHost(
         var revealed by remember { mutableStateOf(if (initiallyRevealed) screen else null) }
         SideEffect { revealed = parentScreen }
 
-        // Корень — без слоёв и параллакса: ранний return, как до
-        // перестройки (перестройка «постоянного дерева» ломала корень —
-        // параллакс-сдвиг layerX=0 уводил его влево, правая половина
-        // экрана уходила в чёрный, репорт владельца).
-        if (screen == null) {
-            rootContent()
-            return@BoxWithConstraints
-        }
-
-        var exitVelocity by remember(screen) { mutableStateOf<Float?>(null) }
         val enterOnPlace = remember(screen) { screen == revealed }
         val layerX = remember(screen) {
             mutableFloatStateOf(if (enterOnPlace) 0f else widthPx)
         }
 
+        // Keep the root in the same composition slot when a page opens or closes.
+        // Never translate the uncovered root, including after a cancelled swipe.
+        val behind = if (screen == null) Modifier else Modifier.graphicsLayer {
+            translationX = (layerX.floatValue.coerceIn(0f, widthPx) - widthPx) * .25f
+        }
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().then(behind)) {
+            CompositionLocalProvider(
+                LocalBackHandlerEnabled provides (screen == null && LocalBackHandlerEnabled.current)
+            ) {
+                if (screen == null || parentScreen == null) rootContent()
+                else screenContent(parentScreen) {}
+            }
+        }
+        if (screen == null) return@BoxWithConstraints
+
+        var exitVelocity by remember(screen) { mutableStateOf<Float?>(null) }
         val parent = LocalBackLayer.current
         val back: (Float) -> Unit = exit@{ initialVelocity ->
             if (exitVelocity != null) return@exit
@@ -146,31 +152,6 @@ fun LayeredNavHost(
                     layerX.floatValue, 0f,
                     animationSpec = tween(300, easing = LinearOutSlowInEasing)
                 ) { v, _ -> layerX.floatValue = v }
-            }
-        }
-
-        // Слой родителя с параллаксом, как в iOS: пока дочерний закрывает
-        // экран, родитель уезжает на четверть ширины; по мере раскрытия —
-        // доезжает до места. Ripple нажатой карточки уезжает вместе с
-        // родителем, а не «обрезается» въезжающим экраном. Одна
-        // graphicsLayer-трансформация статичного слоя — дешево для Android.
-        androidx.compose.foundation.layout.Box(
-            Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    translationX = -(1f - layerX.floatValue / widthPx) * widthPx * 0.25f
-                }
-        ) {
-            if (parentScreen != null) {
-                // back недостижим: родитель полностью закрыт дочерним экраном.
-                // Отключаем его PlatformBackHandler, иначе он, будучи добавлен
-                // позже дочернего, перехватывает системный «назад» и делает
-                // вид, что кнопка не работает.
-                CompositionLocalProvider(LocalBackHandlerEnabled provides false) {
-                    screenContent(parentScreen) {}
-                }
-            } else {
-                CompositionLocalProvider(LocalBackHandlerEnabled provides false) { rootContent() }
             }
         }
 

@@ -30,7 +30,8 @@ internal data class Banner(
     val id: String? = null,
     val platforms: List<String>? = null,
     val priority: Boolean = false,
-    val compact: BannerCompact? = null
+    val compact: BannerCompact? = null,
+    val art: String? = null
 )
 
 @Serializable
@@ -67,7 +68,8 @@ internal fun parseBanners(body: String, platform: String = currentBannerPlatform
         val compact = banner.compact?.let { if (it.style in setOf("iris", "mint", "sunset")) it else it.copy(style = "iris") }
         banner.copy(priority = banner.priority && banner.id.isValidBannerId() &&
             counts[banner.id] == 1 && compact?.valid() == true && banner.url?.startsWith("https://") == true,
-            compact = compact)
+            compact = compact,
+            art = banner.art?.takeIf { compact?.valid() == true && it in setOf("plane", "spark", "rocket") })
     }
 }
 

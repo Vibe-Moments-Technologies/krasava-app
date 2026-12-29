@@ -4,6 +4,13 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.foundation.Image
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.RocketLaunch
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.rotate
+import com.jetbrains.kmpapp.screens.components.LocalBackHandlerEnabled
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.animation.core.tween
@@ -53,7 +60,7 @@ internal fun BannerCarousel(active: Boolean) {
     val foreground by power.isAppInForeground.collectAsState()
     val cards by feed.banners.collectAsState()
     val ready by feed.ready.collectAsState()
-    val running = active && foreground
+    val running = active && foreground && LocalBackHandlerEnabled.current
     if (cards.isEmpty()) {
         val unavailable by feed.unavailable.collectAsState()
         when {
@@ -124,25 +131,7 @@ private fun BannerDeck(cards: List<Banner>, running: Boolean, feed: BannerFeed) 
     val card = cards[index]
     val uri = LocalUriHandler.current
     val progress = remember { Animatable(0f) }
-    // Avoid starting Chromium/WebKit during the tab transition or a quick pass through Other.
-    var settled by remember(running, visible) { mutableStateOf(false) }
-    LaunchedEffect(running, visible) {
-        if (running && visible) {
-            kotlinx.coroutines.delay(120)
-            settled = true
-        }
-    }
-    val animate = running && visible && settled
-    var frameReady by remember(cards, index, animate) { mutableStateOf(false) }
-    var timedOut by remember(cards, index, animate) { mutableStateOf(false) }
-    LaunchedEffect(cards, index, animate, frameReady) {
-        if (animate && !frameReady) {
-            kotlinx.coroutines.delay(2000)
-            timedOut = true
-        }
-    }
-    val posterAlpha = remember(cards, animate) { Animatable(1f) }
-    LaunchedEffect(frameReady) { if (frameReady) posterAlpha.animateTo(0f, tween(130)) }
+    val animate = running && visible
     LaunchedEffect(card, index, animate, dragging, cards.size) {
         if (cards.size > 1 && animate && !dragging) {
             val duration = card.seconds * 1000L
@@ -163,21 +152,10 @@ private fun BannerDeck(cards: List<Banner>, running: Boolean, feed: BannerFeed) 
     BoxWithConstraints(Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(20.dp))
         .background(MaterialTheme.colorScheme.surfaceContainer)
         .onGloballyPositioned { visible = it.boundsInWindow().height > 0f }) {
-        val width = constraints.maxWidth
-        val still = remember(card, width, animate) {
-            frames.firstOrNull { it.html == card.html && it.width == width }?.image
-        }
-        if (animate && !timedOut) {
-            val html = remember(cards) { bannerDocument(cards, index) }
-            BannerWebView(html, index, Modifier.matchParentSize(), if (still != null) null else { image ->
-                frames = (listOf(BannerFrame(card.html, width, image)) + frames).take(3)
-            }) { frameReady = true }
-        }
-        if (timedOut || posterAlpha.value > 0f) {
-            val layer = Modifier.matchParentSize().alpha(if (timedOut) 1f else posterAlpha.value)
-            if (still != null) Image(still, null, layer, contentScale = ContentScale.FillBounds)
-            else if (timedOut) BannerSummary(card, layer)
-            else BannerBackdrop(card, layer)
+        if (card.art != null) {
+            BannerSummary(card, Modifier.matchParentSize())
+        } else {
+            HtmlPoster(cards, index, animate, constraints.maxWidth)
         }
         Box(Modifier.matchParentSize()
             .semantics { contentDescription = card.title + ", " + (index + 1) + " из " + cards.size }
@@ -224,6 +202,45 @@ private fun BannerDeck(cards: List<Banner>, running: Boolean, feed: BannerFeed) 
     }
 }
 
+@Composable
+private fun BoxScope.HtmlPoster(cards: List<Banner>, index: Int, running: Boolean, width: Int) {
+    val card = cards[index]
+    // Wait until the tab and service transitions have finished before mounting a browser.
+    var settled by remember(running) { mutableStateOf(false) }
+    LaunchedEffect(running) {
+        if (running) {
+            kotlinx.coroutines.delay(400)
+            settled = true
+        }
+    }
+    val animate = running && settled
+    var frameReady by remember(cards, index, animate) { mutableStateOf(false) }
+    var timedOut by remember(cards, index, animate) { mutableStateOf(false) }
+    LaunchedEffect(cards, index, animate, frameReady) {
+        if (animate && !frameReady) {
+            kotlinx.coroutines.delay(2000)
+            timedOut = true
+        }
+    }
+    val posterAlpha = remember(cards, animate) { Animatable(1f) }
+    LaunchedEffect(frameReady) { if (frameReady) posterAlpha.animateTo(0f, tween(130)) }
+    val still = remember(card, width, animate) {
+        frames.firstOrNull { it.html == card.html && it.width == width }?.image
+    }
+    if (animate && !timedOut) {
+        val html = remember(cards) { bannerDocument(cards, index) }
+        BannerWebView(html, index, Modifier.matchParentSize(), if (still != null) null else { image ->
+            frames = (listOf(BannerFrame(card.html, width, image)) + frames).take(3)
+        }) { frameReady = true }
+    }
+    if (timedOut || posterAlpha.value > 0f) {
+        val layer = Modifier.matchParentSize().alpha(if (timedOut) 1f else posterAlpha.value)
+        if (still != null) Image(still, null, layer, contentScale = ContentScale.FillBounds)
+        else if (timedOut) BannerSummary(card, layer)
+        else BannerBackdrop(card, layer)
+    }
+}
+
 // Bound the cache to three cards and never retain the WebView or its host.
 private data class BannerFrame(val html: String, val width: Int, val image: ImageBitmap)
 private var frames = emptyList<BannerFrame>()
@@ -250,16 +267,36 @@ private fun BannerBackdrop(card: Banner?, modifier: Modifier) {
 
 @Composable
 private fun BannerSummary(card: Banner, modifier: Modifier) {
-    Row(modifier.background(Brush.horizontalGradient(bannerShades(card)))
+    val art = card.art
+    val shades = bannerShades(card)
+    Row(modifier.background(Brush.linearGradient(shades))
         .padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 16.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Column {
+        Column(Modifier.weight(1f)) {
             Text(card.compact?.title ?: card.title, color = Color.White,
                 style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
                 maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             card.compact?.subtitle?.takeIf { it.isNotBlank() }?.let {
                 Text(it, color = Color.White.copy(alpha = .9f), style = MaterialTheme.typography.bodySmall,
                     maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
+        }
+        if (art != null) {
+            val (icon, ink) = when (art) {
+                "rocket" -> Icons.Default.RocketLaunch to Color(0xFFFFDF83)
+                "spark" -> Icons.Default.AutoAwesome to Color(0xFFBAFFCC)
+                else -> Icons.AutoMirrored.Filled.Send to Color(0xFFDDD5FF)
+            }
+            Spacer(Modifier.width(10.dp))
+            Box(Modifier.size(68.dp), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.matchParentSize()) {
+                    val u = size.width / 68
+                    drawCircle(ink.copy(alpha = .09f), 44*u)
+                    drawCircle(ink.copy(alpha = .25f), 32*u, style = Stroke(u))
+                    drawCircle(ink, 3*u, Offset(60*u, 15*u))
+                    drawCircle(Color.White, 2*u, Offset(7*u, 52*u))
+                }
+                Icon(icon, null, Modifier.size(42.dp).rotate(if (art == "plane") -27f else -8f), tint = ink)
             }
         }
     }
