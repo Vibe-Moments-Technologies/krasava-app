@@ -63,10 +63,6 @@ import com.jetbrains.kmpapp.screens.games.GamesViewModel
 @Composable
 fun OtherScreen(
     viewModel: OtherViewModel,
-    tasksViewModel: com.jetbrains.kmpapp.screens.tasks.TasksViewModel = org.koin.compose.viewmodel.koinViewModel(),
-    freeRoomsViewModel: com.jetbrains.kmpapp.screens.rooms.FreeRoomsViewModel = org.koin.compose.viewmodel.koinViewModel(),
-    compareViewModel: com.jetbrains.kmpapp.screens.compare.CompareScheduleViewModel = org.koin.compose.viewmodel.koinViewModel(),
-    notesViewModel: com.jetbrains.kmpapp.screens.notes.NotesViewModel = org.koin.compose.viewmodel.koinViewModel(),
     gamesViewModel: GamesViewModel = org.koin.compose.viewmodel.koinViewModel(),
     onNavigateToTab: (AppTab) -> Unit = {},
     // Не null при скрытом доке: «Другое» — подстраница расписания,
@@ -210,11 +206,11 @@ fun OtherScreen(
                 // стрелка на иконке «Другое» в доке.
                 OtherSubScreen.SERVICE_ROOMS -> {
                     com.jetbrains.kmpapp.screens.components.PlatformBackHandler(onBack = back)
-                    com.jetbrains.kmpapp.screens.rooms.FreeRoomsScreen(viewModel = freeRoomsViewModel)
+                    com.jetbrains.kmpapp.screens.rooms.FreeRoomsScreen(viewModel = org.koin.compose.viewmodel.koinViewModel(), onExit = back)
                 }
                 OtherSubScreen.SERVICE_TASKS -> {
                     com.jetbrains.kmpapp.screens.components.PlatformBackHandler(onBack = back)
-                    com.jetbrains.kmpapp.screens.tasks.TasksScreen(viewModel = tasksViewModel)
+                    com.jetbrains.kmpapp.screens.tasks.TasksScreen(viewModel = org.koin.compose.viewmodel.koinViewModel())
                 }
                 OtherSubScreen.SERVICE_MAP -> {
                     com.jetbrains.kmpapp.screens.components.PlatformBackHandler(onBack = back)
@@ -222,11 +218,11 @@ fun OtherScreen(
                 }
                 OtherSubScreen.SERVICE_NOTES -> {
                     com.jetbrains.kmpapp.screens.components.PlatformBackHandler(onBack = back)
-                    com.jetbrains.kmpapp.screens.notes.NotesScreen(viewModel = notesViewModel)
+                    com.jetbrains.kmpapp.screens.notes.NotesScreen(viewModel = org.koin.compose.viewmodel.koinViewModel())
                 }
                 OtherSubScreen.SERVICE_COMPARE -> {
                     com.jetbrains.kmpapp.screens.components.PlatformBackHandler(onBack = back)
-                    com.jetbrains.kmpapp.screens.compare.CompareScheduleScreen(viewModel = compareViewModel)
+                    com.jetbrains.kmpapp.screens.compare.CompareScheduleScreen(viewModel = org.koin.compose.viewmodel.koinViewModel())
                 }
                 OtherSubScreen.SERVICE_GAMES -> {
                     PlatformBackHandler(onBack = back)

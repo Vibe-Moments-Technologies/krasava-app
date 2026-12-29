@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -70,7 +71,7 @@ class FreeRoomsViewModel(
             .mapNotNull { it.floor }
             .distinct()
             .sorted()
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    }.flowOn(kotlinx.coroutines.Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val filteredRooms: StateFlow<List<FreeRoomItem>> = combine(
         _freeRoomsData,
@@ -89,13 +90,33 @@ class FreeRoomsViewModel(
             searchQuery = query,
             dateRange = data.dateRange
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    }.flowOn(kotlinx.coroutines.Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private val _syncStatus = MutableStateFlow<SyncStatusState?>(null)
     val syncStatus: StateFlow<SyncStatusState?> = _syncStatus.asStateFlow()
 
-    init {
-        loadFreeRooms(forceRefresh = false)
+    private var loadedAt: kotlin.time.TimeMark? = null
+    private var manualInterval = false
+
+    fun enter() {
+        if (!manualInterval) {
+            val today = DateUtils.today()
+            val bell = calculateCurrentBell()
+            if (today != _selectedDate.value || bell != _selectedBell.value) {
+                _selectedDate.value = today
+                _selectedBell.value = bell
+                _freeRoomsData.value = FreeRoomsData()
+                loadedAt = null
+            }
+        }
+        if (loadedAt?.elapsedNow()?.inWholeSeconds?.let { it < 300 } != true) loadFreeRooms()
+    }
+
+    fun leave() {
+        loadJob?.cancel()
+        _isLoading.value = false
+        _isRefreshing.value = false
+        _selectedRoomForDetail.value = null
     }
 
     fun dismissStatusBadge() {
@@ -135,7 +156,7 @@ class FreeRoomsViewModel(
             bellNumber = _selectedBell.value
         )
         if (data.isNullOrEmpty()) null else data
-    } catch (e: Exception) {
+    } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
         println("Primary free rooms API failed: ${e.message}")
         null
     }
@@ -156,12 +177,18 @@ class FreeRoomsViewModel(
 
     fun loadFreeRooms(forceRefresh: Boolean = false) {
         loadJob?.cancel()
+        loadedAt = null
+        if (_selectedDate.value.dayOfWeek == kotlinx.datetime.DayOfWeek.SUNDAY) {
+            leave()
+            _syncStatus.value = null
+            return
+        }
         loadJob = viewModelScope.launch {
             _syncStatus.value = null
-            _isRefreshing.value = forceRefresh
-            _isLoading.value = !forceRefresh
+            _isRefreshing.value = _freeRoomsData.value.rooms.isNotEmpty()
+            _isLoading.value = !_isRefreshing.value
             try {
-                val primary = loadPrimary()
+                val primary = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { loadPrimary() }
                 ensureActive()
                 if (primary != null) {
                     usingAlternative = true
@@ -173,12 +200,12 @@ class FreeRoomsViewModel(
 
                 // Резерв: наш gh-pages фид (может быть устаревшим — проверяем dateRange).
                 val selectedDateIso = _selectedDate.value.toString()
-                val result = repository.getFreeRooms(forceRefresh = forceRefresh)
+                val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { repository.getFreeRooms(forceRefresh = forceRefresh) }
                 ensureActive()
-                usingAlternative = false
                 when (result) {
                     is com.jetbrains.kmpapp.data.sync.SyncResult.Success -> {
                         if (isUsable(result.data, selectedDateIso)) {
+                            usingAlternative = false
                             normalizeSelection(result.data)
                             _freeRoomsData.value = result.data
                             if (forceRefresh) showRefreshSuccess()
@@ -190,7 +217,8 @@ class FreeRoomsViewModel(
                         }
                     }
                     is com.jetbrains.kmpapp.data.sync.SyncResult.Error -> {
-                        if (result.cachedData != null) {
+                        if (result.cachedData != null && isUsable(result.cachedData, selectedDateIso)) {
+                            usingAlternative = false
                             normalizeSelection(result.cachedData)
                             _freeRoomsData.value = result.cachedData
                         }
@@ -202,6 +230,8 @@ class FreeRoomsViewModel(
                 }
             } finally {
                 if (isActive) {
+                    if (_freeRoomsData.value.rooms.isNotEmpty() && _syncStatus.value !is SyncStatusState.Error)
+                        loadedAt = kotlin.time.TimeSource.Monotonic.markNow()
                     _isLoading.value = false
                     _isRefreshing.value = false
                 }
@@ -219,8 +249,10 @@ class FreeRoomsViewModel(
     }
 
     fun selectBell(bell: Int?) {
+        manualInterval = true
+        if (_selectedBell.value == bell) return
         _selectedBell.value = bell
-        if (usingAlternative || loadJob?.isActive == true) loadFreeRooms(forceRefresh = false)
+        reloadSelection()
     }
 
     fun setSearchQuery(query: String) {
@@ -232,17 +264,24 @@ class FreeRoomsViewModel(
     }
 
     fun selectDate(date: LocalDate) {
+        manualInterval = true
+        if (_selectedDate.value == date) return
         _selectedDate.value = date
         // If switched to Sunday, auto-switch bell to null (all pairs)
         if (date.dayOfWeek == kotlinx.datetime.DayOfWeek.SUNDAY) {
             _selectedBell.value = null
         }
-        if (usingAlternative || loadJob?.isActive == true) loadFreeRooms(forceRefresh = false)
+        reloadSelection()
+    }
+
+    private fun reloadSelection() {
+        if (usingAlternative || !isUsable(_freeRoomsData.value, currentDateIso) || loadJob?.isActive == true) {
+            _freeRoomsData.value = FreeRoomsData()
+            loadFreeRooms()
+        }
     }
 
     private companion object {
-        fun getCurrentDateIso(): String = DateUtils.today().toString()
-
         fun calculateCurrentBell(): Int? {
             val now = kotlin.time.Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
             if (now.date.dayOfWeek == kotlinx.datetime.DayOfWeek.SUNDAY) {

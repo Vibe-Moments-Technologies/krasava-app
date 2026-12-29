@@ -1,6 +1,7 @@
 package com.jetbrains.kmpapp.screens.schedule
 import com.jetbrains.kmpapp.theme.GlitchText
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -62,6 +63,7 @@ internal fun DaySchedulePage(
     canAutoScroll: (LocalDate) -> Boolean,
     markAutoScrolled: (LocalDate) -> Unit,
     onRetry: () -> Unit,
+    onCancel: () -> Unit,
     onLessonClick: (Lesson) -> Unit,
     hiddenLessonIds: Set<String>,
     onHideLesson: (Lesson) -> Unit,
@@ -137,17 +139,11 @@ internal fun DaySchedulePage(
     }
 
     if (slots.isEmpty() && (loading || errorMessage != null)) {
-        Box(modifier = modifier, contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                if (loading) {
-                    GlitchText("Загружаем расписание…")
-                } else {
-                    GlitchText(errorMessage.orEmpty(), color = MaterialTheme.colorScheme.error,
-                        fontSize = 12.sp, textAlign = TextAlign.Center)
-                    IconButton(onClick = onRetry) { Icon(Icons.Default.Refresh, contentDescription = "Повторить") }
-                }
-            }
-        }
+        com.jetbrains.kmpapp.screens.components.Situation(
+            if (loading) "Загружаю расписание" else "Расписание пока недоступно",
+            modifier.padding(bottom = 60.dp), error = if (loading) null else errorMessage,
+            onRetry = onRetry, onCancel = if (loading) onCancel else null
+        )
         return
     }
 

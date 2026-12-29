@@ -67,6 +67,7 @@ import com.jetbrains.kmpapp.data.model.DateUtils
 import com.jetbrains.kmpapp.data.model.FreeRoomBellSlot
 import com.jetbrains.kmpapp.data.model.FreeRoomItem
 import com.jetbrains.kmpapp.screens.components.SyncStatusBadge
+import com.jetbrains.kmpapp.screens.components.SyncStatusState
 import com.jetbrains.kmpapp.theme.GlitchText
 import kotlinx.datetime.DayOfWeek
 
@@ -91,8 +92,14 @@ private val DEFAULT_BELL_SLOTS = listOf(
 @Composable
 fun FreeRoomsScreen(
     viewModel: FreeRoomsViewModel,
+    onExit: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val visible = com.jetbrains.kmpapp.screens.components.LocalBackHandlerEnabled.current
+    androidx.compose.runtime.DisposableEffect(viewModel, visible) {
+        if (visible) viewModel.enter()
+        onDispose { if (visible) viewModel.leave() }
+    }
     val data by viewModel.freeRoomsData.collectAsState()
     val selectedCampus by viewModel.selectedCampus.collectAsState()
     val selectedBell by viewModel.selectedBell.collectAsState()
@@ -141,7 +148,7 @@ fun FreeRoomsScreen(
                         onClick = { viewModel.loadFreeRooms(forceRefresh = true) },
                         enabled = !isRefreshing && !isLoading
                     ) {
-                        if (isRefreshing || isLoading) {
+                        if (isRefreshing) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(20.dp),
                                 strokeWidth = 2.dp
@@ -236,7 +243,7 @@ fun FreeRoomsScreen(
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                         )
                         GlitchText(
-                            text = "${filteredRooms.size}",
+                            text = if (data.rooms.isEmpty() && (isLoading || syncStatus != null)) "—" else "${filteredRooms.size}",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -307,6 +314,25 @@ fun FreeRoomsScreen(
                     onDismiss = { showBellDialog = false }
                 )
             }
+            if (data.rooms.isNotEmpty() && selectedDate.dayOfWeek != DayOfWeek.SUNDAY) {
+                val stamp = remember(data.updatedAt) {
+                    runCatching {
+                        val time = kotlin.time.Instant.parse(data.updatedAt)
+                        com.jetbrains.kmpapp.data.model.DateUtils.formatDateTime(time.toEpochMilliseconds())
+                    }.getOrNull()
+                }
+                val stale = syncStatus is SyncStatusState.Error
+                if (stamp != null || stale) GlitchText(
+                    text = when {
+                        !stale -> "Данные на $stamp"
+                        stamp == null -> "Не удалось обновить. Показываю сохранённый список."
+                        else -> "Не удалось обновить. Данные на $stamp"
+                    },
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             when {
                 // Воскресенье: пар нет, список свободных аудиторий не показываем.
                 selectedDate.dayOfWeek == DayOfWeek.SUNDAY -> {
@@ -341,10 +367,15 @@ fun FreeRoomsScreen(
                         }
                     }
                 }
-                isLoading && filteredRooms.isEmpty() -> {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
-                    }
+                data.rooms.isEmpty() -> {
+                    val pending = isLoading || syncStatus == null
+                    com.jetbrains.kmpapp.screens.components.Situation(
+                        if (pending) "Ищу свободные аудитории" else "Не удалось получить список",
+                        Modifier.fillMaxSize().padding(bottom = 62.dp),
+                        error = if (pending) null else "Проверь интернет или попробуй другую дату.",
+                        onRetry = { viewModel.loadFreeRooms(true) },
+                        onCancel = { viewModel.leave(); onExit() }
+                    )
                 }
                 filteredRooms.isEmpty() -> {
                     Box(
@@ -423,7 +454,7 @@ fun FreeRoomsScreen(
             onDismiss = { showDatePicker = false }
         )
     }
-    SyncStatusBadge(status = syncStatus, onDismiss = viewModel::dismissStatusBadge)
+    SyncStatusBadge(status = syncStatus as? SyncStatusState.Success, onDismiss = viewModel::dismissStatusBadge)
 }
 
 @Composable

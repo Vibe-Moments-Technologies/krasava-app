@@ -12,7 +12,7 @@ import java.io.File
  */
 actual fun PlatformStorage.allEntries(): List<StorageEntry> {
     val context = AndroidContextProvider.context
-    val prefs = context?.getSharedPreferences("krasava_schedule_cache", android.content.Context.MODE_PRIVATE)
+    val prefs = context?.getSharedPreferences(SCHEDULE_PREFS, android.content.Context.MODE_PRIVATE)
     if (prefs != null) {
         return prefs.all.entries.mapNotNull { (key, value) ->
             (value as? String)?.let { StorageEntry(key, it) }

@@ -124,8 +124,12 @@ private fun RoomsForSlot(date: LocalDate, row: CompareRow, close: () -> Unit) {
             Text("${date.day} ${DateUtils.formatMonthRu(date.month)} · ${row.startTime}–${row.endTime}",
                 color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(vertical = 12.dp))
             when {
-                failed -> TextButton(onClick = { attempt++ }) { Text("Не удалось загрузить. Повторить") }
-                rooms == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                failed || rooms == null -> com.jetbrains.kmpapp.screens.components.Situation(
+                    if (failed) "Нет ответа" else "Проверяю аудитории",
+                    Modifier.fillMaxWidth().height(220.dp),
+                    error = if (failed) "Проверь подключение к сети." else null,
+                    onRetry = { attempt++ }, onCancel = close
+                )
                 rooms.isNullOrEmpty() -> Text("Свободные аудитории не найдены")
                 else -> LazyColumn(Modifier.fillMaxWidth().heightIn(max = 380.dp)) {
                     rooms.orEmpty().groupBy { it.campus }.forEach { (campus, list) ->

@@ -61,7 +61,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
@@ -83,7 +82,8 @@ fun MapScreen(
     // Не null, когда карта открыта подстраницей (например, из «Другого»
     // при скрытом доке): свайп-назад здесь отключён — карта управляет
     // жестами сама, поэтому выход нужен видимой кнопкой.
-    onBack: (() -> Unit)? = null
+    onBack: (() -> Unit)? = null,
+    onCancelLoad: (() -> Unit)? = onBack
 ) {
     val coroutineScope = rememberCoroutineScope()
     val controller = remember { CampusMapController() }
@@ -133,8 +133,9 @@ fun MapScreen(
         )
     }
     var selectedFloor by remember { mutableStateOf(selectedCampus.defaultFloor) }
-    var svgContent by remember { mutableStateOf<String?>(null) }
-    var isLoading by remember { mutableStateOf(true) }
+    var html by remember(selectedCampus, selectedFloor) { mutableStateOf<String?>(null) }
+    var attempt by remember { mutableStateOf(0) }
+    var isLoading by remember(selectedCampus, selectedFloor, attempt) { mutableStateOf(true) }
     var campusDropdownExpanded by remember { mutableStateOf(false) }
     var mapMenuExpanded by remember { mutableStateOf(false) }
     var showStairs by remember { mutableStateOf(initialFilters.showStairs) }
@@ -166,14 +167,22 @@ fun MapScreen(
     }
 
     // Load SVG whenever campus or floor changes
-    LaunchedEffect(selectedCampus, selectedFloor) {
-        isLoading = true
-        val svg = MapRepository.loadFloorSvg(selectedCampus.id, selectedFloor)
-        svgContent = svg
+    LaunchedEffect(selectedCampus, selectedFloor, attempt) {
+        html = try {
+            val svg = MapRepository.loadFloorSvg(selectedCampus.id, selectedFloor)
+            svg?.let {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    MapHtmlGenerator.generateHtml(it, mapPalette, selectedCampus.id, showStairs, showRoomNumbers, mapCoordinatePlane)
+                }
+            }
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            null
+        }
         isLoading = false
     }
 
-    LaunchedEffect(svgContent, selectedCampus.id) {
+    LaunchedEffect(html, selectedCampus.id) {
         controller.toggleLayer("stairs", showStairs)
         controller.toggleLayer("labels", showRoomNumbers)
         controller.toggleLayer("water-coolers", showWaterCoolers)
@@ -183,8 +192,8 @@ fun MapScreen(
         controller.toggleLayer("chill-zones", showChillZones)
     }
 
-    LaunchedEffect(mapPalette, svgContent) {
-        if (svgContent != null) controller.setTheme(mapPalette.toJsJson())
+    LaunchedEffect(mapPalette, html) {
+        if (html != null) controller.setTheme(mapPalette.toJsJson())
     }
 
     Scaffold(
@@ -194,45 +203,14 @@ fun MapScreen(
     ) { _ ->
         Box(modifier = Modifier.fillMaxSize()) {
             // 1. Campus Map WebView Canvas
-            if (svgContent != null) {
-                val html = remember(svgContent, selectedCampus.id) {
-                    MapHtmlGenerator.generateHtml(
-                        svgContent = svgContent ?: "",
-                        palette = mapPalette,
-                        campusId = selectedCampus.id,
-                        showStairs = showStairs,
-                        showLabels = showRoomNumbers,
-                        showCoordinatePlane = mapCoordinatePlane
-                    )
-                }
-                CampusMapView(
-                    htmlContent = html,
-                    controller = controller,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-
-            // 2. Loading Indicator Overlay
-            AnimatedVisibility(
-                visible = isLoading,
-                enter = fadeIn(),
-                exit = fadeOut(),
-                modifier = Modifier.align(Alignment.Center)
-            ) {
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.85f),
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.size(80.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(36.dp),
-                            strokeWidth = 3.dp
-                        )
-                    }
-                }
-            }
+            html?.let { document ->
+                CampusMapView(htmlContent = document, controller = controller, modifier = Modifier.fillMaxSize())
+            } ?: com.jetbrains.kmpapp.screens.components.Situation(
+                if (isLoading) "Раскладываю карту" else "Этаж не открылся",
+                Modifier.fillMaxSize().statusBarsPadding().padding(top = 72.dp, bottom = 64.dp),
+                error = if (isLoading) null else "Попробуй ещё раз или выбери другой этаж.",
+                onCancel = onCancelLoad, onRetry = { attempt++ }
+            )
 
             // 3. Top Header Bar: Campus Selector + Filter Button
             Row(

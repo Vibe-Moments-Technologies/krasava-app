@@ -1,4 +1,6 @@
 package com.jetbrains.kmpapp.screens.tasks
+
+import com.jetbrains.kmpapp.screens.components.AppAlertDialog
 import com.jetbrains.kmpapp.data.model.accentHex
 import com.jetbrains.kmpapp.screens.components.ServiceBackButton
 import com.jetbrains.kmpapp.theme.GlitchText
@@ -51,7 +53,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.TaskAlt
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -259,7 +260,7 @@ fun TasksScreen(
     // Delete Task Confirmation Dialog
     if (taskToDelete != null) {
         val task = taskToDelete!!
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { taskToDelete = null },
             title = { GlitchText("Удалить задание?") },
             text = { GlitchText("Вы уверены, что хотите удалить «${task.title}»?") },
@@ -284,7 +285,7 @@ fun TasksScreen(
     // Delete Subject Confirmation Dialog
     if (subjectToDelete != null) {
         val subject = subjectToDelete!!
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { subjectToDelete = null },
             title = { GlitchText("Удалить предмет «${subject.name}»?") },
             text = { GlitchText("Все связанные с ним задачи и подзадачи будут также безвозвратно удалены.") },

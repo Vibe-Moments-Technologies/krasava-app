@@ -1,4 +1,6 @@
 package com.jetbrains.kmpapp.screens.other
+
+import com.jetbrains.kmpapp.screens.components.AppAlertDialog
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.material3.*
@@ -121,7 +123,7 @@ internal fun TasksSettingsScreen(onBack: () -> Unit) {
     action?.let { choice ->
         val importing = choice == TaskAction.IMPORT
         val count = if (choice == TaskAction.CLEAR_DONE) done else tasks.size
-        AlertDialog(onDismissRequest = { action = null },
+        AppAlertDialog(onDismissRequest = { action = null },
             title = { Text(if (importing) "Импортировать копию?" else "Удалить задачи ($count)?") },
             text = { Text(if (importing) "В копии предметов — ${backup?.subjects?.size}, задач — ${backup?.tasks?.size}. Дубликаты по ID пропустим."
                 else "Предметы и конспекты останутся. Отменить удаление нельзя.") },

@@ -1,5 +1,7 @@
 package com.jetbrains.kmpapp.screens.schedule
 
+import com.jetbrains.kmpapp.screens.components.AppAlertDialog
+
 import com.jetbrains.kmpapp.data.storage.GamesStorage
 import org.koin.compose.koinInject
 import com.jetbrains.kmpapp.screens.components.ChoiceShape
@@ -147,11 +149,14 @@ fun AddScheduleBottomSheet(
                             GlitchText("Попробовать «$example»")
                         }
                     }
-                    failed -> Column {
-                        GlitchText("Не удалось загрузить результаты. Проверьте подключение к сети.")
-                        TextButton(onClick = { failed = false; attempt++ }) { GlitchText("Повторить") }
+                    failed || results == null -> androidx.compose.runtime.key(query, attempt) {
+                        com.jetbrains.kmpapp.screens.components.Situation(
+                            if (failed) "Поиск не ответил" else "Ищу расписание",
+                            Modifier.fillMaxWidth().weight(1f),
+                            error = if (failed) "Проверь подключение к сети." else null,
+                            onRetry = { failed = false; attempt++ }, onCancel = ::close
+                        )
                     }
-                    results == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
                     matches.isEmpty() -> Column(Modifier.verticalScroll(rememberScrollState())) {
                         GlitchText("Ничего не найдено", style = MaterialTheme.typography.titleMedium)
                         if (!results.isNullOrEmpty()) {
@@ -176,7 +181,7 @@ fun AddScheduleBottomSheet(
             }
         }
     }
-    if (showCasino) androidx.compose.material3.AlertDialog(
+    if (showCasino) AppAlertDialog(
         onDismissRequest = { showCasino = false },
         title = { androidx.compose.material3.Text("Автомат получен!") },
         text = { androidx.compose.material3.Text("В «Играх» открылась «Рулетка дня».") },
@@ -213,7 +218,7 @@ private fun CyberpunkThemeDialog(onDismiss: () -> Unit) {
     val viewModel: OtherViewModel = org.koin.compose.viewmodel.koinViewModel()
     val enabled by viewModel.isCyberpunkTheme.collectAsState()
 
-    androidx.compose.material3.AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Default.Bolt, contentDescription = null) },
         title = { GlitchText("CP77 // NIGHT CITY", fontWeight = FontWeight.Bold) },

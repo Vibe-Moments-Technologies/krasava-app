@@ -1,4 +1,6 @@
 package com.jetbrains.kmpapp.screens.other
+
+import com.jetbrains.kmpapp.screens.components.AppAlertDialog
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.foundation.clickable
@@ -21,7 +23,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.SportsEsports
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -271,7 +272,7 @@ private fun DisclaimerDialog(
     onRefuse: () -> Unit
 ) {
     if (!visible) return
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { GlitchText("Дисклеймер", fontWeight = FontWeight.Bold) },
         text = {
@@ -289,7 +290,7 @@ private fun DisclaimerDialog(
 @Composable
 private fun RewardDialog(visible: Boolean, onDismiss: () -> Unit) {
     if (!visible) return
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { GlitchText("Награда 🎁", fontWeight = FontWeight.Bold) },
         text = { GlitchText("Хм... Хорошо, мы следим за тобой, держи авансом награду.") },
@@ -300,7 +301,7 @@ private fun RewardDialog(visible: Boolean, onDismiss: () -> Unit) {
 @Composable
 private fun RefusalDialog(visible: Boolean, onDismiss: () -> Unit) {
     if (!visible) return
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         text = { GlitchText("Очень жаль... Мы врятли сможем договориться.") },
         confirmButton = { TextButton(onClick = onDismiss) { GlitchText("Готово") } }
@@ -314,7 +315,7 @@ private fun DisappointmentDialog(
     onConfirm: () -> Unit
 ) {
     if (!visible) return
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { GlitchText("Мы разочарованы в тебе", fontWeight = FontWeight.Bold) },
         text = {
@@ -335,7 +336,7 @@ private fun NoSecondChanceDialog(
     onConfirm: () -> Unit
 ) {
     if (!visible) return
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { GlitchText("Ты сделал свой выбор", fontWeight = FontWeight.Bold) },
         text = { GlitchText("к сожалению, мы не можем дать тебе второй шанс 😔") },

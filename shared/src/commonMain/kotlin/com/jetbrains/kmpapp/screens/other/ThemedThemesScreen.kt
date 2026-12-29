@@ -1,5 +1,7 @@
 package com.jetbrains.kmpapp.screens.other
 
+import com.jetbrains.kmpapp.screens.components.AppAlertDialog
+
 import com.jetbrains.kmpapp.screens.components.ChoiceShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,7 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -259,7 +260,7 @@ fun ThemedThemesScreen(
     }
 
     lockDialog?.let { dialog ->
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { lockDialog = null },
             title = { GlitchText(dialog.message) },
             text = { GlitchText(dialog.description) },

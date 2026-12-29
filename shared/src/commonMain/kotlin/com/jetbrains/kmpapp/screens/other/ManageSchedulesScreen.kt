@@ -1,4 +1,7 @@
 package com.jetbrains.kmpapp.screens.other
+
+import com.jetbrains.kmpapp.screens.components.AppAlertDialog
+import com.jetbrains.kmpapp.screens.components.DialogCheck
 import com.jetbrains.kmpapp.screens.components.PickerShape
 import com.jetbrains.kmpapp.screens.components.AppDropdownMenu
 import com.jetbrains.kmpapp.theme.GlitchText
@@ -24,7 +27,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -41,7 +43,6 @@ import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.foundation.text.input.*
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -52,7 +53,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -76,7 +76,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -476,7 +475,7 @@ fun ManageSchedulesScreen(
     }
 
     if (showEmptyDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showEmptyDialog = false },
             icon = { Icon(Icons.Default.Add, contentDescription = null) },
             title = { GlitchText("Пустое расписание", fontWeight = FontWeight.Bold) },
@@ -513,7 +512,7 @@ fun ManageSchedulesScreen(
     }
 
     if (showComboDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showComboDialog = false },
             icon = { Icon(Icons.Default.Layers, contentDescription = null) },
             title = { GlitchText("Соединить расписания", fontWeight = FontWeight.Bold) },
@@ -546,41 +545,9 @@ fun ManageSchedulesScreen(
                         ) {
                             items(comboCandidates, key = { it.id }) { target ->
                                 val checked = target.id in comboSelectedIds
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(PickerShape)
-                                        .clickable {
-                                            comboSelectedIds = if (checked) {
-                                                comboSelectedIds - target.id
-                                            } else {
-                                                comboSelectedIds + target.id
-                                            }
-                                        },
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Checkbox(
-                                        checked = checked,
-                                        onCheckedChange = {
-                                            comboSelectedIds = if (checked) {
-                                                comboSelectedIds - target.id
-                                            } else {
-                                                comboSelectedIds + target.id
-                                            }
-                                        }
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        GlitchText(
-                                            text = target.targetTitle,
-                                            style = MaterialTheme.typography.bodyMedium
-                                        )
-                                        GlitchText(
-                                            text = target.displayTypeName,
-                                            fontSize = 12.sp,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
+                                DialogCheck(target.targetTitle, checked, target.displayTypeName) { selected ->
+                                    comboSelectedIds = if (selected) comboSelectedIds + target.id
+                                    else comboSelectedIds - target.id
                                 }
                             }
                         }
@@ -605,7 +572,7 @@ fun ManageSchedulesScreen(
 
     if (pendingDeleteTarget != null) {
         val target = pendingDeleteTarget
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { pendingDeleteId = null },
             icon = { Icon(Icons.Default.Delete, contentDescription = null) },
             title = { GlitchText("Удалить расписание?", fontWeight = FontWeight.Bold) },
@@ -658,7 +625,7 @@ fun ManageSchedulesScreen(
     }
 
     if (showImportDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showImportDialog = false },
             icon = { Icon(Icons.Default.Link, contentDescription = null) },
             title = { GlitchText("Импортировать по ссылке", fontWeight = FontWeight.Bold) },

@@ -1,5 +1,7 @@
 package com.jetbrains.kmpapp.screens.other
 
+import com.jetbrains.kmpapp.screens.components.AppAlertDialog
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -50,7 +51,7 @@ fun ReviewPromptDialog(
     val uriHandler = LocalUriHandler.current
     val canReview = installSource.hasStoreListing
 
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onLater,
         icon = {
             Icon(
@@ -70,13 +71,9 @@ fun ReviewPromptDialog(
             Column {
                 GlitchText(
                     text = if (canReview) {
-                        "Приложение делают студенты в свободное время, без рекламы и " +
-                            "подписок. Звезда на GitHub и отзыв в RuStore помогают нам " +
-                            "видеть, что это нужно, — и находить новых пользователей."
+                        "Мы делаем приложение в свободное от пар время. Если оно выручает, поддержи нас звездой на GitHub или отзывом в RuStore."
                     } else {
-                        "Приложение делают студенты в свободное время, без рекламы и " +
-                            "подписок. Звезда на GitHub помогает нам видеть, что это " +
-                            "нужно, — и находить новых пользователей."
+                        "Мы делаем приложение в свободное от пар время. Если оно выручает, поддержи нас звездой на GitHub."
                     },
                     style = MaterialTheme.typography.bodyMedium
                 )

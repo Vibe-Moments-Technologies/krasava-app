@@ -1,4 +1,6 @@
 package com.jetbrains.kmpapp.screens.other
+
+import com.jetbrains.kmpapp.screens.components.AppAlertDialog
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +20,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -190,7 +191,7 @@ internal fun DebugTestsScreen(viewModel: OtherViewModel, onBack: () -> Unit) {
     if (prompt) {
         var pin by remember { mutableStateOf("") }
         var invalid by remember { mutableStateOf(false) }
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { prompt = false },
             title = { GlitchText("Разблокировать тестовые действия") },
             text = {
@@ -362,7 +363,7 @@ internal fun DebugStorageScreen(viewModel: OtherViewModel, onBack: () -> Unit) {
     }
 
     if (showClearCacheDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showClearCacheDialog = false },
             title = { GlitchText("Очистить кеш расписаний?") },
             text = { GlitchText("Сохранённые расписания будут загружены заново при следующем обновлении.") },
@@ -379,7 +380,7 @@ internal fun DebugStorageScreen(viewModel: OtherViewModel, onBack: () -> Unit) {
     }
 
     if (showResetDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { if (!resetting) showResetDialog = false },
             title = { GlitchText("Сбросить все данные?") },
             text = { GlitchText("Расписания, задачи и конспекты будут удалены. Пометки к парам и предметам, настройки диагностики и уведомлений сохранятся. После сброса перезапустите приложение.") },

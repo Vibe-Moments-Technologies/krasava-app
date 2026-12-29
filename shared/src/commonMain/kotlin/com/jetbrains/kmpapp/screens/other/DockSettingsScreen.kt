@@ -1,4 +1,6 @@
 package com.jetbrains.kmpapp.screens.other
+
+import com.jetbrains.kmpapp.screens.components.AppAlertDialog
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.foundation.background
@@ -67,7 +69,7 @@ fun InterfaceSettingsScreen(
     PlatformBackHandler(onBack = onBack)
 
     val dockTabs by viewModel.dockTabs.collectAsState()
-    val availableHiddenTabs = AppTab.entries.filter { it !in dockTabs }
+    val availableHiddenTabs = AppTab.entries.filter { it.isEnabled && it !in dockTabs }
     // Сервисы закреплены, если в доке нет ни одного другого скрываемого
     // раздела: минус по ним не работает, показывает подсказку.
     val isServicesLocked =
@@ -256,7 +258,7 @@ fun InterfaceSettingsScreen(
     }
 
     if (showServicesLockInfo) {
-        androidx.compose.material3.AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showServicesLockInfo = false },
             title = { GlitchText("Раздел закреплён") },
             text = {

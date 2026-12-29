@@ -41,17 +41,13 @@ import com.jetbrains.kmpapp.screens.components.PlatformBackHandler
 import com.jetbrains.kmpapp.screens.components.halloweenEmoji
 import com.jetbrains.kmpapp.screens.components.isService
 import com.jetbrains.kmpapp.screens.compare.CompareScheduleScreen
-import com.jetbrains.kmpapp.screens.compare.CompareScheduleViewModel
 import com.jetbrains.kmpapp.screens.map.MapScreen
 import com.jetbrains.kmpapp.screens.notes.NotesScreen
-import com.jetbrains.kmpapp.screens.notes.NotesViewModel
 import com.jetbrains.kmpapp.screens.other.OtherViewModel
 import com.jetbrains.kmpapp.screens.games.GamesScreen
 import com.jetbrains.kmpapp.screens.games.GamesViewModel
 import com.jetbrains.kmpapp.screens.rooms.FreeRoomsScreen
-import com.jetbrains.kmpapp.screens.rooms.FreeRoomsViewModel
 import com.jetbrains.kmpapp.screens.tasks.TasksScreen
-import com.jetbrains.kmpapp.screens.tasks.TasksViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -96,10 +92,6 @@ private val SERVICE_DISPLAY_TITLES = mapOf(
 fun ServicesScreen(
     viewModel: ServicesViewModel,
     dockTabs: List<AppTab>,
-    tasksViewModel: TasksViewModel = org.koin.compose.viewmodel.koinViewModel(),
-    freeRoomsViewModel: FreeRoomsViewModel = org.koin.compose.viewmodel.koinViewModel(),
-    compareViewModel: CompareScheduleViewModel = org.koin.compose.viewmodel.koinViewModel(),
-    notesViewModel: NotesViewModel = org.koin.compose.viewmodel.koinViewModel(),
     gamesViewModel: GamesViewModel = org.koin.compose.viewmodel.koinViewModel(),
     otherViewModel: OtherViewModel = org.koin.compose.viewmodel.koinViewModel(),
     modifier: Modifier = Modifier
@@ -155,11 +147,11 @@ fun ServicesScreen(
             when (service as AppTab) {
                 AppTab.FREE_ROOMS -> {
                     PlatformBackHandler(onBack = back)
-                    FreeRoomsScreen(viewModel = freeRoomsViewModel)
+                    FreeRoomsScreen(viewModel = org.koin.compose.viewmodel.koinViewModel(), onExit = back)
                 }
                 AppTab.TASKS -> {
                     PlatformBackHandler(onBack = back)
-                    TasksScreen(viewModel = tasksViewModel)
+                    TasksScreen(viewModel = org.koin.compose.viewmodel.koinViewModel())
                 }
                 AppTab.MAP -> {
                     PlatformBackHandler(onBack = back)
@@ -167,11 +159,11 @@ fun ServicesScreen(
                 }
                 AppTab.NOTES -> {
                     PlatformBackHandler(onBack = back)
-                    NotesScreen(viewModel = notesViewModel)
+                    NotesScreen(viewModel = org.koin.compose.viewmodel.koinViewModel())
                 }
                 AppTab.COMPARE -> {
                     PlatformBackHandler(onBack = back)
-                    CompareScheduleScreen(viewModel = compareViewModel)
+                    CompareScheduleScreen(viewModel = org.koin.compose.viewmodel.koinViewModel())
                 }
                 AppTab.GAMES -> {
                     PlatformBackHandler(onBack = back)

@@ -22,6 +22,8 @@ class ScheduleApp : Application() {
     override fun onCreate() {
         super.onCreate()
         AndroidContextProvider.context = this
+        // Android starts parsing the XML asynchronously. Overlap it with Koin setup.
+        getSharedPreferences(com.jetbrains.kmpapp.data.storage.SCHEDULE_PREFS, MODE_PRIVATE)
         // Реальная Activity нужна платформенным вызовам (скрытие клавиатуры и т.п.).
         com.jetbrains.kmpapp.screens.components.AndroidActivityHolder.install(this)
         initKoin()

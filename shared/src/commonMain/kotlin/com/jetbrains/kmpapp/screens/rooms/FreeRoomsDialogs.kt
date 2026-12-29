@@ -1,4 +1,6 @@
 package com.jetbrains.kmpapp.screens.rooms
+
+import com.jetbrains.kmpapp.screens.components.AppAlertDialog
 import com.jetbrains.kmpapp.screens.components.PickerOption
 import com.jetbrains.kmpapp.theme.GlitchText
 
@@ -7,14 +9,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,20 +29,11 @@ internal fun CampusPickerDialog(
     onSelect: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { GlitchText("Выберите корпус", fontWeight = FontWeight.Bold) },
-        text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                campuses.forEach { campus ->
-                    PickerOption(campus, selectedCampus.equals(campus, ignoreCase = true)) { onSelect(campus) }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { GlitchText("Закрыть") }
+    com.jetbrains.kmpapp.screens.components.ChoiceDialog("Выберите корпус", onDismiss) {
+        campuses.forEach { campus ->
+            PickerOption(campus, selectedCampus.equals(campus, ignoreCase = true)) { onSelect(campus) }
         }
-    )
+    }
 }
 
 @Composable
@@ -54,25 +43,16 @@ internal fun BellPickerDialog(
     onSelect: (Int?) -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { GlitchText("Выберите пару", fontWeight = FontWeight.Bold) },
-        text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                PickerOption("Все пары (без фильтра)", selectedBell == null) { onSelect(null) }
-                val allDay = com.jetbrains.kmpapp.data.model.FREE_ROOMS_ALL_DAY_BELL
-                PickerOption("Весь день", selectedBell == allDay) { onSelect(allDay) }
-                bellSlots.forEach { slot ->
-                    PickerOption("${slot.bell} пара", selectedBell == slot.bell, "${slot.start}–${slot.end}") {
-                        onSelect(slot.bell)
-                    }
-                }
+    com.jetbrains.kmpapp.screens.components.ChoiceDialog("Выберите пару", onDismiss) {
+        PickerOption("Все пары (без фильтра)", selectedBell == null) { onSelect(null) }
+        val allDay = com.jetbrains.kmpapp.data.model.FREE_ROOMS_ALL_DAY_BELL
+        PickerOption("Весь день", selectedBell == allDay) { onSelect(allDay) }
+        bellSlots.forEach { slot ->
+            PickerOption("${slot.bell} пара", selectedBell == slot.bell, "${slot.start}–${slot.end}") {
+                onSelect(slot.bell)
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { GlitchText("Закрыть") }
         }
-    )
+    }
 }
 
 @Composable
@@ -82,21 +62,12 @@ internal fun FloorPickerDialog(
     onSelect: (Int?) -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { GlitchText("Выберите этаж", fontWeight = FontWeight.Bold) },
-        text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                PickerOption("Все этажи", selectedFloor == null) { onSelect(null) }
-                floors.forEach { floor ->
-                    PickerOption("$floor этаж", selectedFloor == floor) { onSelect(floor) }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { GlitchText("Закрыть") }
+    com.jetbrains.kmpapp.screens.components.ChoiceDialog("Выберите этаж", onDismiss) {
+        PickerOption("Все этажи", selectedFloor == null) { onSelect(null) }
+        floors.forEach { floor ->
+            PickerOption("$floor этаж", selectedFloor == floor) { onSelect(floor) }
         }
-    )
+    }
 }
 
 @Composable
@@ -106,7 +77,7 @@ internal fun RoomDetailDialog(
     bellSlots: List<FreeRoomBellSlot>,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Column {

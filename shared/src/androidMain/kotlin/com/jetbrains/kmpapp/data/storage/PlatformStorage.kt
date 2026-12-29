@@ -4,9 +4,11 @@ import android.content.Context
 import android.content.SharedPreferences
 import java.io.File
 
+const val SCHEDULE_PREFS = "krasava_schedule_cache"
+
 actual class PlatformStorage actual constructor() {
     private val prefs: SharedPreferences?
-        get() = AndroidContextProvider.context?.getSharedPreferences("krasava_schedule_cache", Context.MODE_PRIVATE)
+        get() = AndroidContextProvider.context?.getSharedPreferences(SCHEDULE_PREFS, Context.MODE_PRIVATE)
             ?.also(::migrateFallbackToPrefs)
 
     private val fallbackDir: File by lazy {

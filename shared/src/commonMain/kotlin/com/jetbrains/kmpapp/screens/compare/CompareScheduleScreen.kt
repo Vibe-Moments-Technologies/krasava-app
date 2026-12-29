@@ -191,7 +191,7 @@ private fun ComparisonResults(
             return@Column
         }
         if (comparison.targets != selected || comparison.days.firstOrNull()?.date != week) {
-            LinearProgressIndicator(Modifier.fillMaxWidth())
+            com.jetbrains.kmpapp.screens.components.Situation("Сравниваю расписания", Modifier.fillMaxSize(), onCancel = back)
             return@Column
         }
         val header: @Composable () -> Unit = {

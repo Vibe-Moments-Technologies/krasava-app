@@ -82,6 +82,12 @@ fun DataAndCacheScreen(
         org.koin.compose.koinInject()
     val notes by notesStorage.notes.collectAsState()
 
+    val notesBytes by androidx.compose.runtime.produceState(0L, notesStorage, notes) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            notesStorage.getStorageSizeBytes()
+        }
+    }
+
     // Реальный объём SVG-карт: читается из ресурсов, а не константа.
     var mapsBytes by remember { mutableStateOf(0L) }
     LaunchedEffect(Unit) {
@@ -251,7 +257,7 @@ fun DataAndCacheScreen(
                         Spacer(modifier = Modifier.height(6.dp))
                         GlitchText(
                             text = "Сейчас ${notes.size} заметок на " +
-                                StorageStats.formatBytes(notesStorage.getStorageSizeBytes()) +
+                                StorageStats.formatBytes(notesBytes) +
                                 ". Привязанные к занятиям старше 90 дней можно удалить.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant

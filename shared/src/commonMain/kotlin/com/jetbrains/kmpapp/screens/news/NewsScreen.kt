@@ -35,6 +35,7 @@ import com.jetbrains.kmpapp.data.news.NewsBlock
 import com.jetbrains.kmpapp.data.news.NewsRepository
 import com.jetbrains.kmpapp.data.news.NewsSource
 import com.jetbrains.kmpapp.data.power.PlatformPowerManager
+import com.jetbrains.kmpapp.screens.components.AppTab
 import com.jetbrains.kmpapp.screens.components.LayeredNavHost
 import com.jetbrains.kmpapp.screens.components.PlatformBackHandler
 import com.jetbrains.kmpapp.screens.components.ServiceBackButton
@@ -45,6 +46,7 @@ import org.koin.compose.koinInject
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun NewsScreen() {
+    if (!AppTab.NEWS.isEnabled) return
     val repository = koinInject<NewsRepository>()
     val power = koinInject<PlatformPowerManager>()
     val lowPower by power.isLowPowerMode.collectAsState()

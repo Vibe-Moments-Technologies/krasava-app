@@ -21,6 +21,8 @@ import com.jetbrains.kmpapp.data.model.newUserLessonId
 import com.jetbrains.kmpapp.data.model.parseUserLessonRef
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -112,8 +114,11 @@ class ScheduleViewModel internal constructor(
 
     // VPN ломает доступ к серверам МИРЭА (только с IP России) —
     // обновляется существующим 30-секундным тиком, UI показывает плашку.
-    private val _isVpnActive = MutableStateFlow(com.jetbrains.kmpapp.data.network.detectVpnActive())
+    private val _isVpnActive = MutableStateFlow(false)
     val isVpnActive: StateFlow<Boolean> = _isVpnActive.asStateFlow()
+
+    private val visible = MutableStateFlow(false)
+    fun setVisible(value: Boolean) { visible.value = value }
 
     init {
         viewModelScope.launch {
@@ -134,14 +139,15 @@ class ScheduleViewModel internal constructor(
         }
 
         viewModelScope.launch {
-            repository.appForeground.collectLatest { foreground ->
+            combine(repository.appForeground, visible, vpnWarningEnabled) { fg, shown, warn -> (fg && shown) to warn }.collectLatest { (foreground, warn) ->
                 while (foreground) {
                     val lowPower = repository.isLowPowerMode.value
                     _today.value = DateUtils.today()
                     _currentMinutes.value = DateUtils.currentTimeMinutes()
-                    _isVpnActive.value = com.jetbrains.kmpapp.data.network.detectVpnActive()
+                    _isVpnActive.value = warn && com.jetbrains.kmpapp.data.network.detectVpnActive()
                     if (!_isVpnActive.value || !vpnWarningEnabled.value) _vpnDismissed.value = false
-                    val sleepTime = if (lowPower) 60_000L else 30_000L
+                    val interval = if (lowPower) 60_000L else 30_000L
+                    val sleepTime = interval - kotlin.time.Clock.System.now().toEpochMilliseconds() % interval
                     kotlinx.coroutines.delay(sleepTime)
                 }
             }
@@ -190,8 +196,9 @@ class ScheduleViewModel internal constructor(
     internal val days = combine(
         repository.selectedTarget, repository.displayLessonsByTarget, repository.hiddenLessonsByTarget
     ) { target, lessons, hidden ->
-        if (target == null) ScheduleDays.Empty
-        else ScheduleDays(target.id, lessons[target.id].orEmpty(), hidden[target.id].orEmpty())
+        target?.let { Triple(it.id, lessons[it.id].orEmpty(), hidden[it.id].orEmpty()) }
+    }.distinctUntilChanged().map { input ->
+        input?.let { ScheduleDays(it.first, it.second, it.third) } ?: ScheduleDays.Empty
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ScheduleDays.Empty)
 
@@ -280,6 +287,8 @@ class ScheduleViewModel internal constructor(
         val ref = parseUserLessonRef(lesson.id) ?: return
         repository.deleteUserLesson(ref.ruleId, ref.date, scope)
     }
+
+    fun cancelLoad() = repository.cancelCurrentLoad()
 
     fun refresh() {
         repository.refreshCurrentSchedule()

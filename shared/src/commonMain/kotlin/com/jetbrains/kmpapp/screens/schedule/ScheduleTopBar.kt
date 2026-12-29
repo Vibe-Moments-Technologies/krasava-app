@@ -7,6 +7,7 @@ import com.jetbrains.kmpapp.screens.components.PickerShape
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -284,8 +285,8 @@ fun HeaderButtonBubble(
 ) {
     AnimatedVisibility(
         visible = visible && buttons.isNotEmpty(),
-        enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
-        exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top),
+        enter = headerMenuEnter,
+        exit = headerMenuExit,
         modifier = modifier
     ) {
         Column(horizontalAlignment = Alignment.End) {
@@ -377,3 +378,6 @@ internal fun ScheduleSelector(
         }
     }
 }
+
+internal val headerMenuEnter = fadeIn(tween(160)) + expandVertically(tween(220), expandFrom = Alignment.Top)
+internal val headerMenuExit = fadeOut(tween(120)) + shrinkVertically(tween(160), shrinkTowards = Alignment.Top)

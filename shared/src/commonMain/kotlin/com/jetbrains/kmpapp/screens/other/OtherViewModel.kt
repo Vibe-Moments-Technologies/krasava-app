@@ -334,7 +334,8 @@ class OtherViewModel(
         _activeSubScreen.value = history.removeLastOrNull() ?: _activeSubScreen.value.parent() ?: OtherSubScreen.ROOT
     }
 
-    private val _storageStats = MutableStateFlow(repository.getStorageStats())
+    private val _storageStats = MutableStateFlow(StorageStats())
+    private var statsJob: kotlinx.coroutines.Job? = null
     val storageStats: StateFlow<StorageStats> = _storageStats.asStateFlow()
 
     /** Счётчик запусков — для отладки просьбы о звезде/отзыве. */
@@ -344,7 +345,10 @@ class OtherViewModel(
     fun forceReviewPrompt() = repository.forceReviewPromptForDebug()
 
     fun refreshStorageStats() {
-        _storageStats.value = repository.getStorageStats()
+        statsJob?.cancel()
+        statsJob = viewModelScope.launch {
+            _storageStats.value = kotlinx.coroutines.withContext(Dispatchers.IO) { repository.getStorageStats() }
+        }
     }
 
     // Команда проекта показывается из захардкоженного списка TeamMembers
@@ -460,7 +464,7 @@ class OtherViewModel(
     fun clearCache() {
         viewModelScope.launch {
             repository.clearCache()
-            _storageStats.value = repository.getStorageStats()
+            refreshStorageStats()
         }
     }
 
@@ -471,7 +475,8 @@ class OtherViewModel(
                 taskRepository.clearAllData()
                 repository.resetAllData()
                 DebugConfig.reset()
-                _storageStats.value = repository.getStorageStats()
+                statsJob?.cancel()
+                _storageStats.value = StorageStats()
             }
             onComplete()
         }

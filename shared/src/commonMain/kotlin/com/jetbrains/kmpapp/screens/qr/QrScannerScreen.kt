@@ -1,5 +1,7 @@
 package com.jetbrains.kmpapp.screens.qr
 
+import com.jetbrains.kmpapp.screens.components.AppAlertDialog
+
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.animation.AnimatedVisibility
@@ -35,7 +37,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.TravelExplore
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -209,11 +210,8 @@ fun QrScannerScreen(
     // и явное «не связано с МИРЭА».
     val foreignUrl = currentCode?.let { extractUrl(it) }?.takeIf { !isMireaUrl(it) }
     if (showForeignDialog && foreignUrl != null) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showForeignDialog = false },
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            titleContentColor = MaterialTheme.colorScheme.onSurface,
-            textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             title = {
                 GlitchText(
                     text = "Переход по ссылке",

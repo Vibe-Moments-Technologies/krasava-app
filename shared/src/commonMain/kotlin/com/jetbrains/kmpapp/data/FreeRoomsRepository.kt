@@ -14,6 +14,8 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import kotlin.time.Duration.Companion.hours
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class FreeRoomsRepository(
     private val client: HttpClient,
@@ -42,27 +44,34 @@ class FreeRoomsRepository(
         }
     }
 
-    /**
-     * Экспериментальный fallback: свободные аудитории из публичного API
-     * Mirea Ninja на конкретный интервал (дата + пара). Работает только когда
-     * включён тумблер альтернативного источника.
-     */
+    private val catalogLock = Mutex()
+    private var catalog = emptyList<String>()
+    private var catalogLoadedAt: kotlin.time.TimeMark? = null
+
+    private suspend fun campusLabels(): List<String> = catalogLock.withLock {
+        if (catalogLoadedAt?.elapsedNow()?.let { it < 4.hours } == true) return@withLock catalog
+        val labels = try {
+            alternativeApi.getCampusLabels()
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            emptyList()
+        }
+        if (labels.isNotEmpty()) {
+            catalog = labels
+            catalogLoadedAt = kotlin.time.TimeSource.Monotonic.markNow()
+        }
+        catalog.ifEmpty { listOf("В-78", "В-86", "С-20", "МП-1") }
+    }
+
     suspend fun getAlternativeFreeRooms(
         dateIso: String,
         bellNumber: Int?
     ): FreeRoomsData? {
-        // Резервный источник для аудиторий работает автоматически, когда
-        // основной фид пуст/устарел (тумблер управляет только расписанием).
         val requestedBell = bellNumber?.takeIf { it != com.jetbrains.kmpapp.data.model.FREE_ROOMS_ALL_DAY_BELL }
         // Корпуса берём из каталога карт того же API: в free_rooms_window
         // встречаются мусорные метки («База», «Технопарк…»), часть из них
         // вызывала падение на устройстве.
-        val campusLabels = try {
-            alternativeApi.getCampusLabels()
-        } catch (e: Exception) {
-            println("Alternative campuses failed: ${e.message}")
-            listOf("В-78", "В-86", "С-20", "МП-1")
-        }
+        val campusLabels = campusLabels()
         val allowed = campusLabels.toSet()
 
         // API возвращает аудитории, свободные В ЗАПРОШЕННОМ ИНТЕРВАЛЕ.
@@ -107,7 +116,7 @@ class FreeRoomsRepository(
         }
         val campuses = campusLabels.sorted()
         return FreeRoomsData(
-            updatedAt = dateIso,
+            updatedAt = kotlin.time.Clock.System.now().toString(),
             dateRange = FreeRoomsDateRange(start = dateIso, end = dateIso),
             campuses = campuses,
             bellSlots = defaultBells.map {

@@ -3,6 +3,12 @@ package com.jetbrains.kmpapp.data
 import com.jetbrains.kmpapp.data.model.Lesson
 import com.jetbrains.kmpapp.data.model.RefreshStatus
 import com.jetbrains.kmpapp.data.model.ScheduleTarget
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -17,15 +23,26 @@ internal class ScheduleRefreshState(
     private val sourceLocks = List(32) { Mutex() }
     private class Completion(val target: ScheduleTarget, val status: RefreshStatus)
     private val completions = MutableStateFlow<Map<Int, Completion>>(emptyMap())
-    private val activeCount = MutableStateFlow(0)
-    val active = activeCount.asStateFlow()
+    private val running = MutableStateFlow<Map<Job, ScheduleTarget>>(emptyMap())
+    val active = running.asStateFlow()
 
-    suspend fun track(visible: Boolean, block: suspend () -> Unit) {
-        if (visible) activeCount.update { it + 1 }
-        try {
-            block()
-        } finally {
-            if (visible) activeCount.update { it - 1 }
+    // Cancel only the selected request, never the long-lived collector or another group.
+    fun cancel(target: ScheduleTarget) {
+        running.value.forEach { (job, owner) -> if (owner === target) job.cancel() }
+    }
+
+    suspend fun track(target: ScheduleTarget, visible: Boolean, block: suspend () -> Unit) {
+        if (!visible) return block()
+        coroutineScope {
+            launch(start = CoroutineStart.UNDISPATCHED) {
+                val job = coroutineContext[Job]!!
+                running.update { it + (job to target) }
+                try {
+                    block()
+                } finally {
+                    running.update { it - job }
+                }
+            }
         }
     }
 
@@ -50,6 +67,7 @@ internal class ScheduleRefreshState(
     }
 
     suspend fun <T> commit(target: ScheduleTarget, write: () -> T): T? = mutationMutex.withLock {
+        currentCoroutineContext().ensureActive()
         if (isCurrent(target)) write() else null
     }
 

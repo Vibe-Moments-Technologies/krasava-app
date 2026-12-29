@@ -20,7 +20,8 @@ import com.jetbrains.kmpapp.data.model.UserLessonDeleteScope
 import com.jetbrains.kmpapp.data.model.forComboSource
 import com.jetbrains.kmpapp.data.model.orderedForDisplay
 import com.jetbrains.kmpapp.data.model.withoutHiddenLessons
-import com.jetbrains.kmpapp.data.network.detectVpnActive
+import com.jetbrains.kmpapp.data.network.networkAvailable
+import kotlinx.coroutines.flow.distinctUntilChanged
 import com.jetbrains.kmpapp.data.share.ScheduleShareCodec
 import com.jetbrains.kmpapp.data.share.SharedSchedule
 import com.jetbrains.kmpapp.data.parser.MireaICalParser
@@ -93,7 +94,7 @@ class ScheduleRepository(
             )
         }
         base + combos
-    }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
+    }.stateIn(scope, SharingStarted.WhileSubscribed(5000), emptyMap())
     val showEmptyLessons: StateFlow<Boolean> = storage.showEmptyLessons
     val themeMode: StateFlow<ThemeMode> = storage.themeMode
     val dockTabs: StateFlow<List<com.jetbrains.kmpapp.screens.components.AppTab>> = storage.dockTabs
@@ -128,7 +129,9 @@ class ScheduleRepository(
         }
     }
 
-    val isLoading: StateFlow<Boolean> = refreshState.active.map { it > 0 }
+    val isLoading: StateFlow<Boolean> = combine(refreshState.active, selectedTarget) { jobs, target ->
+        jobs.values.any { it === target }
+    }
         .stateIn(scope, SharingStarted.Eagerly, false)
 
     private val _errorMessage = MutableStateFlow<String?>(null)
@@ -463,8 +466,23 @@ class ScheduleRepository(
             storage.selectedTarget.collectLatest { target ->
                 _errorMessage.value = null
                 _refreshStatus.value = null
-                if (target != null && (!target.isLocal || target.isCombo)) {
-                    refreshSchedule(target, automatic = true)
+                if (target == null || target.isLocal && !target.isCombo) return@collectLatest
+                appForeground.collectLatest { visible ->
+                    if (visible) {
+                        combine(networkAvailable(), isLowPowerMode, DebugConfig.isOfflineSimulated) { online, saving, simulated ->
+                            (online && !simulated) to saving
+                        }.distinctUntilChanged().collect { (online, _) ->
+                            if (online) {
+                                refreshSchedule(target, automatic = true)
+                            } else {
+                                val sources = remoteSources(target)
+                                sources.forEach { storage.awaitCachedLessons(it.id) }
+                                if (sources.isNotEmpty() && sources.all { storage.getLessons(it.id).isNullOrEmpty() }) {
+                                    _errorMessage.value = "Проверь подключение к интернету и попробуй снова."
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -532,6 +550,12 @@ class ScheduleRepository(
         storage.deleteUserLesson(target, ruleId, date, scope)
     }
 
+    fun cancelCurrentLoad() {
+        val target = selectedTarget.value ?: return
+        refreshState.cancel(target)
+        _errorMessage.value = "Загрузка остановлена. Можно повторить или выбрать другое расписание."
+    }
+
     fun refreshCurrentSchedule() {
         val current = selectedTarget.value ?: return
         scope.launch {
@@ -545,12 +569,14 @@ class ScheduleRepository(
         }
     }
 
+    private fun remoteSources(target: ScheduleTarget) = if (target.isCombo) savedTargets.value.filter {
+        it.id in target.comboSourceIds && !it.isLocal && !it.isCombo
+    } else listOf(target)
+
     private suspend fun refreshSchedule(target: ScheduleTarget, automatic: Boolean = false) {
         val current = savedTargets.value.firstOrNull { it === target } ?: return
         if (current.isLocal && !current.isCombo) return
-        val sources = if (current.isCombo) savedTargets.value.filter {
-            it.id in current.comboSourceIds && !it.isLocal && !it.isCombo
-        } else listOf(current)
+        val sources = remoteSources(current)
         val requested = sources.filter { source ->
             storage.awaitCachedLessons(source.id)
             !automatic || needsScheduleFetch(
@@ -561,7 +587,7 @@ class ScheduleRepository(
         }
         if (requested.isEmpty()) return
         val silent = automatic && requested.all { !storage.getLessons(it.id).isNullOrEmpty() }
-        refreshState.track(visible = !silent) {
+        refreshState.track(current, visible = !silent) {
             if (!silent && selectedTarget.value?.id == current.id) _errorMessage.value = null
             val results = requested.mapNotNull { source ->
                 refreshState.refresh(source) { downloadSource(source) }
@@ -570,6 +596,9 @@ class ScheduleRepository(
                 if (selectedTarget.value?.id != current.id) return@commit
                 val failure = results.filterIsInstance<RefreshStatus.Error>().firstOrNull()
                 if (failure != null) {
+                    if (current.isCombo && current.comboSourceIds.all { storage.getLessons(it).isNullOrEmpty() }) {
+                        _errorMessage.value = failure.code.description
+                    }
                     _refreshStatus.value = if (current.isCombo) {
                         val updated = results.count { it is RefreshStatus.Success }
                         failure.copy(message = "Обновлено расписаний: ${updated} из ${requested.size}")
@@ -654,7 +683,7 @@ class ScheduleRepository(
             val failure = RefreshStatus.Error(code)
             refreshState.commit(target) {
                 if (storage.getLessons(target.id).isNullOrEmpty() && selectedTarget.value?.id == target.id) {
-                    _errorMessage.value = "Ошибка (${code.code}): ${code.shortTitle}"
+                    _errorMessage.value = code.description
                 }
                 failure
             }
@@ -687,7 +716,7 @@ class ScheduleRepository(
         } else {
             emptyList()
         }
-        val merged = userOccurrences + remote
+        val merged = if (userOccurrences.isEmpty()) remote else userOccurrences + remote
         return if (hideAdditional) {
             merged.filter { it.lessonType != LessonType.ADDITIONAL }
         } else {
@@ -728,33 +757,6 @@ class ScheduleRepository(
         }
     }
 
-    /**
-     * Разворачивает правила повторяющихся пар в карточки на диапазон,
-     * покрывающий пейджер дней (±1000 дней от сегодня). Базовая дата
-     * добавляется всегда, даже если оказалась за пределами окна.
-     */
-    private fun expandUserLessons(rules: List<UserLesson>): List<Lesson> {
-        if (rules.isEmpty()) return emptyList()
-        val today = DateUtils.today()
-        val start = today.minus(DatePeriod(days = 1000))
-        val end = today.plus(DatePeriod(days = 1000))
-        val result = mutableListOf<Lesson>()
-        rules.forEach { rule ->
-            var day = start
-            while (day.dayOfWeek != rule.date.dayOfWeek) {
-                day = day.plus(DatePeriod(days = 1))
-            }
-            while (day <= end) {
-                if (rule.occursOn(day)) result += rule.toLesson(day)
-                day = day.plus(DatePeriod(days = 7))
-            }
-            if (rule.date < start || rule.date > end) {
-                if (rule.occursOn(rule.date)) result += rule.toLesson(rule.date)
-            }
-        }
-        return result.sortedWith(compareBy({ it.date }, { it.bellNumber }))
-    }
-
     suspend fun clearCache() {
         storage.scheduleMutationMutex.withLock {
             pending.value = emptyMap()
@@ -773,6 +775,36 @@ class ScheduleRepository(
         _refreshStatus.value = null
         storage.resetAllData()
     }
+}
+
+/**
+ * Разворачивает правила повторяющихся пар в карточки на диапазон,
+ * покрывающий пейджер дней (±1000 дней от сегодня). Базовая дата
+ * добавляется всегда, даже если оказалась за пределами окна.
+ */
+internal fun expandUserLessons(rules: List<UserLesson>, today: LocalDate = DateUtils.today()): List<Lesson> {
+    if (rules.isEmpty()) return emptyList()
+    val start = today.minus(DatePeriod(days = 1000))
+    val end = today.plus(DatePeriod(days = 1000))
+    val result = mutableListOf<Lesson>()
+    rules.forEach { rule ->
+        if (!rule.repeatEven && !rule.repeatOdd) {
+            if (rule.occursOn(rule.date)) result += rule.toLesson(rule.date)
+            return@forEach
+        }
+        var day = start
+        while (day.dayOfWeek != rule.date.dayOfWeek) {
+            day = day.plus(DatePeriod(days = 1))
+        }
+        while (day <= end) {
+            if (rule.occursOn(day)) result += rule.toLesson(day)
+            day = day.plus(DatePeriod(days = 7))
+        }
+        if (rule.date < start || rule.date > end) {
+            if (rule.occursOn(rule.date)) result += rule.toLesson(rule.date)
+        }
+    }
+    return result.sortedWith(compareBy({ it.date }, { it.bellNumber }))
 }
 
 internal fun needsScheduleFetch(hasCache: Boolean, ageMs: Long, backgroundSyncAllowed: Boolean): Boolean =

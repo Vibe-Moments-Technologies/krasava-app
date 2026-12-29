@@ -101,6 +101,11 @@ fun ScheduleScreen(
     // настройка «Кнопка сканера QR» включена).
     onOpenQrScanner: (() -> Unit)? = null
 ) {
+    val visible = com.jetbrains.kmpapp.screens.components.LocalBackHandlerEnabled.current
+    androidx.compose.runtime.DisposableEffect(visible, viewModel) {
+        viewModel.setVisible(visible)
+        onDispose { viewModel.setVisible(false) }
+    }
     val selectedLessonForDetail by viewModel.selectedLessonForDetail.collectAsState()
 
     LayeredNavHost(
@@ -307,11 +312,23 @@ private fun ScheduleMainContent(
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     scheduleTouched.value = true
                     val point = origin + down.position
-                    if (selectorOpen && point !in selectorAnchor && point !in selectorBounds) {
+                    val dismissSelector = selectorOpen && point !in selectorAnchor && point !in selectorBounds
+                    val dismissHeader = headerMenuOpen && point !in menuBounds && point !in bubbleBounds
+                    if (dismissSelector) {
                         selectorOpen = false
                     }
-                    if (headerMenuOpen && point !in menuBounds && point !in bubbleBounds) {
-                        headerMenuOpen = false
+                    if (dismissHeader) headerMenuOpen = false
+                    // Закрывающий тап не открывает пару под меню. Свайп остаётся у списка.
+                    if ((dismissSelector || dismissHeader) && point.y > maxOf(selectorAnchor.bottom, menuBounds.bottom)) {
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            val change = event.changes.singleOrNull() ?: break
+                            if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) break
+                            if (!change.pressed) {
+                                change.consume()
+                                break
+                            }
+                        }
                     }
                 }
             }
@@ -399,7 +416,7 @@ private fun ScheduleMainContent(
                 }
 
                 PullToRefreshBox(
-                    isRefreshing = isLoading,
+                    isRefreshing = isLoading && !currentDays.isEmpty,
                     onRefresh = { viewModel.refresh() },
                     modifier = Modifier.fillMaxSize()
                 ) {
@@ -443,7 +460,8 @@ private fun ScheduleMainContent(
                                 slots = pageSlots,
                                 listState = pageListState,
                                 errorMessage = errorMessage,
-                                loading = isLoading,
+                                loading = isLoading && currentDays.isEmpty,
+                                onCancel = viewModel::cancelLoad,
                                 currentMinutesState = currentMinutesState,
                                 showLessonProgress = showLessonProgress,
                                 showEmptyLessonProgress = showEmptyLessonProgress,
@@ -467,7 +485,7 @@ private fun ScheduleMainContent(
 
         // Floating update badge overlay (appears OVER the calendar and cards without shifting anything)
         androidx.compose.animation.AnimatedVisibility(
-            visible = refreshStatus != null,
+            visible = refreshStatus != null && errorMessage == null,
             enter = slideInVertically { -it } + androidx.compose.animation.fadeIn(),
             exit = slideOutVertically { -it } + androidx.compose.animation.fadeOut(),
             modifier = Modifier
@@ -575,10 +593,8 @@ private fun ScheduleMainContent(
         val selectorWidth = with(LocalDensity.current) { selectorAnchor.width.toDp() }
         androidx.compose.animation.AnimatedVisibility(
             visible = selectorOpen && savedTargets.isNotEmpty(),
-            enter = androidx.compose.animation.fadeIn() +
-                androidx.compose.animation.expandVertically(expandFrom = Alignment.Top),
-            exit = androidx.compose.animation.fadeOut() +
-                androidx.compose.animation.shrinkVertically(shrinkTowards = Alignment.Top),
+            enter = headerMenuEnter,
+            exit = headerMenuExit,
             modifier = Modifier.align(Alignment.TopStart)
                 .padding(start = 16.dp, end = 16.dp, bottom = 100.dp)
                 .width(selectorWidth.coerceAtLeast(168.dp))

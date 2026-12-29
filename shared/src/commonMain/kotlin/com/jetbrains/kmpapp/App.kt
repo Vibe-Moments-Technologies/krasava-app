@@ -1,5 +1,9 @@
 package com.jetbrains.kmpapp
 
+import com.jetbrains.kmpapp.screens.components.AppAlertDialog
+import com.jetbrains.kmpapp.screens.components.DialogCheck
+import com.jetbrains.kmpapp.screens.components.SeasonOffer
+
 import com.jetbrains.kmpapp.screens.components.LocalBackHandlerEnabled
 import com.jetbrains.kmpapp.screens.components.BackLayer
 import com.jetbrains.kmpapp.screens.components.LocalBackLayer
@@ -41,23 +45,18 @@ import com.jetbrains.kmpapp.screens.components.GESTURE_BLOCKER_HEIGHT
 import com.jetbrains.kmpapp.screens.components.LayeredNavHost
 import com.jetbrains.kmpapp.screens.components.systemGestureBlocker
 import com.jetbrains.kmpapp.screens.compare.CompareScheduleScreen
-import com.jetbrains.kmpapp.screens.compare.CompareScheduleViewModel
 import com.jetbrains.kmpapp.screens.map.MapScreen
 import com.jetbrains.kmpapp.screens.notes.NotesScreen
-import com.jetbrains.kmpapp.screens.notes.NotesViewModel
 import com.jetbrains.kmpapp.screens.other.CoffeeThemeUnlockDialog
 import com.jetbrains.kmpapp.screens.other.OtherScreen
 import com.jetbrains.kmpapp.screens.other.OtherViewModel
 import com.jetbrains.kmpapp.screens.rooms.FreeRoomsScreen
-import com.jetbrains.kmpapp.screens.rooms.FreeRoomsViewModel
 import com.jetbrains.kmpapp.screens.schedule.ScheduleScreen
 import com.jetbrains.kmpapp.screens.schedule.ScheduleViewModel
 import com.jetbrains.kmpapp.screens.services.ServicesScreen
 import com.jetbrains.kmpapp.screens.games.GamesScreen
 import com.jetbrains.kmpapp.screens.games.GamesViewModel
-import com.jetbrains.kmpapp.screens.services.ServicesViewModel
 import com.jetbrains.kmpapp.screens.tasks.TasksScreen
-import com.jetbrains.kmpapp.screens.tasks.TasksViewModel
 import com.jetbrains.kmpapp.theme.cyberpunkColors
 import com.jetbrains.kmpapp.theme.CoffeeDarkColors
 import com.jetbrains.kmpapp.theme.CoffeeGlow
@@ -151,11 +150,6 @@ fun App() {
 
     val scheduleViewModel: ScheduleViewModel = koinViewModel()
     val otherViewModel: OtherViewModel = koinViewModel()
-    val freeRoomsViewModel: FreeRoomsViewModel = koinViewModel()
-    val tasksViewModel: TasksViewModel = koinViewModel()
-    val compareViewModel: CompareScheduleViewModel = koinViewModel()
-    val notesViewModel: NotesViewModel = koinViewModel()
-    val servicesViewModel: ServicesViewModel = koinViewModel()
     val gamesViewModel: GamesViewModel = koinViewModel()
 
     // Тема Error включается теми же правилами, что и в «Сапере» (сломанный
@@ -267,6 +261,13 @@ fun App() {
             color = MaterialTheme.colorScheme.background
         ) {
             var currentTab by remember { mutableStateOf(AppTab.SCHEDULE) }
+            var previousTab by remember { mutableStateOf(AppTab.SCHEDULE) }
+            fun openTab(next: AppTab) {
+                if (next != currentTab) {
+                    previousTab = currentTab
+                    currentTab = next
+                }
+            }
             LaunchedEffect(currentTab) {
                 if (currentTab != AppTab.SCHEDULE) {
                     com.jetbrains.kmpapp.data.config.ScheduleEntryPoint.leaveSchedule()
@@ -322,10 +323,10 @@ fun App() {
                 // (даже при подавлении — в диалоге галочку можно снять).
                 (autoShow) || (manualRequested && res.hasUpdate)
             } == true
-            if (showUpdateDialog) {
+            if (showUpdateDialog && shareRequest == null) {
                 val res = updateResult!!
                 val isCritical = res.urgency == com.jetbrains.kmpapp.data.update.UpdateUrgency.CRITICAL
-                androidx.compose.material3.AlertDialog(
+                AppAlertDialog(
                     onDismissRequest = {
                         updateDialogRequestHandled = updateDialogRequest
                         updateDialogShownFor = res.latestVersion + "_" + res.latestBuild
@@ -392,17 +393,9 @@ fun App() {
                                 style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
                                 color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            androidx.compose.foundation.layout.Row(
-                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                            ) {
-                                androidx.compose.material3.Checkbox(
-                                    checked = suppressThisVersion,
-                                    onCheckedChange = { suppressThisVersion = it }
-                                )
-                                com.jetbrains.kmpapp.theme.GlitchText(
-                                    text = "Не показывать для этой версии",
-                                    style = androidx.compose.material3.MaterialTheme.typography.bodySmall
-                                )
+                            Spacer12()
+                            DialogCheck("Не напоминать об этой версии", suppressThisVersion) {
+                                suppressThisVersion = it
                             }
                         }
                     },
@@ -425,7 +418,7 @@ fun App() {
                 )
             }
 
-            if (!showUpdateDialog && coffeeNotificationPending) {
+            if (!showUpdateDialog && coffeeNotificationPending && shareRequest == null) {
                 CoffeeThemeUnlockDialog(
                     themeEnabled = isCoffeeTheme,
                     onThemeEnabledChange = otherViewModel::setCoffeeTheme,
@@ -442,32 +435,17 @@ fun App() {
                     repository.recordSeasonalThemeOffer(offer)
                     pendingSeasonalOffer = null
                 }
-                androidx.compose.material3.AlertDialog(
-                    onDismissRequest = closeOffer,
-                    title = { com.jetbrains.kmpapp.theme.GlitchText(
-                        if (newYear) "Новогоднее настроение?" else "Время Хэллоуина!"
-                    ) },
-                    text = { com.jetbrains.kmpapp.theme.GlitchText(
-                        if (newYear) "Включить новогодний снег до 11 января?"
-                        else "Включить хэллоуинское оформление до конца сезона?"
-                    ) },
-                    confirmButton = {
-                        androidx.compose.material3.TextButton(onClick = {
-                            repository.enableSeasonalTheme(offer)
-                            closeOffer()
-                        }) { com.jetbrains.kmpapp.theme.GlitchText("Включить") }
+                SeasonOffer(
+                    newYear = newYear,
+                    onLater = closeOffer,
+                    onEnable = {
+                        repository.enableSeasonalTheme(offer)
+                        closeOffer()
                     },
-                    dismissButton = {
-                        androidx.compose.foundation.layout.Row {
-                            androidx.compose.material3.TextButton(onClick = {
-                                if (newYear) repository.dismissNewYearSeason()
-                                else repository.dismissHalloweenSeason()
-                                closeOffer()
-                            }) { com.jetbrains.kmpapp.theme.GlitchText("Не предлагать") }
-                            androidx.compose.material3.TextButton(onClick = {
-                                closeOffer()
-                            }) { com.jetbrains.kmpapp.theme.GlitchText("Позже") }
-                        }
+                    onSkip = {
+                        if (newYear) repository.dismissNewYearSeason()
+                        else repository.dismissHalloweenSeason()
+                        closeOffer()
                     }
                 )
             }
@@ -479,7 +457,7 @@ fun App() {
                 !showUpdateDialog && !coffeeNotificationPending && shareRequest == null
             ) {
                 val issue = recoveryIssues.first()
-                androidx.compose.material3.AlertDialog(
+                AppAlertDialog(
                     onDismissRequest = {
                         com.jetbrains.kmpapp.data.settings.SettingsRecoveryCenter.dismiss(issue.id)
                     },
@@ -499,7 +477,7 @@ fun App() {
             // вырос, условие сохранится). Особенно важен импорт: человек
             // только что открыл чужую ссылку, и просьба об отзыве поверх
             // подтверждения выглядела бы неуместно.
-            if (reviewPromptVisible &&
+            if (reviewPromptVisible && visibleSeasonalOffer == null && recoveryIssues.isEmpty() &&
                 !showUpdateDialog &&
                 !coffeeNotificationPending &&
                 shareRequest == null
@@ -514,11 +492,11 @@ fun App() {
             }
             when (val request = shareRequest) {
                 is ScheduleShareRequest.Confirm -> {
-                    androidx.compose.material3.AlertDialog(
+                    AppAlertDialog(
                         onDismissRequest = { ScheduleShareInbox.consume() },
                         title = {
                             com.jetbrains.kmpapp.theme.GlitchText(
-                                text = "Вы хотите добавить расписание?",
+                                text = "Добавить расписание?",
                                 style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
                                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                             )
@@ -536,20 +514,20 @@ fun App() {
                                 repository.importSharedSchedule(request.schedule)
                                 ScheduleShareInbox.consume()
                             }) {
-                                com.jetbrains.kmpapp.theme.GlitchText("Да")
+                                com.jetbrains.kmpapp.theme.GlitchText("Добавить")
                             }
                         },
                         dismissButton = {
                             androidx.compose.material3.TextButton(onClick = {
                                 ScheduleShareInbox.consume()
                             }) {
-                                com.jetbrains.kmpapp.theme.GlitchText("Нет")
+                                com.jetbrains.kmpapp.theme.GlitchText("Отмена")
                             }
                         }
                     )
                 }
                 is ScheduleShareRequest.Error -> {
-                    androidx.compose.material3.AlertDialog(
+                    AppAlertDialog(
                         onDismissRequest = { ScheduleShareInbox.consume() },
                         title = {
                             com.jetbrains.kmpapp.theme.GlitchText(
@@ -628,19 +606,19 @@ fun App() {
                                 )
                             }
                             AppTab.FREE_ROOMS -> {
-                                FreeRoomsScreen(viewModel = freeRoomsViewModel)
+                                FreeRoomsScreen(viewModel = koinViewModel(), onExit = { openTab(previousTab) })
                             }
                             AppTab.TASKS -> {
-                                TasksScreen(viewModel = tasksViewModel)
+                                TasksScreen(viewModel = koinViewModel())
                             }
                             AppTab.MAP -> {
-                                MapScreen()
+                                MapScreen(onCancelLoad = { openTab(previousTab) })
                             }
                             AppTab.NOTES -> {
-                                NotesScreen(viewModel = notesViewModel)
+                                NotesScreen(viewModel = koinViewModel())
                             }
                             AppTab.COMPARE -> {
-                                CompareScheduleScreen(viewModel = compareViewModel)
+                                CompareScheduleScreen(viewModel = koinViewModel())
                             }
                             AppTab.GAMES -> {
                                 GamesScreen(
@@ -663,7 +641,7 @@ fun App() {
                             }
                             AppTab.SERVICES -> {
                                 ServicesScreen(
-                                    viewModel = servicesViewModel,
+                                    viewModel = koinViewModel(),
                                     gamesViewModel = gamesViewModel,
                                     otherViewModel = otherViewModel,
                                     dockTabs = dockTabs
@@ -673,7 +651,7 @@ fun App() {
                                 OtherScreen(
                                     viewModel = otherViewModel,
                                     gamesViewModel = gamesViewModel,
-                                    onNavigateToTab = { currentTab = it }
+                                    onNavigateToTab = ::openTab
                                 )
                             }
                         }
@@ -707,10 +685,9 @@ fun App() {
                             // Переход через док — сканер открывается как
                             // чистый раздел (без «назад»).
                             if (it != AppTab.QR_SCANNER) qrFromSchedule = false
-                            currentTab = it
+                            openTab(it)
                         },
                         onTabReselected = { tab ->
-                            if (tab == AppTab.FREE_ROOMS) freeRoomsViewModel.selectRoomForDetail(null)
                             layers.getValue(tab).pop()
                         },
                         tabs = dockTabs,

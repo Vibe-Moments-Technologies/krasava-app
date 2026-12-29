@@ -1,17 +1,14 @@
 package com.jetbrains.kmpapp.screens.other
 
+import com.jetbrains.kmpapp.screens.components.AppAlertDialog
+import com.jetbrains.kmpapp.screens.components.DialogCheck
+
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -23,7 +20,7 @@ fun CoffeeThemeUnlockDialog(
     onThemeEnabledChange: (Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = {
             GlitchText(
@@ -35,45 +32,15 @@ fun CoffeeThemeUnlockDialog(
         text = {
             Column {
                 GlitchText(
-                    text = "Вы заглянули к каждому из четырёх разработчиков. " +
-                        "Самое время выдохнуть, заварить кофе и включить ламповую " +
-                        "кофейную тему — тёплые тона, мягкий свет и ноль спешки.",
+                    text = "Все четыре разработчика в сборе! Теперь тебе доступна кофейная тема. Примерим?",
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(modifier = Modifier.height(18.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        GlitchText(
-                            text = "Кофейная тема",
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        GlitchText(
-                            text = if (themeEnabled) "Уже включена" else "Включить сейчас",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Switch(
-                        checked = themeEnabled,
-                        onCheckedChange = onThemeEnabledChange
-                    )
-                }
+                DialogCheck("Кофейная тема", themeEnabled, onChange = onThemeEnabledChange)
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
-                GlitchText(if (themeEnabled) "Насладиться" else "Хорошо")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                GlitchText("Позже")
-            }
+            TextButton(onClick = onDismiss) { GlitchText("Готово") }
         }
     )
 }

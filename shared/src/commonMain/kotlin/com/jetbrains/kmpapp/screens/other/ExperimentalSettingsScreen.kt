@@ -1,6 +1,7 @@
 package com.jetbrains.kmpapp.screens.other
 
-import androidx.compose.material3.AlertDialog
+import com.jetbrains.kmpapp.screens.components.AppAlertDialog
+
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -45,12 +46,12 @@ fun ExperimentalSettingsScreen(
     }
 
     if (showWarning) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showWarning = false },
             title = { GlitchText("Экспериментальные настройки", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) },
             text = {
                 GlitchText(
-                    "Здесь собраны функции, которые ещё тестируются. Они могут работать нестабильно и в любой момент измениться или исчезнуть."
+                    "Здесь можно попробовать новые функции. Они ещё в работе и могут давать сбои или исчезнуть после обновления."
                 )
             },
             confirmButton = {
@@ -58,7 +59,7 @@ fun ExperimentalSettingsScreen(
                     viewModel.confirmExperimentalWarning()
                     showWarning = false
                 }) {
-                    GlitchText("ОК")
+                    GlitchText("Продолжить")
                 }
             },
             dismissButton = {

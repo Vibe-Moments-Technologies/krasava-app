@@ -1,4 +1,6 @@
 package com.jetbrains.kmpapp.screens.other
+
+import com.jetbrains.kmpapp.screens.components.AppAlertDialog
 import com.jetbrains.kmpapp.screens.components.ChoiceShape
 import com.jetbrains.kmpapp.theme.GlitchText
 
@@ -29,7 +31,6 @@ import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.material.icons.filled.Widgets
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -259,7 +260,7 @@ fun SettingsScreen(
     }
 
     if (showKawaiiDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showKawaiiDialog = false },
             title = { GlitchText("Кавай 🎀", fontWeight = FontWeight.Bold) },
             text = {

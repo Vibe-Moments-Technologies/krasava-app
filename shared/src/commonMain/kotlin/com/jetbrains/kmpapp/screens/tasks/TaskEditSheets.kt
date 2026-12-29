@@ -31,12 +31,7 @@ import kotlin.random.Random
 internal fun TaskPickerDialog(
     title: String, onDismiss: () -> Unit, options: @Composable ColumnScope.() -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), content = options) },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Закрыть") } }
-    )
+    com.jetbrains.kmpapp.screens.components.ChoiceDialog(title, onDismiss, options)
 }
 
 @Composable

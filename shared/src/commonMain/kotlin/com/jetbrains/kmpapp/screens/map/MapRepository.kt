@@ -28,6 +28,7 @@ object MapRepository {
             svgCache[cacheKey] = content
             content
         } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
             println("Failed to load SVG for $path: ${e.message}")
             null
         }

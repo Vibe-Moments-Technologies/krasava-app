@@ -67,7 +67,8 @@ enum class AppTab(
     val title: String,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector,
-    val isFixed: Boolean = false
+    val isFixed: Boolean = false,
+    val isEnabled: Boolean = true
 ) {
     SCHEDULE("Расписание", Icons.Filled.DateRange, Icons.Outlined.DateRange, isFixed = true),
     FREE_ROOMS("Аудитории", Icons.Filled.MeetingRoom, Icons.Outlined.MeetingRoom, isFixed = false),
@@ -79,7 +80,7 @@ enum class AppTab(
     // Сканер QR — сервис с камерой (отметки на «Пульсе» и др.): как
     // остальные сервисы, добавляется в панель по желанию.
     QR_SCANNER("Сканер", Icons.Filled.QrCodeScanner, Icons.Outlined.QrCodeScanner, isFixed = false),
-    NEWS("Новости", Icons.Filled.Newspaper, Icons.Outlined.Newspaper),
+    NEWS("Новости", Icons.Filled.Newspaper, Icons.Outlined.Newspaper, isEnabled = false),
     // Раздел-концентратор сервисов: сам не экран приложения, а «папка» —
     // по умолчанию скрыт, добавляется в док как обычная вкладка.
     SERVICES("Сервисы", Icons.Filled.Apps, Icons.Outlined.Apps, isFixed = false),
@@ -88,14 +89,14 @@ enum class AppTab(
 
 /** Сервисные вкладки, открываемые внутри раздела «Сервисы» / блока в «Другом». */
 val AppTab.isService: Boolean
-    get() = !isFixed && this != AppTab.SERVICES
+    get() = isEnabled && !isFixed && this != AppTab.SERVICES
 
 @Composable
 fun FloatingDock(
     currentTab: AppTab,
     onTabSelected: (AppTab) -> Unit,
     onTabReselected: ((AppTab) -> Unit)? = null,
-    tabs: List<AppTab> = AppTab.entries,
+    tabs: List<AppTab> = AppTab.entries.filter { it.isEnabled },
     // Вкладка с открытой подстраницей: иконка превращается в стрелку «назад»,
     // тап по ней = возврат на один уровень (через onTabReselected).
     backModeTab: AppTab? = null,

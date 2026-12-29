@@ -1,14 +1,14 @@
 package com.jetbrains.kmpapp.screens.components
 
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.*
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -16,10 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import com.jetbrains.kmpapp.theme.GlitchText
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 
@@ -35,12 +32,28 @@ internal fun AppDropdownMenu(
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
-        shape = PickerShape,
+        shape = RoundedCornerShape(22.dp),
+        offset = androidx.compose.ui.unit.DpOffset(0.dp, 5.dp),
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = 0.dp,
-        shadowElevation = 6.dp,
-        content = content
-    )
+        shadowElevation = 4.dp
+    ) {
+        Column(Modifier.padding(horizontal = 6.dp).widthIn(min = 164.dp, max = 316.dp), content = content)
+    }
+}
+
+@Composable
+internal fun ChoiceDialog(title: String, onDismiss: () -> Unit, options: @Composable ColumnScope.() -> Unit) {
+    DialogCard(onDismiss) {
+        Column(Modifier.padding(12.dp)) {
+            Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                GlitchText(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, "Закрыть") }
+            }
+            Spacer(Modifier.height(6.dp))
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), content = options)
+        }
+    }
 }
 
 @Composable

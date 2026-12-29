@@ -26,6 +26,35 @@ class ScheduleRefreshStateTest {
     }
 
     @Test
+    fun cancellingSelectedLoadLeavesOtherSourcesAndFutureLoadsAlone() = runBlocking {
+        val other = group.copy(id = 2)
+        val state = ScheduleRefreshState(Mutex(), { listOf(group, other) }, { null })
+        val result = CompletableDeferred<Unit>()
+        val first = async(start = CoroutineStart.UNDISPATCHED) {
+            state.track(group, visible = true) { result.await(); error("Cancelled load finished") }
+        }
+        val second = async(start = CoroutineStart.UNDISPATCHED) {
+            state.track(other, visible = true) { result.await() }
+        }
+        state.cancel(group)
+        first.await()
+        assertEquals(listOf(other), state.active.value.values.toList())
+        result.complete(Unit)
+        second.await()
+        state.track(group, visible = true) { assertEquals(1, state.active.value.size) }
+        assertEquals(0, state.active.value.size)
+    }
+
+    @Test
+    fun oneOffLessonsRespectExclusionsAndDatesOutsidePager() {
+        val date = kotlinx.datetime.LocalDate(2026, 12, 12)
+        val once = com.jetbrains.kmpapp.data.model.UserLesson("id", "Математика", date, 3)
+        assertEquals(listOf(date), expandUserLessons(listOf(once), date).map { it.date })
+        assertEquals(listOf(date), expandUserLessons(listOf(once), kotlinx.datetime.LocalDate(2030, 1, 1)).map { it.date })
+        assertEquals(emptyList(), expandUserLessons(listOf(once.copy(excludedDates = listOf(date))), date))
+    }
+
+    @Test
     fun lateResponseCannotWriteAfterRemovingAndReaddingGroup() = runBlocking {
         val mutex = Mutex()
         var targets = listOf(group)
@@ -48,7 +77,7 @@ class ScheduleRefreshStateTest {
         val state = ScheduleRefreshState(Mutex(), { listOf(group) }, { cache })
         val response = CompletableDeferred<Unit>()
         val first = async(start = CoroutineStart.UNDISPATCHED) {
-            state.track(visible = true) {
+            state.track(group, visible = true) {
                 state.refresh(group) {
                     response.await()
                     state.commit(group) {
@@ -58,15 +87,15 @@ class ScheduleRefreshStateTest {
             }
         }
         val second = async(start = CoroutineStart.UNDISPATCHED) {
-            state.track(visible = true) {
+            state.track(group, visible = true) {
                 val result = state.refresh(group) { error("The other request already updated the cache") }
                 assertEquals(RefreshStatus.Success(), result)
             }
         }
-        assertEquals(2, state.active.value)
+        assertEquals(2, state.active.value.size)
         response.complete(Unit)
         first.await()
         second.await()
-        assertEquals(0, state.active.value)
+        assertEquals(0, state.active.value.size)
     }
 }

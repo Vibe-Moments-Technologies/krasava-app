@@ -1,5 +1,7 @@
 package com.jetbrains.kmpapp.screens.notes
 
+import com.jetbrains.kmpapp.screens.components.AppAlertDialog
+
 import com.jetbrains.kmpapp.screens.components.ChoiceShape
 import com.jetbrains.kmpapp.screens.components.PickerOption
 import com.jetbrains.kmpapp.screens.components.PickerShape
@@ -203,7 +205,7 @@ fun NotesScreen(viewModel: NotesViewModel) {
                 }
             }
         )
-        if (groupDialog) AlertDialog(
+        if (groupDialog) AppAlertDialog(
             onDismissRequest = { groupDialog = false },
             title = { Text(if (editingGroup == null) "Новый предмет" else "Название предмета") },
             text = { OutlinedTextField(shape = PickerShape, state = groupName,
@@ -223,8 +225,8 @@ fun NotesScreen(viewModel: NotesViewModel) {
                 onDismiss = { deleteNote = null }, onConfirm = { viewModel.deleteNote(note.id); deleteNote = null })
         }
         movingNote?.let { note ->
-            AlertDialog(onDismissRequest = { movingNote = null }, title = { Text("Переместить в предмет") },
-                text = { LazyColumn { items(groups, key = { it.id }) { group ->
+            AppAlertDialog(onDismissRequest = { movingNote = null }, title = { Text("Переместить в предмет") },
+                text = { LazyColumn(Modifier.heightIn(max = 320.dp)) { items(groups, key = { it.id }) { group ->
                     PickerOption(group.title, note.groupId == group.id) {
                         viewModel.moveNote(note.id, group.id)
                         movingNote = null
@@ -237,7 +239,7 @@ fun NotesScreen(viewModel: NotesViewModel) {
 
 @Composable
 private fun ConfirmNoteDelete(title: String, message: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(title) }, text = { Text(message) },
+    AppAlertDialog(onDismissRequest = onDismiss, title = { Text(title) }, text = { Text(message) },
         confirmButton = { TextButton(onClick = onConfirm) { Text("Удалить", color = MaterialTheme.colorScheme.error) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } })
 }

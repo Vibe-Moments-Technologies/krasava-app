@@ -1,7 +1,8 @@
 package com.jetbrains.kmpapp.screens.other
+
+import com.jetbrains.kmpapp.screens.components.AppAlertDialog
+import com.jetbrains.kmpapp.screens.components.DialogCheck
 import com.jetbrains.kmpapp.screens.components.ChoiceShape
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import com.jetbrains.kmpapp.screens.components.PickerOption
 import com.jetbrains.kmpapp.screens.components.PickerShape
 import com.jetbrains.kmpapp.theme.GlitchText
@@ -21,8 +22,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -298,14 +297,14 @@ fun NotificationSettingsPage(
     }
 
     if (showWidgetConfigDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showWidgetConfigDialog = false },
             title = { GlitchText("Виджет расписания") },
             text = {
                 if (savedTargets.isEmpty()) {
                     GlitchText("Сначала добавьте хотя бы одно расписание.")
                 } else {
-                    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         GlitchText(
                             text = "Расписание",
                             style = MaterialTheme.typography.bodyLarge,
@@ -326,30 +325,12 @@ fun NotificationSettingsPage(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(4.dp))
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .clickable { widgetConfigShortNames = !widgetConfigShortNames }
-                                .padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                GlitchText(
-                                    text = "Сокращать длинные названия",
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
-                                GlitchText(
-                                    text = "Инициалы слов: «Базы данных и управление ими» → «БДиУИ»",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Checkbox(
-                                checked = widgetConfigShortNames,
-                                onCheckedChange = { widgetConfigShortNames = it }
-                            )
-                        }
+                        DialogCheck(
+                            label = "Сокращать длинные названия",
+                            checked = widgetConfigShortNames,
+                            hint = "Например, «Базы данных и управление ими» → «БДиУИ»",
+                            onChange = { widgetConfigShortNames = it }
+                        )
                     }
                 }
             },
@@ -385,7 +366,7 @@ fun NotificationSettingsPage(
     }
 
     if (showWidgetPinFailedDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showWidgetPinFailedDialog = false },
             title = { GlitchText("Не удалось добавить виджет") },
             text = {
@@ -400,7 +381,7 @@ fun NotificationSettingsPage(
     }
 
     if (showDeniedDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showDeniedDialog = false },
             title = { GlitchText("Уведомления не разрешены") },
             text = {
@@ -416,14 +397,14 @@ fun NotificationSettingsPage(
     }
 
     if (showTargetDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showTargetDialog = false },
             title = { GlitchText("Расписание для уведомлений") },
             text = {
                 if (savedTargets.isEmpty()) {
                     GlitchText("Сначала добавьте хотя бы одно расписание.")
                 } else {
-                    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         savedTargets.forEach { target ->
                             PickerOption(target.fullTitle.ifBlank { target.targetTitle }, target.id == notificationsTargetId,
                                 target.displayTypeName) {
@@ -441,7 +422,7 @@ fun NotificationSettingsPage(
     }
 
     if (showCustomMinutesDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showCustomMinutesDialog = false },
             title = { GlitchText("Своё время") },
             text = {
