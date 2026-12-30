@@ -1,7 +1,6 @@
 package com.jetbrains.kmpapp.screens.tour
 
 import androidx.compose.ui.geometry.Rect
-import com.jetbrains.kmpapp.screens.other.OtherSubScreen
 import com.jetbrains.kmpapp.screens.other.OtherTours
 import com.jetbrains.kmpapp.screens.schedule.lessonTour
 import com.jetbrains.kmpapp.screens.schedule.scheduleTour
@@ -26,12 +25,10 @@ class MiniTourTest {
 
     @Test
     fun tourIdsAreDistinctAndStableAcrossEntryPoints() {
-        val pages = OtherSubScreen.entries.filterNot { it.name.startsWith("SERVICE_") }
-        assertEquals(pages.toSet(), OtherTours.pages.keys + OtherSubScreen.ROOT + OtherSubScreen.RESOURCES)
-        val tours = listOf(scheduleTour, lessonTour, OtherTours.home, OtherTours.resources, OtherTours.folder) +
-            OtherTours.pages.values + with(ServiceTours) {
+        val tours = listOf(scheduleTour, lessonTour, OtherTours.home, OtherTours.schedules) +
+            with(ServiceTours) {
                 listOf(services, rooms, map, qr, compare, results, tasks, subject, notes, editor, news, post,
-                    games, mines, field, tetris, wheel, gameSettings, mineSettings, tetrisSettings)
+                    games, mines, field, tetris, wheel)
             }
         assertEquals(tours.size, tours.distinctBy { it.id }.size)
         for (tour in tours) {
@@ -40,6 +37,12 @@ class MiniTourTest {
             assertEquals(tour.steps.size, tour.steps.distinctBy { it.target }.size, tour.id)
             assertTrue(tour.steps.all { it.title.isNotBlank() && it.text.isNotBlank() }, tour.id)
         }
+    }
+
+    @Test
+    fun roomsGuideCoversTheFiltersInOrder() {
+        assertEquals(listOf("rooms.date", "rooms.campus", "rooms.bell", "rooms.search"),
+            ServiceTours.rooms.steps.map { it.target })
     }
 
     @Test

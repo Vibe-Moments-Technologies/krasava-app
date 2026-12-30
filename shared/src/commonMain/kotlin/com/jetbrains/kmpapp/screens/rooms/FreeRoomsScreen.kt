@@ -127,9 +127,7 @@ fun FreeRoomsScreen(
 
     PageTour(
         ServiceTours.rooms,
-        ready = !isLoading && !isRefreshing &&
-            (selectedDate.dayOfWeek == DayOfWeek.SUNDAY || data.rooms.isNotEmpty() || syncStatus != null) &&
-            !showDatePicker && !showCampusDialog && !showBellDialog && selectedRoom == null
+        ready = !searchActive && !showDatePicker && !showCampusDialog && !showBellDialog && selectedRoom == null
     )
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),

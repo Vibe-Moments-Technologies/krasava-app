@@ -39,7 +39,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.jetbrains.kmpapp.screens.tour.tourTarget
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -125,7 +124,7 @@ fun HeaderButtonsSettingsPage(
             }
 
             // Раздел 1: активные кнопки.
-            Column(Modifier.tourTarget("header.visible"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 GlitchText(
                     text = "Отображаются в шапке (${selected.size})",
                     style = MaterialTheme.typography.titleMedium,
@@ -194,10 +193,9 @@ fun HeaderButtonsSettingsPage(
                         }
                     }
                 } else {
-                    hiddenButtons.forEachIndexed { index, button ->
+                    hiddenButtons.forEach { button ->
                         HiddenHeaderButtonCard(
                             button = button,
-                            modifier = if (index == 0) Modifier.tourTarget("header.hidden") else Modifier,
                             canAdd = !isFull,
                             onAdd = { viewModel.setHeaderButtons(selected + button) }
                         )
@@ -327,14 +325,13 @@ private fun ActiveHeaderButtonCard(
 @Composable
 private fun HiddenHeaderButtonCard(
     button: HeaderButton,
-    modifier: Modifier,
     canAdd: Boolean = true,
     onAdd: () -> Unit
 ) {
     Card(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier

@@ -116,5 +116,13 @@ kotlin {
 }
 
 dependencies {
+    // CameraX and Media3 bring older Guava versions into the Android variants.
+    constraints.add("androidMainImplementation", "com.google.guava:guava:33.7.2-android")
     androidRuntimeClasspath(libs.compose.uiTooling)
+}
+
+configurations.matching { it.name == "swiftExportClasspathResolvable" }.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "io.opentelemetry" && requested.version == "1.41.0") useVersion("1.67.0")
+    }
 }

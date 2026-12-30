@@ -34,9 +34,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jetbrains.kmpapp.screens.components.PlatformBackHandler
 import com.jetbrains.kmpapp.screens.games.GamesViewModel
-import com.jetbrains.kmpapp.screens.services.ServiceTours
-import com.jetbrains.kmpapp.screens.tour.PageTour
-import com.jetbrains.kmpapp.screens.tour.tourTarget
 
 /**
  * Настройки «Сапера»: ориентация доски, подсказка о мелких клетках и
@@ -54,7 +51,6 @@ fun SaperSettingsScreen(
     val smallCellHintEnabled by viewModel.smallCellHintEnabled.collectAsState()
     val shadowBattle by viewModel.shadowBattle.collectAsState()
 
-    PageTour(ServiceTours.mineSettings)
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = MaterialTheme.colorScheme.background,
@@ -103,7 +99,6 @@ fun SaperSettingsScreen(
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     SaperToggleRow(
-                        modifier = Modifier.tourTarget("games.settings.mines.rotate"),
                         title = "Вертикальная доска",
                         subtitle = "Повернуть поле на 90°: ширина и высота меняются местами. Применяется к новой партии",
                         checked = boardVertical,
@@ -111,7 +106,6 @@ fun SaperSettingsScreen(
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     SaperToggleRow(
-                        modifier = Modifier.tourTarget("games.settings.mines.hint"),
                         title = "Предупреждение о мелких клетках",
                         subtitle = "Показывать подсказку «Клетки слишком мелкие — приблизите поле»",
                         checked = smallCellHintEnabled,
@@ -119,7 +113,6 @@ fun SaperSettingsScreen(
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     SaperToggleRow(
-                        modifier = Modifier.tourTarget("games.settings.mines.shadow"),
                         title = "Бой с тенью",
                         subtitle = "Показывать открытые клетки только секунду после хода",
                         checked = shadowBattle,
@@ -133,14 +126,13 @@ fun SaperSettingsScreen(
 
 @Composable
 private fun SaperToggleRow(
-    modifier: Modifier,
     title: String,
     subtitle: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {

@@ -6,7 +6,6 @@ import androidx.compose.runtime.*
 import com.jetbrains.kmpapp.screens.components.AppAlertDialog
 import com.jetbrains.kmpapp.screens.tour.LocalTours
 import androidx.compose.ui.Modifier
-import com.jetbrains.kmpapp.screens.tour.tourTarget
 
 @Composable
 fun AdvancedSettingsPage(
@@ -18,7 +17,7 @@ fun AdvancedSettingsPage(
     val schedulePromosEnabled by viewModel.schedulePromosEnabled.collectAsState()
 
     SettingsPageScaffold(title = "Дополнительно", onBack = onBack, modifier = modifier, scrollKey = "advanced") {
-        SettingsGroup("На экране расписания", Modifier.tourTarget("advanced.warnings")) {
+        SettingsGroup("На экране расписания") {
             SettingsSwitchRow(
                 title = "Предупреждения о VPN",
                 subtitle = "Показывать предупреждение, если VPN может помешать обновлению расписания",
@@ -37,10 +36,10 @@ fun AdvancedSettingsPage(
         val prefs = tours?.preferences
         if (tours != null && prefs != null) {
             var confirmReset by remember { mutableStateOf(false) }
-            SettingsGroup("Мини-туры", Modifier.tourTarget("advanced.tours")) {
+            SettingsGroup("Мини-туры") {
                 SettingsSwitchRow(
                     title = "Предлагать мини-туры",
-                    subtitle = "При первом открытии страниц и сервисов",
+                    subtitle = "При первом знакомстве с расписанием и сервисами",
                     checked = prefs.enabled,
                     onCheckedChange = { tours.update(prefs.copy(enabled = it)) }
                 )
@@ -54,7 +53,7 @@ fun AdvancedSettingsPage(
                     onDismissRequest = { confirmReset = false },
                     title = { Text("Сбросить мини-туры?") },
                     text = { Text(if (prefs.enabled)
-                        "При следующем входе на каждую страницу снова предложим тур, даже если ты его пропустил."
+                        "Снова предложим доступные туры при открытии разделов, даже если ты их пропустил."
                     else "История туров очистится. Чтобы пройти их заново, включи предложения мини-туров.") },
                     dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Отмена") } },
                     confirmButton = {
@@ -66,7 +65,7 @@ fun AdvancedSettingsPage(
                 )
             }
         }
-        SettingsGroup("Ранний доступ", Modifier.tourTarget("advanced.experiments")) {
+        SettingsGroup("Ранний доступ") {
             SettingsLinkRow(
                 title = "Экспериментальные настройки",
                 subtitle = "Попробовать резервный источник расписания",

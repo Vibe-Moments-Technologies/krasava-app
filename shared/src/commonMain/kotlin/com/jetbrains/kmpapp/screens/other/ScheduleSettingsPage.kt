@@ -19,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import com.jetbrains.kmpapp.screens.tour.tourTarget
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -64,7 +63,7 @@ fun ScheduleSettingsPage(
         modifier = modifier,
         scrollKey = SCHEDULE_SETTINGS_SCROLL
     ) {
-        SettingsGroup("Карточки занятий", Modifier.tourTarget("scheduleSettings.cards")) {
+        SettingsGroup("Карточки занятий") {
             Column(Modifier.selectableGroup()) {
                 LessonCardSize.entries.forEach { size ->
                     Row(
@@ -91,7 +90,7 @@ fun ScheduleSettingsPage(
             }
         }
 
-        SettingsGroup("Отображение", Modifier.tourTarget("scheduleSettings.display")) {
+        SettingsGroup("Отображение") {
             SettingsSwitchRow(
                 title = "Показывать пустые пары",
                 subtitle = "Отображать окна между занятиями в списке пар",
@@ -154,7 +153,7 @@ fun ScheduleSettingsPage(
         }
 
         // Подстраницы расписания: палитра и кнопки шапки.
-        SettingsGroup("Оформление и кнопки", Modifier.tourTarget("scheduleSettings.buttons")) {
+        SettingsGroup("Оформление и кнопки") {
             val scroll = viewModel.scrollState(SCHEDULE_SETTINGS_SCROLL)
             SettingsLinkRow(
                 title = ScheduleSetting.LESSON_COLORS.title,

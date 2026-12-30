@@ -58,6 +58,8 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.decodeFromJsonElement
 
 class ScheduleStorage(
     private val platformStorage: PlatformStorage,
@@ -416,6 +418,7 @@ class ScheduleStorage(
 
     internal var targetsReadFailed = false
         private set
+    private var targetWritesBlocked = false
     private val failedCache = MutableStateFlow<Set<Int>>(emptySet())
     internal fun cacheReadFailed(id: Int) = id in failedCache.value && getLessons(id) == null
 
@@ -646,12 +649,14 @@ class ScheduleStorage(
         _hiddenLessons.value = loadHiddenLessons()
 
         // Restore saved targets
-        val targets: List<ScheduleTarget> = try {
-            val targetsJson = platformStorage.getString(KEY_SAVED_TARGETS)
-            if (targetsJson == null) emptyList() else json.decodeFromString(targetsJson)
-        } catch (_: Exception) {
+        val targets = readScheduleTargets(json, platformStorage::getString, platformStorage::saveString) { backedUp ->
             targetsReadFailed = true
-            emptyList()
+            targetWritesBlocked = !backedUp
+            SettingsRecoveryCenter.report(RecoveryIssue(
+                id = "saved-targets", title = "Не удалось прочитать все расписания",
+                message = if (backedUp) "Сохранили исходный список отдельно и восстановили доступные расписания. Не сбрасывайте данные."
+                    else "Изменения списка не сохранятся. Проверьте свободное место и перезапустите приложение."
+            ))
         }
         val restoredTargets = targets.map { target ->
             if (target.isLocal &&
@@ -1739,7 +1744,7 @@ class ScheduleStorage(
             if (list.any { it.id == target.id }) list
             else list + target
         }
-        targetsReadFailed = false
+        if (!targetWritesBlocked) targetsReadFailed = false
         selectTarget(target)
         if (_notificationsEnabled.value && _notificationsTargetId.value == null) {
             _notificationsTargetId.value = target.id
@@ -1819,11 +1824,10 @@ class ScheduleStorage(
         return title
     }
 
-    private fun nextLocalTargetId(): Int {
-        var id = -1
-        while (_savedTargets.value.any { it.id == id } || lessonNotes.notes.value.any { it.targetId == id }) id--
-        return id
-    }
+    private fun nextLocalTargetId(): Int = availableLocalId(
+        _savedTargets.value, lessonNotes.notes.value.map { it.targetId },
+        _userLessons.value.keys, _hiddenLessons.value.keys
+    )
 
     fun removeTarget(targetId: Int) {
         val current = _savedTargets.value
@@ -2106,6 +2110,7 @@ class ScheduleStorage(
     }
 
     fun resetAllData() {
+        targetWritesBlocked = false
         targetsReadFailed = false
         failedCache.value = emptySet()
         cacheGeneration++
@@ -2250,6 +2255,7 @@ class ScheduleStorage(
     }
 
     private fun persistTargets() {
+        if (targetWritesBlocked) return
         scope.launch {
             try {
                 platformStorage.saveString(KEY_SAVED_TARGETS, json.encodeToString(_savedTargets.value))
@@ -2270,7 +2276,6 @@ class ScheduleStorage(
     }
 
     companion object {
-        private const val KEY_SAVED_TARGETS = "krasava_saved_targets"
         private const val KEY_SELECTED_TARGET_ID = "krasava_selected_target_id"
         private const val KEY_LESSONS_PREFIX = "krasava_lessons_"
         private const val KEY_USER_LESSONS = "krasava_user_lessons"
@@ -2363,6 +2368,51 @@ class ScheduleStorage(
         fun userLessonsKey(target: ScheduleTarget): String =
             "${target.scheduleTarget}:${target.id}"
     }
+}
+
+private const val KEY_SAVED_TARGETS = "krasava_saved_targets"
+
+internal fun readScheduleTargets(
+    json: Json, read: (String) -> String?, write: (String, String) -> Unit,
+    onDamage: (backedUp: Boolean) -> Unit
+): List<ScheduleTarget> {
+    val raw = try {
+        read(KEY_SAVED_TARGETS) ?: return emptyList()
+    } catch (_: Exception) {
+        onDamage(false)
+        return emptyList()
+    }
+    try {
+        return json.decodeFromString<List<ScheduleTarget>>(raw)
+    } catch (_: IllegalArgumentException) {
+        // Never replace an earlier recovery copy with a different damaged list.
+        val key = KEY_SAVED_TARGETS + "_recovery"
+        val backedUp = try {
+            if (read(key) == null) write(key, raw)
+            read(key) == raw
+        } catch (_: Exception) {
+            false
+        }
+        onDamage(backedUp)
+        val entries = try {
+            json.parseToJsonElement(raw) as? JsonArray
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+        return entries.orEmpty().mapNotNull {
+            try { json.decodeFromJsonElement<ScheduleTarget>(it) }
+            catch (_: IllegalArgumentException) { null }
+        }.distinctBy { it.id }
+    }
+}
+
+internal fun availableLocalId(
+    targets: List<ScheduleTarget>, noteIds: List<Int>, own: Set<String>, hidden: Set<String>
+): Int {
+    val occupied = targets.mapTo(noteIds.toMutableSet()) { it.id }
+    var id = -1
+    while (id in occupied || "1:$id" in own || "1:$id" in hidden) id--
+    return id
 }
 
 internal fun uniqueStarredLocalTitle(base: String, existingTitles: Set<String>): String {

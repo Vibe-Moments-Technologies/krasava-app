@@ -48,7 +48,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.jetbrains.kmpapp.screens.tour.tourTarget
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -108,7 +107,6 @@ fun SettingsScreen(
             SettingsSectionCard {
                 SettingsNavigationRow(
                     title = APPEARANCE_TITLE,
-                    modifier = Modifier.tourTarget("settings.appearance"),
                     subtitle = "Темы, эффекты, панель и экономия заряда",
                     onClick = onOpenAppearance,
                     icon = Icons.Default.Palette
@@ -116,7 +114,6 @@ fun SettingsScreen(
                 SettingsSectionDivider()
                 SettingsNavigationRow(
                     title = "Настройки расписания",
-                    modifier = Modifier.tourTarget("settings.schedule"),
                     subtitle = "Карточки пар, календарь, шапка и цвета",
                     onClick = onOpenScheduleSettings,
                     icon = Icons.Default.CalendarMonth
@@ -124,7 +121,6 @@ fun SettingsScreen(
                 SettingsSectionDivider()
                 SettingsNavigationRow(
                     title = notificationSettingsTitle(widgetsSupported),
-                    modifier = Modifier.tourTarget("settings.notifications"),
                     subtitle = if (widgetsSupported) "Напоминания о парах и добавление виджета"
                         else "Напоминания о парах и время до начала",
                     onClick = onOpenNotificationSettings,
@@ -192,7 +188,7 @@ internal fun AppearanceSettingsPage(viewModel: OtherViewModel, onBack: () -> Uni
             }
             Spacer(modifier = Modifier.height(12.dp))
             Row(
-                modifier = Modifier.fillMaxWidth().tourTarget("appearance.mode").selectableGroup()
+                modifier = Modifier.fillMaxWidth().selectableGroup()
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest, ChoiceShape)
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -217,7 +213,6 @@ internal fun AppearanceSettingsPage(viewModel: OtherViewModel, onBack: () -> Uni
             SettingsSectionDivider()
             SettingsNavigationRow(
                 title = "Темы и эффекты",
-                modifier = Modifier.tourTarget("appearance.themes"),
                 subtitle = "Палитры, сезонные темы и анимации",
                 onClick = { viewModel.navigateToSubScreen(OtherSubScreen.THEMED_THEMES) }
             )
@@ -234,7 +229,6 @@ internal fun AppearanceSettingsPage(viewModel: OtherViewModel, onBack: () -> Uni
         SettingsSectionCard {
             SettingsNavigationRow(
                 title = "Нижняя панель",
-                modifier = Modifier.tourTarget("appearance.dock"),
                 subtitle = "Состав и порядок разделов",
                 onClick = { viewModel.navigateToSubScreen(OtherSubScreen.INTERFACE_SETTINGS) },
                 icon = Icons.Default.ViewAgenda
@@ -303,11 +297,10 @@ internal fun SettingsNavigationRow(
     title: String,
     subtitle: String,
     onClick: () -> Unit,
-    icon: ImageVector? = null,
-    modifier: Modifier = Modifier
+    icon: ImageVector? = null
 ) {
     Row(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)

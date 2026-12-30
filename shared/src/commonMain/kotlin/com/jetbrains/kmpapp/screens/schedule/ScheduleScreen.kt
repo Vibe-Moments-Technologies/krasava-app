@@ -294,8 +294,9 @@ private fun ScheduleMainContent(
 
     val calendarCollapsed = savedCalendarCollapsed || shortWindow
     val hasTarget = selectedTarget != null
-    val unobstructed = !selectorOpen && !headerMenuOpen && !showMonthPicker && !showAddSheet &&
+    val noModal = !showMonthPicker && !showAddSheet &&
         !showDiffSheet && !showUserLessonSheet && !showUserLessonDatePicker
+    val unobstructed = noModal && !selectorOpen && !headerMenuOpen
     val touring = PageTour(scheduleTour, ready = unobstructed && (!isLoading || !currentDays.isEmpty))
     val (visibleButtons, bubbleButtons) = remember(headerButtons, hasTarget, calendarCollapsed) {
         val available = availableHeaderButtons(hasTarget, calendarCollapsed)
@@ -569,7 +570,7 @@ private fun ScheduleMainContent(
                 }
             }
 
-        if (floatingQr && onOpenQrScanner != null && unobstructed) {
+        if (floatingQr && onOpenQrScanner != null && noModal) {
             FloatingQrButton(viewModel, onOpenQrScanner)
         }
 

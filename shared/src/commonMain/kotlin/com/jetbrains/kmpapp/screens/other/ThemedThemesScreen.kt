@@ -41,7 +41,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.jetbrains.kmpapp.screens.tour.tourTarget
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jetbrains.kmpapp.screens.components.PlatformBackHandler
@@ -132,7 +131,6 @@ fun ThemedThemesScreen(
                 Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp)) {
                     ThemeRow(
                         title = "Сакура",
-                        modifier = Modifier.tourTarget("themes.palette"),
                         checked = palette == ThemeOverlay.SAKURA,
                         onCheckedChange = viewModel::setSakuraTheme
                     )
@@ -254,7 +252,6 @@ fun ThemedThemesScreen(
                 Column(Modifier.padding(18.dp)) {
                     SettingsLinkRow(
                         title = "Эффекты",
-                        modifier = Modifier.tourTarget("themes.effects"),
                         subtitle = if (newYearVisible) "Снежинки для любой темы, глитч и свечение" else "Глитч и свечение",
                         onClick = { viewModel.navigateToSubScreen(OtherSubScreen.THEME_EFFECTS) }
                     )
@@ -292,7 +289,7 @@ internal fun ThemeEffectsPage(viewModel: OtherViewModel, onBack: () -> Unit) {
                 else "Эффекты на паузе до отключения экономии заряда. Твой выбор сохранится.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        SettingsGroup("Для любой темы", Modifier.tourTarget("effects.snow")) {
+        SettingsGroup("Для любой темы") {
             SettingsSwitchRow(
                 title = "Новогодний снегопад",
                 subtitle = if (winter) "Снежинки поверх любой палитры" else "Доступен в новогодний сезон",
@@ -301,7 +298,7 @@ internal fun ThemeEffectsPage(viewModel: OtherViewModel, onBack: () -> Unit) {
                 onCheckedChange = { viewModel.setThemeEffect(ThemeEffect.NEW_YEAR_SNOWFALL, it) }
             )
         }
-        SettingsGroup("Эффекты тем", Modifier.tourTarget("effects.palette")) {
+        SettingsGroup("Эффекты тем") {
             SettingsSwitchRow(
                 title = "Хэллоуинский глитч",
                 subtitle = "Искажение текста в теме «Хэллоуин»",
@@ -365,8 +362,7 @@ private fun ThemeRow(
     onCheckedChange: (Boolean) -> Unit,
     locked: Boolean = false,
     onLockedClick: (() -> Unit)? = null,
-    enabled: Boolean = true,
-    modifier: Modifier = Modifier
+    enabled: Boolean = true
 ) {
     val clickModifier = if (locked && onLockedClick != null) {
         Modifier.clickable(onClick = onLockedClick)
@@ -374,7 +370,7 @@ private fun ThemeRow(
         Modifier
     }
     Row(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .then(clickModifier),

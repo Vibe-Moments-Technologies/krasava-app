@@ -52,7 +52,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.jetbrains.kmpapp.screens.tour.tourTarget
 import com.jetbrains.kmpapp.screens.tour.PageTour
-import com.jetbrains.kmpapp.data.notifications.NotificationsManager
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -115,18 +114,10 @@ fun OtherScreen(
         },
         screenContent = { subScreen, back ->
             val page = subScreen as OtherSubScreen
-            OtherTours.pages[page]?.let { tour ->
-                val ready = when (page) {
-                    OtherSubScreen.SCHEDULE_SETTINGS -> viewModel.settingsFocus == null
-                    OtherSubScreen.EXPERIMENTAL_SETTINGS -> viewModel.experimentalWarningConfirmed.collectAsState().value
-                    OtherSubScreen.NOTIFICATION_SETTINGS -> NotificationsManager.supportsNotifications
-                    else -> true
-                }
-                PageTour(tour, ready)
-            }
             when (page) {
                 OtherSubScreen.ROOT -> {}
                 OtherSubScreen.MANAGE_SCHEDULES -> {
+                    PageTour(OtherTours.schedules)
                     ManageSchedulesScreen(viewModel = viewModel, onBack = back)
                 }
                 OtherSubScreen.SETTINGS -> {

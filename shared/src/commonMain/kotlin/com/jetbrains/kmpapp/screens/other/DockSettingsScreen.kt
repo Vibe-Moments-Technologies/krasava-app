@@ -46,7 +46,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.jetbrains.kmpapp.screens.tour.tourTarget
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -138,7 +137,6 @@ fun InterfaceSettingsScreen(
 
                     ActiveTabItemCard(
                         tab = tab,
-                        modifier = if (index == 1) Modifier.tourTarget("dock.visible") else Modifier,
                         position = index + 1,
                         isFixed = tab.isFixed,
                         canMoveUp = canMoveUp,
@@ -217,10 +215,9 @@ fun InterfaceSettingsScreen(
                         }
                     }
                 } else {
-                    availableHiddenTabs.forEachIndexed { index, tab ->
+                    availableHiddenTabs.forEach { tab ->
                         HiddenTabItemCard(
                             tab = tab,
-                            modifier = if (index == 0) Modifier.tourTarget("dock.hidden") else Modifier,
                             canAdd = !isDockFull,
                             onAdd = {
                                 if (!isDockFull) {
@@ -264,7 +261,6 @@ fun InterfaceSettingsScreen(
 @Composable
 private fun ActiveTabItemCard(
     tab: AppTab,
-    modifier: Modifier,
     position: Int,
     isFixed: Boolean,
     canMoveUp: Boolean,
@@ -279,7 +275,7 @@ private fun ActiveTabItemCard(
             containerColor = if (isFixed) MaterialTheme.colorScheme.surfaceContainerHigh
             else MaterialTheme.colorScheme.surfaceContainer
         ),
-        modifier = modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
@@ -390,14 +386,13 @@ private fun ActiveTabItemCard(
 @Composable
 private fun HiddenTabItemCard(
     tab: AppTab,
-    modifier: Modifier,
     canAdd: Boolean = true,
     onAdd: () -> Unit
 ) {
     Card(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier

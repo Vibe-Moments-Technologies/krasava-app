@@ -39,7 +39,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.jetbrains.kmpapp.screens.tour.tourTarget
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -128,7 +127,6 @@ fun LessonColorSettingsScreen(
                         LessonColorRow(
                             type = type,
                             color = resolvedLessonColor(type, overrides),
-                            modifier = if (type == LessonType.LECTURE) Modifier.tourTarget("colors.lecture") else Modifier,
                             onClick = { editing = type }
                         )
                     }
@@ -137,7 +135,7 @@ fun LessonColorSettingsScreen(
 
             TextButton(
                 onClick = { viewModel.resetLessonTypeColors() },
-                modifier = Modifier.fillMaxWidth().tourTarget("colors.reset")
+                modifier = Modifier.fillMaxWidth()
             ) {
                 GlitchText("Сбросить цвета")
             }
@@ -159,12 +157,11 @@ fun LessonColorSettingsScreen(
 private fun LessonColorRow(
     type: LessonType,
     color: LessonColor,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    onClick: () -> Unit
 ) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     Row(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(vertical = 10.dp),

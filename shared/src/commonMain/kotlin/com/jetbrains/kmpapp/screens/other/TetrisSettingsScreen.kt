@@ -39,9 +39,6 @@ import com.jetbrains.kmpapp.screens.games.GamesViewModel
 import com.jetbrains.kmpapp.screens.games.TetrisControlVariant
 import com.jetbrains.kmpapp.screens.games.TetrisDifficulty
 import com.jetbrains.kmpapp.theme.GlitchText
-import com.jetbrains.kmpapp.screens.services.ServiceTours
-import com.jetbrains.kmpapp.screens.tour.PageTour
-import com.jetbrains.kmpapp.screens.tour.tourTarget
 
 /**
  * Экран настроек «Тетриса»: выбор варианта управления и сложности (скорости падения).
@@ -57,7 +54,6 @@ fun TetrisSettingsScreen(
     val controlVariant by viewModel.tetrisControlVariant.collectAsState()
     val difficulty by viewModel.tetrisDifficulty.collectAsState()
 
-    PageTour(ServiceTours.tetrisSettings)
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = MaterialTheme.colorScheme.background,
@@ -103,7 +99,7 @@ fun TetrisSettingsScreen(
             Card(
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                modifier = Modifier.fillMaxWidth().tourTarget("games.settings.tetris.layout")
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     GlitchText(
@@ -144,7 +140,7 @@ fun TetrisSettingsScreen(
             Card(
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                modifier = Modifier.fillMaxWidth().tourTarget("games.settings.tetris.speed")
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     GlitchText(

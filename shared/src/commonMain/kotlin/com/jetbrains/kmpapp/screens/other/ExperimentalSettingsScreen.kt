@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import com.jetbrains.kmpapp.screens.tour.tourTarget
 import com.jetbrains.kmpapp.theme.GlitchText
 
 @Composable
@@ -25,10 +24,9 @@ fun ExperimentalSettingsScreen(
         modifier = modifier,
         scrollKey = "experimental"
     ) {
-        SettingsGroup("Расписание", Modifier.tourTarget("experiments.source")) {
+        SettingsGroup(title = "Расписание") {
             SettingsSwitchRow(
                 title = "Резервный источник расписания",
-                switchModifier = Modifier.tourTarget("experiments.toggle"),
                 subtitle = "Если МИРЭА не отвечает или ничего не находит, искать расписание через Mirea Ninja",
                 checked = alternativeApiEnabled,
                 enabled = warningConfirmed,

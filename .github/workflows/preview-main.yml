@@ -204,8 +204,8 @@ jobs:
             COMPILER_INDEX_STORE_ENABLE=NO \
             build
 
-      # Загрузка dSYM не нужна: Better Stack читает стеки обычных (не
-      # обфусцированных) сборок без символов; R8/minify в проекте выключен.
+      - name: Verify iOS diagnostic configuration and dSYM
+        run: bash tools/check_ios_diagnostics.sh
 
       - name: 🔏 Ad-hoc подпись с entitlements (App Group для виджета)
         # Схема из docs/widgets-with-custom-certificates: ad-hoc (identity "-")

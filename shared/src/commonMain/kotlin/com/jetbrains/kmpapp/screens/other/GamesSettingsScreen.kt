@@ -46,9 +46,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jetbrains.kmpapp.screens.components.PlatformBackHandler
 import com.jetbrains.kmpapp.theme.ThemeOverlay
-import com.jetbrains.kmpapp.screens.services.ServiceTours
-import com.jetbrains.kmpapp.screens.tour.PageTour
-import com.jetbrains.kmpapp.screens.tour.tourTarget
 
 @Composable
 fun GamesSettingsScreen(
@@ -70,10 +67,6 @@ fun GamesSettingsScreen(
     var showDisappointment by remember { mutableStateOf(false) }
     var showNoSecondChance by remember { mutableStateOf(false) }
 
-    PageTour(
-        ServiceTours.gameSettings,
-        ready = !showDisclaimer && !showReward && !showRefusal && !showDisappointment && !showNoSecondChance
-    )
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = MaterialTheme.colorScheme.background,
@@ -113,7 +106,6 @@ fun GamesSettingsScreen(
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     GameSettingsNavigationRow(
-                        modifier = Modifier.tourTarget("games.settings.board"),
                         icon = Icons.Filled.Bolt,
                         title = "Сапер",
                         subtitle = "Ориентация доски, мелкие клетки и «Бой с тенью»",
@@ -124,7 +116,6 @@ fun GamesSettingsScreen(
                         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                     )
                     GameSettingsNavigationRow(
-                        modifier = Modifier.tourTarget("games.settings.controls"),
                         icon = Icons.Filled.SportsEsports,
                         title = "Тетрис",
                         subtitle = "Вариант управления, сложность и скорость падения",
@@ -195,14 +186,13 @@ fun GamesSettingsScreen(
 
 @Composable
 private fun GameSettingsNavigationRow(
-    modifier: Modifier,
     icon: ImageVector,
     title: String,
     subtitle: String,
     onClick: () -> Unit
 ) {
     Row(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(vertical = 4.dp),

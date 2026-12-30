@@ -37,6 +37,17 @@ dependencies {
     implementation(libs.ktor.client.okhttp)
 }
 
+// AGP runs emulator tests with a separate gRPC classpath, outside the APK.
+configurations.matching { it.name.startsWith("_internal-unified-test-platform-") }.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "io.netty" && requested.version in setOf("4.1.93.Final", "4.1.110.Final")) {
+            useVersion("4.1.137.Final")
+        }
+        if (requested.group == "com.google.guava" && requested.name == "guava" &&
+            requested.version in setOf("32.0.1-jre", "33.3.1-jre")) useVersion("33.7.2-jre")
+    }
+}
+
 android {
     namespace = "com.jetbrains.kmpapp"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
