@@ -1,5 +1,7 @@
 package com.jetbrains.kmpapp.screens.schedule
 
+import com.jetbrains.kmpapp.screens.tour.tourTarget
+
 import com.jetbrains.kmpapp.data.model.TaskLessonRef
 import com.jetbrains.kmpapp.data.ScheduleRepository
 import com.jetbrains.kmpapp.screens.tasks.TaskEditModalSheet
@@ -193,7 +195,7 @@ fun LessonDetailScreen(
                     )
                     GlitchText(
                         text = lesson.subject,
-                        modifier = Modifier.fillMaxWidth().subjectCopyMenu(lesson.subject),
+                        modifier = Modifier.fillMaxWidth().tourTarget("lesson.title").subjectCopyMenu(lesson.subject),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -235,7 +237,8 @@ fun LessonDetailScreen(
             if (facts.teachers.isNotEmpty()) {
                 DetailSectionCard(
                     title = if (facts.teachers.size == 1) "Преподаватель" else "Преподаватели",
-                    icon = Icons.Default.Person
+                    icon = Icons.Default.Person,
+                    modifier = Modifier.tourTarget("lesson.teachers")
                 ) {
                     facts.teachers.forEachIndexed { index, teacher ->
                         if (index > 0) HorizontalDivider(Modifier.padding(vertical = 10.dp),
@@ -251,7 +254,7 @@ fun LessonDetailScreen(
 
             LessonNotesSection(targetId, lesson)
 
-            DetailSectionCard("Задачи", Icons.Default.Check) {
+            DetailSectionCard("Задачи", Icons.Default.Check, Modifier.tourTarget("lesson.tasks")) {
                 tasks.filter { it.lesson == ref }.forEach { task ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         androidx.compose.material3.Checkbox(task.status.isFinished, { taskRepository.toggleTaskCompletion(task.id) })
@@ -372,12 +375,13 @@ private fun TaskAction(label: String, onClick: () -> Unit) {
 private fun DetailSectionCard(
     title: String,
     icon: ImageVector,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
     Card(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

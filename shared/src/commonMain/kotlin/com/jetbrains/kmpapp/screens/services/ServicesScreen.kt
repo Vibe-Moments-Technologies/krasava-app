@@ -52,6 +52,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import androidx.lifecycle.ViewModel
+import com.jetbrains.kmpapp.screens.tour.PageTour
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 
 /**
  * Раздел «Сервисы»: страница-концентратор страниц, не добавленных на панель.
@@ -111,6 +113,7 @@ fun ServicesScreen(
         // Карта управляет горизонтальными жестами сама.
         swipeGestureEnabled = { it != AppTab.MAP },
         rootContent = {
+            PageTour(ServiceTours.services)
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -122,13 +125,14 @@ fun ServicesScreen(
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(top = 8.dp, bottom = 12.dp)
+                    modifier = Modifier.padding(top = 8.dp, bottom = 12.dp).tourTarget("services.title")
                 )
                 if (services.isEmpty()) {
                     GlitchText(
                         text = "Все разделы уже добавлены на панель — управляйте ими в «Настройках панели страниц».",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.tourTarget("services.empty")
                     )
                 } else {
                     Column(
@@ -136,7 +140,11 @@ fun ServicesScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         services.forEach { tab ->
-                            ServiceCard(tab = tab, onClick = { viewModel.openService(tab) })
+                            ServiceCard(
+                                tab = tab,
+                                modifier = if (tab == services.first()) Modifier.tourTarget("services.card") else Modifier,
+                                onClick = { viewModel.openService(tab) }
+                            )
                         }
                     }
                 }
@@ -188,13 +196,13 @@ fun ServicesScreen(
 }
 
 @Composable
-private fun ServiceCard(tab: AppTab, onClick: () -> Unit) {
+private fun ServiceCard(tab: AppTab, modifier: Modifier, onClick: () -> Unit) {
     val halloween = com.jetbrains.kmpapp.theme.LocalHalloweenEnabled.current
     Card(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),

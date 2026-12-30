@@ -39,6 +39,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -51,7 +52,7 @@ import com.jetbrains.kmpapp.screens.schedule.icon
  * навигация» (нижняя панель): карточки с иконкой в кружке, позицией,
  * стрелками вверх/вниз и минусом; скрытые кнопки — карточками с плюсом.
  *
- * Владелец: до ТРЁХ любых кнопок, включая меню; дефолт «плюс + меню».
+ * До трёх любых кнопок, включая меню.
  * В пузырьке показываются все НЕ выбранные кнопки.
  */
 @Composable
@@ -63,7 +64,7 @@ fun HeaderButtonsSettingsPage(
     PlatformBackHandler(onBack = onBack)
 
     val selected by viewModel.headerButtons.collectAsState()
-    val hiddenButtons = HeaderButton.entries.filterNot { it in selected || it == HeaderButton.QR }
+    val hiddenButtons = HeaderButton.entries.filterNot { it in selected }
     val isFull = selected.size >= HeaderButton.MAX_VISIBLE
 
     Scaffold(
@@ -116,7 +117,7 @@ fun HeaderButtonsSettingsPage(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 GlitchText(
-                    text = "Закрепи до ${HeaderButton.MAX_VISIBLE} кнопок. Остальные доступны через меню, если оно в шапке. Плавающую кнопку QR можно включить в настройках расписания.",
+                    text = "Закрепи до ${HeaderButton.MAX_VISIBLE} кнопок. Остальные доступны через меню, если оно в шапке.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(16.dp)
@@ -124,7 +125,7 @@ fun HeaderButtonsSettingsPage(
             }
 
             // Раздел 1: активные кнопки.
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.tourTarget("header.visible"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 GlitchText(
                     text = "Отображаются в шапке (${selected.size})",
                     style = MaterialTheme.typography.titleMedium,
@@ -193,9 +194,10 @@ fun HeaderButtonsSettingsPage(
                         }
                     }
                 } else {
-                    hiddenButtons.forEach { button ->
+                    hiddenButtons.forEachIndexed { index, button ->
                         HiddenHeaderButtonCard(
                             button = button,
+                            modifier = if (index == 0) Modifier.tourTarget("header.hidden") else Modifier,
                             canAdd = !isFull,
                             onAdd = { viewModel.setHeaderButtons(selected + button) }
                         )
@@ -325,13 +327,14 @@ private fun ActiveHeaderButtonCard(
 @Composable
 private fun HiddenHeaderButtonCard(
     button: HeaderButton,
+    modifier: Modifier,
     canAdd: Boolean = true,
     onAdd: () -> Unit
 ) {
     Card(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier

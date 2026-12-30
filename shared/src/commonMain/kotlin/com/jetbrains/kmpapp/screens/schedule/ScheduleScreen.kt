@@ -76,6 +76,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jetbrains.kmpapp.screens.components.LayeredNavHost
+import com.jetbrains.kmpapp.screens.tour.PageTour
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 import com.jetbrains.kmpapp.screens.map.MapScreen
 import com.jetbrains.kmpapp.screens.map.RoomDestination
 import androidx.compose.runtime.snapshotFlow
@@ -139,6 +141,7 @@ fun ScheduleScreen(
                 onBackToParent = { destination = null },
                 swipeGestureEnabled = { false },
                 rootContent = {
+                    PageTour(lessonTour, ready = search == null)
                     LessonDetailScreen(
                         onShowMap = { destination = it },
                         onSearch = { query, type -> search = query to type },
@@ -291,8 +294,11 @@ private fun ScheduleMainContent(
 
     val calendarCollapsed = savedCalendarCollapsed || shortWindow
     val hasTarget = selectedTarget != null
-    val (visibleButtons, bubbleButtons) = remember(headerButtons, hasTarget, calendarCollapsed, floatingQr) {
-        val available = availableHeaderButtons(hasTarget, calendarCollapsed, floatingQr)
+    val unobstructed = !selectorOpen && !headerMenuOpen && !showMonthPicker && !showAddSheet &&
+        !showDiffSheet && !showUserLessonSheet && !showUserLessonDatePicker
+    val touring = PageTour(scheduleTour, ready = unobstructed && (!isLoading || !currentDays.isEmpty))
+    val (visibleButtons, bubbleButtons) = remember(headerButtons, hasTarget, calendarCollapsed) {
+        val available = availableHeaderButtons(hasTarget, calendarCollapsed)
         val visible = normalizeHeaderSelection(headerButtons, available)
         visible to bubbleHeaderButtons(visible, available)
     }
@@ -310,7 +316,6 @@ private fun ScheduleMainContent(
             } else {
                 showAddSheet = true
             }
-            HeaderButton.QR -> onOpenQrScanner?.invoke()
             HeaderButton.DAY_BADGE -> openCalendar()
             HeaderButton.MENU -> Unit
         }
@@ -320,7 +325,7 @@ private fun ScheduleMainContent(
         topBar = {
             ScheduleTopBar(
                 selectedTarget = selectedTarget,
-                selectorModifier = Modifier.onGloballyPositioned { selectorAnchor = it.boundsInRoot() },
+                selectorModifier = Modifier.tourTarget("schedule.selector").onGloballyPositioned { selectorAnchor = it.boundsInRoot() },
                 activeDiff = activeDiff,
                 onSelectorClick = {
                     headerMenuOpen = false
@@ -441,14 +446,14 @@ private fun ScheduleMainContent(
                                 viewModel.setCalendarExpandState(state)
                             }
                         },
-                        modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)
+                        modifier = Modifier.tourTarget("schedule.calendar").padding(top = 4.dp, bottom = 2.dp)
                     )
                 }
 
                 PullToRefreshBox(
                     isRefreshing = isLoading && !currentDays.isEmpty,
                     onRefresh = { viewModel.refresh() },
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize().tourTarget("schedule.day")
                 ) {
                     val standardFling = PagerDefaults.flingBehavior(
                         state = pagerState,
@@ -564,9 +569,7 @@ private fun ScheduleMainContent(
                 }
             }
 
-        if (floatingQr && onOpenQrScanner != null && !showMonthPicker && !showUserLessonDatePicker &&
-            !selectorOpen && !headerMenuOpen && !showAddSheet && !showUserLessonSheet && !showDiffSheet
-        ) {
+        if (floatingQr && onOpenQrScanner != null && unobstructed) {
             FloatingQrButton(viewModel, onOpenQrScanner)
         }
 
@@ -633,8 +636,7 @@ private fun ScheduleMainContent(
 
     if (tabVisible) SchedulePriorityStack(
         viewModel = viewModel,
-        allowed = overlayAllowed && !selectorOpen && !headerMenuOpen && !showMonthPicker &&
-            !showAddSheet && !showDiffSheet && !showUserLessonSheet && !showUserLessonDatePicker,
+        allowed = overlayAllowed && unobstructed && !touring,
         compact = shortWindow || calendarCollapsed || selectedTarget == null,
         touched = scheduleTouched
     )

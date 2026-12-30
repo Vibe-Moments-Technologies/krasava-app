@@ -70,6 +70,9 @@ import com.jetbrains.kmpapp.screens.components.SyncStatusBadge
 import com.jetbrains.kmpapp.screens.components.SyncStatusState
 import com.jetbrains.kmpapp.theme.GlitchText
 import kotlinx.datetime.DayOfWeek
+import com.jetbrains.kmpapp.screens.services.ServiceTours
+import com.jetbrains.kmpapp.screens.tour.PageTour
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 
 private val DEFAULT_BELL_SLOTS = listOf(
     FreeRoomBellSlot(1, "09:00", "10:30"),
@@ -122,6 +125,12 @@ fun FreeRoomsScreen(
     val bellSlots = data.bellSlots.ifEmpty { DEFAULT_BELL_SLOTS }
     val currentSlot = bellSlots.firstOrNull { it.bell == selectedBell }
 
+    PageTour(
+        ServiceTours.rooms,
+        ready = !isLoading && !isRefreshing &&
+            (selectedDate.dayOfWeek == DayOfWeek.SUNDAY || data.rooms.isNotEmpty() || syncStatus != null) &&
+            !showDatePicker && !showCampusDialog && !showBellDialog && selectedRoom == null
+    )
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -163,6 +172,7 @@ fun FreeRoomsScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .tourTarget("rooms.date")
                         .clip(RoundedCornerShape(18.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                         .clickable { showDatePicker = true }
@@ -216,7 +226,7 @@ fun FreeRoomsScreen(
                     icon = Icons.Default.LocationOn,
                     label = "Корпус",
                     value = selectedCampus,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).tourTarget("rooms.campus"),
                     onClick = { showCampusDialog = true }
                 )
                 FilterChipButton(
@@ -227,7 +237,7 @@ fun FreeRoomsScreen(
                         com.jetbrains.kmpapp.data.model.FREE_ROOMS_ALL_DAY_BELL -> "Весь день"
                         else -> "$selectedBell · ${currentSlot?.start ?: ""}"
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).tourTarget("rooms.bell"),
                     onClick = { showBellDialog = true }
                 )
                 // Счётчик в таком же небольшом блоке, как фильтры.
@@ -254,7 +264,7 @@ fun FreeRoomsScreen(
                     Surface(
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        modifier = Modifier.size(44.dp).clickable {
+                        modifier = Modifier.size(44.dp).tourTarget("rooms.search").clickable {
                             searchActive = true
                             focusManager.clearFocus()
                         }

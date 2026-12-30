@@ -32,7 +32,7 @@ import coil3.compose.AsyncImage
 import com.jetbrains.kmpapp.data.news.NewsPhoto
 
 @Composable
-internal fun NewsGallery(photos: List<NewsPhoto>, open: () -> Unit) {
+internal fun NewsGallery(photos: List<NewsPhoto>, modifier: Modifier = Modifier, open: () -> Unit) {
     var fullscreen by remember { mutableStateOf(false) }
     val pager = rememberPagerState { photos.size }
     val failed = remember(photos) { mutableStateMapOf<Int, Boolean>() }
@@ -74,7 +74,7 @@ internal fun NewsGallery(photos: List<NewsPhoto>, open: () -> Unit) {
             }
         }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 10f).clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
             if (!fullscreen) pages(Modifier.fillMaxSize())

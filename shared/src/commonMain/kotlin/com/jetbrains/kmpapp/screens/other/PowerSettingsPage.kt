@@ -12,6 +12,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -25,7 +26,7 @@ internal fun PowerSettingsPage(viewModel: OtherViewModel, onBack: () -> Unit) {
     val autoplay by viewModel.bannerAutoplay.collectAsState()
     val motion = LocalAppMotion.current
     SettingsPageScaffold("Энергосбережение", onBack, scrollKey = "power") {
-        SettingsGroup(if (motion.saving) "Экономия включена" else "Обычный режим") {
+        SettingsGroup(if (motion.saving) "Экономия включена" else "Обычный режим", Modifier.tourTarget("power.mode")) {
             Column(Modifier.selectableGroup()) {
                 PowerMode.entries.forEach { mode ->
                     if (mode != PowerMode.SYSTEM) SettingsRowDivider()
@@ -50,7 +51,7 @@ internal fun PowerSettingsPage(viewModel: OtherViewModel, onBack: () -> Unit) {
                 }
             }
         }
-        SettingsGroup("Баннеры в разделе «Другое»") {
+        SettingsGroup("Баннеры в разделе «Другое»", Modifier.tourTarget("power.banners")) {
             SettingsSwitchRow(
                 title = "Автолистание",
                 subtitle = when {

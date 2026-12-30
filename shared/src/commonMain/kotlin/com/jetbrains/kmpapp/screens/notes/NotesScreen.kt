@@ -42,6 +42,9 @@ import androidx.compose.ui.unit.sp
 import com.jetbrains.kmpapp.data.model.*
 import com.jetbrains.kmpapp.screens.components.PlatformBackHandler
 import com.jetbrains.kmpapp.theme.GlitchText
+import com.jetbrains.kmpapp.screens.services.ServiceTours
+import com.jetbrains.kmpapp.screens.tour.PageTour
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 
 @Composable
 fun NotesScreen(viewModel: NotesViewModel) {
@@ -72,6 +75,10 @@ fun NotesScreen(viewModel: NotesViewModel) {
             initiallyRevealed = currentNote != null,
             onBackToParent = viewModel::closeNote,
             rootContent = {
+                PageTour(
+                    ServiceTours.notes,
+                    ready = !templateMenu && !groupDialog && deleteGroup == null && deleteNote == null && movingNote == null
+                )
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
                     Column(Modifier.statusBarsPadding()) {
                         Row(
@@ -85,7 +92,7 @@ fun NotesScreen(viewModel: NotesViewModel) {
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Box {
-                                FilledIconButton(onClick = { templateMenu = true }) {
+                                FilledIconButton(modifier = Modifier.tourTarget("notes.add"), onClick = { templateMenu = true }) {
                                     Icon(Icons.Default.Add, contentDescription = "Создать конспект")
                                 }
                                 AppDropdownMenu(expanded = templateMenu, onDismissRequest = { templateMenu = false }) {
@@ -106,9 +113,10 @@ fun NotesScreen(viewModel: NotesViewModel) {
                                 Icon(Icons.Default.Close, "Очистить поиск")
                             } },
                             lineLimits = TextFieldLineLimits.SingleLine, shape = RoundedCornerShape(24.dp),
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).tourTarget("notes.search")
                         )
                         LazyRow(
+                            modifier = Modifier.tourTarget("notes.groups"),
                             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
@@ -136,7 +144,8 @@ fun NotesScreen(viewModel: NotesViewModel) {
                                 Text("Сначала закреплённые, затем недавние", style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            IconToggleButton(checked = pinnedOnly, onCheckedChange = viewModel::showPinnedOnly) {
+                            IconToggleButton(modifier = Modifier.tourTarget("notes.pinned"),
+                                checked = pinnedOnly, onCheckedChange = viewModel::showPinnedOnly) {
                                 Icon(Icons.Default.PushPin, if (pinnedOnly) "Показать все записи" else "Только закреплённые",
                                     tint = if (pinnedOnly) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                             }
@@ -289,6 +298,7 @@ private fun NoteEditor(note: NotePage, group: String, onBack: () -> Unit, onChan
     var preview by rememberSaveable(note.id) { mutableStateOf(false) }
     val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     PlatformBackHandler(onBack = onBack)
+    PageTour(ServiceTours.editor, ready = !preview)
     fun changeText(value: TextFieldValue) {
         text = value
         onChange(title.text, value.text)
@@ -302,10 +312,13 @@ private fun NoteEditor(note: NotePage, group: String, onBack: () -> Unit, onChan
                     Text("Автосохранение · на устройстве", style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                TextButton(onClick = { preview = !preview }) { Text(if (preview) "Редактировать" else "Просмотр") }
+                TextButton(modifier = Modifier.tourTarget("notes.editor.preview"), onClick = { preview = !preview }) {
+                    Text(if (preview) "Редактировать" else "Просмотр")
+                }
             }
             if (!preview) {
-                LazyRow(contentPadding = PaddingValues(horizontal = 20.dp),
+                LazyRow(modifier = Modifier.tourTarget("notes.editor.format"),
+                    contentPadding = PaddingValues(horizontal = 20.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(NoteFormat.entries) { format ->
                         AssistChip(shape = ChoiceShape, onClick = { changeText(formatNoteSelection(text, format)) },
@@ -326,7 +339,7 @@ private fun NoteEditor(note: NotePage, group: String, onBack: () -> Unit, onChan
                         textStyle = MaterialTheme.typography.headlineLarge.copy(color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        modifier = Modifier.fillMaxWidth(), decorationBox = { field ->
+                        modifier = Modifier.fillMaxWidth().tourTarget("notes.editor.title"), decorationBox = { field ->
                             if (title.text.isEmpty()) Text("Без названия", style = MaterialTheme.typography.headlineLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             field()

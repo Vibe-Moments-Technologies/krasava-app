@@ -52,7 +52,6 @@ import androidx.compose.ui.unit.dp
 import com.jetbrains.kmpapp.data.model.HeaderButton
 import com.jetbrains.kmpapp.screens.components.LocalAppMotion
 import com.jetbrains.kmpapp.screens.components.PlatformBackHandler
-import com.jetbrains.kmpapp.screens.schedule.icon
 import kotlinx.coroutines.delay
 
 /**
@@ -156,11 +155,13 @@ internal fun SettingsSwitchRow(
     subtitle: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    highlightIn: ScrollState? = null,
+    switchModifier: Modifier = Modifier
 ) {
     val alpha = if (enabled) 1f else 0.45f
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().then(settingHighlight(highlightIn)),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -181,6 +182,7 @@ internal fun SettingsSwitchRow(
         Spacer(modifier = Modifier.width(12.dp))
         Switch(
             checked = checked,
+            modifier = switchModifier,
             enabled = enabled,
             onCheckedChange = onCheckedChange
         )
@@ -196,95 +198,18 @@ internal fun SettingsRowDivider() {
     )
 }
 
-/** Доступность кнопки шапки: контекстные требуют условий. */
-internal fun HeaderButton.availableInSettings(
-    hasTarget: Boolean,
-    userLessonsEnabled: Boolean,
-    qrButtonEnabled: Boolean
-): Boolean = when (this) {
-    HeaderButton.ADD -> true
-    // Функция «Своя пара» всегда активна: тумблер убран, кнопка доступна
-    // и в шапке, и в меню независимо от выбранного расписания.
-    HeaderButton.USER_LESSON -> true
-    HeaderButton.QR -> qrButtonEnabled
-    // Кружок дня виден только при свёрнутой ленте, но поставить его в слот
-    // можно заранее — когда лента свернётся, число появится в шапке.
-    HeaderButton.DAY_BADGE -> hasTarget
-    HeaderButton.MENU -> true
-}
-
 /** Полное название кнопки для настроек (в шапке места мало — там короткое). */
 internal fun HeaderButton.settingsTitle(): String = when (this) {
     HeaderButton.ADD -> "Добавить расписание"
     HeaderButton.USER_LESSON -> "Своя пара"
-    HeaderButton.QR -> "Сканер QR"
     HeaderButton.DAY_BADGE -> "Кружок дня"
     HeaderButton.MENU -> "Меню кнопок"
 }
 
-internal fun HeaderButton.settingsSubtitle(available: Boolean): String = when (this) {
-    HeaderButton.ADD -> "Плюс: добавить группу, преподавателя или аудиторию"
-    HeaderButton.USER_LESSON -> "Календарик: добавить свою пару в расписание (всегда доступно)"
-    HeaderButton.QR -> "Отметка посещаемости на «Пульсе» (всегда доступен)"
-    HeaderButton.DAY_BADGE -> if (available) {
-        "Число дня: видно, когда лента календаря свёрнута"
-    } else {
-        "Нужно выбранное расписание"
-    }
-    HeaderButton.MENU -> "Раскрывает пузырёк с кнопками, которые не выбраны в шапке"
-}
-
-/** Строка-свитчер одной кнопки шапки (слот один — радио-группа). */
-@Composable
-internal fun HeaderButtonToggleRow(
-    button: HeaderButton,
-    checked: Boolean,
-    enabled: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    val alpha = if (enabled) 1f else 0.45f
-    val buttonIcon = button.icon()
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (buttonIcon != null) {
-                    Icon(
-                        imageVector = buttonIcon,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.primary.copy(alpha = alpha)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                }
-                GlitchText(
-                    text = button.settingsTitle(),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha)
-                )
-            }
-            Spacer(modifier = Modifier.height(2.dp))
-            GlitchText(
-                text = button.settingsSubtitle(enabled),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha)
-            )
-        }
-        Spacer(modifier = Modifier.width(12.dp))
-        Switch(
-            checked = checked,
-            onCheckedChange = if (enabled) onCheckedChange else null
-        )
-    }
-}
-
 /** При переходе по ссылке из другого раздела показываем нужную строку один раз. */
 @Composable
-private fun settingHighlight(scroll: ScrollState): Modifier {
+private fun settingHighlight(scroll: ScrollState?): Modifier {
+    if (scroll == null) return Modifier
     val accent = MaterialTheme.colorScheme.primary
     val animate = LocalAppMotion.current.effectsAllowed
     val alpha = remember { Animatable(0f) }
@@ -318,12 +243,13 @@ internal fun SettingsLinkRow(
     subtitle: String,
     onClick: () -> Unit,
     icon: ImageVector? = null,
-    highlightIn: ScrollState? = null
+    highlightIn: ScrollState? = null,
+    modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .then(if (highlightIn != null) settingHighlight(highlightIn) else Modifier)
+            .then(settingHighlight(highlightIn))
             .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
             .padding(vertical = 4.dp),

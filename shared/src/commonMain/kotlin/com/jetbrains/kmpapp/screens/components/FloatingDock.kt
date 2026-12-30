@@ -1,5 +1,7 @@
 package com.jetbrains.kmpapp.screens.components
 
+import com.jetbrains.kmpapp.screens.tour.tourTarget
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -127,6 +129,7 @@ internal fun FloatingDock(
         contentAlignment = Alignment.Center
     ) {
         Surface(
+            modifier = Modifier.tourTarget("schedule.dock"),
             shape = RoundedCornerShape(32.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             tonalElevation = 8.dp,

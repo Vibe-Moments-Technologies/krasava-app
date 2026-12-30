@@ -13,9 +13,6 @@ enum class HeaderButton(val id: String) {
     /** «Своя пара» — календарик с карандашом. */
     USER_LESSON("user_lesson"),
 
-    /** QR остаётся в меню, если плавающая кнопка выключена. Старые закрепления мигрируют. */
-    QR("qr"),
-
     /** Кружок с числом дня: применим, когда лента календаря свёрнута. */
     DAY_BADGE("day_badge"),
 
@@ -23,39 +20,33 @@ enum class HeaderButton(val id: String) {
     MENU("menu");
 
     companion object {
-        /** Старый одиночный слот: дефолт «плюс + меню» сохраняем. */
-        val LEGACY_DEFAULT: HeaderButton = ADD
-
-        /** Дефолт нового списка: плюс и меню. */
-        val DEFAULT_SELECTION: List<HeaderButton> = listOf(ADD, MENU)
+        val DEFAULT_SELECTION: List<HeaderButton> = listOf(USER_LESSON, ADD)
 
         /** Максимум кнопок в шапке (решение владельца). */
         const val MAX_VISIBLE = 3
 
-        const val EMPTY_ID = "none"
-
-        /** Разбор старого одиночного значения (для миграции). */
-        fun fromStoredId(id: String?): HeaderButton? = when {
-            id.isNullOrBlank() -> LEGACY_DEFAULT
-            id == EMPTY_ID -> null
-            else -> entries.firstOrNull { it.id == id }
-        }
-
-        fun fromId(id: String): HeaderButton? = entries.firstOrNull { it.id == id }
+        private const val EMPTY_ID = "none"
+        private const val LEGACY_QR_ID = "qr"
+        private val byId = entries.associateBy { it.id }
 
         /** Пустой выбор отличается от первого запуска, в том числе после переноса QR. */
         fun encodeSelection(buttons: List<HeaderButton>): String =
             buttons.distinct().take(MAX_VISIBLE).joinToString(",") { it.id }.ifEmpty { EMPTY_ID }
 
-        fun decodeSelection(raw: String?): List<HeaderButton>? {
-            if (raw.isNullOrBlank()) return null
-            return raw.split(',')
-                .mapNotNull { fromId(it.trim()) }
-                .distinct()
-                .take(MAX_VISIBLE)
+        internal fun decodeSelection(raw: String?, legacySlot: String? = null): RestoredHeaderButtons {
+            val ids = when {
+                // До появления «none» пустой список записывался пустой строкой.
+                raw != null -> raw.split(',').map { it.trim() }
+                !legacySlot.isNullOrBlank() -> listOf(legacySlot)
+                else -> return RestoredHeaderButtons(DEFAULT_SELECTION, false)
+            }
+            val pinned = ids.filter { it in byId || it == LEGACY_QR_ID }.distinct().take(MAX_VISIBLE)
+            return RestoredHeaderButtons(pinned.mapNotNull(byId::get), LEGACY_QR_ID in pinned)
         }
     }
 }
+
+internal data class RestoredHeaderButtons(val buttons: List<HeaderButton>, val qrWasPinned: Boolean)
 
 /**
  * Все кнопки, применимые сейчас.
@@ -66,12 +57,10 @@ enum class HeaderButton(val id: String) {
  */
 internal fun availableHeaderButtons(
     hasTarget: Boolean,
-    calendarCollapsed: Boolean,
-    floatingQr: Boolean = false
+    calendarCollapsed: Boolean
 ): List<HeaderButton> = buildList {
     add(HeaderButton.ADD)
     add(HeaderButton.USER_LESSON)
-    if (!floatingQr) add(HeaderButton.QR)
     if (hasTarget && calendarCollapsed) add(HeaderButton.DAY_BADGE)
     add(HeaderButton.MENU)
 }
@@ -84,8 +73,12 @@ internal fun normalizeHeaderSelection(
     selected: List<HeaderButton>,
     available: List<HeaderButton>
 ): List<HeaderButton> {
-    val visible = selected.distinct().filter { it in available && it != HeaderButton.QR }.take(HeaderButton.MAX_VISIBLE)
-    // После переноса QR в меню может не остаться действий.
+    val visible = selected.distinct().filter { it in available }.take(HeaderButton.MAX_VISIBLE)
+    // У свёрнутого календаря должен остаться способ раскрытия даже без меню.
+    if (HeaderButton.DAY_BADGE in available && HeaderButton.DAY_BADGE !in visible && HeaderButton.MENU !in visible) {
+        return listOf(HeaderButton.DAY_BADGE) + visible
+    }
+    // Убираем пустое меню, пока кружок дня недоступен.
     return if (HeaderButton.MENU in visible && available.all { it in visible }) visible - HeaderButton.MENU else visible
 }
 

@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.jetbrains.kmpapp.data.model.QrButtonPosition
 import com.jetbrains.kmpapp.screens.components.LocalAppMotion
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 import kotlin.math.roundToInt
 
 @Composable
@@ -53,7 +54,7 @@ internal fun FloatingQrButton(viewModel: ScheduleViewModel, onClick: () -> Unit)
         Surface(
             modifier = Modifier.absoluteOffset {
                 IntOffset((current.x * width).roundToInt(), (current.y * height).roundToInt())
-            }.size(diameter),
+            }.size(diameter).tourTarget("schedule.qr"),
             shape = CircleShape,
             color = if (held) colors.primary else colors.primaryContainer,
             contentColor = if (held) colors.onPrimary else colors.onPrimaryContainer,

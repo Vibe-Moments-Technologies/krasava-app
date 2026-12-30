@@ -26,6 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import org.koin.compose.koinInject
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 
 @Composable
 internal fun CompareSelection(
@@ -37,9 +38,9 @@ internal fun CompareSelection(
     val saved = ids in presets
     var open by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text("Расписания · ${selected.size}", Modifier.weight(1f),
+        Text("Расписания · ${selected.size}", Modifier.weight(1f).tourTarget("compare.selection"),
             style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        IconButton(enabled = ids.size >= 2, onClick = model::toggleSavedSet) {
+        IconButton(modifier = Modifier.tourTarget("compare.save"), enabled = ids.size >= 2, onClick = model::toggleSavedSet) {
             Icon(if (saved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
                 if (saved) "Убрать набор из сохранённых" else "Сохранить набор")
         }

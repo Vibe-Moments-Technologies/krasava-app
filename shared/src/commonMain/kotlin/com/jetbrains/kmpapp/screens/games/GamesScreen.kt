@@ -56,6 +56,9 @@ import com.jetbrains.kmpapp.screens.other.SaperSettingsScreen
 import com.jetbrains.kmpapp.screens.other.TetrisSettingsScreen
 import com.jetbrains.kmpapp.theme.GlitchTitle
 import com.jetbrains.kmpapp.theme.MonoTitle
+import com.jetbrains.kmpapp.screens.services.ServiceTours
+import com.jetbrains.kmpapp.screens.tour.PageTour
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 
 /**
  * Раздел «Игры»: корневое меню со списком игр («Сапер», «Тетрис»).
@@ -148,6 +151,7 @@ private fun GamesHome(
 ) {
     val errorActive by viewModel.errorActive.collectAsState()
 
+    PageTour(ServiceTours.games)
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -171,7 +175,7 @@ private fun GamesHome(
                 glitch = errorActive,
                 modifier = Modifier.weight(1f).padding(top = 8.dp)
             )
-            IconButton(onClick = onOpenSettings) {
+            IconButton(modifier = Modifier.tourTarget("games.options"), onClick = onOpenSettings) {
                 Icon(
                     imageVector = Icons.Filled.Settings,
                     contentDescription = "Настройки игр"
@@ -189,6 +193,7 @@ private fun GamesHome(
         Spacer(modifier = Modifier.height(16.dp))
 
         GameCard(
+            modifier = Modifier.tourTarget("games.saper"),
             title = "Сапер",
             subtitle = "Варианты поля от детского сада до пенсионера, у каждого свой рекорд",
             recordText = null,
@@ -205,6 +210,7 @@ private fun GamesHome(
             "${it.score} очков · Ур. ${it.level} (${it.lines} лин.)"
         }
         GameCard(
+            modifier = Modifier.tourTarget("games.blocks"),
             title = "Тетрис",
             subtitle = "Классический тетрис: 7 фигур, уровни, призрачная фигура и удержание",
             recordText = tetrisRecordText,
@@ -238,6 +244,7 @@ private fun SaperMenu(
     val records by viewModel.records.collectAsState()
     val errorActive by viewModel.errorActive.collectAsState()
 
+    PageTour(ServiceTours.mines)
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -286,6 +293,7 @@ private fun SaperMenu(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Switch(
+                        modifier = Modifier.tourTarget("games.mines.repair"),
                         checked = false,
                         onCheckedChange = { if (it) viewModel.fixError() }
                     )
@@ -295,6 +303,7 @@ private fun SaperMenu(
 
         Spacer(modifier = Modifier.height(6.dp))
         GlitchText(
+            modifier = Modifier.tourTarget("games.mines.records"),
             text = "Варианты поля от детского сада до пенсионера, у каждого свой рекорд.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -302,6 +311,7 @@ private fun SaperMenu(
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        val firstPlayable = MinesweeperDifficulty.entries.firstOrNull { records[GamesViewModel.recordKey(it)]?.seconds != 0 }
         MinesweeperDifficulty.entries.forEach { option ->
             val record = records[GamesViewModel.recordKey(option)]
             if (record?.seconds == 0) {
@@ -313,6 +323,7 @@ private fun SaperMenu(
                 )
             } else {
                 GameCard(
+                    modifier = if (option == firstPlayable) Modifier.tourTarget("games.mines.start") else Modifier,
                     title = option.title,
                     subtitle = "${option.width}×${option.height} · ${option.mines} мин",
                     recordText = record?.let { GamesViewModel.formatRecord(it) },
@@ -385,6 +396,7 @@ private fun GameCard(
     subtitle: String,
     recordText: String?,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
+    modifier: Modifier = Modifier,
     glitch: Boolean = false,
     recordPlaceholder: String? = "Рекорд пока не установлен",
     onClick: () -> Unit
@@ -393,7 +405,7 @@ private fun GameCard(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),

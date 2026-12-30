@@ -37,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.text.input.InputTransformation
@@ -105,7 +106,7 @@ fun NotificationSettingsPage(
         }
         SettingsGroup(title = "Напоминания") {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().tourTarget("notifications.enable"),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -178,6 +179,7 @@ fun NotificationSettingsPage(
             val notificationTarget = savedTargets.firstOrNull { it.id == notificationsTargetId }
             Row(
                 modifier = Modifier
+                    .tourTarget("notifications.schedule")
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
                     .clickable { showTargetDialog = true }
@@ -206,7 +208,7 @@ fun NotificationSettingsPage(
             }
         }
 
-        SettingsGroup(title = "Время") {
+        SettingsGroup("Время", Modifier.tourTarget("notifications.time")) {
             val presets = listOf(5, 10, 15)
             val isCustom = notifyMinutesBefore !in presets
 
@@ -279,7 +281,7 @@ fun NotificationSettingsPage(
         }
 
         if (widgetsSupported) {
-            SettingsGroup(title = "Виджет") {
+            SettingsGroup(title = "Виджет", modifier = Modifier.tourTarget("notifications.widget")) {
                 SettingsLinkRow(
                     title = "Добавить на главный экран",
                     subtitle = "Выберите расписание — система предложит разместить виджет",

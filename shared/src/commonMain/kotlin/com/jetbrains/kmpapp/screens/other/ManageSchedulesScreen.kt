@@ -77,6 +77,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -207,7 +208,7 @@ fun ManageSchedulesScreen(
                     Box {
                         FilledIconButton(
                             onClick = { sortMenuExpanded = true },
-                            modifier = Modifier.size(40.dp),
+                            modifier = Modifier.size(40.dp).tourTarget("schedules.sort"),
                             colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 contentColor = MaterialTheme.colorScheme.onSurface
@@ -677,7 +678,7 @@ private fun ManageScheduleActions(
     Box {
         FilledIconButton(
             onClick = { expanded = !expanded },
-            modifier = Modifier.size(40.dp)
+            modifier = Modifier.size(40.dp).tourTarget("schedules.add")
         ) {
             Icon(
                 Icons.Default.Add,

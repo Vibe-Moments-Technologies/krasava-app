@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 
 @Composable
 fun AdvancedSettingsPage(
@@ -15,7 +16,7 @@ fun AdvancedSettingsPage(
     val schedulePromosEnabled by viewModel.schedulePromosEnabled.collectAsState()
 
     SettingsPageScaffold(title = "Дополнительно", onBack = onBack, modifier = modifier, scrollKey = "advanced") {
-        SettingsGroup(title = "На экране расписания") {
+        SettingsGroup("На экране расписания", Modifier.tourTarget("advanced.warnings")) {
             SettingsSwitchRow(
                 title = "Предупреждения о VPN",
                 subtitle = "Показывать предупреждение, если VPN может помешать обновлению расписания",
@@ -30,7 +31,7 @@ fun AdvancedSettingsPage(
                 onCheckedChange = viewModel::setSchedulePromosEnabled
             )
         }
-        SettingsGroup(title = "Ранний доступ") {
+        SettingsGroup("Ранний доступ", Modifier.tourTarget("advanced.experiments")) {
             SettingsLinkRow(
                 title = "Экспериментальные настройки",
                 subtitle = "Попробовать резервный источник расписания",

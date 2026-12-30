@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -63,7 +64,7 @@ fun ScheduleSettingsPage(
         modifier = modifier,
         scrollKey = SCHEDULE_SETTINGS_SCROLL
     ) {
-        SettingsGroup(title = "Карточки занятий") {
+        SettingsGroup("Карточки занятий", Modifier.tourTarget("scheduleSettings.cards")) {
             Column(Modifier.selectableGroup()) {
                 LessonCardSize.entries.forEach { size ->
                     Row(
@@ -90,7 +91,7 @@ fun ScheduleSettingsPage(
             }
         }
 
-        SettingsGroup(title = "Отображение") {
+        SettingsGroup("Отображение", Modifier.tourTarget("scheduleSettings.display")) {
             SettingsSwitchRow(
                 title = "Показывать пустые пары",
                 subtitle = "Отображать окна между занятиями в списке пар",
@@ -153,29 +154,30 @@ fun ScheduleSettingsPage(
         }
 
         // Подстраницы расписания: палитра и кнопки шапки.
-        SettingsGroup(title = "Оформление и кнопки") {
+        SettingsGroup("Оформление и кнопки", Modifier.tourTarget("scheduleSettings.buttons")) {
             val scroll = viewModel.scrollState(SCHEDULE_SETTINGS_SCROLL)
             SettingsLinkRow(
-                title = "Цвета занятий",
+                title = ScheduleSetting.LESSON_COLORS.title,
                 subtitle = "Акценты для лекций, практик, лабораторных",
                 icon = Icons.Default.Palette,
-                highlightIn = scroll.takeIf { viewModel.settingsFocus == OtherSubScreen.LESSON_COLORS },
+                highlightIn = scroll.takeIf { viewModel.settingsFocus == ScheduleSetting.LESSON_COLORS },
                 onClick = onOpenLessonColors
             )
             SettingsRowDivider()
             SettingsLinkRow(
-                title = "Кнопки шапки",
+                title = ScheduleSetting.HEADER_BUTTONS.title,
                 subtitle = "Выбрать до 3 кнопок, включая меню",
                 icon = Icons.Default.MoreVert,
-                highlightIn = scroll.takeIf { viewModel.settingsFocus == OtherSubScreen.HEADER_BUTTONS },
+                highlightIn = scroll.takeIf { viewModel.settingsFocus == ScheduleSetting.HEADER_BUTTONS },
                 onClick = onOpenHeaderButtons
             )
             SettingsRowDivider()
             SettingsSwitchRow(
-                title = "Плавающая кнопка QR",
+                title = ScheduleSetting.FLOATING_QR.title,
                 subtitle = if (floatingQr) "Удерживай кнопку на расписании, чтобы переместить её"
                     else "Быстрый доступ к сканеру над нижней панелью",
                 checked = floatingQr,
+                highlightIn = scroll.takeIf { viewModel.settingsFocus == ScheduleSetting.FLOATING_QR },
                 onCheckedChange = viewModel::setQrButtonEnabled
             )
         }
@@ -183,9 +185,9 @@ fun ScheduleSettingsPage(
 }
 
 @Composable
-internal fun ScheduleSettingsShortcut(viewModel: OtherViewModel, target: OtherSubScreen, title: String) {
+internal fun ScheduleSettingsShortcut(viewModel: OtherViewModel, target: ScheduleSetting) {
     SettingsLinkRow(
-        title = title,
+        title = target.title,
         subtitle = "Показать в настройках расписания",
         icon = Icons.Default.Link,
         onClick = { viewModel.navigateToSubScreen(OtherSubScreen.SCHEDULE_SETTINGS, focus = target) }

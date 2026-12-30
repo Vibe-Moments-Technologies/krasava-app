@@ -36,7 +36,6 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -53,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jetbrains.kmpapp.data.model.HeaderButton
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 import com.jetbrains.kmpapp.data.model.ScheduleDiff
 import com.jetbrains.kmpapp.data.model.ScheduleTarget
 import com.jetbrains.kmpapp.data.model.badgeLabel
@@ -61,7 +61,6 @@ import com.jetbrains.kmpapp.data.model.badgeLabel
 internal fun HeaderButton.title(): String = when (this) {
     HeaderButton.ADD -> "Добавить"
     HeaderButton.USER_LESSON -> "Своя пара"
-    HeaderButton.QR -> "Сканер QR"
     HeaderButton.DAY_BADGE -> "День"
     HeaderButton.MENU -> "Меню"
 }
@@ -74,7 +73,6 @@ internal fun HeaderButton.title(): String = when (this) {
 internal fun HeaderButton.icon(): ImageVector = when (this) {
     HeaderButton.ADD -> Icons.Default.Add
     HeaderButton.USER_LESSON -> Icons.Default.EditCalendar
-    HeaderButton.QR -> Icons.Default.QrCodeScanner
     HeaderButton.DAY_BADGE -> Icons.Default.CalendarToday
     HeaderButton.MENU -> Icons.Default.MoreVert
 }
@@ -225,7 +223,7 @@ fun ScheduleTopBar(
                 if (index > 0) Spacer(modifier = Modifier.width(8.dp))
                 HeaderActionButton(
                     button = button,
-                    modifier = if (button == HeaderButton.MENU) menuModifier else Modifier,
+                    modifier = if (button == HeaderButton.MENU) menuModifier else Modifier.tourTarget("schedule.${button.id}"),
                     dayNumber = calendarBadgeDay,
                     onLongClick = if (button == HeaderButton.DAY_BADGE) onCalendarBadgeLongClick else null,
                     onClick = { onButtonClick(button) }

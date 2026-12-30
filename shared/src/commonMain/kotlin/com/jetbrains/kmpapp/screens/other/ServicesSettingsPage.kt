@@ -6,6 +6,7 @@ import com.jetbrains.kmpapp.theme.GlitchText
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import com.jetbrains.kmpapp.data.TaskBackup
@@ -38,7 +39,7 @@ fun ServicesSettingsPage(
     val askBeforeNoteDelete by viewModel.askBeforeNoteDelete.collectAsState()
 
     SettingsPageScaffold(title = "Сервисы", onBack = onBack, modifier = modifier) {
-        SettingsGroup(title = "Конспекты") {
+        SettingsGroup("Конспекты", Modifier.tourTarget("serviceSettings.notes")) {
             SettingsSwitchRow(
                 title = "Спрашивать при удалении",
                 subtitle = "Подтверждение перед удалением конспектов",
@@ -47,7 +48,7 @@ fun ServicesSettingsPage(
             )
         }
 
-        SettingsGroup(title = "Задачи и дедлайны") {
+        SettingsGroup("Задачи и дедлайны", Modifier.tourTarget("serviceSettings.tasks")) {
             SettingsLinkRow(
                 title = "Настройки задач",
                 subtitle = "Планировщик, сроки, перенос и удаление данных",
@@ -83,7 +84,7 @@ internal fun TasksSettingsScreen(onBack: () -> Unit) {
     val done = tasks.count { it.status.isFinished }
 
     SettingsPageScaffold(title = "Задачи", onBack = onBack) {
-        SettingsGroup("Вид задач") {
+        SettingsGroup("Вид задач", Modifier.tourTarget("taskSettings.view")) {
             SettingsSwitchRow(title = "Расширенный планировщик",
                 subtitle = "Вместо списка предметов показывать задачи с фильтрами по срокам",
                 checked = planner, onCheckedChange = repo::setPlannerEnabled)
@@ -92,7 +93,7 @@ internal fun TasksSettingsScreen(onBack: () -> Unit) {
             SettingsSwitchRow(title = "Срок по дате пары", subtitle = "Для новых задач из расписания",
                 checked = lessonDate, onCheckedChange = repo::setUseLessonDate)
         }
-        SettingsGroup("Перенос данных") {
+        SettingsGroup("Перенос данных", Modifier.tourTarget("taskSettings.transfer")) {
             SettingsLinkRow("Экспорт", "Скопировать предметы и задачи в буфер обмена в формате JSON", {
                 val snapshot = repo.snapshot()
                 scope.launch {

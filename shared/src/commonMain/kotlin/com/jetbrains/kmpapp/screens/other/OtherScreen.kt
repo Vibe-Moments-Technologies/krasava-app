@@ -50,6 +50,9 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.jetbrains.kmpapp.screens.tour.tourTarget
+import com.jetbrains.kmpapp.screens.tour.PageTour
+import com.jetbrains.kmpapp.data.notifications.NotificationsManager
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -102,6 +105,7 @@ fun OtherScreen(
         // Карта управляет горизонтальными жестами сама — свайп-назад не вешаем.
         swipeGestureEnabled = { it != OtherSubScreen.SERVICE_MAP },
         rootContent = {
+            PageTour(OtherTours.home)
             OtherMainContent(
                 viewModel = viewModel,
                 onNavigate = { viewModel.navigateToSubScreen(it) },
@@ -110,7 +114,17 @@ fun OtherScreen(
             )
         },
         screenContent = { subScreen, back ->
-            when (subScreen as OtherSubScreen) {
+            val page = subScreen as OtherSubScreen
+            OtherTours.pages[page]?.let { tour ->
+                val ready = when (page) {
+                    OtherSubScreen.SCHEDULE_SETTINGS -> viewModel.settingsFocus == null
+                    OtherSubScreen.EXPERIMENTAL_SETTINGS -> viewModel.experimentalWarningConfirmed.collectAsState().value
+                    OtherSubScreen.NOTIFICATION_SETTINGS -> NotificationsManager.supportsNotifications
+                    else -> true
+                }
+                PageTour(tour, ready)
+            }
+            when (page) {
                 OtherSubScreen.ROOT -> {}
                 OtherSubScreen.MANAGE_SCHEDULES -> {
                     ManageSchedulesScreen(viewModel = viewModel, onBack = back)
@@ -357,6 +371,7 @@ private fun OtherMainContent(
             // 1. University resources card
             OtherNavCard(
                 title = "Ресурсы университета",
+                modifier = Modifier.tourTarget("other.resources"),
                 subtitle = "Личный кабинет, СДО, Пульс и сервисы",
                 icon = Icons.Default.School,
                 onClick = { onNavigate(OtherSubScreen.RESOURCES) }
@@ -365,6 +380,7 @@ private fun OtherMainContent(
             // 2. My schedules card
             OtherNavCard(
                 title = "Мои расписания",
+                modifier = Modifier.tourTarget("other.schedules"),
                 subtitle = if (savedTargets.isEmpty()) "Нет сохранённых расписаний"
                 else "Сохранено: ${savedTargets.size}",
                 icon = Icons.AutoMirrored.Filled.EventNote,
@@ -374,6 +390,7 @@ private fun OtherMainContent(
             // 3. Settings card
             OtherNavCard(
                 title = "Настройки",
+                modifier = Modifier.tourTarget("other.settings"),
                 subtitle = "Интерфейс, расписание и уведомления",
                 icon = Icons.Default.Tune,
                 onClick = { onNavigate(OtherSubScreen.SETTINGS) }
@@ -400,13 +417,14 @@ private fun OtherNavCard(
     title: String,
     subtitle: String,
     icon: ImageVector,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier

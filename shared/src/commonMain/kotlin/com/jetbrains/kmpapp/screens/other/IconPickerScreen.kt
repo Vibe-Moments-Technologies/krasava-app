@@ -32,6 +32,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -146,6 +147,7 @@ fun IconPickerScreen(
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .tourTarget(if (isSelected) "icon.current" else "icon.alternative")
                         .clip(RoundedCornerShape(20.dp))
                         .clickable { viewModel.setAppIcon(option.key) }
                 ) {

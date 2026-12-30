@@ -74,6 +74,9 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import com.jetbrains.kmpapp.data.DebugConfig
 import kotlin.math.roundToInt
+import com.jetbrains.kmpapp.screens.services.ServiceTours
+import com.jetbrains.kmpapp.screens.tour.PageTour
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 
 @Composable
 fun MapScreen(
@@ -180,6 +183,10 @@ fun MapScreen(
         if (document != null) controller.setTheme(mapPalette.toJsJson())
     }
 
+    PageTour(
+        ServiceTours.map,
+        ready = !isLoading && document != null && !showDisclaimerDialog && !campusDropdownExpanded && !mapMenuExpanded
+    )
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = colorScheme.surfaceContainer,
@@ -217,7 +224,7 @@ fun MapScreen(
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                 }
-                Box(modifier = Modifier.weight(1f)) {
+                Box(modifier = Modifier.weight(1f).tourTarget("map.campus")) {
                     Surface(
                         color = colorScheme.surface,
                         border = controlBorder,
@@ -303,7 +310,7 @@ fun MapScreen(
                     ) {
                         IconButton(
                             onClick = { mapMenuExpanded = !mapMenuExpanded },
-                            modifier = Modifier.size(48.dp)
+                            modifier = Modifier.size(48.dp).tourTarget("map.filters")
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Menu,
@@ -343,6 +350,7 @@ fun MapScreen(
                     .align(Alignment.CenterEnd)
                     .statusBarsPadding().navigationBarsPadding()
                     .padding(top = 72.dp, bottom = 72.dp, end = 16.dp)
+                    .tourTarget("map.floors")
             ) {
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = 8.dp, horizontal = 4.dp),
@@ -385,6 +393,7 @@ fun MapScreen(
                     .align(Alignment.BottomStart)
                     .navigationBarsPadding()
                     .padding(start = 16.dp, bottom = 72.dp)
+                    .tourTarget("map.zoom")
             ) {
                 Column(
                     modifier = Modifier.padding(4.dp),

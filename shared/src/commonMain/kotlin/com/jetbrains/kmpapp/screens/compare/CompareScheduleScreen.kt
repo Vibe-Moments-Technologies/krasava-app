@@ -38,6 +38,9 @@ import com.jetbrains.kmpapp.screens.schedule.abbreviateSubjectName
 import com.jetbrains.kmpapp.theme.GlitchText
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.plus
+import com.jetbrains.kmpapp.screens.services.ServiceTours
+import com.jetbrains.kmpapp.screens.tour.PageTour
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 
 private val TimeColumnWidth = 62.dp
 private val TargetColumnWidth = 178.dp
@@ -62,6 +65,7 @@ fun CompareScheduleScreen(
         onBackToParent = { showing = false },
         modifier = modifier,
         rootContent = {
+            PageTour(ServiceTours.compare)
             val query = search.text.toString().trim()
             val filtered = remember(query, saved) {
                 saved.filter { it.targetTitle.contains(query, true) || it.fullTitle.contains(query, true) }
@@ -79,7 +83,7 @@ fun CompareScheduleScreen(
                     }
                     item {
                         Surface(shape = PickerShape, color = MaterialTheme.colorScheme.surfaceContainer) {
-                            Column(Modifier.padding(8.dp)) {
+                            Column(Modifier.tourTarget("compare.week").padding(8.dp)) {
                                 ComparisonWeek(viewModel)
                                 HorizontalDivider()
                                 Row(Modifier.fillMaxWidth().toggleable(compact, role = Role.Switch,
@@ -128,7 +132,8 @@ fun CompareScheduleScreen(
                     }
                 }
                 Button(onClick = { focus.clearFocus(); search.clearText(); showing = true }, enabled = selected.size >= 2,
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 106.dp).heightIn(min = 50.dp)) {
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 106.dp).heightIn(min = 50.dp)
+                        .tourTarget("compare.open")) {
                     Text(if (selected.size >= 2) "Открыть сравнение · ${selected.size}" else "Выберите минимум два расписания")
                 }
             }
@@ -162,11 +167,11 @@ private fun ComparisonResults(
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "К настройке сравнения") }
             PrimaryTabRow(selectedTabIndex = if (windows) 1 else 0, modifier = Modifier.weight(1f)) {
-                Tab(selected = !windows, onClick = { switch(false) }, text = { Text("Таблица") })
-                Tab(selected = windows, onClick = { switch(true) }, text = { Text("Окна") })
+                Tab(modifier = Modifier.tourTarget("compare.results.table"), selected = !windows, onClick = { switch(false) }, text = { Text("Таблица") })
+                Tab(modifier = Modifier.tourTarget("compare.results.windows"), selected = windows, onClick = { switch(true) }, text = { Text("Окна") })
             }
             Box {
-                IconButton(onClick = { menu = true }) {
+                IconButton(modifier = Modifier.tourTarget("compare.results.menu"), onClick = { menu = true }) {
                     Icon(Icons.Default.MoreVert, "Фильтры и обновление")
                 }
                 AppDropdownMenu(menu, { menu = false }) {
@@ -194,6 +199,7 @@ private fun ComparisonResults(
             com.jetbrains.kmpapp.screens.components.Situation("Сравниваю расписания", Modifier.fillMaxSize(), onCancel = back)
             return@Column
         }
+        PageTour(ServiceTours.results, ready = !menu)
         val header: @Composable () -> Unit = {
             Column {
                 ComparisonWeek(model)

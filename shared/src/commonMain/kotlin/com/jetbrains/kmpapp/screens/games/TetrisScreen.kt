@@ -49,6 +49,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -71,6 +72,9 @@ import androidx.compose.ui.unit.sp
 import com.jetbrains.kmpapp.theme.GlitchText
 import com.jetbrains.kmpapp.theme.MonoTitle
 import kotlin.math.abs
+import com.jetbrains.kmpapp.screens.services.ServiceTours
+import com.jetbrains.kmpapp.screens.tour.PageTour
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 
 /**
  * Экран игры «Тетрис».
@@ -96,6 +100,10 @@ fun TetrisScreen(
     val controlVariant by viewModel.tetrisControlVariant.collectAsState()
 
     var showRulesDialog by remember { mutableStateOf(false) }
+    val touring = PageTour(ServiceTours.tetris, ready = !showRulesDialog && state.status != TetrisStatus.GAME_OVER)
+    if (touring && state.status == TetrisStatus.PLAYING) {
+        LaunchedEffect(viewModel) { viewModel.pauseTetris() }
+    }
 
     val colorScheme = MaterialTheme.colorScheme
 
@@ -143,6 +151,7 @@ fun TetrisScreen(
                 }
 
                 IconButton(
+                    modifier = Modifier.tourTarget("games.tetris.pause"),
                     onClick = {
                         if (state.status == TetrisStatus.PLAYING) {
                             viewModel.pauseTetris()
@@ -206,6 +215,7 @@ fun TetrisScreen(
                 Box(
                     modifier = Modifier
                         .size(width = boardW, height = boardH)
+                        .tourTarget("games.tetris.board")
                         .clip(RoundedCornerShape(12.dp))
                         .background(colorScheme.surfaceContainerLowest)
                         .border(
@@ -225,7 +235,7 @@ fun TetrisScreen(
                     )
 
                     // Оверлей паузы
-                    if (state.status == TetrisStatus.PAUSED) {
+                    if (!touring && state.status == TetrisStatus.PAUSED) {
                         TetrisPauseOverlay(
                             onResume = { viewModel.resumeTetris() },
                             onRestart = { viewModel.startNewTetris() }
@@ -290,7 +300,7 @@ private fun HudPanel(
                 piece = state.holdPiece,
                 enabled = state.canHold && state.status == TetrisStatus.PLAYING,
                 onClick = onHoldClick,
-                modifier = Modifier.align(Alignment.CenterStart)
+                modifier = Modifier.align(Alignment.CenterStart).tourTarget("games.tetris.hold")
             )
 
             // Центральный блок: Счёт, уровень и линии (строго по центру)

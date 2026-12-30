@@ -33,6 +33,9 @@ import org.koin.compose.koinInject
 import kotlin.math.*
 import kotlin.random.Random
 import kotlin.time.Clock
+import com.jetbrains.kmpapp.screens.services.ServiceTours
+import com.jetbrains.kmpapp.screens.tour.PageTour
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 
 private val fortunes = listOf("Автомат по любимому предмету", "Первая пара отменится",
     "Свободная розетка в аудитории", "Билет, который ты выучил",
@@ -108,6 +111,7 @@ internal fun DailyWheelScreen(back: () -> Unit) {
     val backdrop = Brush.verticalGradient(listOf(
         colors.primaryContainer.copy(alpha = .46f), colors.background, colors.tertiaryContainer.copy(alpha = .32f)
     ))
+    PageTour(ServiceTours.wheel, ready = !spinning)
     Column(Modifier.fillMaxSize().background(colors.background).background(backdrop)
         .safeDrawingPadding().padding(horizontal = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -127,7 +131,7 @@ internal fun DailyWheelScreen(back: () -> Unit) {
                         else -> fortunes[last.sector]
                     }
                     Text(headline, style = if (tight) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
-                        textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+                        modifier = Modifier.tourTarget("games.wheel.result"), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
                     if (prize != null && !spinning) {
                         val name = when (prize) {
                             ThemeOverlay.KAWAII -> "Кавай"
@@ -139,7 +143,8 @@ internal fun DailyWheelScreen(back: () -> Unit) {
                         Text("Открыта тема «$name»!", color = colors.primary, fontWeight = FontWeight.Bold)
                     }
                     Button(onClick = startSpin, enabled = !spinning && minutes == 0L,
-                        modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth().heightIn(min = 50.dp),
+                        modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth().heightIn(min = 50.dp)
+                            .tourTarget("games.wheel.spin"),
                         colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = midnight,
                             disabledContainerColor = colors.primaryContainer, disabledContentColor = colors.onPrimaryContainer)) {
                         Icon(if (minutes > 0 && !spinning) Icons.Default.Schedule else Icons.Default.AutoAwesome, null)

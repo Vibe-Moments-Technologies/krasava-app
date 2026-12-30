@@ -1,0 +1,51 @@
+package com.jetbrains.kmpapp.screens.tour
+
+import androidx.compose.ui.geometry.Rect
+import com.jetbrains.kmpapp.screens.other.OtherSubScreen
+import com.jetbrains.kmpapp.screens.other.OtherTours
+import com.jetbrains.kmpapp.screens.schedule.lessonTour
+import com.jetbrains.kmpapp.screens.schedule.scheduleTour
+import com.jetbrains.kmpapp.screens.services.ServiceTours
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class MiniTourTest {
+    @Test
+    fun tourIdsAreDistinctAndStableAcrossEntryPoints() {
+        val pages = OtherSubScreen.entries.filterNot { it.name.startsWith("SERVICE_") }
+        assertEquals(pages.toSet(), OtherTours.pages.keys + OtherSubScreen.ROOT + OtherSubScreen.RESOURCES)
+        val tours = listOf(scheduleTour, lessonTour, OtherTours.home, OtherTours.resources, OtherTours.folder) +
+            OtherTours.pages.values + with(ServiceTours) {
+                listOf(services, rooms, map, qr, compare, results, tasks, subject, notes, editor, news, post,
+                    games, mines, field, tetris, wheel, gameSettings, mineSettings, tetrisSettings)
+            }
+        assertEquals(tours.size, tours.distinctBy { it.id }.size)
+        for (tour in tours) {
+            assertTrue(tour.id.isNotBlank() && ',' !in tour.id && tour.title.isNotBlank())
+            assertTrue(tour.steps.size >= 2, tour.id)
+            assertEquals(tour.steps.size, tour.steps.distinctBy { it.target }.size, tour.id)
+            assertTrue(tour.steps.all { it.title.isNotBlank() && it.text.isNotBlank() }, tour.id)
+        }
+    }
+
+    @Test
+    fun onlyMountedButtonsAreShownInGuideOrder() {
+        val visible = setOf("schedule.dock", "schedule.selector", "schedule.add")
+        assertEquals(listOf("schedule.add", "schedule.selector", "schedule.dock"),
+            scheduleTour.available(visible).map { it.target })
+        assertTrue(scheduleTour.available(emptySet()).isEmpty())
+    }
+
+    @Test
+    fun spotlightRespectsInsetsAndLeavesSpaceForTheCard() {
+        val safe = Rect(0f, 20f, 360f, 700f)
+        assertNull(tourFocus(Rect.Zero, safe, 4f))
+        assertNull(tourFocus(Rect(20f, 820f, 30f, 870f), safe, 4f))
+        assertEquals(Rect(312f, 20f, 360f, 68f), tourFocus(Rect(316f, 20f, 356f, 64f), safe, 4f))
+        val focus = requireNotNull(tourFocus(Rect(0f, 160f, 360f, 740f), safe, 4f))
+        assertTrue(focus.height < safe.height / 2)
+        assertEquals(safe.bottom, focus.bottom)
+    }
+}

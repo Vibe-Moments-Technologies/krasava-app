@@ -42,6 +42,9 @@ import com.jetbrains.kmpapp.screens.components.ServiceBackButton
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import org.koin.compose.koinInject
+import com.jetbrains.kmpapp.screens.services.ServiceTours
+import com.jetbrains.kmpapp.screens.tour.PageTour
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -78,9 +81,10 @@ internal fun NewsScreen() {
         parentScreen = null,
         onBackToParent = { selected = null },
         rootContent = {
+            PageTour(ServiceTours.news, ready = !state.loading)
             Surface(modifier = Modifier.fillMaxSize()) {
                 Column(Modifier.statusBarsPadding()) {
-                    NewsHeader("Новости МИРЭА")
+                    NewsHeader("Новости МИРЭА", Modifier.tourTarget("news.refresh"))
                     PullToRefreshBox(
                         isRefreshing = state.loading && state.items.isEmpty(),
                         onRefresh = ::refresh,
@@ -93,7 +97,8 @@ internal fun NewsScreen() {
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             item(key = "filters") {
-                                LazyRow(state = chips, contentPadding = PaddingValues(horizontal = 16.dp),
+                                LazyRow(state = chips, modifier = Modifier.tourTarget("news.sources"),
+                                    contentPadding = PaddingValues(horizontal = 16.dp),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     items(listOf(null) + NewsSource.entries) { source ->
                                         FilterChip(selected = filter == source, onClick = {
@@ -146,8 +151,8 @@ internal fun NewsScreen() {
 }
 
 @Composable
-private fun NewsHeader(title: String) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+private fun NewsHeader(title: String, modifier: Modifier) {
+    Row(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically) {
         ServiceBackButton()
         Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
@@ -156,8 +161,8 @@ private fun NewsHeader(title: String) {
 }
 
 @Composable
-private fun Metadata(post: NewsItem) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+private fun Metadata(post: NewsItem, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Text(post.source.author, color = MaterialTheme.colorScheme.primary,
             style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
         Text("  ·  " + DateUtils.formatDateTime(post.publishedAt),
@@ -193,7 +198,8 @@ internal fun NewsItem.displayText(): Pair<String, String> {
 private fun NewsCard(post: NewsItem, featured: Boolean, images: Boolean, onError: () -> Unit, onClick: () -> Unit) {
     val picture = images && post.coverUrl != null
     val (heading, preview) = remember(post) { post.displayText() }
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+    val card = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+    Card(onClick = onClick, modifier = if (featured) card.tourTarget("news.feed") else card,
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -267,19 +273,21 @@ private fun NewsDetail(post: NewsItem, images: Boolean, coverFailed: Boolean) {
                 if (overlap > 0 && !list.isScrollInProgress) list.animateScrollBy(overlap.toFloat())
             }
     }
+    PageTour(ServiceTours.post, ready = playing == null)
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(Modifier.statusBarsPadding()) {
-            NewsHeader("Публикация")
+            NewsHeader("Публикация", Modifier.tourTarget("news.detail.original"))
             LazyColumn(state = list, contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 110.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (images && showCover && cover != null) item {
-                    NewsGallery(listOf(NewsPhoto(cover))) { playing = null }
+                    NewsGallery(listOf(NewsPhoto(cover)), Modifier.tourTarget("news.detail.cover")) { playing = null }
                 }
-                item { Metadata(post) }
+                item { Metadata(post, Modifier.tourTarget("news.detail.source")) }
                 item {
                     SelectionContainer {
                         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                            Text(heading, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                            Text(heading, modifier = Modifier.tourTarget("news.detail.text"),
+                                style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                             if (body.isNotBlank() && (post.blocks.isEmpty() || post.text.isBlank())) {
                                 Text(body, style = MaterialTheme.typography.bodyLarge)
                             }

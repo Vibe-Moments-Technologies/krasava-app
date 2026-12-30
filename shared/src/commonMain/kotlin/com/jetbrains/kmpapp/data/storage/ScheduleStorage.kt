@@ -569,24 +569,16 @@ class ScheduleStorage(
         _bannerAutoplay.value = loadBooleanFlag(KEY_BANNER_AUTOPLAY, true)
         _qrButtonEnabled.value = loadBooleanFlag(KEY_QR_BUTTON_ENABLED, false)
         _qrButtonPosition.value = QrButtonPosition.restore(platformStorage.getString(KEY_QR_BUTTON_POSITION))
-        val storedHeaderButtons = HeaderButton.decodeSelection(
-            platformStorage.getString(KEY_HEADER_BUTTONS)
+        val restored = HeaderButton.decodeSelection(
+            platformStorage.getString(KEY_HEADER_BUTTONS),
+            platformStorage.getString(KEY_HEADER_SLOT_BUTTON)
         )
-        val legacySlot = platformStorage.getString(KEY_HEADER_SLOT_BUTTON)
-        val restoredButtons = when {
-            storedHeaderButtons != null -> storedHeaderButtons
-            // Нового ключа ещё нет (обновление со старой версии) и старый слот
-            // никогда не сохранялся — это свежий/default случай: «плюс + меню».
-            legacySlot.isNullOrBlank() -> HeaderButton.DEFAULT_SELECTION
-            // Старый одиночный слот мигрирует в список из одной кнопки.
-            else -> listOfNotNull(HeaderButton.fromStoredId(legacySlot))
-        }
         // Переносим только явно закреплённый QR. Доступ через меню не считается согласием.
-        if (HeaderButton.QR in restoredButtons) {
+        if (restored.qrWasPinned) {
             setQrButtonEnabled(true)
-            setHeaderButtons(restoredButtons - HeaderButton.QR)
+            setHeaderButtons(restored.buttons)
         } else {
-            _headerButtons.value = restoredButtons
+            _headerButtons.value = restored.buttons
         }
         _notifyMinutesBefore.value =
             platformStorage.getString(KEY_NOTIFY_MINUTES_BEFORE)?.toIntOrNull() ?: 15

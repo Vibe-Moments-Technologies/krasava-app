@@ -38,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jetbrains.kmpapp.data.DebugConfig
@@ -53,7 +54,7 @@ import androidx.compose.material.icons.filled.Storage
 @Composable
 internal fun DebugSettingsScreen(onBack: () -> Unit, onOpen: (OtherSubScreen) -> Unit) {
     SettingsPageScaffold(title = "Отладка", onBack = onBack, scrollKey = "debug") {
-        SettingsGroup(title = "Параметры") {
+        SettingsGroup("Параметры", Modifier.tourTarget("debug.options")) {
             SettingsNavigationRow(
                 title = "Режимы и темы",
                 subtitle = "Ресурсы, сеть, карты и сезонные темы",
@@ -68,7 +69,7 @@ internal fun DebugSettingsScreen(onBack: () -> Unit, onOpen: (OtherSubScreen) ->
                 icon = Icons.Default.Info
             )
         }
-        SettingsGroup(title = "Действия") {
+        SettingsGroup("Действия", Modifier.tourTarget("debug.actions")) {
             SettingsNavigationRow(
                 title = "Тестовые действия",
                 subtitle = "Проверка связи, уведомления и отзыв",
@@ -104,12 +105,14 @@ internal fun DebugModesScreen(viewModel: OtherViewModel, onBack: () -> Unit) {
         )
         DebugSwitchCard(
             title = "Имитировать оффлайн",
+            modifier = Modifier.tourTarget("debug.offline"),
             subtitle = "Использовать сохранённые данные без сети",
             checked = simulateOffline,
             onCheckedChange = DebugConfig::setOfflineSimulated
         )
         DebugSwitchCard(
             title = "Координатная плоскость на картах",
+            modifier = Modifier.tourTarget("debug.coordinates"),
             subtitle = "Коснитесь карты, чтобы закрепить точку в координатах SVG. X растёт вправо, Y — вниз.",
             checked = mapCoordinatePlane,
             onCheckedChange = DebugConfig::setMapCoordinatePlaneEnabled
@@ -139,6 +142,7 @@ internal fun DebugInfoScreen(viewModel: OtherViewModel, onBack: () -> Unit) {
         SectionTitle("Версионирование")
         DebugSwitchCard(
             title = "Тестовый фид версий",
+            modifier = Modifier.tourTarget("debug.feed"),
             subtitle = if (AppVersion.BUILD_CHANNEL in setOf("stable", "rc")) {
                 "Недоступно в стабильном релизе: приложение всегда проверяет официальный version.json."
             } else {
@@ -153,6 +157,7 @@ internal fun DebugInfoScreen(viewModel: OtherViewModel, onBack: () -> Unit) {
         SectionTitle("Диагностика")
         DebugSwitchCard(
             title = "Отправка диагностики",
+            modifier = Modifier.tourTarget("debug.diagnostics"),
             subtitle = if (AppDiagnostics.isForced) {
                 "Тестовая сборка (канал ${AppVersion.BUILD_CHANNEL}): диагностика включена всегда."
             } else {
@@ -233,7 +238,7 @@ internal fun DebugTestsScreen(viewModel: OtherViewModel, onBack: () -> Unit) {
     }
 
     SettingsPageScaffold(title = "Тестовые действия", onBack = onBack, scrollKey = "debug_tests") {
-        DebugCard {
+        DebugCard(Modifier.tourTarget("debug.connection")) {
             GlitchText(
                 "Проверка связи",
                 style = MaterialTheme.typography.titleMedium,
@@ -279,7 +284,7 @@ internal fun DebugTestsScreen(viewModel: OtherViewModel, onBack: () -> Unit) {
             }
         }
         SectionTitle("Просьба об отзыве")
-        DebugCard {
+        DebugCard(Modifier.tourTarget("debug.review")) {
             GlitchText(
                 "Запусков: $launchCount · просьба на ${com.jetbrains.kmpapp.data.review.ReviewPromptPolicy.SHOW_ON_LAUNCH}-м" +
                     if (reviewResolved) " · закрыта ответом" else "",
@@ -320,7 +325,7 @@ internal fun DebugStorageScreen(viewModel: OtherViewModel, onBack: () -> Unit) {
 
     SettingsPageScaffold(title = "Хранилище", onBack = onBack, scrollKey = "debug_storage") {
         SectionTitle("Хранилище")
-        DebugCard {
+        DebugCard(Modifier.tourTarget("debug.cache")) {
             GlitchText(
                 "Расписаний: ${storageStats.schedulesCount} · пар: ${storageStats.lessonsCount} · размер: ${storageStats.formatBytes(storageStats.totalSizeBytes)}",
                 style = MaterialTheme.typography.bodyMedium,
@@ -342,7 +347,7 @@ internal fun DebugStorageScreen(viewModel: OtherViewModel, onBack: () -> Unit) {
         Card(
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().tourTarget("debug.reset")
         ) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -423,11 +428,11 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun DebugCard(content: @Composable ColumnScope.() -> Unit) {
+private fun DebugCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Card(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         Column(
             Modifier
@@ -445,9 +450,10 @@ private fun DebugSwitchCard(
     subtitle: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier
 ) {
-    DebugCard {
+    DebugCard(modifier) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,

@@ -82,6 +82,9 @@ import com.jetbrains.kmpapp.screens.components.LocalBackHandlerEnabled
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.floor
+import com.jetbrains.kmpapp.screens.services.ServiceTours
+import com.jetbrains.kmpapp.screens.tour.PageTour
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 
 /**
  * Игра «Сапер». Поле рисуется одним Canvas: тап открывает клетку (а по
@@ -121,6 +124,16 @@ fun MinesweeperScreen(
     // Здесь кастомная схема не нужна — берём текущую из MaterialTheme.
     val scheme = MaterialTheme.colorScheme
 
+    val touring = PageTour(
+        ServiceTours.field,
+        ready = status == MinesweeperStatus.READY || status == MinesweeperStatus.PLAYING
+    )
+    val visible = LocalAppMotion.current.foreground && LocalBackHandlerEnabled.current
+    if (visible && status == MinesweeperStatus.PLAYING) {
+        LaunchedEffect(touring) {
+            if (touring) viewModel.pauseGames() else viewModel.resumeFieldTimer()
+        }
+    }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -157,7 +170,7 @@ fun MinesweeperScreen(
                     color = scheme.onSurfaceVariant
                 )
             }
-            IconButton(onClick = { zoomResetTick++ }) {
+            IconButton(modifier = Modifier.tourTarget("games.mines.field.zoom"), onClick = { zoomResetTick++ }) {
                     Icon(
                         imageVector = Icons.Filled.CenterFocusStrong,
                         contentDescription = "Вернуть исходный размер"
@@ -195,7 +208,7 @@ fun MinesweeperScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+        Box(modifier = Modifier.fillMaxWidth().weight(1f).tourTarget("games.mines.field.board")) {
             MinesweeperField(
                 width = fieldWidth,
                 height = fieldHeight,
@@ -239,6 +252,7 @@ fun MinesweeperScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 FilterChip(
+                    modifier = Modifier.tourTarget("games.mines.field.flags"),
                     shape = ChoiceShape,
                     selected = flagMode,
                     onClick = { viewModel.toggleFlagMode() },

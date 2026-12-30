@@ -76,6 +76,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.jetbrains.kmpapp.screens.tour.tourTarget
+import com.jetbrains.kmpapp.screens.tour.PageTour
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -833,6 +835,7 @@ fun ResourcesScreen(
             }
         },
         rootContent = {
+            PageTour(OtherTours.resources)
             ResourcesRootContent(
                 resourcesRoot = resourcesRoot,
                 scrollState = rootScrollState,
@@ -845,6 +848,7 @@ fun ResourcesScreen(
             @Suppress("UNCHECKED_CAST")
             val folder = (path as List<ResourceFolder>).last()
             PlatformBackHandler(onBack = back)
+            PageTour(OtherTours.folder, ready = folder == resourcesRoot)
             FolderContentScreen(
                 folder = folder,
                 scrollState = folderScrollStates.getOrPut(folder) { ScrollState(0) },
@@ -909,12 +913,16 @@ private fun ResourcesRootContent(
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
 
-            STUDENT_RESOURCES.forEach { res ->
-                OfficialResourceCard(res = res, uriHandler = uriHandler)
+            STUDENT_RESOURCES.forEachIndexed { index, res ->
+                OfficialResourceCard(
+                    res = res,
+                    uriHandler = uriHandler,
+                    modifier = if (index == 0) Modifier.tourTarget("resources.official") else Modifier
+                )
             }
 
             // «Другие ресурсы» — в самом низу раздела.
-            FolderCard(folder = resourcesRoot) { onOpenFolder(resourcesRoot) }
+            FolderCard(resourcesRoot, Modifier.tourTarget("resources.more")) { onOpenFolder(resourcesRoot) }
 
             Spacer(modifier = Modifier.height(80.dp))
         }
@@ -942,7 +950,7 @@ private fun FolderContentScreen(
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onBack) {
+                IconButton(onClick = onBack, modifier = Modifier.tourTarget("resources.back")) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Назад"
@@ -968,9 +976,12 @@ private fun FolderContentScreen(
             if (folder.children.isEmpty()) {
                 EmptyFolderPlaceholder()
             } else {
-                folder.children.forEach { child ->
+                folder.children.forEachIndexed { index, child ->
                     when (child) {
-                        is ResourceFolder -> FolderCard(folder = child) { onOpenFolder(child) }
+                        is ResourceFolder -> FolderCard(
+                            folder = child,
+                            modifier = if (index == 0) Modifier.tourTarget("resources.category") else Modifier
+                        ) { onOpenFolder(child) }
                         is ResourceLink -> ResourceLinkCard(
                             link = child,
                             avatarLoader = avatarLoader,

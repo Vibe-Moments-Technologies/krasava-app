@@ -21,6 +21,7 @@ import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import org.koin.compose.koinInject
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 
 internal enum class TaskView(val label: String) {
     ALL("Все"), ACTIVE("Активные"), TODAY("Сегодня"), FUTURE("Предстоящие"), LATE("Просроченные"),
@@ -62,7 +63,7 @@ internal fun TaskPlanner(
         }
     }
     if (mode != null) {
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+        Row(Modifier.tourTarget("tasks.filters").horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             TaskView.entries.forEach { option ->
                 FilterChip(mode == option, { onView(option) }, { Text(option.label) }, shape = ChoiceShape)
@@ -70,11 +71,11 @@ internal fun TaskPlanner(
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton(onClick = create, modifier = Modifier.weight(1f)) {
+            FilledTonalButton(onClick = create, modifier = Modifier.weight(1f).tourTarget("tasks.add")) {
                 Icon(Icons.Default.Add, null)
                 Text("Задача")
             }
-            TextButton(onClick = createSubject) { Text("+ Предмет") }
+            TextButton(modifier = Modifier.tourTarget("tasks.subject"), onClick = createSubject) { Text("+ Предмет") }
         }
     }
     key(mode) {

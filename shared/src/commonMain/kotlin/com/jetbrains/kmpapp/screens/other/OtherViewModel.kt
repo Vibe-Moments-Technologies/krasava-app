@@ -39,6 +39,12 @@ enum class TargetSortOrder(val displayName: String) {
     OLDEST("Сначала старые")
 }
 
+enum class ScheduleSetting(val title: String) {
+    LESSON_COLORS("Цвета занятий"),
+    HEADER_BUTTONS("Кнопки шапки"),
+    FLOATING_QR("Плавающая кнопка QR")
+}
+
 enum class OtherSubScreen(val depth: Int) {
     ROOT(0),
     MANAGE_SCHEDULES(1),
@@ -323,10 +329,10 @@ class OtherViewModel(
     // переживает пересоздание экземпляров без save/restore.
     val settingsScrollState = androidx.compose.foundation.ScrollState(0)
 
-    internal var settingsFocus: OtherSubScreen? = null
+    internal var settingsFocus: ScheduleSetting? = null
         private set
 
-    fun navigateToSubScreen(subScreen: OtherSubScreen, focus: OtherSubScreen? = null) {
+    fun navigateToSubScreen(subScreen: OtherSubScreen, focus: ScheduleSetting? = null) {
         if (subScreen == _activeSubScreen.value) return
         settingsFocus = focus
         if (subScreen == OtherSubScreen.ROOT) history.clear() else history.add(_activeSubScreen.value)

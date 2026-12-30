@@ -73,6 +73,7 @@ import com.jetbrains.kmpapp.data.model.Subject
 import com.jetbrains.kmpapp.data.model.SubjectImportance
 import com.jetbrains.kmpapp.data.model.TaskStatus
 import com.jetbrains.kmpapp.screens.components.PlatformBackHandler
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 
 @Composable
 internal fun SubjectDetailScreen(
@@ -126,6 +127,7 @@ internal fun SubjectDetailScreen(
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextButton(
+                        modifier = Modifier.tourTarget("tasks.subject.add"),
                         onClick = onAddTask,
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                     ) {
@@ -135,7 +137,7 @@ internal fun SubjectDetailScreen(
                     }
 
                     Box {
-                        IconButton(onClick = { showMenu = true }) {
+                        IconButton(modifier = Modifier.tourTarget("tasks.subject.menu"), onClick = { showMenu = true }) {
                             Icon(Icons.Default.MoreVert, contentDescription = "Меню")
                         }
                         AppDropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
@@ -175,7 +177,7 @@ internal fun SubjectDetailScreen(
                 Card(
                     shape = RoundedCornerShape(22.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().tourTarget("tasks.subject.info")
                 ) {
                     Column(
                         modifier = Modifier

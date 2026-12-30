@@ -106,6 +106,9 @@ import com.jetbrains.kmpapp.data.model.TaskStatus
 import com.jetbrains.kmpapp.screens.components.PlatformBackHandler
 import com.jetbrains.kmpapp.screens.components.LayeredNavHost
 import kotlinx.coroutines.launch
+import com.jetbrains.kmpapp.screens.services.ServiceTours
+import com.jetbrains.kmpapp.screens.tour.PageTour
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 
 // internal: используется и в SubjectDetailScreen.kt, и в TaskEditSheets.kt
 internal fun parseHexColor(hex: String, defaultColor: Color = Color(0xFF00E5FF)): Color {
@@ -146,12 +149,15 @@ fun TasksScreen(
     val startToday by viewModel.startToday.collectAsState()
     var plannerView by remember(planner, startToday) { mutableStateOf(if (startToday) TaskView.TODAY else TaskView.ALL) }
     var selectedSubjectId by remember { mutableStateOf<String?>(null) }
+    val tourReady = !showCreateSubjectSheet && !showCreateTaskSheet && subjectToEdit == null &&
+        taskToEdit == null && subjectToDelete == null && taskToDelete == null
 
     LayeredNavHost(
         screen = selectedSubjectId,
         parentScreen = null,
         onBackToParent = { selectedSubjectId = null },
         rootContent = {
+            PageTour(ServiceTours.tasks, ready = tourReady)
             TasksMainContent(
                 subjects = subjects,
                 tasks = tasks,
@@ -176,6 +182,7 @@ fun TasksScreen(
         screenContent = { s, back ->
             val currentSubject = subjects.find { it.id == s }
             if (currentSubject != null) {
+                PageTour(ServiceTours.subject, ready = tourReady)
                 val subjectTasks = tasks.filter { it.subjectId == currentSubject.id }
                 SubjectDetailScreen(
                     subject = currentSubject,
@@ -359,6 +366,7 @@ private fun TasksMainContent(
 
                     // Overall Progress Badge
                     Surface(
+                        modifier = Modifier.tourTarget("tasks.progress"),
                         shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.primaryContainer
                     ) {
@@ -411,6 +419,7 @@ private fun TasksMainContent(
                     )
 
                     TextButton(
+                        modifier = Modifier.tourTarget("tasks.subject"),
                         onClick = onCreateSubject,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                     ) {
@@ -455,6 +464,7 @@ private fun TasksMainContent(
                         )
                         Spacer(modifier = Modifier.height(20.dp))
                         Button(
+                            modifier = Modifier.tourTarget("tasks.subject"),
                             onClick = onCreateSubject,
                             shape = RoundedCornerShape(14.dp)
                         ) {

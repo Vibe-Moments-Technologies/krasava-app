@@ -63,12 +63,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jetbrains.kmpapp.screens.components.PlatformBackHandler
+import com.jetbrains.kmpapp.screens.services.ServiceTours
+import com.jetbrains.kmpapp.screens.tour.PageTour
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 
 /**
  * Сканер QR — полноценная страница-раздел (для дока).
  *
  * Единый экран: открыта как раздел дока — просто страница с шапкой
- * «Сканер QR»; открыта из шапки расписания / «Сервисов» / «Другого» —
+ * «Сканер QR»; открыта плавающей кнопкой расписания / из «Сервисов» / «Другого» —
  * с «назад» ([onBack]).
  *
  * Поиск кода идёт по всему кадру, рамка — статичный ориентир.
@@ -98,6 +101,7 @@ fun QrScannerScreen(
     var currentCode by remember { mutableStateOf<String?>(null) }
     // Показываем предупреждение по тапу на мини-виджет.
     var showForeignDialog by remember { mutableStateOf(false) }
+    PageTour(ServiceTours.qr, ready = !camera.requested && !showForeignDialog)
 
     fun open(url: String) {
         uriHandler.openUri(url)
@@ -199,7 +203,7 @@ fun QrScannerScreen(
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
-                        modifier = Modifier.padding(start = if (onBack != null) 0.dp else 16.dp)
+                        modifier = Modifier.padding(start = if (onBack != null) 0.dp else 16.dp).tourTarget("qr.title")
                     )
                 }
             }
@@ -354,7 +358,7 @@ private fun CameraCover(camera: ScannerCamera) {
             glow(0.08f, 0.24f, colors.primary)
             glow(0.95f, 0.72f, colors.tertiary)
         }
-        Column(Modifier.fillMaxWidth(0.62f), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxWidth(0.62f).tourTarget("qr.camera"), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Default.QrCodeScanner, null, Modifier.size(48.dp), tint = Color.White)
             Text(
                 camera.error ?: if (camera.requested) "Включаем камеру…" else "Нажмите, чтобы включить камеру",
@@ -377,6 +381,7 @@ private fun StaticCornerSights(modifier: Modifier = Modifier) {
                 .align(Alignment.Center)
                 .fillMaxWidth(0.66f)
                 .aspectRatio(1f)
+                .tourTarget("qr.frame")
         ) {
             val w = size.width
             val left = 0f

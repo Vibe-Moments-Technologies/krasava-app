@@ -33,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
@@ -84,7 +85,7 @@ fun LicensesScreen(
                 .padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            SectionCard(title = "Лицензия приложения") {
+            SectionCard("Лицензия приложения", Modifier.tourTarget("licenses.app")) {
                 LicenseItem(
                     title = "GNU GPL v3",
                     description = "Приложение — свободное ПО с открытым исходным кодом.",
@@ -133,7 +134,7 @@ fun LicensesScreen(
                 )
             }
 
-            SectionCard(title = "Данные и карты") {
+            SectionCard("Данные и карты", Modifier.tourTarget("licenses.sources")) {
                 if (AppTab.NEWS.isEnabled) {
                     LicenseItem(
                         title = "Новости МИРЭА",
@@ -158,7 +159,7 @@ fun LicensesScreen(
             // Отдельный блок внизу (решение владельца): политика нужна
             // в UI приложения — Google Play требует, чтобы она была
             // доступна из самого приложения, не только в сторе.
-            SectionCard(title = "Политика конфиденциальности") {
+            SectionCard("Политика конфиденциальности", Modifier.tourTarget("licenses.privacy")) {
                 LicenseItem(
                     title = "Открыть политику",
                     description = "Как приложение обрабатывает данные.",
@@ -174,12 +175,13 @@ fun LicensesScreen(
 @Composable
 private fun SectionCard(
     title: String,
+    modifier: Modifier = Modifier,
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
 ) {
     Card(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             GlitchText(

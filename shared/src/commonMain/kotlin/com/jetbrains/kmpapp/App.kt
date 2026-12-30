@@ -5,6 +5,7 @@ import com.jetbrains.kmpapp.screens.components.DialogCheck
 import com.jetbrains.kmpapp.screens.components.SeasonOffer
 
 import com.jetbrains.kmpapp.screens.components.LocalBackHandlerEnabled
+import com.jetbrains.kmpapp.screens.tour.MiniTourHost
 import com.jetbrains.kmpapp.screens.components.AppMotion
 import com.jetbrains.kmpapp.screens.components.LocalAppMotion
 import com.jetbrains.kmpapp.screens.components.rememberEffectTimeNanos
@@ -280,7 +281,7 @@ fun App(onSystemBarBackground: (Boolean) -> Unit = {}) {
                     com.jetbrains.kmpapp.data.config.ScheduleEntryPoint.leaveSchedule()
                 }
             }
-            // Сканер открыт значком из шапки расписания (не из дока):
+            // Сканер открыт плавающей кнопкой расписания (не из дока):
             // тогда у страницы есть «назад» в расписание.
             var qrFromSchedule by remember { mutableStateOf(false) }
 
@@ -590,7 +591,9 @@ fun App(onSystemBarBackground: (Boolean) -> Unit = {}) {
                 ) otherViewModel.checkForUpdates()
             }
 
-            Box(modifier = Modifier.fillMaxSize()) {
+            val overlaysAllowed = foreground && !showUpdateDialog && !coffeeNotificationPending &&
+                shareRequest == null && visibleSeasonalOffer == null && recoveryIssues.isEmpty() && !reviewPromptVisible
+            MiniTourHost(allowed = overlaysAllowed) {
                 val layers = remember { AppTab.entries.associateWith { BackLayer() } }
                 // Keep only the timetable warm. When covered, it is neither measured nor placed.
                 val tabs = updateTransition(currentTab)
@@ -611,9 +614,7 @@ fun App(onSystemBarBackground: (Boolean) -> Unit = {}) {
                     ) {
                         ScheduleScreen(
                             viewModel = scheduleViewModel,
-                            overlayAllowed = onSchedule && foreground &&
-                                !showUpdateDialog && !coffeeNotificationPending && shareRequest == null &&
-                                visibleSeasonalOffer == null && recoveryIssues.isEmpty() && !reviewPromptVisible,
+                            overlayAllowed = onSchedule && overlaysAllowed,
                             // Из расписания сканер открывается с возвратом к выбранному дню.
                             onOpenQrScanner = {
                                 qrFromSchedule = true

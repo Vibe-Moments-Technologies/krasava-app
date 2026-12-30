@@ -1,5 +1,7 @@
 package com.jetbrains.kmpapp.screens.schedule
 
+import com.jetbrains.kmpapp.screens.tour.tourTarget
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -94,7 +96,7 @@ internal fun LessonNotesSection(targetId: Int, lesson: Lesson) {
     }
 
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+        Modifier.fillMaxWidth().tourTarget("lesson.notes").clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surfaceContainer)
     ) {
         AnnotationRow("К этой паре", current.occurrence?.text, Icons.Default.EditNote) {
