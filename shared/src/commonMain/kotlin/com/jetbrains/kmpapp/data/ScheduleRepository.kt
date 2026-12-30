@@ -2,6 +2,7 @@ package com.jetbrains.kmpapp.data
 
 import com.jetbrains.kmpapp.data.api.MireaScheduleApi
 import com.jetbrains.kmpapp.data.model.CalendarExpandState
+import com.jetbrains.kmpapp.data.model.QrButtonPosition
 import com.jetbrains.kmpapp.data.model.DateUtils
 import com.jetbrains.kmpapp.data.model.RefreshStatus
 import com.jetbrains.kmpapp.data.model.Lesson
@@ -272,6 +273,7 @@ class ScheduleRepository(
     val vpnWarningEnabled: StateFlow<Boolean> = storage.vpnWarningEnabled
     val schedulePromosEnabled: StateFlow<Boolean> = storage.schedulePromosEnabled
     val qrButtonEnabled: StateFlow<Boolean> = storage.qrButtonEnabled
+    internal val qrButtonPosition = storage.qrButtonPosition
     /** Выбранные кнопки шапки расписания (до трёх, включая меню). */
     val headerButtons: StateFlow<List<com.jetbrains.kmpapp.data.model.HeaderButton>> =
         storage.headerButtons
@@ -391,6 +393,8 @@ class ScheduleRepository(
     internal fun setPowerMode(mode: PowerMode) = storage.setPowerMode(mode)
     internal fun setBannerAutoplay(enabled: Boolean) = storage.setBannerAutoplay(enabled)
     fun setQrButtonEnabled(enabled: Boolean) = storage.setQrButtonEnabled(enabled)
+    internal fun setQrButtonPosition(position: QrButtonPosition) =
+        storage.setQrButtonPosition(position)
     fun setHeaderButtons(buttons: List<com.jetbrains.kmpapp.data.model.HeaderButton>) =
         storage.setHeaderButtons(buttons)
     fun setAskBeforeNoteDelete(ask: Boolean) = storage.setAskBeforeNoteDelete(ask)

@@ -11,6 +11,7 @@ import com.jetbrains.kmpapp.data.model.DateUtils
 import com.jetbrains.kmpapp.data.model.Lesson
 import com.jetbrains.kmpapp.data.model.CalendarExpandState
 import com.jetbrains.kmpapp.data.model.HeaderButton
+import com.jetbrains.kmpapp.data.model.QrButtonPosition
 import com.jetbrains.kmpapp.data.model.LessonColor
 import com.jetbrains.kmpapp.data.model.LessonType
 import com.jetbrains.kmpapp.data.model.ScheduleTarget
@@ -353,12 +354,10 @@ class ScheduleStorage(
     private val _bannerAutoplay = MutableStateFlow(true)
     internal val bannerAutoplay = _bannerAutoplay.asStateFlow()
 
-    /**
-     * Кнопка сканера QR в шапке расписания (сервис по умолчанию включён;
-     * прячется настройкой «Дополнительный функционал», запрос владельца).
-     */
     private val _qrButtonEnabled = MutableStateFlow(false)
     val qrButtonEnabled: StateFlow<Boolean> = _qrButtonEnabled.asStateFlow()
+    private val _qrButtonPosition = MutableStateFlow(QrButtonPosition())
+    internal val qrButtonPosition = _qrButtonPosition.asStateFlow()
 
     /**
      * Кнопки шапки расписания (до 3 любых, включая меню).
@@ -569,17 +568,25 @@ class ScheduleStorage(
         _powerMode.value = PowerMode.restored(platformStorage.getString(KEY_POWER_MODE))
         _bannerAutoplay.value = loadBooleanFlag(KEY_BANNER_AUTOPLAY, true)
         _qrButtonEnabled.value = loadBooleanFlag(KEY_QR_BUTTON_ENABLED, false)
+        _qrButtonPosition.value = QrButtonPosition.restore(platformStorage.getString(KEY_QR_BUTTON_POSITION))
         val storedHeaderButtons = HeaderButton.decodeSelection(
             platformStorage.getString(KEY_HEADER_BUTTONS)
         )
         val legacySlot = platformStorage.getString(KEY_HEADER_SLOT_BUTTON)
-        _headerButtons.value = when {
+        val restoredButtons = when {
             storedHeaderButtons != null -> storedHeaderButtons
             // Нового ключа ещё нет (обновление со старой версии) и старый слот
             // никогда не сохранялся — это свежий/default случай: «плюс + меню».
             legacySlot.isNullOrBlank() -> HeaderButton.DEFAULT_SELECTION
             // Старый одиночный слот мигрирует в список из одной кнопки.
             else -> listOfNotNull(HeaderButton.fromStoredId(legacySlot))
+        }
+        // Переносим только явно закреплённый QR. Доступ через меню не считается согласием.
+        if (HeaderButton.QR in restoredButtons) {
+            setQrButtonEnabled(true)
+            setHeaderButtons(restoredButtons - HeaderButton.QR)
+        } else {
+            _headerButtons.value = restoredButtons
         }
         _notifyMinutesBefore.value =
             platformStorage.getString(KEY_NOTIFY_MINUTES_BEFORE)?.toIntOrNull() ?: 15
@@ -1646,6 +1653,12 @@ class ScheduleStorage(
         scope.launch { platformStorage.saveString(KEY_QR_BUTTON_ENABLED, enabled.toString()) }
     }
 
+    internal fun setQrButtonPosition(position: QrButtonPosition) {
+        if (_qrButtonPosition.value == position) return
+        _qrButtonPosition.value = position
+        scope.launch { platformStorage.saveString(KEY_QR_BUTTON_POSITION, position.encode()) }
+    }
+
     /** Сохранить выбранные кнопки шапки (до трёх). */
     fun setHeaderButtons(buttons: List<HeaderButton>) {
         _headerButtons.value = buttons
@@ -2174,6 +2187,7 @@ class ScheduleStorage(
         _powerMode.value = PowerMode.SYSTEM
         _bannerAutoplay.value = true
         _qrButtonEnabled.value = false
+        _qrButtonPosition.value = QrButtonPosition()
         _notifyMinutesBefore.value = notifyMinutesBeforeBefore
         _askBeforeNoteDelete.value = askBeforeNoteDeleteBefore
         // Счётчик запусков и просьба об отзыве — тоже сбрасываются: сброс
@@ -2332,6 +2346,7 @@ class ScheduleStorage(
         private const val KEY_POWER_MODE = "krasava_power_mode"
         private const val KEY_BANNER_AUTOPLAY = "krasava_banner_autoplay"
         private const val KEY_QR_BUTTON_ENABLED = "krasava_qr_button_enabled"
+        private const val KEY_QR_BUTTON_POSITION = "krasava_qr_button_position"
         private const val KEY_HEADER_SLOT_BUTTON = "krasava_header_slot_button"
         private const val KEY_HEADER_BUTTONS = "krasava_header_buttons"
         private const val KEY_NOTIFY_MINUTES_BEFORE = "krasava_notify_minutes_before"

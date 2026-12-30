@@ -37,6 +37,9 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Surface
 import com.jetbrains.kmpapp.data.model.CalendarExpandState
 import com.jetbrains.kmpapp.data.model.HeaderButton
+import com.jetbrains.kmpapp.data.model.availableHeaderButtons
+import com.jetbrains.kmpapp.data.model.bubbleHeaderButtons
+import com.jetbrains.kmpapp.data.model.normalizeHeaderSelection
 import com.jetbrains.kmpapp.data.presentation.LessonPresenter
 import com.jetbrains.kmpapp.data.model.RefreshStatus
 import androidx.compose.material3.MaterialTheme
@@ -99,8 +102,6 @@ fun ScheduleScreen(
     viewModel: ScheduleViewModel,
     overlayAllowed: Boolean = true,
     modifier: Modifier = Modifier,
-    // Значок QR в шапке: переход в раздел сканера (не null, когда
-    // настройка «Кнопка сканера QR» включена).
     onOpenQrScanner: (() -> Unit)? = null
 ) {
     val visible = com.jetbrains.kmpapp.screens.components.LocalBackHandlerEnabled.current
@@ -228,8 +229,7 @@ private fun ScheduleMainContent(
     // всё дерево расписания. State уходит вниз и читается только в карточках
     // «сегодня» (см. LessonCard).
     val currentMinutesState = viewModel.currentMinutes.collectAsState()
-    // Слот доп. кнопки в шапке (одна кнопка + меню): выбор живёт в настройках
-    // («Кнопки шапки расписания»), здесь только читаем и рисуем.
+    val floatingQr by viewModel.qrButtonEnabled.collectAsState()
     val headerButtons by viewModel.headerButtons.collectAsState()
     // Пузырёк меню кнопок открыт. Состояние экрана (не хранилища): закрылся
     // переходом по табу — и ладно, это не настройка пользователя.
@@ -290,8 +290,30 @@ private fun ScheduleMainContent(
     }
 
     val calendarCollapsed = savedCalendarCollapsed || shortWindow
+    val hasTarget = selectedTarget != null
+    val (visibleButtons, bubbleButtons) = remember(headerButtons, hasTarget, calendarCollapsed, floatingQr) {
+        val available = availableHeaderButtons(hasTarget, calendarCollapsed, floatingQr)
+        val visible = normalizeHeaderSelection(headerButtons, available)
+        visible to bubbleHeaderButtons(visible, available)
+    }
     fun openCalendar() {
         if (shortWindow) showMonthPicker = true else viewModel.setCalendarCollapsed(false)
+    }
+    fun onHeaderAction(button: HeaderButton) {
+        selectorOpen = false
+        headerMenuOpen = button == HeaderButton.MENU && !headerMenuOpen
+        when (button) {
+            HeaderButton.ADD -> showAddSheet = true
+            HeaderButton.USER_LESSON -> if (hasTarget) {
+                userLessonForm = UserLessonForm(date = selectedDate)
+                showUserLessonSheet = true
+            } else {
+                showAddSheet = true
+            }
+            HeaderButton.QR -> onOpenQrScanner?.invoke()
+            HeaderButton.DAY_BADGE -> openCalendar()
+            HeaderButton.MENU -> Unit
+        }
     }
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -305,28 +327,11 @@ private fun ScheduleMainContent(
                     if (savedTargets.isEmpty()) showAddSheet = true else selectorOpen = !selectorOpen
                 },
                 onDiffClick = { showDiffSheet = true },
-                onAddClick = { showAddSheet = true },
-                // «Своя пара» доступна всегда: если расписание ещё не выбрано,
-                // открываем выбор расписания, а не молча глотаем нажатие.
-                onAddUserLessonClick = {
-                    if (selectedTarget != null) {
-                        userLessonForm = UserLessonForm(date = selectedDate)
-                        showUserLessonSheet = true
-                    } else {
-                        showAddSheet = true
-                    }
-                },
-                calendarBadgeDay = if (selectedTarget != null && calendarCollapsed) selectedDate.day else null,
-                onCalendarBadgeClick = ::openCalendar,
+                visibleButtons = visibleButtons,
+                onButtonClick = ::onHeaderAction,
+                calendarBadgeDay = if (hasTarget && calendarCollapsed) selectedDate.day else null,
                 onCalendarBadgeLongClick = { showMonthPicker = true },
-                // QR — обычная кнопка шапки, отдельного тумблера больше нет.
-                onQrScannerClick = onOpenQrScanner,
-                headerButtons = headerButtons,
-                menuModifier = Modifier.onGloballyPositioned { menuBounds = it.boundsInRoot() },
-                onMenuToggle = {
-                    selectorOpen = false
-                    headerMenuOpen = !headerMenuOpen
-                }
+                menuModifier = Modifier.onGloballyPositioned { menuBounds = it.boundsInRoot() }
             )
         },
         modifier = Modifier.fillMaxSize()
@@ -559,6 +564,12 @@ private fun ScheduleMainContent(
                 }
             }
 
+        if (floatingQr && onOpenQrScanner != null && !showMonthPicker && !showUserLessonDatePicker &&
+            !selectorOpen && !headerMenuOpen && !showAddSheet && !showUserLessonSheet && !showDiffSheet
+        ) {
+            FloatingQrButton(viewModel, onOpenQrScanner)
+        }
+
         // Месячный календарь — оверлей поверх всего экрана (НЕ Dialog:
         // диалоговые окна Compose на iOS падали при смене месяца).
         if (showMonthPicker) {
@@ -585,28 +596,11 @@ private fun ScheduleMainContent(
         }
 
         // Keep header actions above the expanded calendar, like the schedule selector.
-        val bubbleButtons = rememberBubbleHeaderButtons(
-            hasTarget = selectedTarget != null,
-            calendarCollapsed = calendarCollapsed,
-            selectedButtons = headerButtons
-        )
         HeaderButtonBubble(
             buttons = bubbleButtons,
-            visible = headerMenuOpen && HeaderButton.MENU in headerButtons,
+            visible = headerMenuOpen && HeaderButton.MENU in visibleButtons,
             calendarBadgeDay = if (calendarCollapsed) selectedDate.day else null,
-            onButtonClick = { button ->
-                headerMenuOpen = false
-                when (button) {
-                    HeaderButton.ADD -> showAddSheet = true
-                    HeaderButton.USER_LESSON -> {
-                        userLessonForm = UserLessonForm(date = selectedDate)
-                        showUserLessonSheet = true
-                    }
-                    HeaderButton.QR -> onOpenQrScanner?.invoke()
-                    HeaderButton.DAY_BADGE -> openCalendar()
-                    HeaderButton.MENU -> Unit
-                }
-            },
+            onButtonClick = ::onHeaderAction,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(top = 6.dp, start = 16.dp, end = 16.dp)

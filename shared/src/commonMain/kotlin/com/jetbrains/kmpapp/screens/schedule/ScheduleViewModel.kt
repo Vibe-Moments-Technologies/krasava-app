@@ -14,6 +14,7 @@ import com.jetbrains.kmpapp.data.config.BannerPriorityHistory
 import com.jetbrains.kmpapp.data.model.CalendarExpandState
 import com.jetbrains.kmpapp.data.model.DateUtils
 import com.jetbrains.kmpapp.data.model.Lesson
+import com.jetbrains.kmpapp.data.model.QrButtonPosition
 import com.jetbrains.kmpapp.data.model.ScheduleTarget
 import com.jetbrains.kmpapp.data.model.UserLesson
 import com.jetbrains.kmpapp.data.model.UserLessonDeleteScope
@@ -67,6 +68,8 @@ class ScheduleViewModel internal constructor(
     private val _vpnDismissed = MutableStateFlow(false)
     val vpnDismissed: StateFlow<Boolean> = _vpnDismissed.asStateFlow()
     val qrButtonEnabled: StateFlow<Boolean> = repository.qrButtonEnabled
+    internal val qrButtonPosition = repository.qrButtonPosition
+    internal fun setQrButtonPosition(position: QrButtonPosition) = repository.setQrButtonPosition(position)
     /** Кнопки шапки расписания (до трёх, включая меню). */
     val headerButtons: StateFlow<List<com.jetbrains.kmpapp.data.model.HeaderButton>> =
         repository.headerButtons

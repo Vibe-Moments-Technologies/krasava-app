@@ -60,7 +60,7 @@ class HeaderButtonSlotTest {
     @Test
     fun anyThreeButtonsCanBeSelected() {
         val selected = normalizeHeaderSelection(
-            listOf(HeaderButton.ADD, HeaderButton.QR, HeaderButton.MENU), all
+            listOf(HeaderButton.ADD, HeaderButton.USER_LESSON, HeaderButton.MENU), all
         )
         assertEquals(3, selected.size)
         assertTrue(HeaderButton.MENU in selected)
@@ -95,8 +95,21 @@ class HeaderButtonSlotTest {
     }
 
     @Test
-    fun qrIsAlwaysAvailable() {
+    fun qrIsOnlyInOverflowWhenFloatingButtonIsOff() {
         assertTrue(HeaderButton.QR in availableHeaderButtons(false, false))
+        val available = availableHeaderButtons(true, false, floatingQr = true)
+        assertTrue(HeaderButton.QR !in available)
+        val pinned = listOf(HeaderButton.QR, HeaderButton.ADD, HeaderButton.MENU)
+        assertEquals(HeaderButton.DEFAULT_SELECTION, normalizeHeaderSelection(pinned, all))
+        assertEquals(listOf(HeaderButton.USER_LESSON), bubbleHeaderButtons(pinned, available))
+    }
+
+    @Test
+    fun emptyMenuAndEmptySelectionAfterQrMigration() {
+        val selected = listOf(HeaderButton.ADD, HeaderButton.USER_LESSON, HeaderButton.MENU)
+        assertEquals(selected.dropLast(1), normalizeHeaderSelection(selected, availableHeaderButtons(true, false, true)))
+        assertEquals(selected, normalizeHeaderSelection(selected, availableHeaderButtons(true, true, true)))
+        assertEquals(emptyList(), HeaderButton.decodeSelection(HeaderButton.encodeSelection(emptyList())))
     }
 
     @Test

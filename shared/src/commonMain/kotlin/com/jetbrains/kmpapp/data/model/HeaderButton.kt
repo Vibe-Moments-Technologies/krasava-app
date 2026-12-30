@@ -13,7 +13,7 @@ enum class HeaderButton(val id: String) {
     /** «Своя пара» — календарик с карандашом. */
     USER_LESSON("user_lesson"),
 
-    /** Сканер QR — всегда доступен, отдельного тумблера больше нет. */
+    /** QR остаётся в меню, если плавающая кнопка выключена. Старые закрепления мигрируют. */
     QR("qr"),
 
     /** Кружок с числом дня: применим, когда лента календаря свёрнута. */
@@ -43,9 +43,9 @@ enum class HeaderButton(val id: String) {
 
         fun fromId(id: String): HeaderButton? = entries.firstOrNull { it.id == id }
 
-        /** Сериализация списка в хранилище: `add,qr,menu`. */
+        /** Пустой выбор отличается от первого запуска, в том числе после переноса QR. */
         fun encodeSelection(buttons: List<HeaderButton>): String =
-            buttons.distinct().take(MAX_VISIBLE).joinToString(",") { it.id }
+            buttons.distinct().take(MAX_VISIBLE).joinToString(",") { it.id }.ifEmpty { EMPTY_ID }
 
         fun decodeSelection(raw: String?): List<HeaderButton>? {
             if (raw.isNullOrBlank()) return null
@@ -62,16 +62,16 @@ enum class HeaderButton(val id: String) {
  *
  * USER_LESSON доступна всегда (репорт владельца: «Свою пару» нельзя было
  * добавить ни в шапку, ни в меню). Если расписание ещё не выбрано, нажатие
- * открывает выбор расписания. QR всегда доступен: отдельного тумблера больше
- * нет. Кружок дня имеет смысл только при свёрнутой ленте календаря.
+ * открывает выбор расписания. Кружок дня виден при свёрнутой ленте календаря.
  */
 internal fun availableHeaderButtons(
     hasTarget: Boolean,
-    calendarCollapsed: Boolean
+    calendarCollapsed: Boolean,
+    floatingQr: Boolean = false
 ): List<HeaderButton> = buildList {
     add(HeaderButton.ADD)
     add(HeaderButton.USER_LESSON)
-    add(HeaderButton.QR)
+    if (!floatingQr) add(HeaderButton.QR)
     if (hasTarget && calendarCollapsed) add(HeaderButton.DAY_BADGE)
     add(HeaderButton.MENU)
 }
@@ -83,7 +83,11 @@ internal fun availableHeaderButtons(
 internal fun normalizeHeaderSelection(
     selected: List<HeaderButton>,
     available: List<HeaderButton>
-): List<HeaderButton> = selected.distinct().filter { it in available }.take(HeaderButton.MAX_VISIBLE)
+): List<HeaderButton> {
+    val visible = selected.distinct().filter { it in available && it != HeaderButton.QR }.take(HeaderButton.MAX_VISIBLE)
+    // После переноса QR в меню может не остаться действий.
+    return if (HeaderButton.MENU in visible && available.all { it in visible }) visible - HeaderButton.MENU else visible
+}
 
 /** Кнопки для пузырька: ВСЕ доступные, кроме выбранных. МЕНЮ внутри не показываем. */
 internal fun bubbleHeaderButtons(

@@ -63,7 +63,7 @@ fun HeaderButtonsSettingsPage(
     PlatformBackHandler(onBack = onBack)
 
     val selected by viewModel.headerButtons.collectAsState()
-    val hiddenButtons = HeaderButton.entries.filterNot { it in selected }
+    val hiddenButtons = HeaderButton.entries.filterNot { it in selected || it == HeaderButton.QR }
     val isFull = selected.size >= HeaderButton.MAX_VISIBLE
 
     Scaffold(
@@ -116,7 +116,7 @@ fun HeaderButtonsSettingsPage(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 GlitchText(
-                    text = "Настройте состав и порядок кнопок в шапке расписания. Можно выбрать до ${HeaderButton.MAX_VISIBLE} любых кнопок, включая меню. Не выбранные кнопки появятся в пузырьке меню.",
+                    text = "Закрепи до ${HeaderButton.MAX_VISIBLE} кнопок. Остальные доступны через меню, если оно в шапке. Плавающую кнопку QR можно включить в настройках расписания.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(16.dp)

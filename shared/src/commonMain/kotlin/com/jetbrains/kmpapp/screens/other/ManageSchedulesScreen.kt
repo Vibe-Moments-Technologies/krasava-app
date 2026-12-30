@@ -4,11 +4,18 @@ import com.jetbrains.kmpapp.screens.components.AppAlertDialog
 import com.jetbrains.kmpapp.screens.components.DialogCheck
 import com.jetbrains.kmpapp.screens.components.PickerShape
 import com.jetbrains.kmpapp.screens.components.AppDropdownMenu
+import com.jetbrains.kmpapp.screens.components.LocalAppMotion
+import com.jetbrains.kmpapp.screens.components.ChoiceShape
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.automirrored.filled.NoteAdd
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -32,13 +38,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.EventNote
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FilterAlt
 import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.foundation.text.input.*
@@ -57,11 +60,9 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -76,12 +77,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalFocusManager
@@ -185,7 +183,7 @@ fun ManageSchedulesScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -195,6 +193,8 @@ fun ManageSchedulesScreen(
                     Spacer(modifier = Modifier.width(4.dp))
                     GlitchText(
                         text = "Мои расписания",
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -258,12 +258,22 @@ fun ManageSchedulesScreen(
                     }
 
                     Spacer(modifier = Modifier.width(8.dp))
-                    FilledIconButton(
-                        onClick = { showAddSheet = true },
-                        modifier = Modifier.size(40.dp)
-                    ) {
-                        Icon(Icons.Default.Add, contentDescription = "Добавить расписание")
-                    }
+                    ManageScheduleActions(
+                        onSearch = { showAddSheet = true },
+                        onCreateEmpty = {
+                            emptyName.clearText()
+                            showEmptyDialog = true
+                        },
+                        onCombine = {
+                            comboName.clearText()
+                            comboSelectedIds = emptySet()
+                            showComboDialog = true
+                        },
+                        onImportLink = {
+                            importLink.clearText()
+                            showImportDialog = true
+                        }
+                    )
                 }
             }
         }
@@ -273,23 +283,6 @@ fun ManageSchedulesScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // Владелец: вернуть быстрые действия на экран (как было у напарника).
-            ManageScheduleActions(
-                onCreateEmpty = {
-                    emptyName.clearText()
-                    showEmptyDialog = true
-                },
-                onCombine = {
-                    comboName.clearText()
-                    comboSelectedIds = emptySet()
-                    showComboDialog = true
-                },
-                onImportLink = {
-                    importLink.clearText()
-                    showImportDialog = true
-                }
-            )
-
             if (savedTargets.isEmpty()) {
                 Box(
                     modifier = Modifier
@@ -672,41 +665,43 @@ fun ManageSchedulesScreen(
 
 @Composable
 private fun ManageScheduleActions(
+    onSearch: () -> Unit,
     onCreateEmpty: () -> Unit,
     onCombine: () -> Unit,
-    onImportLink: () -> Unit,
-    modifier: Modifier = Modifier
+    onImportLink: () -> Unit
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .padding(top = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        OutlinedButton(
-            onClick = onCreateEmpty,
-            modifier = Modifier.fillMaxWidth()
+    var expanded by remember { mutableStateOf(false) }
+    val angle by animateFloatAsState(
+        if (expanded) 45f else 0f, tween(if (LocalAppMotion.current.effectsAllowed) 160 else 0)
+    )
+    Box {
+        FilledIconButton(
+            onClick = { expanded = !expanded },
+            modifier = Modifier.size(40.dp)
         ) {
-            Icon(Icons.Default.Add, contentDescription = null)
-            Spacer(modifier = Modifier.width(8.dp))
-            GlitchText("Создать пустое расписание")
+            Icon(
+                Icons.Default.Add,
+                contentDescription = if (expanded) "Закрыть меню" else "Добавить расписание",
+                modifier = Modifier.graphicsLayer { rotationZ = angle }
+            )
         }
-        OutlinedButton(
-            onClick = onCombine,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Icon(Icons.Default.Layers, contentDescription = null)
-            Spacer(modifier = Modifier.width(8.dp))
-            GlitchText("Соединить расписания")
-        }
-        OutlinedButton(
-            onClick = onImportLink,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Icon(Icons.Default.Link, contentDescription = null)
-            Spacer(modifier = Modifier.width(8.dp))
-            GlitchText("Импортировать по ссылке")
+        AppDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            @Composable
+            fun Action(title: String, icon: ImageVector, onSelect: () -> Unit) {
+                DropdownMenuItem(
+                    text = { GlitchText(title, style = MaterialTheme.typography.bodyMedium) },
+                    leadingIcon = { Icon(icon, null, tint = MaterialTheme.colorScheme.primary) },
+                    modifier = Modifier.clip(ChoiceShape),
+                    onClick = {
+                        expanded = false
+                        onSelect()
+                    }
+                )
+            }
+            Action("Найти расписание", Icons.Default.Search, onSearch)
+            Action("Создать пустое", Icons.AutoMirrored.Filled.NoteAdd, onCreateEmpty)
+            Action("Соединить расписания", Icons.Default.Layers, onCombine)
+            Action("Импортировать по ссылке", Icons.Default.Link, onImportLink)
         }
     }
 }

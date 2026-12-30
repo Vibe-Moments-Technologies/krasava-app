@@ -55,6 +55,7 @@ fun ScheduleSettingsPage(
     val showEmptyLessonProgress by viewModel.showEmptyLessonProgress.collectAsState()
     val showBreakProgress by viewModel.showBreakProgress.collectAsState()
     val calendarSwipeCollapse by viewModel.calendarSwipeCollapse.collectAsState()
+    val floatingQr by viewModel.qrButtonEnabled.collectAsState()
 
     SettingsPageScaffold(
         title = "Настройки расписания",
@@ -152,7 +153,7 @@ fun ScheduleSettingsPage(
         }
 
         // Подстраницы расписания: палитра и кнопки шапки.
-        SettingsGroup(title = "Оформление и шапка") {
+        SettingsGroup(title = "Оформление и кнопки") {
             val scroll = viewModel.scrollState(SCHEDULE_SETTINGS_SCROLL)
             SettingsLinkRow(
                 title = "Цвета занятий",
@@ -168,6 +169,14 @@ fun ScheduleSettingsPage(
                 icon = Icons.Default.MoreVert,
                 highlightIn = scroll.takeIf { viewModel.settingsFocus == OtherSubScreen.HEADER_BUTTONS },
                 onClick = onOpenHeaderButtons
+            )
+            SettingsRowDivider()
+            SettingsSwitchRow(
+                title = "Плавающая кнопка QR",
+                subtitle = if (floatingQr) "Удерживай кнопку на расписании, чтобы переместить её"
+                    else "Быстрый доступ к сканеру над нижней панелью",
+                checked = floatingQr,
+                onCheckedChange = viewModel::setQrButtonEnabled
             )
         }
     }

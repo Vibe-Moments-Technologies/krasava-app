@@ -614,8 +614,7 @@ fun App(onSystemBarBackground: (Boolean) -> Unit = {}) {
                             overlayAllowed = onSchedule && foreground &&
                                 !showUpdateDialog && !coffeeNotificationPending && shareRequest == null &&
                                 visibleSeasonalOffer == null && recoveryIssues.isEmpty() && !reviewPromptVisible,
-                            // Значок QR в шапке: открывает страницу
-                            // сканера с «назад» в расписание.
+                            // Из расписания сканер открывается с возвратом к выбранному дню.
                             onOpenQrScanner = {
                                 qrFromSchedule = true
                                 currentTab = AppTab.QR_SCANNER
@@ -654,8 +653,7 @@ fun App(onSystemBarBackground: (Boolean) -> Unit = {}) {
                             AppTab.NEWS -> com.jetbrains.kmpapp.screens.news.NewsScreen()
                             AppTab.QR_SCANNER -> {
                                 com.jetbrains.kmpapp.screens.qr.QrScannerScreen(
-                                    // Из дока — чистый раздел; из шапки
-                                    // расписания — с «назад» в расписание.
+                                    // Из дока открывается самостоятельный раздел.
                                     onBack = if (qrFromSchedule) {
                                         {
                                             qrFromSchedule = false

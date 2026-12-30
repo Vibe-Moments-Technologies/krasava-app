@@ -43,7 +43,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,9 +55,7 @@ import androidx.compose.ui.unit.sp
 import com.jetbrains.kmpapp.data.model.HeaderButton
 import com.jetbrains.kmpapp.data.model.ScheduleDiff
 import com.jetbrains.kmpapp.data.model.ScheduleTarget
-import com.jetbrains.kmpapp.data.model.availableHeaderButtons
 import com.jetbrains.kmpapp.data.model.badgeLabel
-import com.jetbrains.kmpapp.data.model.normalizeHeaderSelection
 
 /** Подпись кнопки шапки — общая для слота, меню и настроек. */
 internal fun HeaderButton.title(): String = when (this) {
@@ -142,24 +139,13 @@ fun ScheduleTopBar(
     activeDiff: ScheduleDiff?,
     onSelectorClick: () -> Unit,
     onDiffClick: () -> Unit,
-    onAddClick: () -> Unit,
-    onAddUserLessonClick: (() -> Unit)? = null,
+    visibleButtons: List<HeaderButton>,
+    onButtonClick: (HeaderButton) -> Unit,
     modifier: Modifier = Modifier,
     calendarBadgeDay: Int? = null,
-    onCalendarBadgeClick: () -> Unit = {},
     onCalendarBadgeLongClick: () -> Unit = {},
-    onQrScannerClick: (() -> Unit)? = null,
-    headerButtons: List<HeaderButton> = HeaderButton.DEFAULT_SELECTION,
-    menuModifier: Modifier = Modifier,
-    onMenuToggle: () -> Unit = {}
+    menuModifier: Modifier = Modifier
 ) {
-
-    val available = availableHeaderButtons(
-        hasTarget = selectedTarget != null,
-        calendarCollapsed = calendarBadgeDay != null
-    )
-    val visibleButtons = normalizeHeaderSelection(headerButtons, available)
-
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -242,15 +228,7 @@ fun ScheduleTopBar(
                     modifier = if (button == HeaderButton.MENU) menuModifier else Modifier,
                     dayNumber = calendarBadgeDay,
                     onLongClick = if (button == HeaderButton.DAY_BADGE) onCalendarBadgeLongClick else null,
-                    onClick = {
-                        when (button) {
-                            HeaderButton.ADD -> onAddClick()
-                            HeaderButton.USER_LESSON -> onAddUserLessonClick?.invoke()
-                            HeaderButton.QR -> onQrScannerClick?.invoke()
-                            HeaderButton.DAY_BADGE -> onCalendarBadgeClick()
-                            HeaderButton.MENU -> onMenuToggle()
-                        }
-                    }
+                    onClick = { onButtonClick(button) }
                 )
             }
         }
@@ -344,22 +322,6 @@ fun HeaderButtonBubble(
             )
         }
     }
-}
-
-/**
- * Кнопки для пузырька: ВСЕ доступные, кроме выбранных в шапке.
- * МENU в пузырьке не показываем — открывать его нечем.
- */
-@Composable
-internal fun rememberBubbleHeaderButtons(
-    hasTarget: Boolean,
-    calendarCollapsed: Boolean,
-    selectedButtons: List<HeaderButton>
-): List<HeaderButton> = remember(
-    hasTarget, calendarCollapsed, selectedButtons
-) {
-    val available = availableHeaderButtons(hasTarget, calendarCollapsed)
-    available.filterNot { it in selectedButtons || it == HeaderButton.MENU }
 }
 
 @Composable
