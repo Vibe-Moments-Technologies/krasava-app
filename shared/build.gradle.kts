@@ -117,7 +117,9 @@ kotlin {
 
 dependencies {
     // CameraX and Media3 bring older Guava versions into the Android variants.
-    constraints.add("androidMainImplementation", "com.google.guava:guava:33.7.2-android")
+    for (scope in listOf("androidMainImplementation", "androidHostTestImplementation")) {
+        constraints.add(scope, "com.google.guava:guava:33.7.2-android")
+    }
     androidRuntimeClasspath(libs.compose.uiTooling)
 }
 

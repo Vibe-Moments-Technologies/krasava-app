@@ -37,14 +37,22 @@ dependencies {
     implementation(libs.ktor.client.okhttp)
 }
 
-// AGP runs emulator tests with a separate gRPC classpath, outside the APK.
+// AGP resolves test runners and result listeners separately from its own classpath.
+val testToolFixes = configurations.dependencyScope("testToolFixes")
+dependencies.constraints {
+    add(testToolFixes.name, "com.google.guava:guava:33.7.2-jre")
+    add(testToolFixes.name, "org.apache.commons:commons-lang3:3.18.0")
+    add(testToolFixes.name, "org.apache.httpcomponents:httpclient:4.5.14")
+    add(testToolFixes.name, "org.bouncycastle:bcprov-jdk18on:1.85")
+    add(testToolFixes.name, "org.bouncycastle:bcpkix-jdk18on:1.85")
+    add(testToolFixes.name, "org.bouncycastle:bcutil-jdk18on:1.85")
+}
 configurations.matching { it.name.startsWith("_internal-unified-test-platform-") }.configureEach {
+    extendsFrom(testToolFixes.get())
     resolutionStrategy.eachDependency {
         if (requested.group == "io.netty" && requested.version in setOf("4.1.93.Final", "4.1.110.Final")) {
             useVersion("4.1.137.Final")
         }
-        if (requested.group == "com.google.guava" && requested.name == "guava" &&
-            requested.version in setOf("32.0.1-jre", "33.3.1-jre")) useVersion("33.7.2-jre")
     }
 }
 
