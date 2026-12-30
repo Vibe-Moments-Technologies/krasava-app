@@ -20,16 +20,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import com.jetbrains.kmpapp.data.power.PlatformPowerManager
-import org.koin.compose.koinInject
 
 @Composable
 internal fun DialogCard(onDismiss: () -> Unit, content: @Composable () -> Unit) {
-    val saving by koinInject<PlatformPowerManager>().isLowPowerMode.collectAsState()
+    val animate = LocalAppMotion.current.effectsAllowed
     Dialog(onDismissRequest = onDismiss) {
-        val enter = remember { Animatable(if (saving) 1f else 0f) }
-        LaunchedEffect(saving) {
-            if (saving) enter.snapTo(1f) else enter.animateTo(1f, tween(210))
+        val enter = remember { Animatable(if (animate) 0f else 1f) }
+        LaunchedEffect(animate) {
+            if (animate) enter.animateTo(1f, tween(210)) else enter.snapTo(1f)
         }
         Surface(
             modifier = Modifier.widthIn(max = 400.dp).fillMaxWidth().graphicsLayer {

@@ -34,7 +34,7 @@ import com.jetbrains.kmpapp.data.news.NewsPhoto
 import com.jetbrains.kmpapp.data.news.NewsBlock
 import com.jetbrains.kmpapp.data.news.NewsRepository
 import com.jetbrains.kmpapp.data.news.NewsSource
-import com.jetbrains.kmpapp.data.power.PlatformPowerManager
+import com.jetbrains.kmpapp.screens.components.LocalAppMotion
 import com.jetbrains.kmpapp.screens.components.AppTab
 import com.jetbrains.kmpapp.screens.components.LayeredNavHost
 import com.jetbrains.kmpapp.screens.components.PlatformBackHandler
@@ -48,9 +48,8 @@ import org.koin.compose.koinInject
 internal fun NewsScreen() {
     if (!AppTab.NEWS.isEnabled) return
     val repository = koinInject<NewsRepository>()
-    val power = koinInject<PlatformPowerManager>()
-    val lowPower by power.isLowPowerMode.collectAsState()
-    val foreground by power.isAppInForeground.collectAsState()
+    val lowPower = LocalAppMotion.current.saving
+    val foreground = LocalAppMotion.current.foreground
     val offline by DebugConfig.isOfflineSimulated.collectAsState()
     val state by repository.state.collectAsState()
     var retryPending by remember(state.retryAt) { mutableStateOf(state.retryAt > 0) }

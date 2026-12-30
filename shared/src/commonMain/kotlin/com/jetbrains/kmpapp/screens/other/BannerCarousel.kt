@@ -2,11 +2,13 @@ package com.jetbrains.kmpapp.screens.other
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.LinearEasing
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.Image
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.unit.sp
 import com.jetbrains.kmpapp.screens.components.LocalBackHandlerEnabled
+import com.jetbrains.kmpapp.screens.components.LocalAppMotion
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.animation.core.tween
@@ -32,35 +34,34 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.jetbrains.kmpapp.data.config.Banner
 import com.jetbrains.kmpapp.data.config.BannerFeed
 import com.jetbrains.kmpapp.data.power.PlatformPowerManager
+import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 import org.koin.compose.koinInject
 
 @Composable
-internal fun BannerCarousel() {
-    val power = koinInject<PlatformPowerManager>()
-    val lowPower by power.isLowPowerMode.collectAsState()
-    if (lowPower) {
-        SunnyBanner(sleeping = true)
-        return
-    }
+internal fun BannerCarousel(viewModel: OtherViewModel) {
+    val motion = LocalAppMotion.current
     val feed = koinInject<BannerFeed>()
-    val foreground by power.isAppInForeground.collectAsState()
     val cards by feed.banners.collectAsState()
     val ready by feed.ready.collectAsState()
-    val running = foreground && LocalBackHandlerEnabled.current
     if (cards.isEmpty()) {
         val unavailable by feed.unavailable.collectAsState()
         when {
             ready -> SunnyBanner(sleeping = false)
+            motion.saving -> SunnyBanner(sleeping = true)
             unavailable -> Box(Modifier.fillMaxWidth().height(104.dp)
                 .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(20.dp)),
                 contentAlignment = Alignment.Center) {
@@ -70,7 +71,9 @@ internal fun BannerCarousel() {
         }
         return
     }
-    BannerDeck(cards, running, feed)
+    val autoplay by viewModel.bannerAutoplay.collectAsState()
+    val reader by koinInject<PlatformPowerManager>().screenReader.collectAsState()
+    BannerDeck(cards, motion.effectsAllowed && !reader, feed, autoplay, viewModel::setBannerAutoplay)
 }
 
 @Composable
@@ -118,30 +121,38 @@ private fun SunnyBanner(sleeping: Boolean) {
 }
 
 @Composable
-private fun BannerDeck(cards: List<Banner>, running: Boolean, feed: BannerFeed) {
+private fun BannerDeck(
+    cards: List<Banner>, running: Boolean, feed: BannerFeed,
+    autoplay: Boolean, setAutoplay: (Boolean) -> Unit
+) {
     val identity by feed.carouselIdentity.collectAsState()
     LaunchedEffect(cards) { feed.ensureCarousel(cards) }
     val index = remember(cards, identity) { feed.carouselIndex(cards) }
-    var dragging by remember { mutableStateOf(false) }
+    var touched by remember { mutableStateOf(false) }
+    var focused by remember { mutableStateOf(false) }
     var visible by remember { mutableStateOf(false) }
     val card = cards[index]
     val uri = LocalUriHandler.current
-    val progress = remember { Animatable(0f) }
-    val animate = running && visible
-    LaunchedEffect(card, index, animate, dragging, cards.size) {
-        if (cards.size > 1 && animate && !dragging) {
-            val duration = card.seconds * 1000L
-            val remaining = feed.startCarouselTimer(card, cards, duration)
-            progress.snapTo(1f - remaining.toFloat() / duration)
-            try {
-                if (remaining > 0L) progress.animateTo(1f, tween(remaining.toInt(), easing = LinearEasing))
-                feed.selectCarouselIndex(cards, (index + 1) % cards.size)
-            } finally {
-                feed.pauseCarouselTimer()
+    val timer = feed.carouselTimer
+    val duration = card.seconds * 1000L
+    val animate = running && visible && LocalBackHandlerEnabled.current
+    val advance = animate && autoplay && !touched && !focused && cards.size > 1
+    val progress = remember(timer) { mutableFloatStateOf(1f - timer.remaining(duration).toFloat() / duration) }
+    fun move(offset: Int) = feed.selectCarouselIndex(cards, (index + offset).mod(cards.size))
+    LaunchedEffect(cards, timer, advance) {
+        if (!advance || timer !== feed.carouselTimer) return@LaunchedEffect
+        timer.start()
+        try {
+            while (true) {
+                val left = timer.remaining(duration)
+                if (left == 0L) break
+                progress.floatValue = 1f - left.toFloat() / duration
+                // The progress capsule is 36 dp long. Only invalidate its drawing.
+                delay(minOf(left, 64L))
             }
-        } else {
-            feed.pauseCarouselTimer()
-            progress.snapTo(feed.carouselProgress(card, cards, card.seconds * 1000L))
+            if (timer === feed.carouselTimer && !touched && !focused) move(1)
+        } finally {
+            timer.pause()
         }
     }
 
@@ -154,17 +165,38 @@ private fun BannerDeck(cards: List<Banner>, running: Boolean, feed: BannerFeed) 
             HtmlPoster(cards, index, animate, constraints.maxWidth)
         }
         Box(Modifier.matchParentSize()
-            .semantics { contentDescription = card.title + ", " + (index + 1) + " из " + cards.size }
-            .then(if (cards.size == 1) Modifier else Modifier.pointerInput(cards, index) {
+            .onFocusChanged { focused = it.hasFocus }
+            .semantics {
+                contentDescription = card.title + ", " + (index + 1) + " из " + cards.size
+                if (cards.size > 1) customActions = listOf(
+                    CustomAccessibilityAction("Предыдущая") { move(-1); true },
+                    CustomAccessibilityAction("Следующая") { move(1); true },
+                    CustomAccessibilityAction(if (autoplay) "Пауза" else "Включить автолистание") {
+                        setAutoplay(!autoplay)
+                        true
+                    }
+                )
+            }
+            .then(if (cards.size == 1) Modifier else Modifier.pointerInput(Unit) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    touched = true
+                    try {
+                        do {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                        } while (event.changes.any { it.pressed })
+                    } finally {
+                        touched = false
+                    }
+                }
+            }.pointerInput(cards, index) {
                 var distance = 0f
                 detectHorizontalDragGestures(
-                    onDragStart = { distance = 0f; dragging = true },
-                    onDragCancel = { dragging = false },
+                    onDragStart = { distance = 0f },
                     onDragEnd = {
                         if (kotlin.math.abs(distance) >= 32.dp.toPx()) {
-                            feed.selectCarouselIndex(cards, (index + if (distance < 0) 1 else -1).mod(cards.size))
+                            move(if (distance < 0) 1 else -1)
                         }
-                        dragging = false
                     }
                 ) { _, delta -> distance += delta }
             })
@@ -188,7 +220,7 @@ private fun BannerDeck(cards: List<Banner>, running: Boolean, feed: BannerFeed) 
                     drawLine(Color.Black.copy(alpha = .16f), start, end, size.height + 1.5.dp.toPx(), StrokeCap.Round)
                     drawLine(tint.copy(alpha = .58f - .28f * amount.value), start, end, size.height, StrokeCap.Round)
                     if (i == index) {
-                        val fill = progress.value
+                        val fill = if (running && autoplay) progress.floatValue else 1f
                         drawLine(tint, start, Offset(x + length * fill, center.y), size.height, StrokeCap.Round)
                     }
                     x += length + 11.dp.toPx()
@@ -232,7 +264,7 @@ private fun BoxScope.HtmlPoster(cards: List<Banner>, index: Int, running: Boolea
     if (timedOut || posterAlpha.value > 0f) {
         val layer = Modifier.matchParentSize().alpha(if (timedOut) 1f else posterAlpha.value)
         if (still != null) Image(still, null, layer, contentScale = ContentScale.FillBounds)
-        else if (timedOut) BannerSummary(card, layer)
+        else if (timedOut || !running) BannerSummary(card, layer)
         else BannerBackdrop(card, layer)
     }
 }

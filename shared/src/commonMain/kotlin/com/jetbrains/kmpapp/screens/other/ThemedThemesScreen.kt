@@ -1,5 +1,6 @@
 package com.jetbrains.kmpapp.screens.other
 
+import com.jetbrains.kmpapp.screens.components.LocalAppMotion
 import com.jetbrains.kmpapp.screens.components.AppAlertDialog
 
 import com.jetbrains.kmpapp.screens.components.ChoiceShape
@@ -278,11 +279,12 @@ internal fun ThemeEffectsPage(viewModel: OtherViewModel, onBack: () -> Unit) {
     val palette by viewModel.themeOverlay.collectAsState()
     val effects by viewModel.activeThemeEffects.collectAsState()
     val winter by viewModel.isNewYearSnowfallAvailable.collectAsState()
-    val paused by viewModel.isLowPowerMode.collectAsState()
+    val motion = LocalAppMotion.current
 
     SettingsPageScaffold(title = "Эффекты", onBack = onBack, scrollKey = "theme_effects") {
-        if (paused) {
-            Text("Эффекты приостановлены до отключения энергосбережения.",
+        if (motion.saving || motion.reduceMotion) {
+            Text(if (motion.reduceMotion) "В системе сокращено движение. Эффекты на паузе, твой выбор сохранится."
+                else "Эффекты на паузе до отключения экономии заряда. Твой выбор сохранится.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         SettingsGroup("Для любой темы") {
@@ -290,7 +292,7 @@ internal fun ThemeEffectsPage(viewModel: OtherViewModel, onBack: () -> Unit) {
                 title = "Новогодний снегопад",
                 subtitle = if (winter) "Снежинки поверх любой палитры" else "Доступен в новогодний сезон",
                 checked = ThemeEffect.NEW_YEAR_SNOWFALL in effects,
-                enabled = winter && !paused,
+                enabled = winter,
                 onCheckedChange = viewModel::setNewYearSnowfall
             )
         }
@@ -299,7 +301,7 @@ internal fun ThemeEffectsPage(viewModel: OtherViewModel, onBack: () -> Unit) {
                 title = "Хэллоуинский глитч",
                 subtitle = "Искажение текста в теме «Хэллоуин»",
                 checked = ThemeEffect.HALLOWEEN_GLITCH in effects,
-                enabled = palette == ThemeOverlay.HALLOWEEN && !paused,
+                enabled = palette == ThemeOverlay.HALLOWEEN,
                 onCheckedChange = { viewModel.setThemeEffect(ThemeEffect.HALLOWEEN_GLITCH, it) }
             )
             SettingsRowDivider()
@@ -307,7 +309,7 @@ internal fun ThemeEffectsPage(viewModel: OtherViewModel, onBack: () -> Unit) {
                 title = "Кофейное свечение",
                 subtitle = "Мягкое свечение в теме «Кофе»",
                 checked = ThemeEffect.COFFEE_GLOW in effects,
-                enabled = palette == ThemeOverlay.COFFEE && !paused,
+                enabled = palette == ThemeOverlay.COFFEE,
                 onCheckedChange = { viewModel.setThemeEffect(ThemeEffect.COFFEE_GLOW, it) }
             )
         }

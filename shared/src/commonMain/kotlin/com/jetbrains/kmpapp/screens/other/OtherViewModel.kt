@@ -3,6 +3,7 @@ package com.jetbrains.kmpapp.screens.other
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jetbrains.kmpapp.data.ScheduleRepository
+import com.jetbrains.kmpapp.data.power.PowerMode
 import com.jetbrains.kmpapp.data.TaskRepository
 import com.jetbrains.kmpapp.data.DebugConfig
 import com.jetbrains.kmpapp.data.model.LessonColor
@@ -50,6 +51,7 @@ enum class OtherSubScreen(val depth: Int) {
     SCHEDULE_SETTINGS(2),
     NOTIFICATION_SETTINGS(2),
     INTERFACE_SETTINGS(2),
+    POWER_SETTINGS(2),
     SERVICES_SETTINGS(2),
     ADVANCED_SETTINGS(2),
     // Исключения из «без подстраниц» (решение владельца):
@@ -91,6 +93,7 @@ private val SUB_SCREEN_PARENT = mapOf(
     OtherSubScreen.SCHEDULE_SETTINGS to OtherSubScreen.SETTINGS,
     OtherSubScreen.NOTIFICATION_SETTINGS to OtherSubScreen.SETTINGS,
     OtherSubScreen.INTERFACE_SETTINGS to OtherSubScreen.SETTINGS,
+    OtherSubScreen.POWER_SETTINGS to OtherSubScreen.SETTINGS,
     OtherSubScreen.SERVICES_SETTINGS to OtherSubScreen.SETTINGS,
     OtherSubScreen.ADVANCED_SETTINGS to OtherSubScreen.SETTINGS,
     // «Внешний вид» остаётся инлайн в корне: его подстраницы — дети корня.
@@ -176,7 +179,8 @@ class OtherViewModel(
     val isNewYearActive: StateFlow<Boolean> = repository.isNewYearActive
     val activeThemeEffects: StateFlow<Set<ThemeEffect>> = repository.activeThemeEffects
     val isNewYearSnowfallAvailable: StateFlow<Boolean> = repository.isNewYearSnowfallAvailable
-    val isLowPowerMode: StateFlow<Boolean> = repository.isLowPowerMode
+    internal val powerMode = repository.powerMode
+    internal val bannerAutoplay = repository.bannerAutoplay
     /** Строка Нового года видна после первой активации темы. */
     val isNewYearRowVisible: StateFlow<Boolean> = repository.isNewYearRowVisible
     val isCoffeeTheme: StateFlow<Boolean> = repository.isCoffeeTheme
@@ -306,6 +310,8 @@ class OtherViewModel(
     fun setNotificationsTargetId(targetId: Int?) = repository.setNotificationsTargetId(targetId)
     fun setVpnWarningEnabled(enabled: Boolean) = repository.setVpnWarningEnabled(enabled)
     fun setSchedulePromosEnabled(enabled: Boolean) = repository.setSchedulePromosEnabled(enabled)
+    internal fun setPowerMode(mode: PowerMode) = repository.setPowerMode(mode)
+    internal fun setBannerAutoplay(enabled: Boolean) = repository.setBannerAutoplay(enabled)
     fun setQrButtonEnabled(enabled: Boolean) = repository.setQrButtonEnabled(enabled)
     fun setAskBeforeNoteDelete(ask: Boolean) = repository.setAskBeforeNoteDelete(ask)
 

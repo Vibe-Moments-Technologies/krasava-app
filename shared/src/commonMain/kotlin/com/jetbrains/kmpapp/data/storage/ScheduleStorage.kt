@@ -4,6 +4,9 @@ import com.jetbrains.kmpapp.data.analytics.AppDiagnostics
 import com.jetbrains.kmpapp.data.appicon.AppIconManager
 import com.jetbrains.kmpapp.data.theme.isSystemDarkTheme
 import com.jetbrains.kmpapp.data.notifications.NotificationsManager
+import com.jetbrains.kmpapp.data.power.PlatformPowerManager
+import com.jetbrains.kmpapp.data.power.PowerMode
+import com.jetbrains.kmpapp.data.widget.scheduleTimeZone
 import com.jetbrains.kmpapp.data.model.DateUtils
 import com.jetbrains.kmpapp.data.model.Lesson
 import com.jetbrains.kmpapp.data.model.CalendarExpandState
@@ -43,20 +46,22 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.plus
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 class ScheduleStorage(
     private val platformStorage: PlatformStorage,
-    private val lessonNotes: LessonNotesStorage
+    private val lessonNotes: LessonNotesStorage,
+    power: PlatformPowerManager
 ) {
     private val scope = CoroutineScope(Dispatchers.Default.limitedParallelism(1) + SupervisorJob())
     internal val scheduleMutationMutex = Mutex()
@@ -240,22 +245,8 @@ class ScheduleStorage(
     private val _disabledThemeEffects = MutableStateFlow<Set<ThemeEffect>>(emptySet())
     private val _seasonalThemeEffectYears = MutableStateFlow<Map<ThemeEffect, Int>>(emptyMap())
 
-    /**
-     * Текущая дата как поток: сезонные правила должны переключаться сами,
-     * даже если приложение не закрывали на ночь. Тик раз в 15 минут —
-     * компромисс между точностью границы сезона и лишними пересчётами;
-     * [kotlinx.coroutines.flow.distinctUntilChanged] гасит повторы, так что
-     * дальше уходит только реальная смена суток.
-     */
-    internal val todayFlow: StateFlow<kotlinx.datetime.LocalDate> =
-        flow {
-            while (true) {
-                emit(DateUtils.today())
-                delay(15 * 60 * 1000L)
-            }
-        }
-            .distinctUntilChanged()
-            .stateIn(scope, SharingStarted.Eagerly, DateUtils.today())
+    private val todayState = MutableStateFlow(DateUtils.today())
+    internal val todayFlow = todayState.asStateFlow()
 
     val activeThemeEffects: StateFlow<Set<ThemeEffect>> = combine(
         themeOverlay, _disabledThemeEffects, _seasonalThemeEffectYears, todayFlow
@@ -356,6 +347,10 @@ class ScheduleStorage(
     val vpnWarningEnabled: StateFlow<Boolean> = _vpnWarningEnabled.asStateFlow()
     private val _schedulePromosEnabled = MutableStateFlow(true)
     val schedulePromosEnabled: StateFlow<Boolean> = _schedulePromosEnabled.asStateFlow()
+    private val _powerMode = MutableStateFlow(PowerMode.SYSTEM)
+    internal val powerMode = _powerMode.asStateFlow()
+    private val _bannerAutoplay = MutableStateFlow(true)
+    internal val bannerAutoplay = _bannerAutoplay.asStateFlow()
 
     /**
      * Кнопка сканера QR в шапке расписания (сервис по умолчанию включён;
@@ -429,6 +424,17 @@ class ScheduleStorage(
 
     init {
         loadPersistedState()
+        // Check season boundaries at resume and local schedule midnight. No polling in background.
+        scope.launch {
+            power.isAppInForeground.collectLatest { visible ->
+                while (visible) {
+                    val today = DateUtils.today()
+                    todayState.value = today
+                    val midnight = today.plus(1, kotlinx.datetime.DateTimeUnit.DAY).atStartOfDayIn(scheduleTimeZone())
+                    delay((midnight - kotlin.time.Clock.System.now()).inWholeMilliseconds.coerceAtLeast(1L))
+                }
+            }
+        }
         scope.launch {
             todayFlow.collect { today ->
                 val overlay = _themeOverlay.value
@@ -559,6 +565,8 @@ class ScheduleStorage(
         }
         _vpnWarningEnabled.value = loadBooleanFlag(KEY_VPN_WARNING_ENABLED, true)
         _schedulePromosEnabled.value = loadBooleanFlag(KEY_SCHEDULE_PROMOS_ENABLED, true)
+        _powerMode.value = PowerMode.restored(platformStorage.getString(KEY_POWER_MODE))
+        _bannerAutoplay.value = loadBooleanFlag(KEY_BANNER_AUTOPLAY, true)
         _qrButtonEnabled.value = loadBooleanFlag(KEY_QR_BUTTON_ENABLED, false)
         val storedHeaderButtons = HeaderButton.decodeSelection(
             platformStorage.getString(KEY_HEADER_BUTTONS)
@@ -1648,6 +1656,16 @@ class ScheduleStorage(
         scope.launch { platformStorage.saveString(KEY_SCHEDULE_PROMOS_ENABLED, enabled.toString()) }
     }
 
+    internal fun setPowerMode(mode: PowerMode) {
+        _powerMode.value = mode
+        scope.launch { platformStorage.saveString(KEY_POWER_MODE, mode.name) }
+    }
+
+    internal fun setBannerAutoplay(enabled: Boolean) {
+        _bannerAutoplay.value = enabled
+        scope.launch { platformStorage.saveString(KEY_BANNER_AUTOPLAY, enabled.toString()) }
+    }
+
     fun setQrButtonEnabled(enabled: Boolean) {
         _qrButtonEnabled.value = enabled
         scope.launch { platformStorage.saveString(KEY_QR_BUTTON_ENABLED, enabled.toString()) }
@@ -2178,6 +2196,8 @@ class ScheduleStorage(
         _notificationsTargetId.value = null
         _vpnWarningEnabled.value = true
         _schedulePromosEnabled.value = true
+        _powerMode.value = PowerMode.SYSTEM
+        _bannerAutoplay.value = true
         _qrButtonEnabled.value = false
         _notifyMinutesBefore.value = notifyMinutesBeforeBefore
         _askBeforeNoteDelete.value = askBeforeNoteDeleteBefore
@@ -2204,6 +2224,8 @@ class ScheduleStorage(
             platformStorage.remove(KEY_CYBERPUNK_VARIANT)
             platformStorage.saveString(KEY_VPN_WARNING_ENABLED, true.toString())
             platformStorage.saveString(KEY_SCHEDULE_PROMOS_ENABLED, true.toString())
+            platformStorage.saveString(KEY_POWER_MODE, PowerMode.SYSTEM.name)
+            platformStorage.saveString(KEY_BANNER_AUTOPLAY, true.toString())
             platformStorage.saveString(KEY_NOTIFY_MINUTES_BEFORE, notifyMinutesBeforeBefore.toString())
             platformStorage.saveString(KEY_ASK_BEFORE_NOTE_DELETE, askBeforeNoteDeleteBefore.toString())
             platformStorage.remove(KEY_DOCK_HIDDEN)
@@ -2332,6 +2354,8 @@ class ScheduleStorage(
         private const val KEY_NOTIFICATIONS_TARGET_ID = "krasava_notifications_target_id"
         private const val KEY_VPN_WARNING_ENABLED = "krasava_vpn_warning_enabled"
         private const val KEY_SCHEDULE_PROMOS_ENABLED = "krasava_schedule_promos_enabled"
+        private const val KEY_POWER_MODE = "krasava_power_mode"
+        private const val KEY_BANNER_AUTOPLAY = "krasava_banner_autoplay"
         private const val KEY_QR_BUTTON_ENABLED = "krasava_qr_button_enabled"
         private const val KEY_HEADER_SLOT_BUTTON = "krasava_header_slot_button"
         private const val KEY_HEADER_BUTTONS = "krasava_header_buttons"

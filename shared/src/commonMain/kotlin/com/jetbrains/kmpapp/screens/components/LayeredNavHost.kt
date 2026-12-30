@@ -94,6 +94,7 @@ fun LayeredNavHost(
 ) {
     BoxWithConstraints(modifier.fillMaxSize().clipToBounds()) {
         val widthPx = constraints.maxWidth.toFloat()
+        val motion = LocalAppMotion.current
 
         // Живёт и на корне. После первого кадра без въезда показываем только
         // родителя, уже видимого под закрывающимся экраном.
@@ -102,13 +103,13 @@ fun LayeredNavHost(
 
         val enterOnPlace = remember(screen) { screen == revealed }
         val layerX = remember(screen) {
-            mutableFloatStateOf(if (enterOnPlace) 0f else widthPx)
+            mutableFloatStateOf(if (enterOnPlace || motion.reduceMotion) 0f else widthPx)
         }
 
         // Keep the root in the same composition slot when a page opens or closes.
         // Never translate the uncovered root, including after a cancelled swipe.
         val behind = if (screen == null) Modifier else Modifier.clearAndSetSemantics {}.graphicsLayer {
-            translationX = (layerX.floatValue.coerceIn(0f, widthPx) - widthPx) * .25f
+            translationX = if (motion.effectsAllowed) (layerX.floatValue.coerceIn(0f, widthPx) - widthPx) * .25f else 0f
         }
         androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().then(behind)) {
             CompositionLocalProvider(
@@ -141,17 +142,17 @@ fun LayeredNavHost(
         LaunchedEffect(screen, exitVelocity) {
             val velocity = exitVelocity
             if (velocity != null) {
-                animate(
+                if (!motion.reduceMotion) animate(
                     layerX.floatValue, widthPx, velocity,
-                    animationSpec = tween(350, easing = LinearOutSlowInEasing)
+                    animationSpec = tween(if (motion.saving) 190 else 350, easing = LinearOutSlowInEasing)
                 ) { v, _ -> layerX.floatValue = v }
                 onBackToParent()
-            } else if (!enterOnPlace) {
+            } else if (!enterOnPlace && !motion.reduceMotion) {
                 // Въезд — с плавным торможением (LinearOutSlowIn): без
                 // «вылета» рывком с правого края.
                 animate(
                     layerX.floatValue, 0f,
-                    animationSpec = tween(300, easing = LinearOutSlowInEasing)
+                    animationSpec = tween(if (motion.saving) 170 else 300, easing = LinearOutSlowInEasing)
                 ) { v, _ -> layerX.floatValue = v }
             }
         }
@@ -197,6 +198,12 @@ private fun Modifier.swipeBackLayer(
     val velocityTracker = remember { VelocityTracker() }
     val scope = rememberCoroutineScope()
     val flingVelocityPx = with(LocalDensity.current) { 800.dp.toPx() }
+    val reduceMotion by rememberUpdatedState(LocalAppMotion.current.reduceMotion)
+    fun returnToPage() {
+        if (reduceMotion) layerX.floatValue = 0f else scope.launch {
+            animate(layerX.floatValue, 0f, animationSpec = tween(200)) { v, _ -> layerX.floatValue = v }
+        }
+    }
 
     // gestureEnabled в ключе: смена экрана или включенность жеста
     // перезапускают узел (карта жест отключает насовсем).
@@ -225,24 +232,14 @@ private fun Modifier.swipeBackLayer(
                     if (shouldGoBack) {
                         onCommit(vx)
                     } else {
-                        scope.launch {
-                            animate(
-                                layerX.floatValue, 0f,
-                                animationSpec = tween(200)
-                            ) { v, _ -> layerX.floatValue = v }
-                        }
+                        returnToPage()
                     }
                 }
                 startedAtEdge = false
             },
             onDragCancel = {
                 if (startedAtEdge && !isCommitted()) {
-                    scope.launch {
-                        animate(
-                            layerX.floatValue, 0f,
-                            animationSpec = tween(200)
-                        ) { v, _ -> layerX.floatValue = v }
-                    }
+                    returnToPage()
                 }
                 startedAtEdge = false
             }

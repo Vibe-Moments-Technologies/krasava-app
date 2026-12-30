@@ -62,10 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 import androidx.compose.animation.core.tween
-import androidx.compose.runtime.collectAsState
-import com.jetbrains.kmpapp.data.power.PlatformPowerManager
 import com.jetbrains.kmpapp.theme.LocalHalloweenEnabled
-import org.koin.compose.koinInject
 
 enum class AppTab(
     val title: String,
@@ -103,8 +100,7 @@ internal fun FloatingDock(
     tabs: List<AppTab>,
     modifier: Modifier = Modifier
 ) {
-    val powerManager: PlatformPowerManager = koinInject()
-    val isLowPowerMode by powerManager.isLowPowerMode.collectAsState()
+    val motion = LocalAppMotion.current
     val halloween = LocalHalloweenEnabled.current
     val displayedTabs = remember(tabs) { tabs.take(5) }
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -152,8 +148,8 @@ internal fun FloatingDock(
                         if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
                         else MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    val scaleSpec = if (isLowPowerMode) {
-                        tween<Float>(durationMillis = 140)
+                    val scaleSpec = if (!motion.effectsAllowed) {
+                        tween<Float>(durationMillis = if (motion.reduceMotion) 0 else 140)
                     } else {
                         spring(
                             dampingRatio = Spring.DampingRatioMediumBouncy,
@@ -161,7 +157,7 @@ internal fun FloatingDock(
                         )
                     }
                     val scale by animateFloatAsState(
-                        targetValue = if (isSelected) 1.15f else 1.0f,
+                        targetValue = if (isSelected && !motion.reduceMotion) 1.15f else 1.0f,
                         animationSpec = scaleSpec
                     )
 

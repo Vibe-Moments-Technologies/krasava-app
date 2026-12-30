@@ -123,6 +123,7 @@ fun OtherScreen(
                         onOpenScheduleSettings = { viewModel.navigateToSubScreen(OtherSubScreen.SCHEDULE_SETTINGS) },
                         onOpenNotificationSettings = { viewModel.navigateToSubScreen(OtherSubScreen.NOTIFICATION_SETTINGS) },
                         onOpenInterfaceSettings = { viewModel.navigateToSubScreen(OtherSubScreen.INTERFACE_SETTINGS) },
+                        onOpenPowerSettings = { viewModel.navigateToSubScreen(OtherSubScreen.POWER_SETTINGS) },
                         onOpenServicesSettings = { viewModel.navigateToSubScreen(OtherSubScreen.SERVICES_SETTINGS) },
                         onOpenDataAndCache = { viewModel.navigateToSubScreen(OtherSubScreen.DATA_AND_CACHE) },
                         onOpenAdvancedSettings = { viewModel.navigateToSubScreen(OtherSubScreen.ADVANCED_SETTINGS) },
@@ -137,6 +138,7 @@ fun OtherScreen(
                 OtherSubScreen.INTERFACE_SETTINGS -> {
                     InterfaceSettingsScreen(viewModel = viewModel, onBack = back)
                 }
+                OtherSubScreen.POWER_SETTINGS -> PowerSettingsPage(viewModel, back)
                 OtherSubScreen.ICON_PICKER -> {
                     IconPickerScreen(viewModel = viewModel, onBack = back)
                 }
@@ -392,7 +394,7 @@ private fun OtherMainContent(
                 onClick = { onNavigate(OtherSubScreen.ABOUT) }
             )
 
-            BannerCarousel()
+            BannerCarousel(viewModel)
             ProjectSocialLinks()
         }
     }

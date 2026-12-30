@@ -77,6 +77,8 @@ import com.jetbrains.kmpapp.theme.GlitchTitle
 import com.jetbrains.kmpapp.theme.MonoTitle
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
+import com.jetbrains.kmpapp.screens.components.LocalAppMotion
+import com.jetbrains.kmpapp.screens.components.LocalBackHandlerEnabled
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.floor
@@ -372,6 +374,9 @@ private fun MinesweeperField(
     // Порог долгого нажатия один и тот же для жеста и для «удержания»: берём
     // из системной конфигурации, а не заводим вручную.
     val longPressMs = LocalViewConfiguration.current.longPressTimeoutMillis
+    val motion = LocalAppMotion.current
+    val visible = motion.foreground && LocalBackHandlerEnabled.current
+    val animateField = visible && motion.effectsAllowed
 
     // Масштаб — обычное состояние, а не Animatable: щипок обрабатывается
     // внутри awaitEachGesture, где suspend-вызовы (snapTo/animateTo) запрещены
@@ -390,7 +395,7 @@ private fun MinesweeperField(
 
     // Метки времени установки флага: по ним рисуется анимация.
     var flagAt by remember { mutableStateOf(LongArray(0)) }
-    var prevFlagged = remember { BooleanArray(0) }
+    var prevFlagged by remember { mutableStateOf(BooleanArray(0)) }
 
     var pressedCell by remember { mutableStateOf(-1) }
     var pressedSince by remember { mutableStateOf<TimeMark?>(null) }
@@ -476,12 +481,18 @@ private fun MinesweeperField(
             )
         }
 
-        LaunchedEffect(board) {
+        LaunchedEffect(board, animateField) {
             val b = board ?: return@LaunchedEffect
             val total = b.width * b.height
             if (prevFlagged.size != total) {
                 prevFlagged = BooleanArray(total)
                 flagAt = LongArray(total) { Long.MIN_VALUE }
+            }
+            if (!animateField) {
+                framesNeeded = false
+                flagAt.fill(Long.MIN_VALUE)
+                for (i in 0 until total) prevFlagged[i] = b.cells[i].isFlagged
+                return@LaunchedEffect
             }
             val now = withFrameNanos { it }
             animClock.longValue = now
@@ -490,7 +501,7 @@ private fun MinesweeperField(
                 if (cell.isFlagged && !prevFlagged[i]) flagAt[i] = now
                 prevFlagged[i] = cell.isFlagged
             }
-            framesNeeded = true
+            framesNeeded = hasActiveAnimations(now, flagAt, pressedCell >= 0)
         }
 
         // Таймер тени живёт отдельно от кадров Canvas: даже если анимация
@@ -506,25 +517,27 @@ private fun MinesweeperField(
             shadowVisible = false
         }
 
-        LaunchedEffect(framesNeeded) {
-            if (!framesNeeded) return@LaunchedEffect
+        // Holding a cell must still work when decorative animation frames are disabled.
+        LaunchedEffect(pressedCell, pressedSince, visible) {
+            val since = pressedSince ?: return@LaunchedEffect
+            val cell = pressedCell
+            if (!visible || cell < 0 || longFiredCell == cell) return@LaunchedEffect
+            delay((longPressMs - since.elapsedNow().inWholeMilliseconds).coerceAtLeast(0L))
+            if (pressedCell == cell && pressedSince == since && longFiredCell != cell) {
+                longFiredCell = cell
+                interactionTick++
+                onCellLongClick(cell)
+            }
+        }
+
+        LaunchedEffect(framesNeeded, animateField) {
+            if (!animateField) return@LaunchedEffect
             while (framesNeeded) {
                 withFrameNanos { animClock.longValue = it }
-                // Долгое нажатие срабатывает на удержании, не дожидаясь
-                // отпускания: флаг встаёт под пальцем по проходе тайм-аута.
-                val pressed = pressedCell
-                val since = pressedSince
-                if (pressed >= 0 && since != null && longFiredCell != pressed &&
-                    since.elapsedNow().inWholeMilliseconds >= longPressMs
-                ) {
-                    longFiredCell = pressed
-                    interactionTick++
-                    onCellLongClick(pressed)
-                }
                 framesNeeded = hasActiveAnimations(
                     now = animClock.longValue,
                     flagAt = flagAt,
-                    pressedCell = pressedCell
+                    highlightingPress = pressedCell >= 0 && (pressedSince?.elapsedNow()?.inWholeMilliseconds ?: 0L) < 120
                 )
             }
         }
@@ -553,6 +566,10 @@ private fun MinesweeperField(
             // Плавность кнопкам: щипок пишет значение напрямую, кнопки
             // доезжают анимацией; прошлую анимацию отменяем.
             zoomJob?.cancel()
+            if (!animateField) {
+                zoomLevel = target
+                return
+            }
             zoomJob = scope.launch {
                 animate(zoomLevel, target, animationSpec = tween(220)) { v, _ -> zoomLevel = v }
             }
@@ -730,7 +747,7 @@ private fun MinesweeperField(
                             x = x * basePx,
                             y = y * basePx,
                             size = basePx,
-                            flagStart = flagAt.getOrElse(index) { Long.MIN_VALUE },
+                            flagStart = if (animateField) flagAt.getOrElse(index) { Long.MIN_VALUE } else Long.MIN_VALUE,
                             now = now,
                             revealVisible = !shadowHidden,
                             scheme = scheme,
@@ -743,7 +760,7 @@ private fun MinesweeperField(
                     val px = pressedCell % width
                     val py = pressedCell / width
                     val pressedElapsedMs = (pressedSince?.elapsedNow()?.inWholeMilliseconds ?: 0L).coerceAtLeast(0L)
-                    val alpha = (pressedElapsedMs / 120f).coerceIn(0f, 1f) * 0.22f
+                    val alpha = if (animateField) (pressedElapsedMs / 120f).coerceIn(0f, 1f) * 0.22f else 0.22f
                     drawRoundRect(
                         color = scheme.primary.copy(alpha = alpha),
                         topLeft = Offset(px * basePx + 1f, py * basePx + 1f),
@@ -869,9 +886,9 @@ internal fun clampOffset(
 private fun hasActiveAnimations(
     now: Long,
     flagAt: LongArray,
-    pressedCell: Int
+    highlightingPress: Boolean
 ): Boolean {
-    if (pressedCell >= 0) return true
+    if (highlightingPress) return true
     for (i in flagAt.indices) {
         val s = flagAt[i]
         if (s != Long.MIN_VALUE && now - s < FlagAnimMillis) return true

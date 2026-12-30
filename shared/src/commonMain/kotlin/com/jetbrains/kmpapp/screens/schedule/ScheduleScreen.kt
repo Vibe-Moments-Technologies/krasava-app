@@ -104,11 +104,12 @@ fun ScheduleScreen(
     onOpenQrScanner: (() -> Unit)? = null
 ) {
     val visible = com.jetbrains.kmpapp.screens.components.LocalBackHandlerEnabled.current
-    androidx.compose.runtime.DisposableEffect(visible, viewModel) {
-        viewModel.setVisible(visible)
+    val selectedLessonForDetail by viewModel.selectedLessonForDetail.collectAsState()
+    val timetableVisible = visible && selectedLessonForDetail == null
+    androidx.compose.runtime.DisposableEffect(timetableVisible, viewModel) {
+        viewModel.setVisible(timetableVisible)
         onDispose { viewModel.setVisible(false) }
     }
-    val selectedLessonForDetail by viewModel.selectedLessonForDetail.collectAsState()
 
     LayeredNavHost(
         screen = selectedLessonForDetail,

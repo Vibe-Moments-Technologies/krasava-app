@@ -79,6 +79,24 @@ internal fun String?.isValidBannerId(): Boolean = this != null && length <= 64 &
 private fun BannerCompact.valid() = title.isNotBlank() && title.length <= 120 &&
     subtitle.length <= 160 && style in setOf("iris", "mint", "sunset")
 
+// Elapsed reading time is independent of the platform animation speed.
+internal class BannerTimer(private val clock: TimeSource = TimeSource.Monotonic) {
+    private var startedAt: TimeMark? = null
+    private var elapsedMs = 0L
+
+    fun start() {
+        if (startedAt == null) startedAt = clock.markNow()
+    }
+
+    fun pause() {
+        elapsedMs += startedAt?.elapsedNow()?.inWholeMilliseconds ?: 0L
+        startedAt = null
+    }
+
+    fun remaining(durationMs: Long): Long =
+        (durationMs - elapsedMs - (startedAt?.elapsedNow()?.inWholeMilliseconds ?: 0L)).coerceAtLeast(0L)
+}
+
 internal class BannerFeed(private val client: HttpClient, private val storage: PlatformStorage) {
     private val mutex = Mutex()
     private val items = MutableStateFlow<List<Banner>>(emptyList())
@@ -92,9 +110,8 @@ internal class BannerFeed(private val client: HttpClient, private val storage: P
     private var nextCheck = 0L
     private val _carouselIdentity = MutableStateFlow<String?>(null)
     val carouselIdentity = _carouselIdentity.asStateFlow()
-    private var timerIdentity: String? = null
-    private var timerRemainingMs = 0L
-    private var timerStartedAt: TimeMark? = null
+    var carouselTimer = BannerTimer()
+        private set
 
     fun delayUntilRefresh(): Long = (nextCheck - Clock.System.now().toEpochMilliseconds()).coerceAtLeast(0L)
 
@@ -113,29 +130,9 @@ internal class BannerFeed(private val client: HttpClient, private val storage: P
         if (cards.isEmpty()) return
         val selected = identity(cards[index.mod(cards.size)], cards)
         if (_carouselIdentity.value == selected) return
+        carouselTimer = BannerTimer()
         _carouselIdentity.value = selected
-        timerIdentity = null
-        timerStartedAt = null
-        timerRemainingMs = 0L
     }
-
-    fun startCarouselTimer(card: Banner, cards: List<Banner>, durationMs: Long): Long {
-        val key = identity(card, cards)
-        if (timerIdentity != key) {
-            timerIdentity = key
-            timerRemainingMs = durationMs
-        }
-        timerStartedAt = TimeSource.Monotonic.markNow()
-        return timerRemainingMs
-    }
-
-    fun pauseCarouselTimer() {
-        timerStartedAt?.let { timerRemainingMs = (timerRemainingMs - it.elapsedNow().inWholeMilliseconds).coerceAtLeast(0L) }
-        timerStartedAt = null
-    }
-
-    fun carouselProgress(card: Banner, cards: List<Banner>, durationMs: Long): Float =
-        if (timerIdentity == identity(card, cards)) (1f - timerRemainingMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
 
     private fun identity(card: Banner, cards: List<Banner>): String {
         card.id?.takeIf { id -> cards.count { it.id == id } == 1 }?.let { return it }

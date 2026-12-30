@@ -121,6 +121,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        // Battery Saver can change uiMode without another onResume.
+        syncAppIconWanted()
         // Ушли в фон — можно безопасно переключить activity-alias:
         // «применено» фиксируется только после проверки состояния компонентов.
         runCatching { ScheduleApp.appIconEngine.applyPending() }

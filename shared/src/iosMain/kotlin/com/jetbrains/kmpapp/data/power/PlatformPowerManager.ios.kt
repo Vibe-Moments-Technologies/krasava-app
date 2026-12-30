@@ -5,6 +5,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
+import platform.UIKit.UIAccessibilityIsReduceMotionEnabled
+import platform.UIKit.UIAccessibilityReduceMotionStatusDidChangeNotification
+import platform.UIKit.UIAccessibilityIsVoiceOverRunning
+import platform.UIKit.UIAccessibilityVoiceOverStatusDidChangeNotification
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
 import platform.UIKit.UIApplicationDidEnterBackgroundNotification
 import platform.UIKit.UIApplicationWillEnterForegroundNotification
@@ -13,6 +17,10 @@ import platform.UIKit.UIApplicationWillResignActiveNotification
 actual class PlatformPowerManager actual constructor() {
     private val _isLowPowerMode = MutableStateFlow(latestLowPowerMode)
     actual val isLowPowerMode: StateFlow<Boolean> = _isLowPowerMode.asStateFlow()
+    private val _reduceMotion = MutableStateFlow(UIAccessibilityIsReduceMotionEnabled())
+    actual val reduceMotion = _reduceMotion.asStateFlow()
+    private val _screenReader = MutableStateFlow(UIAccessibilityIsVoiceOverRunning())
+    actual val screenReader = _screenReader.asStateFlow()
 
     private val _isAppInForeground = MutableStateFlow(true)
     actual val isAppInForeground: StateFlow<Boolean> = _isAppInForeground.asStateFlow()
@@ -22,6 +30,22 @@ actual class PlatformPowerManager actual constructor() {
 
         val center = NSNotificationCenter.defaultCenter
         val mainQueue = NSOperationQueue.mainQueue
+
+        center.addObserverForName(
+            name = UIAccessibilityVoiceOverStatusDidChangeNotification,
+            `object` = null,
+            queue = mainQueue
+        ) { _ ->
+            _screenReader.value = UIAccessibilityIsVoiceOverRunning()
+        }
+
+        center.addObserverForName(
+            name = UIAccessibilityReduceMotionStatusDidChangeNotification,
+            `object` = null,
+            queue = mainQueue
+        ) { _ ->
+            _reduceMotion.value = UIAccessibilityIsReduceMotionEnabled()
+        }
 
         center.addObserverForName(
             name = UIApplicationWillResignActiveNotification,

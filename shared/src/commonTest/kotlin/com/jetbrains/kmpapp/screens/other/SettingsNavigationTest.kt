@@ -21,6 +21,7 @@ class SettingsNavigationTest {
         OtherSubScreen.SCHEDULE_SETTINGS,
         OtherSubScreen.NOTIFICATION_SETTINGS,
         OtherSubScreen.INTERFACE_SETTINGS,
+        OtherSubScreen.POWER_SETTINGS,
         OtherSubScreen.SERVICES_SETTINGS,
         OtherSubScreen.ADVANCED_SETTINGS,
         OtherSubScreen.DATA_AND_CACHE

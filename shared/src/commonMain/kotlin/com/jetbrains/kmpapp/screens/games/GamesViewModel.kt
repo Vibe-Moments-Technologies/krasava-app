@@ -447,6 +447,15 @@ class GamesViewModel(private val gamesStorage: GamesStorage) : ViewModel() {
 
     // Таймер
 
+    internal fun pauseGames() {
+        pauseTetris()
+        stopTimer()
+    }
+
+    internal fun resumeFieldTimer() {
+        if (_activeGame.value == Game.MINESWEEPER && _status.value == MinesweeperStatus.PLAYING) startTimer()
+    }
+
     private fun startTimer() {
         if (timerJob != null) return
         timerJob = viewModelScope.launch {

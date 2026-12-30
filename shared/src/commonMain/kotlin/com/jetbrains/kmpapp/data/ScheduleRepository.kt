@@ -30,6 +30,7 @@ import com.jetbrains.kmpapp.data.parser.MireaICalParser
 import com.jetbrains.kmpapp.data.storage.ScheduleStorage
 import com.jetbrains.kmpapp.theme.CyberpunkVariant
 import com.jetbrains.kmpapp.theme.ThemeEffect
+import com.jetbrains.kmpapp.data.power.PowerMode
 import com.jetbrains.kmpapp.theme.ThemeOverlay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -74,7 +75,12 @@ class ScheduleRepository(
     private val notificationRescheduleMutex = Mutex()
 
     internal val appForeground = powerManager.isAppInForeground
-    val isLowPowerMode: StateFlow<Boolean> = powerManager.isLowPowerMode
+    internal val powerMode = storage.powerMode
+    internal val bannerAutoplay = storage.bannerAutoplay
+    internal val reduceMotion = powerManager.reduceMotion
+    val isLowPowerMode: StateFlow<Boolean> = combine(powerMode, powerManager.isLowPowerMode) { mode, system ->
+        mode.saving(system)
+    }.stateIn(scope, SharingStarted.Eagerly, powerMode.value.saving(powerManager.isLowPowerMode.value))
     val savedTargets: StateFlow<List<ScheduleTarget>> = storage.savedTargets
     val selectedTarget: StateFlow<ScheduleTarget?> = storage.selectedTarget
     internal val lessonNotes = lessonNotesStorage.notes.map(::LessonNoteIndex)
@@ -360,18 +366,9 @@ class ScheduleRepository(
     fun dismissHalloweenSeason() = storage.dismissHalloweenSeason()
     fun clearHalloweenSeasonDismissal() = storage.clearHalloweenSeasonDismissal()
     fun setNewYearTheme(enabled: Boolean) = storage.setNewYearTheme(enabled)
-    fun setThemeEffect(effect: ThemeEffect, enabled: Boolean) {
-        if (powerManager.isLowPowerMode.value) return
-        storage.setThemeEffect(effect, enabled)
-    }
-    fun setNewYearSnowfall(enabled: Boolean) {
-        if (powerManager.isLowPowerMode.value) return
-        storage.setNewYearSnowfall(enabled)
-    }
-    fun enableSeasonalTheme(overlay: com.jetbrains.kmpapp.theme.ThemeOverlay) {
-        if (overlay == ThemeOverlay.NEW_YEAR && powerManager.isLowPowerMode.value) return
-        storage.enableSeasonalTheme(overlay)
-    }
+    fun setThemeEffect(effect: ThemeEffect, enabled: Boolean) = storage.setThemeEffect(effect, enabled)
+    fun setNewYearSnowfall(enabled: Boolean) = storage.setNewYearSnowfall(enabled)
+    fun enableSeasonalTheme(overlay: ThemeOverlay) = storage.enableSeasonalTheme(overlay)
     fun recordSeasonalThemeOffer(overlay: com.jetbrains.kmpapp.theme.ThemeOverlay) =
         storage.recordSeasonalThemeOffer(overlay)
     fun dismissNewYearSeason() = storage.dismissNewYearSeason()
@@ -393,6 +390,8 @@ class ScheduleRepository(
     fun setNotificationsTargetId(targetId: Int?) = storage.setNotificationsTargetId(targetId)
     fun setVpnWarningEnabled(enabled: Boolean) = storage.setVpnWarningEnabled(enabled)
     fun setSchedulePromosEnabled(enabled: Boolean) = storage.setSchedulePromosEnabled(enabled)
+    internal fun setPowerMode(mode: PowerMode) = storage.setPowerMode(mode)
+    internal fun setBannerAutoplay(enabled: Boolean) = storage.setBannerAutoplay(enabled)
     fun setQrButtonEnabled(enabled: Boolean) = storage.setQrButtonEnabled(enabled)
     fun setHeaderButtons(buttons: List<com.jetbrains.kmpapp.data.model.HeaderButton>) =
         storage.setHeaderButtons(buttons)
@@ -559,7 +558,7 @@ class ScheduleRepository(
             !automatic || needsScheduleFetch(
                 hasCache = !storage.getLessons(source.id).isNullOrEmpty(),
                 ageMs = Clock.System.now().toEpochMilliseconds() - storage.getLastSyncTime(source.id),
-                backgroundSyncAllowed = powerManager.isAppInForeground.value && !powerManager.isLowPowerMode.value,
+                backgroundSyncAllowed = appForeground.value && !isLowPowerMode.value,
                 retryFailure = refreshState.lastAttemptFailed(source)
             )
         }

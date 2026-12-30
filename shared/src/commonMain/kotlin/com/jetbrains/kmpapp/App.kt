@@ -5,6 +5,8 @@ import com.jetbrains.kmpapp.screens.components.DialogCheck
 import com.jetbrains.kmpapp.screens.components.SeasonOffer
 
 import com.jetbrains.kmpapp.screens.components.LocalBackHandlerEnabled
+import com.jetbrains.kmpapp.screens.components.AppMotion
+import com.jetbrains.kmpapp.screens.components.LocalAppMotion
 import com.jetbrains.kmpapp.screens.components.BackLayer
 import com.jetbrains.kmpapp.screens.components.LocalBackLayer
 import androidx.compose.animation.Crossfade
@@ -184,24 +186,28 @@ fun App(onSystemBarBackground: (Boolean) -> Unit = {}) {
     val lowPowerMode by repository.isLowPowerMode.collectAsState()
     val bannerFeed = koinInject<com.jetbrains.kmpapp.data.config.BannerFeed>()
     val foreground by repository.appForeground.collectAsState()
+    val reduceMotion by repository.reduceMotion.collectAsState()
+    val motion = AppMotion(foreground, lowPowerMode, reduceMotion)
     val simulatedOffline by com.jetbrains.kmpapp.data.DebugConfig.isOfflineSimulated.collectAsState()
     LaunchedEffect(foreground, lowPowerMode, simulatedOffline) {
-        if (!foreground || lowPowerMode) return@LaunchedEffect
+        if (!foreground) return@LaunchedEffect
         repository.awaitScheduleCache()
         bannerFeed.warmCache()
+        if (lowPowerMode) return@LaunchedEffect
         while (!simulatedOffline) {
             bannerFeed.refresh()
             kotlinx.coroutines.delay(bannerFeed.delayUntilRefresh().coerceAtLeast(1000L))
         }
     }
-    val newYearSnowfallActive = ThemeEffect.NEW_YEAR_SNOWFALL in activeThemeEffects && !lowPowerMode
-    val halloweenGlitchActive = ThemeEffect.HALLOWEEN_GLITCH in activeThemeEffects && !lowPowerMode
-    val coffeeGlowActive = ThemeEffect.COFFEE_GLOW in activeThemeEffects && !lowPowerMode
+    val newYearSnowfallActive = motion.effectsAllowed && ThemeEffect.NEW_YEAR_SNOWFALL in activeThemeEffects
+    val halloweenGlitchActive = motion.effectsAllowed && ThemeEffect.HALLOWEEN_GLITCH in activeThemeEffects
+    val coffeeGlowActive = motion.effectsAllowed && ThemeEffect.COFFEE_GLOW in activeThemeEffects
+    val errorEffectsActive = errorActive && !newYearPaletteActive && motion.effectsAllowed
     val newYearOfferValid = snowfallAvailable && ThemeEffect.NEW_YEAR_SNOWFALL !in activeThemeEffects
     val halloweenOfferValid = halloweenAvailable && !halloweenActive
     val visibleSeasonalOffer = pendingSeasonalOffer?.takeIf {
         when (it) {
-            ThemeOverlay.NEW_YEAR -> newYearOfferValid && !lowPowerMode
+            ThemeOverlay.NEW_YEAR -> newYearOfferValid && motion.effectsAllowed
             ThemeOverlay.HALLOWEEN -> halloweenOfferValid
             else -> false
         }
@@ -271,8 +277,8 @@ fun App(onSystemBarBackground: (Boolean) -> Unit = {}) {
         // подписи остаются обычными. На Хэллоуин глитч включается тоже —
         // как «страшный» эффект надписей.
         CompositionLocalProvider(
-            LocalGlitchTextEnabled provides
-                ((errorActive && !newYearPaletteActive && !lowPowerMode) || halloweenGlitchActive),
+            LocalAppMotion provides motion,
+            LocalGlitchTextEnabled provides (errorEffectsActive || halloweenGlitchActive),
             com.jetbrains.kmpapp.theme.LocalHalloweenEnabled provides
                 halloweenGlitchActive,
             com.jetbrains.kmpapp.theme.LocalNewYearEnabled provides newYearSnowfallActive,
@@ -596,11 +602,9 @@ fun App(onSystemBarBackground: (Boolean) -> Unit = {}) {
                 // (показывается на 8-м запуске, см. ReviewPromptPolicy).
                 repository.registerAppLaunch()
                 kotlinx.coroutines.delay(2000)
-                try {
-                    if (!repository.isLowPowerMode.value) {
-                        otherViewModel.checkForUpdates()
-                    }
-                } catch (_: Throwable) {}
+                if (repository.appForeground.value && !repository.isLowPowerMode.value &&
+                    !com.jetbrains.kmpapp.data.DebugConfig.isOfflineSimulated.value
+                ) otherViewModel.checkForUpdates()
             }
 
             Box(modifier = Modifier.fillMaxSize()) {
@@ -608,7 +612,8 @@ fun App(onSystemBarBackground: (Boolean) -> Unit = {}) {
                 // Keep only the timetable warm. When covered, it is neither measured nor placed.
                 val tabs = updateTransition(currentTab)
                 val onSchedule = currentTab == AppTab.SCHEDULE
-                val scheduleAlpha = tabs.animateFloat({ tween() }) { if (it == AppTab.SCHEDULE) 1f else 0f }
+                val fadeMs = if (reduceMotion) 0 else if (lowPowerMode) 140 else 300
+                val scheduleAlpha = tabs.animateFloat({ tween(fadeMs) }) { if (it == AppTab.SCHEDULE) 1f else 0f }
                 Box(Modifier.fillMaxSize().layout { measurable, constraints ->
                     if (onSchedule || tabs.currentState == AppTab.SCHEDULE) {
                         val page = measurable.measure(constraints)
@@ -635,7 +640,7 @@ fun App(onSystemBarBackground: (Boolean) -> Unit = {}) {
                         )
                     }
                 }
-                tabs.Crossfade { tab ->
+                tabs.Crossfade(animationSpec = tween(fadeMs)) { tab ->
                     CompositionLocalProvider(
                         LocalBackLayer provides layers.getValue(tab),
                         LocalBackHandlerEnabled provides (tab == currentTab)
@@ -730,7 +735,7 @@ fun App(onSystemBarBackground: (Boolean) -> Unit = {}) {
                 // Однотонные поверхности приложения во время темы Error дают
                 // те же «глюковатые полосы», что и поле «Сапёра»: скан-строка
                 // и полосы порчи проезжают по всему экрану поверх контента.
-                ErrorScanlines(enabled = errorActive && !newYearPaletteActive && !lowPowerMode)
+                ErrorScanlines(enabled = errorEffectsActive)
 
                 CoffeeGlow(enabled = coffeeGlowActive)
 

@@ -6,9 +6,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.database.ContentObserver
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
+import android.provider.Settings
+import android.view.accessibility.AccessibilityManager
 import com.jetbrains.kmpapp.data.storage.AndroidContextProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,6 +22,12 @@ import kotlinx.coroutines.flow.asStateFlow
 actual class PlatformPowerManager actual constructor() {
     private val _isLowPowerMode = MutableStateFlow(false)
     actual val isLowPowerMode: StateFlow<Boolean> = _isLowPowerMode.asStateFlow()
+    private val _reduceMotion = MutableStateFlow(false)
+    actual val reduceMotion = _reduceMotion.asStateFlow()
+    private var motionObserver: ContentObserver? = null
+    private val _screenReader = MutableStateFlow(false)
+    actual val screenReader = _screenReader.asStateFlow()
+    private val readerListener = AccessibilityManager.TouchExplorationStateChangeListener { _screenReader.value = it }
 
     // Менеджер может быть создан виджетом/фоновым процессом — до первого
     // onActivityStarted честно считаем, что приложение НЕ в фокусе.
@@ -31,6 +42,22 @@ actual class PlatformPowerManager actual constructor() {
         if (context != null) {
             val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
             _isLowPowerMode.value = powerManager?.isPowerSaveMode ?: false
+            val resolver = context.contentResolver
+            context.getSystemService(AccessibilityManager::class.java)?.let { manager ->
+                _screenReader.value = manager.isTouchExplorationEnabled
+                manager.addTouchExplorationStateChangeListener(readerListener)
+            }
+            val scale = Settings.Global.ANIMATOR_DURATION_SCALE
+            val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+                override fun onChange(selfChange: Boolean) {
+                    _reduceMotion.value = Settings.Global.getFloat(resolver, scale, 1f) == 0f
+                }
+            }
+            observer.onChange(false)
+            runCatching {
+                resolver.registerContentObserver(Settings.Global.getUriFor(scale), false, observer)
+                motionObserver = observer
+            }
 
             val filter = IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
             val receiver = object : BroadcastReceiver() {
@@ -52,6 +79,10 @@ actual class PlatformPowerManager actual constructor() {
             val app = context.applicationContext as? Application
             app?.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
                 override fun onActivityStarted(activity: Activity) {
+                    if (runningActivities == 0) {
+                        _isLowPowerMode.value = powerManager?.isPowerSaveMode ?: false
+                        observer.onChange(false)
+                    }
                     runningActivities++
                     _isAppInForeground.value = runningActivities > 0
                 }
@@ -73,6 +104,9 @@ actual class PlatformPowerManager actual constructor() {
     /** Явная очистка при завершении процесса/тесте (в проде менеджер живёт до смерти процесса). */
     fun dispose() {
         val context = AndroidContextProvider.context ?: return
+        motionObserver?.let { context.contentResolver.unregisterContentObserver(it) }
+        motionObserver = null
+        context.getSystemService(AccessibilityManager::class.java)?.removeTouchExplorationStateChangeListener(readerListener)
         powerReceiver?.let { receiver ->
             runCatching { context.unregisterReceiver(receiver) }
             powerReceiver = null

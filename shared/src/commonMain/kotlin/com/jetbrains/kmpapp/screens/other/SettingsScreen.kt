@@ -2,6 +2,7 @@ package com.jetbrains.kmpapp.screens.other
 
 import com.jetbrains.kmpapp.screens.components.AppAlertDialog
 import com.jetbrains.kmpapp.screens.components.ChoiceShape
+import com.jetbrains.kmpapp.screens.components.LocalAppMotion
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.foundation.clickable
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.BatterySaver
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
@@ -78,6 +80,7 @@ fun SettingsScreen(
     onOpenScheduleSettings: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
     onOpenInterfaceSettings: () -> Unit,
+    onOpenPowerSettings: () -> Unit,
     onOpenServicesSettings: () -> Unit,
     onOpenDataAndCache: () -> Unit,
     onOpenAdvancedSettings: () -> Unit,
@@ -89,7 +92,6 @@ fun SettingsScreen(
     PlatformBackHandler(onBack = onBack)
 
     val themeMode by viewModel.themeMode.collectAsState()
-    val isKawaiiTheme by viewModel.isKawaiiTheme.collectAsState()
 
     var sakuraTapCount by remember { mutableIntStateOf(0) }
     var lastSakuraTapMark by remember { mutableStateOf<kotlin.time.TimeMark?>(null) }
@@ -220,6 +222,14 @@ fun SettingsScreen(
                 )
                 SettingsSectionDivider()
                 SettingsNavigationRow(
+                    title = "Энергосбережение",
+                    subtitle = viewModel.powerMode.collectAsState().value.title +
+                        if (LocalAppMotion.current.saving) " · экономия включена" else " · обычный режим",
+                    onClick = onOpenPowerSettings,
+                    icon = Icons.Default.BatterySaver
+                )
+                SettingsSectionDivider()
+                SettingsNavigationRow(
                     title = "Сервисы",
                     subtitle = "Конспекты, сканер QR, задачи",
                     onClick = onOpenServicesSettings,
@@ -235,7 +245,7 @@ fun SettingsScreen(
                 SettingsSectionDivider()
                 SettingsNavigationRow(
                     title = "Дополнительно",
-                    subtitle = "Предупреждения о VPN",
+                    subtitle = "Предупреждения о VPN и объявления",
                     onClick = onOpenAdvancedSettings,
                     icon = Icons.Default.Widgets
                 )
@@ -253,6 +263,7 @@ fun SettingsScreen(
     }
 
     if (showKawaiiDialog) {
+        val isKawaiiTheme by viewModel.isKawaiiTheme.collectAsState()
         AppAlertDialog(
             onDismissRequest = { showKawaiiDialog = false },
             title = { GlitchText("Кавай 🎀", fontWeight = FontWeight.Bold) },

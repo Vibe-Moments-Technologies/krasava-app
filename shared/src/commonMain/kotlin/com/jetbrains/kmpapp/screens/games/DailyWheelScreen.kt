@@ -20,6 +20,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jetbrains.kmpapp.data.storage.GamesStorage
 import com.jetbrains.kmpapp.data.storage.ScheduleStorage
+import com.jetbrains.kmpapp.screens.components.LocalAppMotion
+import com.jetbrains.kmpapp.screens.components.LocalBackHandlerEnabled
 import com.jetbrains.kmpapp.theme.QUEST_THEMES
 import com.jetbrains.kmpapp.theme.ThemeOverlay
 import kotlinx.coroutines.delay
@@ -72,9 +74,14 @@ internal fun DailyWheelScreen(back: () -> Unit) {
     val scope = rememberCoroutineScope()
     var spinning by remember { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(Clock.System.now().toEpochMilliseconds()) }
-    LaunchedEffect(last) {
+    val motion = LocalAppMotion.current
+    val visible = motion.foreground && LocalBackHandlerEnabled.current
+    LaunchedEffect(last, visible) {
+        if (!visible) return@LaunchedEffect
+        now = Clock.System.now().toEpochMilliseconds()
         while (last != null && last.remaining(now) > 0) {
-            delay(minOf(last.remaining(now), 15_000L))
+            // Only minutes are displayed. Wake up at the next change, including zero.
+            delay((last.remaining(now) - 1) % 60_000L + 1)
             now = Clock.System.now().toEpochMilliseconds()
         }
     }
@@ -89,11 +96,13 @@ internal fun DailyWheelScreen(back: () -> Unit) {
         games.recordSpin(Json.encodeToString(result))
         result.prize?.let { themes.setThemeUnlocked(it, true) }
         scope.launch {
-            angle.animateTo(1800f - result.sector * step, tween(3200, easing = LinearOutSlowInEasing))
+            if (motion.effectsAllowed) angle.animateTo(1800f - result.sector * step, tween(3200, easing = LinearOutSlowInEasing))
             angle.snapTo(-result.sector * step)
             spinning = false
-            burst.snapTo(0f)
-            burst.animateTo(1f, tween(900))
+            if (motion.effectsAllowed) {
+                burst.snapTo(0f)
+                burst.animateTo(1f, tween(900))
+            }
         }
     }
     val backdrop = Brush.verticalGradient(listOf(

@@ -1,5 +1,6 @@
 package com.jetbrains.kmpapp.screens.schedule
 
+import com.jetbrains.kmpapp.screens.components.LocalAppMotion
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -55,21 +56,23 @@ internal fun SchedulePriorityStack(
     val dismissed by viewModel.vpnDismissed.collectAsState()
     val vpn = active && warn && !dismissed
     val enabled by viewModel.schedulePromosEnabled.collectAsState()
-    val lowPower by viewModel.lowPowerMode.collectAsState()
+    val motion = LocalAppMotion.current
     val direct by ScheduleEntryPoint.suppressPromos.collectAsState()
     val feed by viewModel.promoFeed.collectAsState()
     val small = compact || LocalDensity.current.fontScale > 1.35f
-    val promoAllowed = enabled && !lowPower && !direct && !small
+    val promoAllowed = enabled && !motion.saving && !direct && !small
     var stack by remember { mutableStateOf(emptyList<Banner>()) }
-    val canStart by rememberUpdatedState(allowed && promoAllowed)
+    val canStart = allowed && promoAllowed
+    var offered by remember { mutableStateOf(false) }
     val vpnNow by rememberUpdatedState(vpn)
 
     // One opportunity per visit. Never insert an arriving campaign during a gesture.
-    LaunchedEffect(Unit) {
+    LaunchedEffect(canStart) {
+        if (!canStart || offered || touched.value) return@LaunchedEffect
         delay(1500)
-        if (!canStart) return@LaunchedEffect
+        offered = true
         val candidates = viewModel.priorityBanners(vpnNow, touched.value)
-        if (canStart && !touched.value) stack = candidates
+        if (!touched.value) stack = candidates
     }
     LaunchedEffect(feed, promoAllowed) {
         stack = if (promoAllowed) stack.filter { it in feed } else emptyList()
@@ -107,7 +110,7 @@ internal fun SchedulePriorityStack(
     val opacity = remember(frontId) { androidx.compose.animation.core.Animatable(1f) }
     LaunchedEffect(frontId, closing) {
         val all = closing ?: return@LaunchedEffect
-        if (!lowPower) opacity.animateTo(0f, androidx.compose.animation.core.tween(165))
+        if (motion.effectsAllowed) opacity.animateTo(0f, androidx.compose.animation.core.tween(165))
         if (vpn) viewModel.dismissVpnWarning()
         if (all) stack = emptyList()
         else if (!vpn && id == stack.firstOrNull()?.id) stack = stack.drop(1)
@@ -133,8 +136,11 @@ internal fun SchedulePriorityStack(
                     .background(behind[n - 1].tone(), shape))
             }
             key(frontId) {
-                val enter = remember { androidx.compose.animation.core.Animatable(if (lowPower) 1f else 0f) }
-                LaunchedEffect(Unit) { enter.animateTo(1f, androidx.compose.animation.core.tween(165)) }
+                val enter = remember { androidx.compose.animation.core.Animatable(if (motion.effectsAllowed) 0f else 1f) }
+                LaunchedEffect(motion.effectsAllowed) {
+                    if (motion.effectsAllowed) enter.animateTo(1f, androidx.compose.animation.core.tween(165))
+                    else enter.snapTo(1f)
+                }
                 val tone = front?.tone() ?: Color(0xFF985023)
                 val link = front?.url != null
                 val style = front?.compact?.style

@@ -136,14 +136,15 @@ class ScheduleViewModel internal constructor(
             }
         }
 
-        viewModelScope.launch {
-            combine(repository.appForeground, visible) { fg, shown -> fg && shown }.collectLatest { foreground ->
-                while (foreground) {
-                    val lowPower = repository.isLowPowerMode.value
+        viewModelScope.launch(Dispatchers.Default) {
+            combine(repository.appForeground, visible, lowPowerMode) { fg, shown, saving ->
+                if (!fg || !shown) null else if (saving) 60_000L else 30_000L
+            }.distinctUntilChanged().collectLatest { interval ->
+                if (interval == null) return@collectLatest
+                while (true) {
                     _today.value = DateUtils.today()
                     _currentMinutes.value = DateUtils.currentTimeMinutes()
                     repository.checkVpn()
-                    val interval = if (lowPower) 60_000L else 30_000L
                     val sleepTime = interval - kotlin.time.Clock.System.now().toEpochMilliseconds() % interval
                     kotlinx.coroutines.delay(sleepTime)
                 }

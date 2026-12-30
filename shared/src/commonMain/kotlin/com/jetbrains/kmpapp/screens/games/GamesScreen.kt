@@ -34,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +47,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jetbrains.kmpapp.screens.components.LayeredNavHost
+import com.jetbrains.kmpapp.screens.components.LocalAppMotion
+import com.jetbrains.kmpapp.screens.components.LocalBackHandlerEnabled
 import com.jetbrains.kmpapp.screens.components.PlatformBackHandler
 import com.jetbrains.kmpapp.screens.other.GamesSettingsScreen
 import com.jetbrains.kmpapp.screens.other.OtherViewModel
@@ -66,6 +69,11 @@ fun GamesScreen(
     modifier: Modifier = Modifier
 ) {
     val activeGame by viewModel.activeGame.collectAsState()
+    val visible = LocalAppMotion.current.foreground && LocalBackHandlerEnabled.current
+    DisposableEffect(viewModel, visible) {
+        if (visible) viewModel.resumeFieldTimer()
+        onDispose { if (visible) viewModel.pauseGames() }
+    }
     var settingsDestination by remember { mutableStateOf<GameSettingsDestination?>(null) }
 
     val page = settingsDestination ?: activeGame

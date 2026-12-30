@@ -17,9 +17,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.jetbrains.kmpapp.data.power.PlatformPowerManager
 import kotlinx.coroutines.delay
-import org.koin.compose.koinInject
 
 /** Lives inside the unfilled part of a page. Navigation and filters stay accessible. */
 @Composable
@@ -30,10 +28,7 @@ internal fun Situation(
     onRetry: (() -> Unit)? = null,
     onCancel: (() -> Unit)? = null
 ) {
-    val power = koinInject<PlatformPowerManager>()
-    val saving by power.isLowPowerMode.collectAsState()
-    val foreground by power.isAppInForeground.collectAsState()
-    val motion = foreground && !saving && LocalBackHandlerEnabled.current
+    val motion = LocalAppMotion.current.effectsAllowed && LocalBackHandlerEnabled.current
     val colors = MaterialTheme.colorScheme
     val loading = error == null
     var stage by remember(title, loading) { mutableIntStateOf(0) }

@@ -5,10 +5,31 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TestTimeSource
 import kotlinx.serialization.json.Json
 
 class BannerFeedTest {
     private fun feed(card: Banner) = """{"version":1,"banners":[${Json.encodeToString(card)}]}"""
+
+    @Test
+    fun carouselCountsOnlyTimeSpentReading() {
+        val clock = TestTimeSource()
+        val timer = BannerTimer(clock)
+        timer.start()
+        clock += 2200.milliseconds
+        timer.pause()
+        clock += 60_000.milliseconds
+        timer.pause()
+        assertEquals(4800L, timer.remaining(7000))
+        timer.start()
+        clock += 4700.milliseconds
+        timer.start()
+        assertEquals(100L, timer.remaining(7000))
+        clock += 500.milliseconds
+        assertEquals(0L, timer.remaining(7000))
+        assertEquals(7000L, BannerTimer(clock).remaining(7000))
+    }
 
     @Test
     fun nativePostersRequireSupportedArtAndReadableCopy() {
