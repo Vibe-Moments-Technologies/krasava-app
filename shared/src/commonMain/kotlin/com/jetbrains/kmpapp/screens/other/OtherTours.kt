@@ -104,6 +104,7 @@ internal object OtherTours {
         OtherSubScreen.ADVANCED_SETTINGS to MiniTour(
             "other.advanced", "Дополнительно",
             TourStep("advanced.warnings", "Настрой сообщения", "Выбери, показывать ли предупреждения о VPN и объявления команды поверх расписания."),
+            TourStep("advanced.tours", "Управляй мини-турами", "Отключи приглашения на всех страницах или сбрось историю, чтобы пройти туры заново."),
             TourStep("advanced.experiments", "Проверь запасной источник", "Если расписание не находится, здесь можно включить поиск через Mirea Ninja.")
         ),
         OtherSubScreen.EXPERIMENTAL_SETTINGS to MiniTour(

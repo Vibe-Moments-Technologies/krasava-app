@@ -38,12 +38,29 @@ internal class TourSession(val tour: MiniTour) {
 }
 
 private const val SEEN_TOURS = "krasava_mini_tours"
-private class Tours {
-    var seen by mutableStateOf<Set<String>?>(null)
+internal data class TourPreferences(val enabled: Boolean = true, val seen: Set<String> = emptySet()) {
+    fun encode() = (if (enabled) seen else seen + DISABLED).joinToString(",")
+
+    companion object {
+        private const val DISABLED = "!off"
+        fun decode(raw: String?): TourPreferences {
+            val ids = raw.orEmpty().split(',').filter { it.isNotBlank() }.toSet()
+            return TourPreferences(DISABLED !in ids, ids - DISABLED)
+        }
+    }
+}
+
+internal class Tours(private val save: (String) -> Unit) {
+    var preferences by mutableStateOf<TourPreferences?>(null)
+    fun update(value: TourPreferences) {
+        preferences = value
+        save(value.encode())
+    }
+
     var session by mutableStateOf<TourSession?>(null)
 }
 
-private val LocalTours = staticCompositionLocalOf<Tours?> { null }
+internal val LocalTours = staticCompositionLocalOf<Tours?> { null }
 private val LocalSession = compositionLocalOf<TourSession?> { null }
 
 /** Only the top page can offer a tour. Back-stack parents and unfocused tabs stay dormant. */
@@ -51,8 +68,10 @@ private val LocalSession = compositionLocalOf<TourSession?> { null }
 internal fun PageTour(tour: MiniTour, ready: Boolean = true): Boolean {
     val tours = LocalTours.current ?: return false
     if (!LocalBackHandlerEnabled.current || !ready) return false
-    val seen = tours.seen ?: return false
-    if (tour.id in seen && tours.session?.tour !== tour) return false
+    val prefs = tours.preferences ?: return false
+    // Resetting or enabling tours takes effect on the next visit, not while editing settings.
+    val eligible = remember(tours, tour) { prefs.enabled && tour.id !in prefs.seen }
+    if (!eligible || !prefs.enabled || (tour.id in prefs.seen && tours.session?.tour !== tour)) return false
     DisposableEffect(tours, tour) {
         val session = TourSession(tour)
         tours.session = session
@@ -83,12 +102,14 @@ internal fun Modifier.tourTarget(key: String) = composed {
 @Composable
 internal fun MiniTourHost(allowed: Boolean, content: @Composable BoxScope.() -> Unit) {
     val storage = koinInject<KeyValueStore>()
-    val tours = remember { Tours() }
     val writer = remember { Dispatchers.Default.limitedParallelism(1) }
     val scope = rememberCoroutineScope()
+    val tours = remember(storage) {
+        Tours { encoded -> scope.launch(writer) { storage.saveString(SEEN_TOURS, encoded) } }
+    }
     LaunchedEffect(storage) {
-        tours.seen = withContext(writer) {
-            storage.getString(SEEN_TOURS).orEmpty().split(',').filter { it.isNotBlank() }.toSet()
+        tours.preferences = withContext(writer) {
+            TourPreferences.decode(storage.getString(SEEN_TOURS))
         }
     }
 
@@ -113,11 +134,9 @@ internal fun MiniTourHost(allowed: Boolean, content: @Composable BoxScope.() -> 
         if (show) {
             // Record the choice immediately, even if the app closes halfway through the tour.
             TourOverlay(session) { next ->
-                val seen = tours.seen.orEmpty()
-                if (session.tour.id !in seen) {
-                    val updated = seen + session.tour.id
-                    tours.seen = updated
-                    scope.launch(writer) { storage.saveString(SEEN_TOURS, updated.joinToString(",")) }
+                val prefs = tours.preferences ?: return@TourOverlay
+                if (session.tour.id !in prefs.seen) {
+                    tours.update(prefs.copy(seen = prefs.seen + session.tour.id))
                 }
                 if (next == null) tours.session = null else session.step = next
             }

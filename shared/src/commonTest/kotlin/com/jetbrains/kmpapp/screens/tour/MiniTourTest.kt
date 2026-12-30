@@ -13,6 +13,18 @@ import kotlin.test.assertTrue
 
 class MiniTourTest {
     @Test
+    fun disablingKeepsHistoryAndResetPreservesTheSwitch() {
+        assertEquals(TourPreferences(), TourPreferences.decode(null))
+        val legacy = TourPreferences.decode("schedule,other.settings")
+        assertEquals(TourPreferences(true, setOf("schedule", "other.settings")), legacy)
+        val off = TourPreferences.decode(legacy.copy(enabled = false).encode())
+        assertEquals(legacy, off.copy(enabled = true))
+        val reset = TourPreferences.decode(off.copy(seen = emptySet()).encode())
+        assertEquals(TourPreferences(enabled = false), reset)
+        assertEquals(TourPreferences(), TourPreferences.decode(reset.copy(enabled = true).encode()))
+    }
+
+    @Test
     fun tourIdsAreDistinctAndStableAcrossEntryPoints() {
         val pages = OtherSubScreen.entries.filterNot { it.name.startsWith("SERVICE_") }
         assertEquals(pages.toSet(), OtherTours.pages.keys + OtherSubScreen.ROOT + OtherSubScreen.RESOURCES)
