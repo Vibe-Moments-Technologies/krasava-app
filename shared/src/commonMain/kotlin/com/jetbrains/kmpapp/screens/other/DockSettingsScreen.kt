@@ -53,13 +53,6 @@ import androidx.compose.ui.unit.sp
 import com.jetbrains.kmpapp.screens.components.AppTab
 import com.jetbrains.kmpapp.screens.components.PlatformBackHandler
 
-/**
- * Страница «Интерфейс и навигация».
- *
- * Настройка нижней панели — единственное содержимое раздела, поэтому
- * отдельной подстраницы «Настройка панели страниц» больше нет: этот экран
- * и есть страница раздела (переработка настроек: максимум 2 уровня).
- */
 @Composable
 fun InterfaceSettingsScreen(
     viewModel: OtherViewModel,
@@ -96,7 +89,7 @@ fun InterfaceSettingsScreen(
                 }
                 Spacer(modifier = Modifier.width(4.dp))
                 GlitchText(
-                    text = "Интерфейс и навигация",
+                    text = "Нижняя панель",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -113,23 +106,13 @@ fun InterfaceSettingsScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Группа «Нижняя панель» — заголовок раздела настроек.
-            GlitchText(
-                text = "НИЖНЯЯ ПАНЕЛЬ",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 4.dp)
-            )
-
-            // Explanatory note
             Card(
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 GlitchText(
-                    text = "Настройте состав и порядок кнопок в нижней панели. Разделы «Расписание» и «Другое» являются базовыми и закреплены на первом и последнем местах.",
+                    text = "Выбери разделы и расставь их по порядку. «Расписание» всегда слева, «Другое» — справа.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(16.dp)

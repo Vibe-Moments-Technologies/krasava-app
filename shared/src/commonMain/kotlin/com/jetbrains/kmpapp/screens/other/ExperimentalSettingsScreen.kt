@@ -6,18 +6,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.jetbrains.kmpapp.theme.GlitchText
 
-/**
- * Экспериментальные настройки.
- *
- * Отдельная кнопка-раздел в корне настроек. При первом открытии показывается
- * короткое предупреждение: ОК сохраняет подтверждение, Отмена — нет.
- */
 @Composable
 fun ExperimentalSettingsScreen(
     viewModel: OtherViewModel,
@@ -27,8 +18,6 @@ fun ExperimentalSettingsScreen(
     val warningConfirmed by viewModel.experimentalWarningConfirmed.collectAsState()
     val alternativeApiEnabled by viewModel.alternativeScheduleApiEnabled.collectAsState()
 
-    var showWarning by remember { mutableStateOf(!warningConfirmed) }
-
     SettingsPageScaffold(
         title = "Экспериментальные настройки",
         onBack = onBack,
@@ -37,17 +26,18 @@ fun ExperimentalSettingsScreen(
     ) {
         SettingsGroup(title = "Расписание") {
             SettingsSwitchRow(
-                title = "Альтернативный API-расписания",
-                subtitle = "Если основной сервер недоступен, попробовать публичный API Mirea Ninja",
+                title = "Резервный источник расписания",
+                subtitle = "Если МИРЭА не отвечает или ничего не находит, искать расписание через Mirea Ninja",
                 checked = alternativeApiEnabled,
+                enabled = warningConfirmed,
                 onCheckedChange = viewModel::setAlternativeScheduleApiEnabled
             )
         }
     }
 
-    if (showWarning) {
+    if (!warningConfirmed) {
         AppAlertDialog(
-            onDismissRequest = { showWarning = false },
+            onDismissRequest = onBack,
             title = { GlitchText("Экспериментальные настройки", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) },
             text = {
                 GlitchText(
@@ -55,15 +45,12 @@ fun ExperimentalSettingsScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
-                    viewModel.confirmExperimentalWarning()
-                    showWarning = false
-                }) {
+                TextButton(onClick = viewModel::confirmExperimentalWarning) {
                     GlitchText("Продолжить")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showWarning = false }) {
+                TextButton(onClick = onBack) {
                     GlitchText("Отмена")
                 }
             }

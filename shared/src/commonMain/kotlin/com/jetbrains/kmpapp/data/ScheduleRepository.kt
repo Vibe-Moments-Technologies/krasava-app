@@ -367,12 +367,10 @@ class ScheduleRepository(
     fun clearHalloweenSeasonDismissal() = storage.clearHalloweenSeasonDismissal()
     fun setNewYearTheme(enabled: Boolean) = storage.setNewYearTheme(enabled)
     fun setThemeEffect(effect: ThemeEffect, enabled: Boolean) = storage.setThemeEffect(effect, enabled)
-    fun setNewYearSnowfall(enabled: Boolean) = storage.setNewYearSnowfall(enabled)
     fun enableSeasonalTheme(overlay: ThemeOverlay) = storage.enableSeasonalTheme(overlay)
     fun recordSeasonalThemeOffer(overlay: com.jetbrains.kmpapp.theme.ThemeOverlay) =
         storage.recordSeasonalThemeOffer(overlay)
     fun dismissNewYearSeason() = storage.dismissNewYearSeason()
-    fun clearNewYearSeasonDismissal() = storage.clearNewYearSeasonDismissal()
     fun setCoffeeTheme(enabled: Boolean) = storage.setCoffeeTheme(enabled)
     fun recordDeveloperRepositoryVisit(url: String) =
         storage.recordDeveloperRepositoryVisit(url)

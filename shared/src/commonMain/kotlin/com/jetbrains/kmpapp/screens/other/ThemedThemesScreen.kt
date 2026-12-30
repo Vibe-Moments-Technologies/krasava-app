@@ -50,7 +50,7 @@ import com.jetbrains.kmpapp.theme.ThemeEffect
 import com.jetbrains.kmpapp.theme.ThemeOverlay
 
 /**
- * Подстраница «Тематические темы»: тумблеры всех тем-надстроек.
+ * Подстраница «Темы и эффекты».
  *
  * Состав списка:
  * - Сакура — всегда: розовая тема доступна по умолчанию и включена сразу;
@@ -104,7 +104,7 @@ fun ThemedThemesScreen(
                 }
                 Spacer(modifier = Modifier.width(4.dp))
                 GlitchText(
-                    text = "Тематические темы",
+                    text = "Темы и эффекты",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -231,7 +231,7 @@ fun ThemedThemesScreen(
                     if (newYearVisible) {
                         ThemeRowDivider()
                         ThemeRow(
-                            title = "Палитра Нового года",
+                            title = "Новогодняя тема",
                             checked = palette == ThemeOverlay.NEW_YEAR,
                             onCheckedChange = viewModel::setNewYearTheme
                         )
@@ -252,9 +252,11 @@ fun ThemedThemesScreen(
                 Column(Modifier.padding(18.dp)) {
                     SettingsLinkRow(
                         title = "Эффекты",
-                        subtitle = "Снегопад, глитч и свечение",
+                        subtitle = if (newYearVisible) "Снежинки для любой темы, глитч и свечение" else "Глитч и свечение",
                         onClick = { viewModel.navigateToSubScreen(OtherSubScreen.THEME_EFFECTS) }
                     )
+                    SettingsRowDivider()
+                    ScheduleSettingsShortcut(viewModel, OtherSubScreen.LESSON_COLORS, "Цвета занятий")
                 }
             }
         }
@@ -293,7 +295,7 @@ internal fun ThemeEffectsPage(viewModel: OtherViewModel, onBack: () -> Unit) {
                 subtitle = if (winter) "Снежинки поверх любой палитры" else "Доступен в новогодний сезон",
                 checked = ThemeEffect.NEW_YEAR_SNOWFALL in effects,
                 enabled = winter,
-                onCheckedChange = viewModel::setNewYearSnowfall
+                onCheckedChange = { viewModel.setThemeEffect(ThemeEffect.NEW_YEAR_SNOWFALL, it) }
             )
         }
         SettingsGroup("Эффекты тем") {

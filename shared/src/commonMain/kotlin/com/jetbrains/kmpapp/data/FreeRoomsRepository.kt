@@ -6,7 +6,6 @@ import com.jetbrains.kmpapp.data.model.FreeRoomItem
 import com.jetbrains.kmpapp.data.model.FreeRoomsData
 import com.jetbrains.kmpapp.data.model.FreeRoomsDateRange
 import com.jetbrains.kmpapp.data.model.defaultBells
-import com.jetbrains.kmpapp.data.storage.ScheduleStorage
 import com.jetbrains.kmpapp.data.sync.CacheStrategy
 import com.jetbrains.kmpapp.data.sync.SyncResult
 import com.jetbrains.kmpapp.data.sync.UnifiedSyncManager
@@ -20,13 +19,10 @@ import kotlinx.coroutines.sync.withLock
 class FreeRoomsRepository(
     private val client: HttpClient,
     private val syncManager: UnifiedSyncManager,
-    private val alternativeApi: AlternativeScheduleApi,
-    private val storage: ScheduleStorage
+    private val alternativeApi: AlternativeScheduleApi
 ) {
     private val cdnUrl = "https://raw.githubusercontent.com/Vibe-Moments-Technologies/krasava-app/gh-pages/free_rooms.json"
     private val cacheKey = "cached_free_rooms_json"
-
-    fun isAlternativeEnabled(): Boolean = storage.alternativeScheduleApiEnabled.value
 
     /**
      * Loads free rooms data: from cache or fetches fresh copy via UnifiedSyncManager.

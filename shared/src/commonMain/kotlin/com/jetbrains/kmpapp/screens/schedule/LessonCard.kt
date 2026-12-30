@@ -744,7 +744,7 @@ fun LessonBreakIndicator(
     if (breakMinutes <= 0) return
     val duration = if (breakMinutes < 60) "$breakMinutes мин" else
         "${breakMinutes / 60} ч" + if (breakMinutes % 60 > 0) " ${breakMinutes % 60} мин" else ""
-    val breakText = if (breakMinutes >= 90) "Окно · $duration" else "Перемена · $duration"
+    val breakText = if (breakMinutes >= 90) "Окно · $duration" else "Перерыв · $duration"
     val progress = if (isToday && showBreakProgress) {
         val currentMinutes = currentMinutesState?.value
             ?: com.jetbrains.kmpapp.data.model.DateUtils.currentTimeMinutes()
@@ -757,7 +757,7 @@ fun LessonBreakIndicator(
         contentAlignment = Alignment.Center
     ) {
         // Внутренний Box — по размеру текста: клип прогресса считается от ширины
-        // самой надписи, а не от ширины строки (иначе первая половина перемены
+        // самой надписи, а не от ширины строки (иначе первая половина перерыва
         // красила бы пустое поле слева и подсветка «не появлялась»).
         Box {
             GlitchText(

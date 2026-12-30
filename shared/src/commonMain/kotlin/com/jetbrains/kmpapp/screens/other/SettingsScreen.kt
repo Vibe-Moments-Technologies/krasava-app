@@ -27,11 +27,9 @@ import androidx.compose.material.icons.filled.BatterySaver
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.ViewAgenda
-import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -60,18 +58,8 @@ import com.jetbrains.kmpapp.data.appicon.AppIconManager
 import com.jetbrains.kmpapp.data.model.ThemeMode
 import com.jetbrains.kmpapp.screens.components.PlatformBackHandler
 
-/**
- * Корень «Настройки» — плоский список разделов.
- *
- * Переработка (решение владельца): раньше здесь было 8 блоков и 9 ссылок на
- * подстраницы, а внутри «Расписания» — ещё четыре ссылки (три уровня, четыре
- * тапа до тумблера). Теперь:
- *  - «Внешний вид» остаётся инлайн, как и был;
- *  - остальные разделы — по одной ссылке на страницу с группами настроек.
- *
- * Настройки игр живут в шестерёнке внутри «Игр», эксперименты и полный сброс —
- * только в скрытом меню отладки (решения владельца).
- */
+private const val APPEARANCE_TITLE = "Интерфейс и производительность"
+
 @Composable
 fun SettingsScreen(
     viewModel: OtherViewModel,
@@ -79,23 +67,13 @@ fun SettingsScreen(
     widgetsSupported: Boolean,
     onOpenScheduleSettings: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
-    onOpenInterfaceSettings: () -> Unit,
-    onOpenPowerSettings: () -> Unit,
+    onOpenAppearance: () -> Unit,
     onOpenServicesSettings: () -> Unit,
     onOpenDataAndCache: () -> Unit,
     onOpenAdvancedSettings: () -> Unit,
-    onOpenExperimentalSettings: () -> Unit,
-    onOpenIconPicker: () -> Unit = {},
-    onOpenThemedThemes: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     PlatformBackHandler(onBack = onBack)
-
-    val themeMode by viewModel.themeMode.collectAsState()
-
-    var sakuraTapCount by remember { mutableIntStateOf(0) }
-    var lastSakuraTapMark by remember { mutableStateOf<kotlin.time.TimeMark?>(null) }
-    var showKawaiiDialog by remember { mutableStateOf(false) }
 
     // Скролл живёт в ViewModel: LayeredNavHost пересоздаёт экран в другом
     // слое при переходе в раздел — общий ScrollState переживает пересоздание.
@@ -126,139 +104,145 @@ fun SettingsScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // ── Внешний вид: остаётся инлайн (решение владельца) ──
-            SettingsSectionCard(
-                title = "Внешний вид",
-                icon = Icons.Default.Palette,
-                onIconClick = {
-                    val mark = lastSakuraTapMark
-                    if (mark != null && mark.elapsedNow().inWholeMilliseconds < 1500L) {
-                        sakuraTapCount++
-                    } else {
-                        sakuraTapCount = 1
-                    }
-                    lastSakuraTapMark = kotlin.time.TimeSource.Monotonic.markNow()
-                    if (sakuraTapCount >= 8) {
-                        sakuraTapCount = 0
-                        // Квест из восьми быстрых тычков по иконке раздела
-                        // выдаёт «Кавай». Блок остался на месте — квест жив.
-                        showKawaiiDialog = true
-                    }
-                }
-            ) {
-                GlitchText(
-                    text = "Тема приложения",
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                GlitchText(
-                    text = "Выберите желаемый стиль интерфейса",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth().selectableGroup()
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest, ChoiceShape)
-                        .padding(4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    ThemeMode.entries.forEach { mode ->
-                        val active = mode == themeMode
-                        GlitchText(
-                            text = mode.displayName,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontSize = 13.sp,
-                            color = if (active) MaterialTheme.colorScheme.onPrimaryContainer
-                                else MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.weight(1f).clip(ChoiceShape)
-                                .then(if (active) Modifier.background(MaterialTheme.colorScheme.primaryContainer) else Modifier)
-                                .selectable(selected = active, role = Role.RadioButton) { viewModel.setThemeMode(mode) }
-                                .padding(vertical = 10.dp)
-                        )
-                    }
-                }
-
-                if (AppIconManager.supportsSwitching) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    SettingsNavigationRow(
-                        title = "Иконка приложения",
-                        subtitle = "Новая или старая · тема — автоматически",
-                        onClick = onOpenIconPicker
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
+            SettingsSectionCard {
                 SettingsNavigationRow(
-                    title = "Тематические темы",
-                    subtitle = "Сакура и квестовые темы — найденные и скрытые",
-                    onClick = onOpenThemedThemes
+                    title = APPEARANCE_TITLE,
+                    subtitle = "Темы, эффекты, панель и экономия заряда",
+                    onClick = onOpenAppearance,
+                    icon = Icons.Default.Palette
                 )
-            }
-
-            // ── Разделы: по одной ссылке, внутри — группы настроек ──
-            SettingsSectionCard(title = "Разделы", icon = Icons.Default.Tune) {
+                SettingsSectionDivider()
                 SettingsNavigationRow(
                     title = "Настройки расписания",
-                    subtitle = "Отображение, прогресс, календарь, кнопки шапки, цвета",
+                    subtitle = "Карточки пар, календарь, шапка и цвета",
                     onClick = onOpenScheduleSettings,
                     icon = Icons.Default.CalendarMonth
                 )
                 SettingsSectionDivider()
                 SettingsNavigationRow(
                     title = notificationSettingsTitle(widgetsSupported),
-                    subtitle = "Напоминания о парах и время до начала",
+                    subtitle = if (widgetsSupported) "Напоминания о парах и добавление виджета"
+                        else "Напоминания о парах и время до начала",
                     onClick = onOpenNotificationSettings,
                     icon = Icons.Default.Notifications
                 )
                 SettingsSectionDivider()
                 SettingsNavigationRow(
-                    title = "Интерфейс и навигация",
-                    subtitle = "Состав и порядок нижней панели",
-                    onClick = onOpenInterfaceSettings,
-                    icon = Icons.Default.ViewAgenda
-                )
-                SettingsSectionDivider()
-                SettingsNavigationRow(
-                    title = "Энергосбережение",
-                    subtitle = viewModel.powerMode.collectAsState().value.title +
-                        if (LocalAppMotion.current.saving) " · экономия включена" else " · обычный режим",
-                    onClick = onOpenPowerSettings,
-                    icon = Icons.Default.BatterySaver
-                )
-                SettingsSectionDivider()
-                SettingsNavigationRow(
                     title = "Сервисы",
-                    subtitle = "Конспекты, сканер QR, задачи",
+                    subtitle = "Конспекты, планировщик и данные задач",
                     onClick = onOpenServicesSettings,
                     icon = Icons.Default.Extension
                 )
                 SettingsSectionDivider()
                 SettingsNavigationRow(
                     title = "Данные и память",
-                    subtitle = "Что занимает место на устройстве",
+                    subtitle = "Занятое место и удаление старых пометок",
                     onClick = onOpenDataAndCache,
                     icon = Icons.Default.Storage
                 )
                 SettingsSectionDivider()
                 SettingsNavigationRow(
                     title = "Дополнительно",
-                    subtitle = "Предупреждения о VPN и объявления",
+                    subtitle = "VPN, объявления и эксперименты",
                     onClick = onOpenAdvancedSettings,
-                    icon = Icons.Default.Widgets
-                )
-                SettingsSectionDivider()
-                SettingsNavigationRow(
-                    title = "Экспериментальные настройки",
-                    subtitle = "Функции, которые ещё тестируются",
-                    onClick = onOpenExperimentalSettings,
-                    icon = Icons.Default.Science
+                    icon = Icons.Default.Tune
                 )
             }
 
             Spacer(modifier = Modifier.height(80.dp))
+        }
+    }
+}
+
+@Composable
+internal fun AppearanceSettingsPage(viewModel: OtherViewModel, onBack: () -> Unit) {
+    val themeMode by viewModel.themeMode.collectAsState()
+
+    var paletteTapCount by remember { mutableIntStateOf(0) }
+    var lastPaletteTap by remember { mutableStateOf<kotlin.time.TimeMark?>(null) }
+    var showKawaiiDialog by remember { mutableStateOf(false) }
+
+    SettingsPageScaffold(APPEARANCE_TITLE, onBack, scrollKey = "appearance") {
+        SettingsSectionCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Default.Palette,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(22.dp).clickable {
+                        val mark = lastPaletteTap
+                        if (mark != null && mark.elapsedNow().inWholeMilliseconds < 1500L) {
+                            paletteTapCount++
+                        } else {
+                            paletteTapCount = 1
+                        }
+                        lastPaletteTap = kotlin.time.TimeSource.Monotonic.markNow()
+                        if (paletteTapCount >= 8) {
+                            paletteTapCount = 0
+                            showKawaiiDialog = true
+                        }
+                    }
+                )
+                Spacer(Modifier.width(10.dp))
+                GlitchText("Внешний вид", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth().selectableGroup()
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest, ChoiceShape)
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                ThemeMode.entries.forEach { mode ->
+                    val active = mode == themeMode
+                    GlitchText(
+                        text = mode.displayName,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontSize = 13.sp,
+                        color = if (active) MaterialTheme.colorScheme.onPrimaryContainer
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f).clip(ChoiceShape)
+                            .then(if (active) Modifier.background(MaterialTheme.colorScheme.primaryContainer) else Modifier)
+                            .selectable(selected = active, role = Role.RadioButton) { viewModel.setThemeMode(mode) }
+                            .padding(vertical = 10.dp)
+                    )
+                }
+            }
+
+            SettingsSectionDivider()
+            SettingsNavigationRow(
+                title = "Темы и эффекты",
+                subtitle = "Палитры, сезонные темы и анимации",
+                onClick = { viewModel.navigateToSubScreen(OtherSubScreen.THEMED_THEMES) }
+            )
+            if (AppIconManager.supportsSwitching) {
+                SettingsSectionDivider()
+                SettingsNavigationRow(
+                    title = "Иконка приложения",
+                    subtitle = "Значок на главном экране устройства",
+                    onClick = { viewModel.navigateToSubScreen(OtherSubScreen.ICON_PICKER) }
+                )
+            }
+        }
+
+        SettingsSectionCard {
+            SettingsNavigationRow(
+                title = "Нижняя панель",
+                subtitle = "Состав и порядок разделов",
+                onClick = { viewModel.navigateToSubScreen(OtherSubScreen.INTERFACE_SETTINGS) },
+                icon = Icons.Default.ViewAgenda
+            )
+            SettingsSectionDivider()
+            ScheduleSettingsShortcut(viewModel, OtherSubScreen.HEADER_BUTTONS, "Кнопки шапки")
+            SettingsSectionDivider()
+            SettingsNavigationRow(
+                title = "Энергосбережение",
+                subtitle = viewModel.powerMode.collectAsState().value.title +
+                    if (LocalAppMotion.current.saving) " · экономия включена" else " · обычный режим",
+                onClick = { viewModel.navigateToSubScreen(OtherSubScreen.POWER_SETTINGS) },
+                icon = Icons.Default.BatterySaver
+            )
         }
     }
 
@@ -352,36 +336,11 @@ internal fun SettingsNavigationRow(
 }
 
 @Composable
-private fun SettingsSectionCard(
-    title: String,
-    icon: ImageVector,
-    onIconClick: (() -> Unit)? = null,
-    content: @Composable () -> Unit
-) {
+private fun SettingsSectionCard(content: @Composable () -> Unit) {
     Column(
         modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(20.dp))
             .padding(18.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .size(22.dp)
-                    .then(
-                        if (onIconClick != null) Modifier.clickable(onClick = onIconClick)
-                        else Modifier
-                    )
-            )
-            Spacer(modifier = Modifier.width(10.dp))
-            GlitchText(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
-        }
-        Spacer(modifier = Modifier.height(14.dp))
         content()
     }
 }

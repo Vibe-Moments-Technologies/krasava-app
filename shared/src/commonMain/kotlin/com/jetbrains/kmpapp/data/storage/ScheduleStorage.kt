@@ -184,7 +184,7 @@ class ScheduleStorage(
     val coffeeNotificationPending: StateFlow<Boolean> = _coffeeNotificationPending.asStateFlow()
 
     /**
-     * Темы, доступные в списке «Тематические темы»: найденные квестовые
+     * Темы, доступные в списке «Темы и эффекты»: найденные квестовые
      * (Кавай, Киберпанк, Матрица) и Новый год после первой активации.
      * Сакура там всегда, Хэллоуин — сезонный и управляется отдельно.
      *
@@ -272,24 +272,25 @@ class ScheduleStorage(
         )
     }
     private val newYearOffer = combine(
-        activeThemeEffects, _newYearDismissedYear, _newYearPromptCount, _newYearPromptAt, todayFlow
-    ) { effects, dismissedYear, count, lastAt, today ->
+        themeOverlay, _newYearDismissedYear, _newYearPromptCount, _newYearPromptAt, todayFlow
+    ) { overlay, dismissedYear, count, lastAt, today ->
         shouldOfferSeasonalTheme(
             DateUtils.isNewYearSeason(today), dismissedYear == DateUtils.newYearSeasonYear(today),
-            ThemeEffect.NEW_YEAR_SNOWFALL in effects, count, lastAt,
+            overlay == ThemeOverlay.NEW_YEAR, count, lastAt,
             kotlin.time.Clock.System.now().toEpochMilliseconds()
         )
     }
-    private val _seasonalThemeOffer: StateFlow<ThemeOverlay?> = combine(newYearOffer, halloweenOffer) { newYear, halloween ->
+    // Подписываемся после чтения сохранённых отказов и дат показов.
+    val seasonalThemeOffer: StateFlow<ThemeOverlay?> = combine(newYearOffer, halloweenOffer) { newYear, halloween ->
         when {
             newYear -> ThemeOverlay.NEW_YEAR
             halloween -> ThemeOverlay.HALLOWEEN
             else -> null
         }
-    }.stateIn(scope, SharingStarted.Eagerly, null)
+    }.stateIn(scope, SharingStarted.Lazily, null)
 
     /**
-     * Есть ли строка Хэллоуина в «Тематических темах».
+     * Есть ли строка Хэллоуина в списке тем.
      *
      * Строка живёт, пока сезон идёт или тема включена вручную. Как только
      * сезон кончился и тему выключили, строка исчезает целиком (решение
@@ -325,7 +326,7 @@ class ScheduleStorage(
     private val _fullResourcesEnabled = MutableStateFlow(false)
     val fullResourcesEnabled: StateFlow<Boolean> = _fullResourcesEnabled.asStateFlow()
 
-    // Экспериментальные настройки (подстраница в корне настроек).
+    // Экспериментальные настройки в разделе «Дополнительно».
     /** Показывать предупреждение при первом открытии experimental-раздела. */
     private val _experimentalWarningConfirmed = MutableStateFlow(false)
     val experimentalWarningConfirmed: StateFlow<Boolean> = _experimentalWarningConfirmed.asStateFlow()
@@ -1090,8 +1091,6 @@ class ScheduleStorage(
         emptySet()
     }
 
-    val seasonalThemeOffer: StateFlow<ThemeOverlay?> get() = _seasonalThemeOffer
-
     fun recordSeasonalThemeOffer(overlay: ThemeOverlay) {
         val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
         when (overlay) {
@@ -1127,14 +1126,7 @@ class ScheduleStorage(
 
     fun enableSeasonalTheme(overlay: ThemeOverlay) {
         if (overlay != ThemeOverlay.HALLOWEEN && overlay != ThemeOverlay.NEW_YEAR) return
-        val today = DateUtils.today()
-        if (overlay == ThemeOverlay.NEW_YEAR) {
-            if (!DateUtils.isNewYearSeason(today)) return
-            setNewYearSnowfall(true)
-            return
-        }
-        if (overlay == ThemeOverlay.HALLOWEEN && !DateUtils.isHalloweenSeason(today)) return
-        activateSeasonalTheme(overlay)
+        if (overlay.isAvailableOn(DateUtils.today())) activateSeasonalTheme(overlay)
     }
 
     private fun activateSeasonalTheme(overlay: ThemeOverlay) {
@@ -1191,8 +1183,9 @@ class ScheduleStorage(
     /** Select the New Year palette without changing the independent effects. */
     fun setNewYearTheme(enabled: Boolean) {
         if (enabled) {
-            activateSeasonalTheme(ThemeOverlay.NEW_YEAR)
+            enableSeasonalTheme(ThemeOverlay.NEW_YEAR)
         } else {
+            if (DateUtils.isNewYearSeason(DateUtils.today())) dismissNewYearSeason()
             toggleTheme(ThemeOverlay.NEW_YEAR, false)
         }
     }
@@ -1214,12 +1207,6 @@ class ScheduleStorage(
         _disabledThemeEffects.value = disabled
         _seasonalThemeEffectYears.value = seasonalYears
         persistThemeEffects()
-    }
-
-    fun setNewYearSnowfall(enabled: Boolean) {
-        if (!DateUtils.isNewYearSeason(DateUtils.today())) return
-        if (enabled) clearNewYearSeasonDismissal() else dismissNewYearSeason()
-        setThemeEffect(ThemeEffect.NEW_YEAR_SNOWFALL, enabled)
     }
 
     private fun persistThemeEffects() {
@@ -1244,18 +1231,6 @@ class ScheduleStorage(
                 platformStorage.saveString(KEY_NEW_YEAR_DISMISSED_YEAR, seasonYear.toString())
             } catch (e: Exception) {
                 println("Failed to persist New Year dismissal: ${e.message}")
-            }
-        }
-    }
-
-    /** Отказ отменён: тема снова включается по правилу (и сразу, если сезон). */
-    fun clearNewYearSeasonDismissal() {
-        _newYearDismissedYear.value = null
-        scope.launch {
-            try {
-                platformStorage.remove(KEY_NEW_YEAR_DISMISSED_YEAR)
-            } catch (e: Exception) {
-                println("Failed to clear New Year dismissal: ${e.message}")
             }
         }
     }
@@ -1337,7 +1312,7 @@ class ScheduleStorage(
 
     /**
      * Разблокировка квестовой темы: открывает или снова закрывает её в
-     * «Тематических темах». Сакура и Хэллоуин сюда не входят (первая
+     * списке тем. Сакура и Хэллоуин сюда не входят (первая
      * доступна всегда, второй — сезонный), поэтому их ключей нет.
      */
     fun setThemeUnlocked(overlay: ThemeOverlay, unlocked: Boolean) {
@@ -2332,7 +2307,7 @@ class ScheduleStorage(
         private const val KEY_HALLOWEEN_EVER_ACTIVATED = "krasava_halloween_ever_activated"
         private const val KEY_PREVIOUS_THEME = "krasava_previous_theme"
         private const val KEY_THEME_OVERLAY = "krasava_theme_overlay"
-        // Разблокировки квестовых тем для списка «Тематические темы».
+        // Разблокировки квестовых тем для списка «Темы и эффекты».
         private const val KEY_UNLOCKED_KAWAII = "krasava_unlocked_kawaii"
         private const val KEY_UNLOCKED_CYBERPUNK = "krasava_unlocked_cyberpunk"
         private const val KEY_UNLOCKED_MATRIX = "krasava_unlocked_matrix"

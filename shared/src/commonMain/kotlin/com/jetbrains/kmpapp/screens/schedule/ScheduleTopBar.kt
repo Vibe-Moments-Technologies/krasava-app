@@ -39,6 +39,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -119,7 +120,12 @@ internal fun HeaderActionButton(
             )
         }
     } else {
-        FilledTonalIconButton(onClick = onClick, modifier = boxModifier) {
+        FilledTonalIconButton(
+            onClick = onClick,
+            modifier = boxModifier,
+            colors = if (button == HeaderButton.ADD) IconButtonDefaults.filledIconButtonColors()
+                else IconButtonDefaults.filledTonalIconButtonColors()
+        ) {
             Icon(
                 imageVector = button.icon(),
                 contentDescription = button.title(),

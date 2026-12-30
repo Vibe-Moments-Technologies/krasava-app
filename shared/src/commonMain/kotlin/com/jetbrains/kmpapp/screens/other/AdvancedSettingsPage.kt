@@ -5,14 +5,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 
-/**
- * Страница «Дополнительно».
- *
- * Виджет перенесён в «Уведомления и виджеты»: его цель по умолчанию совпадает
- * с целью уведомлений, поэтому настройки логично держать рядом (Android).
- * Эксперименты и полный сброс сюда НЕ выносим — они остаются в скрытом
- * меню отладки (решение владельца).
- */
 @Composable
 fun AdvancedSettingsPage(
     viewModel: OtherViewModel,
@@ -22,8 +14,8 @@ fun AdvancedSettingsPage(
     val vpnWarningEnabled by viewModel.vpnWarningEnabled.collectAsState()
     val schedulePromosEnabled by viewModel.schedulePromosEnabled.collectAsState()
 
-    SettingsPageScaffold(title = "Дополнительно", onBack = onBack, modifier = modifier) {
-        SettingsGroup(title = "Сообщения на расписании") {
+    SettingsPageScaffold(title = "Дополнительно", onBack = onBack, modifier = modifier, scrollKey = "advanced") {
+        SettingsGroup(title = "На экране расписания") {
             SettingsSwitchRow(
                 title = "Предупреждения о VPN",
                 subtitle = "Показывать предупреждение, если VPN может помешать обновлению расписания",
@@ -32,10 +24,17 @@ fun AdvancedSettingsPage(
             )
             SettingsRowDivider()
             SettingsSwitchRow(
-                title = "Объявления на расписании",
-                subtitle = "Показывать приоритетные сообщения команды поверх расписания",
+                title = "Объявления команды VMT",
+                subtitle = "Показывать важные сообщения поверх расписания",
                 checked = schedulePromosEnabled,
                 onCheckedChange = viewModel::setSchedulePromosEnabled
+            )
+        }
+        SettingsGroup(title = "Ранний доступ") {
+            SettingsLinkRow(
+                title = "Экспериментальные настройки",
+                subtitle = "Попробовать резервный источник расписания",
+                onClick = { viewModel.navigateToSubScreen(OtherSubScreen.EXPERIMENTAL_SETTINGS) }
             )
         }
     }

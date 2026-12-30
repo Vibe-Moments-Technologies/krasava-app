@@ -6,6 +6,18 @@ import kotlin.test.assertEquals
 
 class ThemeEffectTest {
     @Test
+    fun newYearPaletteRespectsSnowPreferenceAndSnowAloneKeepsOtherEffects() {
+        val winter = LocalDate(2026, 12, 30)
+        val snow = ThemeEffect.NEW_YEAR_SNOWFALL
+        assertEquals(setOf(snow), resolveThemeEffects(ThemeOverlay.NEW_YEAR, emptySet(), emptyMap(), winter))
+        assertEquals(emptySet(), resolveThemeEffects(ThemeOverlay.NEW_YEAR, setOf(snow), emptyMap(), winter))
+        assertEquals(
+            setOf(ThemeEffect.COFFEE_GLOW, snow),
+            resolveThemeEffects(ThemeOverlay.COFFEE, emptySet(), mapOf(snow to 2027), winter)
+        )
+    }
+
+    @Test
     fun newYearPaletteEnablesItsDefaultEffectOnlyDuringItsSeason() {
         assertEquals(
             setOf(ThemeEffect.NEW_YEAR_SNOWFALL),

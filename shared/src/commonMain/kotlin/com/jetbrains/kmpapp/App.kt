@@ -7,6 +7,7 @@ import com.jetbrains.kmpapp.screens.components.SeasonOffer
 import com.jetbrains.kmpapp.screens.components.LocalBackHandlerEnabled
 import com.jetbrains.kmpapp.screens.components.AppMotion
 import com.jetbrains.kmpapp.screens.components.LocalAppMotion
+import com.jetbrains.kmpapp.screens.components.rememberEffectTimeNanos
 import com.jetbrains.kmpapp.screens.components.BackLayer
 import com.jetbrains.kmpapp.screens.components.LocalBackLayer
 import androidx.compose.animation.Crossfade
@@ -137,13 +138,7 @@ private val BARE_URL = Regex("""https?://\S+""")
 @Composable
 fun App(onSystemBarBackground: (Boolean) -> Unit = {}) {
     val repository: ScheduleRepository = koinInject()
-    val seasonalOffer by repository.seasonalThemeOffer.collectAsState()
-    var pendingSeasonalOffer by remember { mutableStateOf<ThemeOverlay?>(null) }
-    LaunchedEffect(seasonalOffer) {
-        seasonalOffer?.let {
-            pendingSeasonalOffer = it
-        }
-    }
+    val visibleSeasonalOffer by repository.seasonalThemeOffer.collectAsState()
     val themeMode by repository.themeMode.collectAsState()
     val themeOverlay by repository.themeOverlay.collectAsState()
     val dockTabs by repository.dockTabs.collectAsState()
@@ -180,8 +175,6 @@ fun App(onSystemBarBackground: (Boolean) -> Unit = {}) {
     val halloweenActive by repository.isHalloweenActive.collectAsState()
 
     val newYearPaletteActive by repository.isNewYearActive.collectAsState()
-    val snowfallAvailable by repository.isNewYearSnowfallAvailable.collectAsState()
-    val halloweenAvailable by repository.isHalloweenRowVisible.collectAsState()
     val activeThemeEffects by repository.activeThemeEffects.collectAsState()
     val lowPowerMode by repository.isLowPowerMode.collectAsState()
     val bannerFeed = koinInject<com.jetbrains.kmpapp.data.config.BannerFeed>()
@@ -199,24 +192,10 @@ fun App(onSystemBarBackground: (Boolean) -> Unit = {}) {
             kotlinx.coroutines.delay(bannerFeed.delayUntilRefresh().coerceAtLeast(1000L))
         }
     }
-    val newYearSnowfallActive = motion.effectsAllowed && ThemeEffect.NEW_YEAR_SNOWFALL in activeThemeEffects
-    val halloweenGlitchActive = motion.effectsAllowed && ThemeEffect.HALLOWEEN_GLITCH in activeThemeEffects
-    val coffeeGlowActive = motion.effectsAllowed && ThemeEffect.COFFEE_GLOW in activeThemeEffects
-    val errorEffectsActive = errorActive && !newYearPaletteActive && motion.effectsAllowed
-    val newYearOfferValid = snowfallAvailable && ThemeEffect.NEW_YEAR_SNOWFALL !in activeThemeEffects
-    val halloweenOfferValid = halloweenAvailable && !halloweenActive
-    val visibleSeasonalOffer = pendingSeasonalOffer?.takeIf {
-        when (it) {
-            ThemeOverlay.NEW_YEAR -> newYearOfferValid && motion.effectsAllowed
-            ThemeOverlay.HALLOWEEN -> halloweenOfferValid
-            else -> false
-        }
-    }
-    LaunchedEffect(newYearOfferValid, halloweenOfferValid) {
-        if ((pendingSeasonalOffer == ThemeOverlay.NEW_YEAR && !newYearOfferValid) ||
-            (pendingSeasonalOffer == ThemeOverlay.HALLOWEEN && !halloweenOfferValid)
-        ) pendingSeasonalOffer = null
-    }
+    val newYearSnowfallActive = motion.showEffects && ThemeEffect.NEW_YEAR_SNOWFALL in activeThemeEffects
+    val halloweenGlitchActive = motion.showEffects && ThemeEffect.HALLOWEEN_GLITCH in activeThemeEffects
+    val coffeeGlowActive = motion.showEffects && ThemeEffect.COFFEE_GLOW in activeThemeEffects
+    val errorEffectsActive = errorActive && !newYearPaletteActive && motion.showEffects
     val isCoffeeTheme by repository.isCoffeeTheme.collectAsState()
     val coffeeNotificationPending by repository.coffeeNotificationPending.collectAsState()
 
@@ -454,15 +433,12 @@ fun App(onSystemBarBackground: (Boolean) -> Unit = {}) {
                 )
             }
 
-            if (visibleSeasonalOffer != null &&
+            val offer = visibleSeasonalOffer
+            if (offer != null &&
                 !showUpdateDialog && !coffeeNotificationPending && shareRequest == null
             ) {
-                val offer = visibleSeasonalOffer
                 val newYear = offer == ThemeOverlay.NEW_YEAR
-                val closeOffer = {
-                    repository.recordSeasonalThemeOffer(offer)
-                    pendingSeasonalOffer = null
-                }
+                val closeOffer = { repository.recordSeasonalThemeOffer(offer) }
                 SeasonOffer(
                     newYear = newYear,
                     onLater = closeOffer,
@@ -470,6 +446,13 @@ fun App(onSystemBarBackground: (Boolean) -> Unit = {}) {
                         repository.enableSeasonalTheme(offer)
                         closeOffer()
                     },
+                    onSnowOnly = if (newYear && motion.effectsAllowed && !newYearSnowfallActive) {
+                        {
+                            repository.dismissNewYearSeason()
+                            repository.setThemeEffect(ThemeEffect.NEW_YEAR_SNOWFALL, true)
+                            closeOffer()
+                        }
+                    } else null,
                     onSkip = {
                         if (newYear) repository.dismissNewYearSeason()
                         else repository.dismissHalloweenSeason()
@@ -732,16 +715,12 @@ fun App(onSystemBarBackground: (Boolean) -> Unit = {}) {
                     )
                 }
 
-                // Однотонные поверхности приложения во время темы Error дают
-                // те же «глюковатые полосы», что и поле «Сапёра»: скан-строка
-                // и полосы порчи проезжают по всему экрану поверх контента.
-                ErrorScanlines(enabled = errorEffectsActive)
-
-                CoffeeGlow(enabled = coffeeGlowActive)
-
-                // Снегопад — самый верхний слой: он не ловит жесты и не
-                // мешает управлению, но заметен на любой поверхности темы.
-                NewYearSnowfall(enabled = newYearSnowfallActive)
+                if (errorEffectsActive || coffeeGlowActive || newYearSnowfallActive) {
+                    val elapsed = rememberEffectTimeNanos(foreground)
+                    if (errorEffectsActive) ErrorScanlines(elapsed)
+                    if (coffeeGlowActive) CoffeeGlow(elapsed)
+                    if (newYearSnowfallActive) NewYearSnowfall(elapsed)
+                }
             }
         }
         }

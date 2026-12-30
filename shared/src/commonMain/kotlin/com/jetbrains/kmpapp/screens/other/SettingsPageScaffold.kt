@@ -1,6 +1,9 @@
 package com.jetbrains.kmpapp.screens.other
 import com.jetbrains.kmpapp.theme.GlitchText
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,26 +32,31 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jetbrains.kmpapp.data.model.HeaderButton
+import com.jetbrains.kmpapp.screens.components.LocalAppMotion
 import com.jetbrains.kmpapp.screens.components.PlatformBackHandler
 import com.jetbrains.kmpapp.screens.schedule.icon
+import kotlinx.coroutines.delay
 
 /**
  * Общий каркас страниц-разделов настроек.
- *
- * Переработка (решение владельца): корень настроек — плоский список ссылок,
- * каждая ведёт на страницу раздела, а внутри уже группы настроек БЕЗ
- * вложенных подстраниц. Раньше было три уровня (Настройки → Расписание →
- * Отображение), и до «пустых пар» нужно было четыре тапа.
- *
- * Исключение одно: цвета занятий живут подстраницей внутри расписания —
- * палитра слишком крупная для инлайна.
  */
 @Composable
 internal fun SettingsPageScaffold(
@@ -173,7 +181,8 @@ internal fun SettingsSwitchRow(
         Spacer(modifier = Modifier.width(12.dp))
         Switch(
             checked = checked,
-            onCheckedChange = if (enabled) onCheckedChange else null
+            enabled = enabled,
+            onCheckedChange = onCheckedChange
         )
     }
 }
@@ -273,22 +282,48 @@ internal fun HeaderButtonToggleRow(
     }
 }
 
-/**
- * Ряд-ссылка внутри страницы раздела.
- *
- * Нужен ровно для одного случая — «Цвета занятий» (согласованное исключение):
- * палитра типов слишком крупная, чтобы жить инлайн.
- */
+/** При переходе по ссылке из другого раздела показываем нужную строку один раз. */
+@Composable
+private fun settingHighlight(scroll: ScrollState): Modifier {
+    val accent = MaterialTheme.colorScheme.primary
+    val animate = LocalAppMotion.current.effectsAllowed
+    val alpha = remember { Animatable(0f) }
+    var destination by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(destination) {
+        val offset = destination ?: return@LaunchedEffect
+        if (animate) scroll.animateScrollTo(offset, tween(320)) else scroll.scrollTo(offset)
+        if (animate) alpha.animateTo(0.17f, tween(150)) else alpha.snapTo(0.17f)
+        delay(1400)
+        if (animate) alpha.animateTo(0f, tween(400)) else alpha.snapTo(0f)
+    }
+    return Modifier.onGloballyPositioned { row ->
+        if (destination == null) {
+            val center = row.positionInRoot().y.toInt() + row.size.height / 2
+            destination = (scroll.value + center - scroll.viewportSize / 2).coerceIn(0, scroll.maxValue)
+        }
+    }.drawBehind {
+        if (alpha.value > 0f) {
+            val pad = 8.dp.toPx()
+            drawRoundRect(
+                accent.copy(alpha = alpha.value), Offset(-pad, -pad),
+                Size(size.width + 2 * pad, size.height + 2 * pad), CornerRadius(14.dp.toPx())
+            )
+        }
+    }
+}
+
 @Composable
 internal fun SettingsLinkRow(
     title: String,
     subtitle: String,
     onClick: () -> Unit,
-    icon: ImageVector? = null
+    icon: ImageVector? = null,
+    highlightIn: ScrollState? = null
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .then(if (highlightIn != null) settingHighlight(highlightIn) else Modifier)
             .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
             .padding(vertical = 4.dp),

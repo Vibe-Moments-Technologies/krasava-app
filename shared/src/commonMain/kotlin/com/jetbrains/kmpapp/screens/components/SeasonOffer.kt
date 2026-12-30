@@ -23,25 +23,46 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun SeasonOffer(newYear: Boolean, onLater: () -> Unit, onEnable: () -> Unit, onSkip: () -> Unit) {
+internal fun SeasonOffer(
+    newYear: Boolean,
+    onLater: () -> Unit,
+    onEnable: () -> Unit,
+    onSnowOnly: (() -> Unit)?,
+    onSkip: () -> Unit
+) {
     DialogCard(onLater) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             SeasonPostcard(newYear)
             Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
                 Spacer(Modifier.height(18.dp))
-                Text(if (newYear) "Пусть идёт снег?" else "Тыквы на парах?",
+                Text(if (newYear) "Новогодняя тема" else "Тыквы на парах?",
                     Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(8.dp))
-                Text(if (newYear) "До 11 января в приложении могут кружиться снежинки. Твоя тема останется на месте."
-                    else "До 3 ноября можно включить тему Хэллоуина. Потом вернётся прежнее оформление.",
+                val description = if (newYear) {
+                    val snow = when {
+                        onSnowOnly != null -> "Можно оставить свои цвета и включить только снежинки."
+                        !LocalAppMotion.current.effectsAllowed -> "Пока анимации на паузе, снежинок не будет."
+                        else -> "Снежинки у тебя уже включены."
+                    }
+                    "Примерим праздничные цвета? 12 января вернём прежнюю тему. $snow"
+                } else {
+                    "До 3 ноября можно включить тему Хэллоуина. Потом вернётся прежнее оформление."
+                }
+                Text(description,
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(18.dp))
                 Button(onClick = onEnable, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                    Text(if (newYear) "Включить снег" else "Включить тему")
+                    Text("Включить тему")
                 }
-                FilledTonalButton(onClick = onLater, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                if (onSnowOnly != null) {
+                    Spacer(Modifier.height(8.dp))
+                    FilledTonalButton(onClick = onSnowOnly, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                        Text("Только снежинки")
+                    }
+                }
+                TextButton(onClick = onLater, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                     Text("Позже")
                 }
             }

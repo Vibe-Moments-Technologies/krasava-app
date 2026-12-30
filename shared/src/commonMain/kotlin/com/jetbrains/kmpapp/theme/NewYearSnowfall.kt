@@ -4,12 +4,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.LongState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -32,16 +28,9 @@ import kotlin.random.Random
  * голубовато-серебристый.
  */
 @Composable
-fun NewYearSnowfall(enabled: Boolean, modifier: Modifier = Modifier) {
-    if (!enabled) return
+internal fun NewYearSnowfall(elapsed: LongState, modifier: Modifier = Modifier) {
     val darkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val flakes = remember { createFlakes() }
-    var now by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            withFrameNanos { now = it }
-        }
-    }
     Canvas(modifier = modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
@@ -49,7 +38,7 @@ fun NewYearSnowfall(enabled: Boolean, modifier: Modifier = Modifier) {
 
         val core = if (darkTheme) Color(0xFFF2FBFF) else Color(0xFF5E8FB8)
         val halo = if (darkTheme) Color(0xFF9BD8FF) else Color(0xFFB9D8EE)
-        val seconds = now / 1_000_000_000.0
+        val seconds = elapsed.longValue / 1_000_000_000.0
         val alphaScale = if (darkTheme) 1f else 0.78f
 
         for (flake in flakes) {

@@ -3,12 +3,7 @@ package com.jetbrains.kmpapp.theme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.LongState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -22,19 +17,12 @@ import androidx.compose.ui.graphics.Color
  * Canvas без pointerInput не перехватывает тапы и не мешает управлению.
  */
 @Composable
-fun ErrorScanlines(enabled: Boolean, modifier: Modifier = Modifier) {
-    if (!enabled) return
-    var now by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            withFrameNanos { now = it }
-        }
-    }
+internal fun ErrorScanlines(elapsed: LongState, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
         if (w <= 0f || h <= 0f) return@Canvas
-        val ms = now / 1_000_000L
+        val ms = elapsed.longValue / 1_000_000L
         val scanH = (h + 60f).toInt().coerceAtLeast(1)
 
         // Яркая скан-строка, как на поле.

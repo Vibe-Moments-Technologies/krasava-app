@@ -87,7 +87,7 @@ internal fun TasksSettingsScreen(onBack: () -> Unit) {
             SettingsSwitchRow(title = "Расширенный планировщик",
                 subtitle = "Вместо списка предметов показывать задачи с фильтрами по срокам",
                 checked = planner, onCheckedChange = repo::setPlannerEnabled)
-            if (planner) SettingsSwitchRow(title = "Открывать «Сегодня»", subtitle = "По умолчанию открывается «Все»",
+            if (planner) SettingsSwitchRow(title = "Открывать «Сегодня»", subtitle = "При входе показывать задачи на сегодня",
                 checked = today, onCheckedChange = repo::setStartToday)
             SettingsSwitchRow(title = "Срок по дате пары", subtitle = "Для новых задач из расписания",
                 checked = lessonDate, onCheckedChange = repo::setUseLessonDate)

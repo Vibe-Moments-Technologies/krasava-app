@@ -5,23 +5,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/**
- * Навигация переработанных настроек.
- *
- * Решение владельца: корень — плоский список разделов, внутри каждого —
- * группы настроек БЕЗ вложенных подстраниц. Единственное исключение —
- * «Цвета занятий» внутри расписания. Эксперименты и полный сброс остаются
- * в скрытом меню отладки, настройки игр — в шестерёнке внутри «Игр».
- *
- * Тесты фиксируют структуру, чтобы она случайно не «заросла» снова.
- */
 class SettingsNavigationTest {
 
     private val sectionPages = listOf(
         OtherSubScreen.SCHEDULE_SETTINGS,
         OtherSubScreen.NOTIFICATION_SETTINGS,
-        OtherSubScreen.INTERFACE_SETTINGS,
-        OtherSubScreen.POWER_SETTINGS,
+        OtherSubScreen.APPEARANCE_SETTINGS,
         OtherSubScreen.SERVICES_SETTINGS,
         OtherSubScreen.ADVANCED_SETTINGS,
         OtherSubScreen.DATA_AND_CACHE
@@ -29,13 +18,7 @@ class SettingsNavigationTest {
 
     @Test
     fun everySectionPageIsDirectChildOfSettings() {
-        sectionPages.forEach { page ->
-            assertEquals(
-                OtherSubScreen.SETTINGS,
-                page.parent(),
-                "$page должна открываться прямо из корня настроек"
-            )
-        }
+        assertEquals(sectionPages.toSet(), OtherSubScreen.entries.filter { it.parent() == OtherSubScreen.SETTINGS }.toSet())
     }
 
     @Test
@@ -58,9 +41,8 @@ class SettingsNavigationTest {
     }
 
     @Test
-    fun experimentalSettingsOpenFromRootSettings() {
-        // Решение владельца: отдельная кнопка-раздел в корне настроек.
-        assertEquals(OtherSubScreen.SETTINGS, OtherSubScreen.EXPERIMENTAL_SETTINGS.parent())
+    fun experimentsBelongToAdvancedAndDebugStaysSeparate() {
+        assertEquals(OtherSubScreen.ADVANCED_SETTINGS, OtherSubScreen.EXPERIMENTAL_SETTINGS.parent())
         assertEquals(OtherSubScreen.ABOUT, OtherSubScreen.DEBUG_SETTINGS.parent())
         assertEquals(OtherSubScreen.DEBUG_SETTINGS, OtherSubScreen.DEBUG_MODES.parent())
         assertEquals(OtherSubScreen.DEBUG_SETTINGS, OtherSubScreen.DEBUG_INFO.parent())
@@ -69,21 +51,25 @@ class SettingsNavigationTest {
     }
 
     @Test
-    fun tasksStubOpensFromServices() {
+    fun taskSettingsOpenFromServices() {
         assertEquals(OtherSubScreen.SERVICES_SETTINGS, OtherSubScreen.TASK_SETTINGS.parent())
     }
 
     @Test
-    fun appearanceSubpagesStayAtSettingsLevel() {
-        // «Внешний вид» остаётся инлайн, его подстраницы — дети корня настроек.
-        assertEquals(OtherSubScreen.SETTINGS, OtherSubScreen.THEMED_THEMES.parent())
-        assertEquals(OtherSubScreen.SETTINGS, OtherSubScreen.ICON_PICKER.parent())
+    fun appearanceIncludesThemesIconDockAndPower() {
+        val appearance = OtherSubScreen.APPEARANCE_SETTINGS
+        assertEquals(appearance, OtherSubScreen.THEMED_THEMES.parent())
+        assertEquals(appearance, OtherSubScreen.ICON_PICKER.parent())
+        assertEquals(appearance, OtherSubScreen.INTERFACE_SETTINGS.parent())
+        assertEquals(appearance, OtherSubScreen.POWER_SETTINGS.parent())
+        assertEquals(OtherSubScreen.THEMED_THEMES, OtherSubScreen.THEME_EFFECTS.parent())
     }
 
     @Test
     fun everyNonRootScreenHasParentAndChainEndsAtRoot() {
         // Битая карта родителей = экран без «назад» или пустая подложка.
         OtherSubScreen.entries.filter { it != OtherSubScreen.ROOT }.forEach { screen ->
+            assertEquals(screen.parent()!!.depth + 1, screen.depth, screen.name)
             var current: OtherSubScreen? = screen
             val seen = mutableSetOf<OtherSubScreen>()
             while (current != null && current != OtherSubScreen.ROOT) {

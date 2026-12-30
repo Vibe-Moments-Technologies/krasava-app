@@ -28,19 +28,12 @@ struct ComposeView: UIViewControllerRepresentable {
             self.controller = controller
 
             let center = NotificationCenter.default
-            let resignObs = center.addObserver(
-                forName: UIApplication.willResignActiveNotification,
-                object: nil,
-                queue: .main
-            ) { [weak self] _ in
-                self?.transitionToInactive()
-            }
             let bgObs = center.addObserver(
                 forName: UIApplication.didEnterBackgroundNotification,
                 object: nil,
                 queue: .main
             ) { [weak self] _ in
-                self?.transitionToInactive()
+                self?.transitionToBackground()
             }
             let activeObs = center.addObserver(
                 forName: UIApplication.didBecomeActiveNotification,
@@ -67,7 +60,7 @@ struct ComposeView: UIViewControllerRepresentable {
                 self?.updateLowPowerMode()
             }
 
-            observers = [resignObs, bgObs, activeObs, fgObs, powerObs]
+            observers = [bgObs, activeObs, fgObs, powerObs]
         }
 
         private func updateLowPowerMode() {
@@ -77,8 +70,11 @@ struct ComposeView: UIViewControllerRepresentable {
 
         func updateScenePhase(_ phase: ScenePhase) {
             switch phase {
-            case .background, .inactive:
-                transitionToInactive()
+            case .background:
+                transitionToBackground()
+            case .inactive:
+                // Control Center and the app switcher can still show the current view.
+                break
             case .active:
                 transitionToActive()
             @unknown default:
@@ -86,7 +82,7 @@ struct ComposeView: UIViewControllerRepresentable {
             }
         }
 
-        private func transitionToInactive() {
+        private func transitionToBackground() {
             guard isAppeared, let controller = controller else { return }
             isAppeared = false
             // Signals viewDidDisappear to ComposeUIViewController.

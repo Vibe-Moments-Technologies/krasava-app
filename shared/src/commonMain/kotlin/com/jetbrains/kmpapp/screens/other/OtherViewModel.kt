@@ -44,22 +44,19 @@ enum class OtherSubScreen(val depth: Int) {
     MANAGE_SCHEDULES(1),
     SETTINGS(1),
     DATA_AND_CACHE(2),
-    TASK_SETTINGS(2),
-    ICON_PICKER(2),
-    // ── Страницы-разделы настроек (переработка: максимум 2 уровня) ──
-    // Внутри каждой — группы настроек, а не ссылки на подстраницы.
+    APPEARANCE_SETTINGS(2),
     SCHEDULE_SETTINGS(2),
     NOTIFICATION_SETTINGS(2),
-    INTERFACE_SETTINGS(2),
-    POWER_SETTINGS(2),
     SERVICES_SETTINGS(2),
     ADVANCED_SETTINGS(2),
-    // Исключения из «без подстраниц» (решение владельца):
-    // палитра типов занятий слишком крупная, выбор кнопок шапки — отдельный экран.
+    TASK_SETTINGS(3),
     LESSON_COLORS(3),
     HEADER_BUTTONS(3),
-    THEMED_THEMES(2),
-    THEME_EFFECTS(3),
+    ICON_PICKER(3),
+    INTERFACE_SETTINGS(3),
+    POWER_SETTINGS(3),
+    THEMED_THEMES(3),
+    THEME_EFFECTS(4),
     RESOURCES(1),
     ABOUT(1),
     TEAM(2),
@@ -86,18 +83,16 @@ private val SUB_SCREEN_PARENT = mapOf(
     OtherSubScreen.MANAGE_SCHEDULES to OtherSubScreen.ROOT,
     OtherSubScreen.SETTINGS to OtherSubScreen.ROOT,
     OtherSubScreen.DATA_AND_CACHE to OtherSubScreen.SETTINGS,
-    // Заглушка задач открывается из «Сервисов».
     OtherSubScreen.TASK_SETTINGS to OtherSubScreen.SERVICES_SETTINGS,
-    OtherSubScreen.ICON_PICKER to OtherSubScreen.SETTINGS,
-    // Страницы-разделы: все прямые дети «Настроек».
+    OtherSubScreen.APPEARANCE_SETTINGS to OtherSubScreen.SETTINGS,
     OtherSubScreen.SCHEDULE_SETTINGS to OtherSubScreen.SETTINGS,
     OtherSubScreen.NOTIFICATION_SETTINGS to OtherSubScreen.SETTINGS,
-    OtherSubScreen.INTERFACE_SETTINGS to OtherSubScreen.SETTINGS,
-    OtherSubScreen.POWER_SETTINGS to OtherSubScreen.SETTINGS,
     OtherSubScreen.SERVICES_SETTINGS to OtherSubScreen.SETTINGS,
     OtherSubScreen.ADVANCED_SETTINGS to OtherSubScreen.SETTINGS,
-    // «Внешний вид» остаётся инлайн в корне: его подстраницы — дети корня.
-    OtherSubScreen.THEMED_THEMES to OtherSubScreen.SETTINGS,
+    OtherSubScreen.ICON_PICKER to OtherSubScreen.APPEARANCE_SETTINGS,
+    OtherSubScreen.INTERFACE_SETTINGS to OtherSubScreen.APPEARANCE_SETTINGS,
+    OtherSubScreen.POWER_SETTINGS to OtherSubScreen.APPEARANCE_SETTINGS,
+    OtherSubScreen.THEMED_THEMES to OtherSubScreen.APPEARANCE_SETTINGS,
     OtherSubScreen.THEME_EFFECTS to OtherSubScreen.THEMED_THEMES,
     // Вложенные подстраницы расписания: цвета и кнопки шапки.
     OtherSubScreen.LESSON_COLORS to OtherSubScreen.SCHEDULE_SETTINGS,
@@ -111,8 +106,7 @@ private val SUB_SCREEN_PARENT = mapOf(
     OtherSubScreen.DEBUG_INFO to OtherSubScreen.DEBUG_SETTINGS,
     OtherSubScreen.DEBUG_TESTS to OtherSubScreen.DEBUG_SETTINGS,
     OtherSubScreen.DEBUG_STORAGE to OtherSubScreen.DEBUG_SETTINGS,
-    // Решение владельца: experimental — отдельная кнопка в корне настроек.
-    OtherSubScreen.EXPERIMENTAL_SETTINGS to OtherSubScreen.SETTINGS,
+    OtherSubScreen.EXPERIMENTAL_SETTINGS to OtherSubScreen.ADVANCED_SETTINGS,
     OtherSubScreen.SERVICE_ROOMS to OtherSubScreen.ROOT,
     OtherSubScreen.SERVICE_TASKS to OtherSubScreen.ROOT,
     OtherSubScreen.SERVICE_MAP to OtherSubScreen.ROOT,
@@ -169,7 +163,7 @@ class OtherViewModel(
     val isHalloweenTheme: StateFlow<Boolean> = repository.isHalloweenTheme
     /**
      * Хэллоуин действует прямо сейчас: сезон без отказа или включён вручную.
-     * Пока это true, строка есть в «Тематических темах» — иначе сезонную тему
+     * Пока это true, строка есть в списке тем — иначе сезонную тему
      * нельзя было бы выключить. Как только правило её гасит, строка исчезает.
      */
     val isHalloweenActive: StateFlow<Boolean> = repository.isHalloweenActive
@@ -181,7 +175,7 @@ class OtherViewModel(
     val isNewYearSnowfallAvailable: StateFlow<Boolean> = repository.isNewYearSnowfallAvailable
     internal val powerMode = repository.powerMode
     internal val bannerAutoplay = repository.bannerAutoplay
-    /** Строка Нового года видна после первой активации темы. */
+    /** Новогодняя тема видна в сезон и пока выбрана. */
     val isNewYearRowVisible: StateFlow<Boolean> = repository.isNewYearRowVisible
     val isCoffeeTheme: StateFlow<Boolean> = repository.isCoffeeTheme
     val coffeeNotificationPending: StateFlow<Boolean> = repository.coffeeNotificationPending
@@ -287,7 +281,6 @@ class OtherViewModel(
     fun setHalloweenTheme(enabled: Boolean) = repository.setHalloweenTheme(enabled)
     fun setNewYearTheme(enabled: Boolean) = repository.setNewYearTheme(enabled)
     fun setThemeEffect(effect: ThemeEffect, enabled: Boolean) = repository.setThemeEffect(effect, enabled)
-    fun setNewYearSnowfall(enabled: Boolean) = repository.setNewYearSnowfall(enabled)
     fun setCoffeeTheme(enabled: Boolean) = repository.setCoffeeTheme(enabled)
     fun recordDeveloperRepositoryVisit(url: String) =
         repository.recordDeveloperRepositoryVisit(url)
@@ -330,13 +323,18 @@ class OtherViewModel(
     // переживает пересоздание экземпляров без save/restore.
     val settingsScrollState = androidx.compose.foundation.ScrollState(0)
 
-    fun navigateToSubScreen(subScreen: OtherSubScreen) {
+    internal var settingsFocus: OtherSubScreen? = null
+        private set
+
+    fun navigateToSubScreen(subScreen: OtherSubScreen, focus: OtherSubScreen? = null) {
         if (subScreen == _activeSubScreen.value) return
+        settingsFocus = focus
         if (subScreen == OtherSubScreen.ROOT) history.clear() else history.add(_activeSubScreen.value)
         _activeSubScreen.value = subScreen
     }
 
     fun goBack() {
+        settingsFocus = null
         _activeSubScreen.value = history.removeLastOrNull() ?: _activeSubScreen.value.parent() ?: OtherSubScreen.ROOT
     }
 

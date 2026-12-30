@@ -12,7 +12,6 @@ import platform.UIKit.UIAccessibilityVoiceOverStatusDidChangeNotification
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
 import platform.UIKit.UIApplicationDidEnterBackgroundNotification
 import platform.UIKit.UIApplicationWillEnterForegroundNotification
-import platform.UIKit.UIApplicationWillResignActiveNotification
 
 actual class PlatformPowerManager actual constructor() {
     private val _isLowPowerMode = MutableStateFlow(latestLowPowerMode)
@@ -47,14 +46,7 @@ actual class PlatformPowerManager actual constructor() {
             _reduceMotion.value = UIAccessibilityIsReduceMotionEnabled()
         }
 
-        center.addObserverForName(
-            name = UIApplicationWillResignActiveNotification,
-            `object` = null,
-            queue = mainQueue
-        ) { _ ->
-            _isAppInForeground.value = false
-        }
-
+        // A system overlay can take focus while the app remains visible.
         center.addObserverForName(
             name = UIApplicationDidEnterBackgroundNotification,
             `object` = null,

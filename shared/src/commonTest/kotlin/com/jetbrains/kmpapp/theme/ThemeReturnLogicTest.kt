@@ -32,6 +32,7 @@ class ThemeReturnLogicTest {
 
     @Test
     fun seasonalOfferStopsAfterExplicitDeclineOrThreeOffers() {
+        assertEquals(false, shouldOfferSeasonalTheme(true, false, true, 0, null, 0))
         assertEquals(false, shouldOfferSeasonalTheme(true, true, false, 0, null, 0))
         assertEquals(false, shouldOfferSeasonalTheme(true, false, false, 3, null, 0))
         assertEquals(false, shouldOfferSeasonalTheme(false, false, false, 0, null, 0))

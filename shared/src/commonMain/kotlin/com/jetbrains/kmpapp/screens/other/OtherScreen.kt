@@ -122,16 +122,13 @@ fun OtherScreen(
                         widgetsSupported = widgetsSupported,
                         onOpenScheduleSettings = { viewModel.navigateToSubScreen(OtherSubScreen.SCHEDULE_SETTINGS) },
                         onOpenNotificationSettings = { viewModel.navigateToSubScreen(OtherSubScreen.NOTIFICATION_SETTINGS) },
-                        onOpenInterfaceSettings = { viewModel.navigateToSubScreen(OtherSubScreen.INTERFACE_SETTINGS) },
-                        onOpenPowerSettings = { viewModel.navigateToSubScreen(OtherSubScreen.POWER_SETTINGS) },
+                        onOpenAppearance = { viewModel.navigateToSubScreen(OtherSubScreen.APPEARANCE_SETTINGS) },
                         onOpenServicesSettings = { viewModel.navigateToSubScreen(OtherSubScreen.SERVICES_SETTINGS) },
                         onOpenDataAndCache = { viewModel.navigateToSubScreen(OtherSubScreen.DATA_AND_CACHE) },
                         onOpenAdvancedSettings = { viewModel.navigateToSubScreen(OtherSubScreen.ADVANCED_SETTINGS) },
-                        onOpenExperimentalSettings = { viewModel.navigateToSubScreen(OtherSubScreen.EXPERIMENTAL_SETTINGS) },
-                        onOpenIconPicker = { viewModel.navigateToSubScreen(OtherSubScreen.ICON_PICKER) },
-                        onOpenThemedThemes = { viewModel.navigateToSubScreen(OtherSubScreen.THEMED_THEMES) }
                     )
                 }
+                OtherSubScreen.APPEARANCE_SETTINGS -> AppearanceSettingsPage(viewModel, back)
                 OtherSubScreen.DATA_AND_CACHE -> {
                     DataAndCacheScreen(viewModel = viewModel, onBack = back)
                 }
@@ -143,8 +140,6 @@ fun OtherScreen(
                     IconPickerScreen(viewModel = viewModel, onBack = back)
                 }
                 OtherSubScreen.TASK_SETTINGS -> {
-                    // Заглушка (решение владельца): раздел возвращён в
-                    // навигацию, но настройки ещё в разработке.
                     TasksSettingsScreen(onBack = back)
                 }
                 OtherSubScreen.SCHEDULE_SETTINGS -> {
@@ -379,7 +374,7 @@ private fun OtherMainContent(
             // 3. Settings card
             OtherNavCard(
                 title = "Настройки",
-                subtitle = "Оформление, тема, навигация",
+                subtitle = "Интерфейс, расписание и уведомления",
                 icon = Icons.Default.Tune,
                 onClick = { onNavigate(OtherSubScreen.SETTINGS) }
             )
