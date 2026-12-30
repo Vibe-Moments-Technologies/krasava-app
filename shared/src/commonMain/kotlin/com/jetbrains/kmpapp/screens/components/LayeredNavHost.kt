@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
@@ -106,7 +107,7 @@ fun LayeredNavHost(
 
         // Keep the root in the same composition slot when a page opens or closes.
         // Never translate the uncovered root, including after a cancelled swipe.
-        val behind = if (screen == null) Modifier else Modifier.graphicsLayer {
+        val behind = if (screen == null) Modifier else Modifier.clearAndSetSemantics {}.graphicsLayer {
             translationX = (layerX.floatValue.coerceIn(0f, widthPx) - widthPx) * .25f
         }
         androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().then(behind)) {
@@ -199,7 +200,7 @@ private fun Modifier.swipeBackLayer(
 
     // gestureEnabled в ключе: смена экрана или включенность жеста
     // перезапускают узел (карта жест отключает насовсем).
-    pointerInput(restartKey, gestureEnabled) {
+    pointerInput(restartKey, gestureEnabled, widthPx) {
         if (!gestureEnabled) return@pointerInput
         detectHorizontalDragGestures(
             onDragStart = { offset ->

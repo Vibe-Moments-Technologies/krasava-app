@@ -4,6 +4,10 @@ import com.jetbrains.kmpapp.data.model.TaskLessonRef
 import com.jetbrains.kmpapp.data.ScheduleRepository
 import com.jetbrains.kmpapp.screens.tasks.TaskEditModalSheet
 import com.jetbrains.kmpapp.screens.components.AppDropdownMenu
+import com.jetbrains.kmpapp.screens.map.MapRepository
+import com.jetbrains.kmpapp.screens.map.RoomDestination
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.runtime.produceState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -85,6 +89,7 @@ fun LessonDetailScreen(
     owner: ScheduleTarget?,
     onBack: () -> Unit,
     onSearch: (String, ScheduleTargetType) -> Unit,
+    onShowMap: (RoomDestination) -> Unit,
     onDeleteUserLesson: (Lesson, UserLessonDeleteScope) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
@@ -200,11 +205,15 @@ fun LessonDetailScreen(
                             "${DateUtils.formatMonthRu(lesson.date.month)} ${lesson.date.year}",
                         "${weekInfo.weekNumber} неделя · $parityStr"
                     )
-                    facts.rooms.forEach { room ->
-                        DetailLine(Icons.Default.LocationOn, room, modifier = Modifier.clickable(
-                            interactionSource = null, indication = null,
-                            onClickLabel = "Найти расписание аудитории"
-                        ) { onSearch(room, ScheduleTargetType.AUDITORIUM) })
+                    if (facts.rooms.isNotEmpty()) {
+                        val locations by produceState<Map<String, List<RoomDestination>>>(emptyMap(), facts.rooms) {
+                            value = MapRepository.findRooms(facts.rooms)
+                        }
+                        facts.rooms.forEach { room ->
+                            RoomLine(room, locations[room].orEmpty(), onShowMap) {
+                                onSearch(room, ScheduleTargetType.AUDITORIUM)
+                            }
+                        }
                     }
                     if (facts.online) {
                         val uri = androidx.compose.ui.platform.LocalUriHandler.current
@@ -388,6 +397,47 @@ private fun DetailSectionCard(
             }
             Spacer(modifier = Modifier.height(12.dp))
             content()
+        }
+    }
+}
+
+@Composable
+private fun RoomLine(
+    room: String,
+    locations: List<RoomDestination>,
+    onShowMap: (RoomDestination) -> Unit,
+    onSearch: () -> Unit
+) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        DetailLine(Icons.Default.LocationOn, room, modifier = Modifier.weight(1f).clickable(
+            interactionSource = null, indication = null,
+            onClickLabel = "Найти расписание аудитории", onClick = onSearch
+        ))
+        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+            if (locations.isNotEmpty()) {
+                var expanded by remember(room) { mutableStateOf(false) }
+                IconButton(onClick = {
+                    if (locations.size == 1) onShowMap(locations.single()) else expanded = true
+                }) {
+                    Icon(
+                        Icons.Default.Map, "На карте, $room",
+                        modifier = Modifier.clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.primaryContainer).padding(8.dp).size(20.dp),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+                AppDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    locations.forEach { destination ->
+                        DropdownMenuItem(
+                            text = { GlitchText("${destination.campus.shortName} · ${destination.floor} этаж") },
+                            onClick = {
+                                expanded = false
+                                onShowMap(destination)
+                            }
+                        )
+                    }
+                }
+            }
         }
     }
 }

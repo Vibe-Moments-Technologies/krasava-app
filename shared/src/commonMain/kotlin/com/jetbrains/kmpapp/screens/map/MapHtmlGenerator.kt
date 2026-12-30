@@ -8,16 +8,12 @@ object MapHtmlGenerator {
         campusId: String = "",
         showStairs: Boolean = true,
         showLabels: Boolean = true,
-        showCoordinatePlane: Boolean = false
+        showCoordinatePlane: Boolean = false,
+        focusedLabels: List<Int> = emptyList()
     ): String {
-        // Room numbers are authored with tailored font-sizes (20, 24, 30, 38) that fit
-        // their room geometry. Scale them all up uniformly so they stay readable while
-        // keeping their relative sizes and staying inside their rooms.
-        val embeddedSvg = scaleRoomLabels(svgContent)
-
         // 1. Parse viewBox from SVG content to extract base coordinate space
         val vbRegex = Regex("""viewBox=["']\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s*["']""")
-        val vbMatch = vbRegex.find(embeddedSvg)
+        val vbMatch = vbRegex.find(svgContent)
         val origX = vbMatch?.groupValues?.get(1)?.toDoubleOrNull() ?: 0.0
         val origY = vbMatch?.groupValues?.get(2)?.toDoubleOrNull() ?: 0.0
         val origW = vbMatch?.groupValues?.get(3)?.toDoubleOrNull() ?: 4000.0
@@ -25,7 +21,7 @@ object MapHtmlGenerator {
 
         // 2. Prepare SVG root tag: inject id="map-svg", width/height 100%, preserveAspectRatio
         val svgTagRegex = Regex("""<svg\b([^>]*)>""")
-        val firstSvgMatch = svgTagRegex.find(embeddedSvg)
+        val firstSvgMatch = svgTagRegex.find(svgContent)
         val preparedSvg = if (firstSvgMatch != null) {
             var tag = firstSvgMatch.value
             tag = tag.replace(Regex("""\bwidth=["'][^"']*["']"""), "")
@@ -34,9 +30,9 @@ object MapHtmlGenerator {
             tag = tag.replace(Regex("""\bpreserveAspectRatio=["'][^"']*["']"""), "")
             tag = tag.replace(Regex("""style=["'][^"']*["']"""), "")
             val newTag = tag.replace(">", """ id="map-svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display:block;width:100%;height:100%;touch-action:none;overflow:visible;">""")
-            embeddedSvg.substring(0, firstSvgMatch.range.first) + newTag + embeddedSvg.substring(firstSvgMatch.range.last + 1)
+            svgContent.substring(0, firstSvgMatch.range.first) + newTag + svgContent.substring(firstSvgMatch.range.last + 1)
         } else {
-            embeddedSvg
+            svgContent
         }
 
         val themeStyles = """
@@ -165,6 +161,17 @@ object MapHtmlGenerator {
     touch-action: none;
   }
   $themeStyles
+  .lesson-marker {
+    stroke: var(--accent, ${palette.primary});
+    fill: var(--badge, ${palette.markerBg});
+    stroke-width: 2.5;
+    vector-effect: non-scaling-stroke;
+    pointer-events: none;
+  }
+  #map-svg .lesson-label {
+    fill: var(--ink, ${palette.markerText}) !important;
+    stroke: none !important;
+  }
   
             .Room rect, .Room path {
               cursor: pointer;
@@ -386,15 +393,19 @@ object MapHtmlGenerator {
   }
 
   let animRafId = null;
+  window.cancelMapAnimation = function() {
+    if (animRafId !== null) cancelAnimationFrame(animRafId);
+    animRafId = null;
+  };
   function animateTo(targetVx, targetVy, targetVw, targetVh, duration) {
-    if (animRafId) { cancelAnimationFrame(animRafId); animRafId = null; }
+    window.cancelMapAnimation();
     const startVx = curVx, startVy = curVy, startVw = curVw, startVh = curVh;
     const startTime = performance.now();
-    const dur = duration || 240;
+    const dur = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : duration;
 
     function step(time) {
       const elapsed = time - startTime;
-      const p = Math.min(1, elapsed / dur);
+      const p = dur ? Math.max(0, Math.min(1, elapsed / dur)) : 1;
       // easeOutCubic curve
       const ease = 1 - Math.pow(1 - p, 3);
       curVx = startVx + (targetVx - startVx) * ease;
@@ -461,28 +472,23 @@ object MapHtmlGenerator {
   window.resetView = function() {
     fitToScreen(true);
   };
+  const labels = svg.querySelectorAll('.room-label');
+  const focus = [${focusedLabels.joinToString(",")}].map(i => labels[i]).filter(Boolean);
+  for (const label of labels) {
+    // Scale in the existing DOM instead of rebuilding the whole SVG in Kotlin.
+    const size = Number(label.getAttribute('font-size'));
+    if (size > 0) label.setAttribute('font-size', size * 1.3);
+    if (label.textContent.trim() === '🪜') label.classList.add('stair-label');
+  }
+  for (const label of focus) label.classList.add('lesson-label');
   window.setLayerVisibility = function(section, show) {
-    if (section === 'stairs') {
-      const g = document.getElementById('markers');
-      if (g) { g.style.display = show ? '' : 'none'; }
-    } else if (section === 'labels') {
-      const labels = document.querySelectorAll('.room-label');
-      for (let i = 0; i < labels.length; i++) {
-        labels[i].style.display = show ? '' : 'none';
-      }
-    }
+    // S-20 draws its stairs as text, the other plans use a marker group.
+    const selector = section === 'stairs' ? '#markers, .stair-label'
+      : '.room-label:not(.stair-label):not(.lesson-label)';
+    for (const el of svg.querySelectorAll(selector)) el.style.display = show ? '' : 'none';
   };
-
-  if (!$showStairs) {
-    const g = document.getElementById('markers');
-    if (g) { g.style.display = 'none'; }
-  }
-  if (!$showLabels) {
-    const labels = document.querySelectorAll('.room-label');
-    for (let i = 0; i < labels.length; i++) {
-      labels[i].style.display = 'none';
-    }
-  }
+  if (!$showStairs) window.setLayerVisibility('stairs', false);
+  if (!$showLabels) window.setLayerVisibility('labels', false);
 
             window.setCoordinatePlane = function(show) {
               coordPlaneEnabled = !!show;
@@ -505,6 +511,9 @@ object MapHtmlGenerator {
 
             window.setThemePalette = function(p) {
               if (!p) return;
+              svg.style.setProperty('--accent', p.primary);
+              svg.style.setProperty('--badge', p.markerBg);
+              svg.style.setProperty('--ink', p.markerText);
               let style = document.getElementById('theme-style');
               if (!style) {
                 style = document.createElement('style');
@@ -827,8 +836,10 @@ object MapHtmlGenerator {
 
   viewport.addEventListener('touchstart', (e) => {
     if (roomCard.contains(e.target)) return;
-    if (animRafId) { cancelAnimationFrame(animRafId); animRafId = null; }
+    window.cancelMapAnimation();
     touchMoved = false;
+    // Touch taps are handled below. Suppress the synthetic mouse click after touchend.
+    if (e.cancelable) e.preventDefault();
 
     if (e.touches.length === 1) {
       touchMode = 1;
@@ -903,6 +914,7 @@ object MapHtmlGenerator {
   let lastTapX = 0, lastTapY = 0;
 
   viewport.addEventListener('touchend', (e) => {
+    if (roomCard.contains(e.target) || !touchMode) return;
     if (e.touches.length === 1) {
       // Transition from 2 fingers to 1 finger smoothly without jumping
       touchMode = 1;
@@ -950,7 +962,7 @@ object MapHtmlGenerator {
 
   viewport.addEventListener('mousedown', (e) => {
     if (roomCard.contains(e.target)) return;
-    if (animRafId) { cancelAnimationFrame(animRafId); animRafId = null; }
+    window.cancelMapAnimation();
     isMouseDown = true;
     mouseMoved = false;
     mouseStartX = e.clientX;
@@ -986,66 +998,78 @@ object MapHtmlGenerator {
 
   viewport.addEventListener('wheel', (e) => {
     e.preventDefault();
+    window.cancelMapAnimation();
     const factor = e.deltaY < 0 ? 1.2 : 0.833;
     zoomAt(e.clientX, e.clientY, factor, false);
   }, { passive: false });
 
-  // --- Responsive Initialization ---
-  function init() {
-    calcInitialView();
-    curVx = initialVx;
-    curVy = initialVy;
-    curVw = initialVw;
-    curVh = initialVh;
-    applyViewBox();
-  }
-
-  function multiPassInit() {
-    init();
-    setTimeout(init, 50);
-    setTimeout(init, 150);
-    setTimeout(init, 400);
-  }
-
-  if (typeof ResizeObserver !== 'undefined' && viewport) {
-    const ro = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.contentRect && entry.contentRect.width > 0 && entry.contentRect.height > 0) {
-          fitToScreen(false);
+  function focusRooms() {
+    if (!focus.length) return;
+    const screenToMap = svg.getScreenCTM().inverse();
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+    let textHeight = 0;
+    for (const label of focus) {
+      // Label coordinates can be local to a transformed group.
+      const box = label.getBBox();
+      const pad = box.height * 0.28;
+      const badge = svgElNS('rect', {
+        'class': 'lesson-marker', x: box.x - pad, y: box.y - pad,
+        width: box.width + 2 * pad, height: box.height + 2 * pad, rx: pad * 1.5
+      });
+      if (label.hasAttribute('transform')) badge.setAttribute('transform', label.getAttribute('transform'));
+      const m = screenToMap.multiply(label.getScreenCTM());
+      textHeight = Math.max(textHeight, box.height * Math.hypot(m.c, m.d));
+      for (const x of [box.x - pad, box.x + box.width + pad]) {
+        for (const y of [box.y - pad, box.y + box.height + pad]) {
+          const px = m.a * x + m.c * y + m.e, py = m.b * x + m.d * y + m.f;
+          left = Math.min(left, px); right = Math.max(right, px);
+          top = Math.min(top, py); bottom = Math.max(bottom, py);
         }
       }
-    });
-    ro.observe(viewport);
+      label.parentNode.insertBefore(badge, label);
+    }
+    const ratio = viewport.clientHeight / viewport.clientWidth;
+    // Keep landmarks in view and the room number legible even for long room codes.
+    const w = Math.max(minVw, (right - left) * 3, (bottom - top) * 3 / ratio,
+      Math.min(viewport.clientWidth, 680) * textHeight / 21);
+    const h = w * ratio;
+    animateTo((left + right - w) / 2, (top + bottom - h) / 2, w, h, 450);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', multiPassInit);
-  } else {
-    multiPassInit();
+  let previousWidth = 0, previousHeight = 0;
+  function resizeMap() {
+    const w = viewport.clientWidth, h = viewport.clientHeight;
+    if (!w || !h || (w === previousWidth && h === previousHeight)) return;
+    if (!previousWidth) {
+      fitToScreen(false);
+      focusRooms();
+    } else {
+      // Keep the map point under the centre and the scale in SVG units per CSS pixel.
+      window.cancelMapAnimation();
+      const cx = curVx + curVw / 2, cy = curVy + curVh / 2;
+      calcInitialView();
+      curVw = Math.min(maxVw, Math.max(minVw, curVw * w / previousWidth));
+      curVh = curVw * h / w;
+      curVx = cx - curVw / 2; curVy = cy - curVh / 2;
+      touchMode = 0;
+      isPinching = isMouseDown = false;
+      applyViewBox();
+    }
+    previousWidth = w;
+    previousHeight = h;
   }
-  window.addEventListener('load', multiPassInit);
-  window.addEventListener('resize', () => {
-    fitToScreen(false);
-  });
+  resizeMap();
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(resizeMap).observe(viewport);
+  } else {
+    window.addEventListener('resize', resizeMap);
+    window.addEventListener('load', resizeMap);
+  }
 </script>
 </body>
 </html>
 """.trimIndent()
     }
-
-    private const val ROOM_LABEL_SCALE = 1.3
-
-    private val roomLabelTagRegex = Regex("""<text\b[^>]*class=["'][^"']*room-label[^"']*["'][^>]*>""")
-    private val fontSizeAttrRegex = Regex("""font-size=["'](\d+(?:\.\d+)?)["']""")
-
-    private fun scaleRoomLabels(svg: String): String =
-        roomLabelTagRegex.replace(svg) { tag ->
-            fontSizeAttrRegex.replace(tag.value) { font ->
-                val scaled = font.groupValues[1].toDouble() * ROOM_LABEL_SCALE
-                val value = if (scaled % 1.0 == 0.0) scaled.toInt().toString() else scaled.toString()
-                """font-size="$value""""
-            }
-        }
 
     private fun cssRgba(hex: String, alpha: Double): String {
         val h = hex.removePrefix("#")

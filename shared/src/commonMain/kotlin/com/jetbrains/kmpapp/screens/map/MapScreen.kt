@@ -8,6 +8,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,28 +35,23 @@ import androidx.compose.material.icons.filled.CenterFocusStrong
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -83,9 +82,9 @@ fun MapScreen(
     // при скрытом доке): свайп-назад здесь отключён — карта управляет
     // жестами сама, поэтому выход нужен видимой кнопкой.
     onBack: (() -> Unit)? = null,
-    onCancelLoad: (() -> Unit)? = onBack
+    onCancelLoad: (() -> Unit)? = onBack,
+    destination: RoomDestination? = null
 ) {
-    val coroutineScope = rememberCoroutineScope()
     val controller = remember { CampusMapController() }
     val uriHandler = LocalUriHandler.current
     val platformStorage: PlatformStorage = koinInject()
@@ -126,39 +125,27 @@ fun MapScreen(
     }
 
     val initialFilters = remember { loadMapFilterSettings(platformStorage) }
-    var selectedCampus by remember {
+    var selectedCampus by remember(destination) {
         mutableStateOf(
-            CAMPUSES.firstOrNull { it.id == platformStorage.getString(KEY_MAP_LAST_CAMPUS) }
+            destination?.campus ?: CAMPUSES.firstOrNull { it.id == platformStorage.getString(KEY_MAP_LAST_CAMPUS) }
                 ?: CAMPUSES.first()
         )
     }
-    var selectedFloor by remember { mutableStateOf(selectedCampus.defaultFloor) }
-    var html by remember(selectedCampus, selectedFloor) { mutableStateOf<String?>(null) }
+    var selectedFloor by remember(destination) { mutableStateOf(destination?.floor ?: selectedCampus.defaultFloor) }
+    // Keep the native view mounted while the next local document is being prepared.
+    var document by remember { mutableStateOf<FloorDocument?>(null) }
     var attempt by remember { mutableStateOf(0) }
     var isLoading by remember(selectedCampus, selectedFloor, attempt) { mutableStateOf(true) }
     var campusDropdownExpanded by remember { mutableStateOf(false) }
     var mapMenuExpanded by remember { mutableStateOf(false) }
     var showStairs by remember { mutableStateOf(initialFilters.showStairs) }
     var showRoomNumbers by remember { mutableStateOf(initialFilters.showRoomNumbers) }
-    var showWaterCoolers by remember { mutableStateOf(initialFilters.showWaterCoolers) }
-    var showAtms by remember { mutableStateOf(initialFilters.showAtms) }
-    var showVending by remember { mutableStateOf(initialFilters.showVending) }
-    var showCopiers by remember { mutableStateOf(initialFilters.showCopiers) }
-    var showChillZones by remember { mutableStateOf(initialFilters.showChillZones) }
     val mapCoordinatePlane by DebugConfig.isMapCoordinatePlaneEnabled.collectAsState()
 
     fun saveMapFilters() {
         platformStorage.saveString(
             KEY_MAP_FILTERS,
-            MapFilterSettings(
-                showStairs = showStairs,
-                showRoomNumbers = showRoomNumbers,
-                showWaterCoolers = showWaterCoolers,
-                showAtms = showAtms,
-                showVending = showVending,
-                showCopiers = showCopiers,
-                showChillZones = showChillZones
-            ).encoded()
+            MapFilterSettings(showStairs, showRoomNumbers).encoded()
         )
     }
 
@@ -167,12 +154,19 @@ fun MapScreen(
     }
 
     // Load SVG whenever campus or floor changes
-    LaunchedEffect(selectedCampus, selectedFloor, attempt) {
-        html = try {
+    LaunchedEffect(selectedCampus, selectedFloor, attempt, destination) {
+        val focus = destination?.takeIf { it.campus == selectedCampus && it.floor == selectedFloor }
+        document = try {
             val svg = MapRepository.loadFloorSvg(selectedCampus.id, selectedFloor)
             svg?.let {
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                    MapHtmlGenerator.generateHtml(it, mapPalette, selectedCampus.id, showStairs, showRoomNumbers, mapCoordinatePlane)
+                    FloorDocument(
+                        html = MapHtmlGenerator.generateHtml(
+                            it, mapPalette, selectedCampus.id, showStairs, showRoomNumbers,
+                            mapCoordinatePlane, focus?.labelIndices.orEmpty()
+                        ),
+                        hasLabels = it.contains("class=\"room-label\"")
+                    )
                 }
             }
         } catch (e: Exception) {
@@ -182,18 +176,8 @@ fun MapScreen(
         isLoading = false
     }
 
-    LaunchedEffect(html, selectedCampus.id) {
-        controller.toggleLayer("stairs", showStairs)
-        controller.toggleLayer("labels", showRoomNumbers)
-        controller.toggleLayer("water-coolers", showWaterCoolers)
-        controller.toggleLayer("atms", showAtms)
-        controller.toggleLayer("vending", showVending)
-        controller.toggleLayer("copiers", showCopiers)
-        controller.toggleLayer("chill-zones", showChillZones)
-    }
-
-    LaunchedEffect(mapPalette, html) {
-        if (html != null) controller.setTheme(mapPalette.toJsJson())
+    LaunchedEffect(mapPalette) {
+        if (document != null) controller.setTheme(mapPalette.toJsJson())
     }
 
     Scaffold(
@@ -203,8 +187,8 @@ fun MapScreen(
     ) { _ ->
         Box(modifier = Modifier.fillMaxSize()) {
             // 1. Campus Map WebView Canvas
-            html?.let { document ->
-                CampusMapView(htmlContent = document, controller = controller, modifier = Modifier.fillMaxSize())
+            document?.let { floor ->
+                CampusMapView(htmlContent = floor.html, controller = controller, modifier = Modifier.fillMaxSize())
             } ?: com.jetbrains.kmpapp.screens.components.Situation(
                 if (isLoading) "Раскладываю карту" else "Этаж не открылся",
                 Modifier.fillMaxSize().statusBarsPadding().padding(top = 72.dp, bottom = 64.dp),
@@ -338,36 +322,12 @@ fun MapScreen(
                             saveMapFilters()
                             controller.toggleLayer("stairs", it)
                         }
-                        MapFilterRow("Номера аудиторий", showRoomNumbers) {
-                            showRoomNumbers = it
-                            saveMapFilters()
-                            controller.toggleLayer("labels", it)
-                        }
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-                        MapFilterRow("Куллеры", showWaterCoolers) {
-                            showWaterCoolers = it
-                            saveMapFilters()
-                            controller.toggleLayer("water-coolers", it)
-                        }
-                        MapFilterRow("Банкоматы", showAtms) {
-                            showAtms = it
-                            saveMapFilters()
-                            controller.toggleLayer("atms", it)
-                        }
-                        MapFilterRow("Автоматы", showVending) {
-                            showVending = it
-                            saveMapFilters()
-                            controller.toggleLayer("vending", it)
-                        }
-                        MapFilterRow("Копирки", showCopiers) {
-                            showCopiers = it
-                            saveMapFilters()
-                            controller.toggleLayer("copiers", it)
-                        }
-                        MapFilterRow("Чил-зоны", showChillZones) {
-                            showChillZones = it
-                            saveMapFilters()
-                            controller.toggleLayer("chill-zones", it)
+                        if (document?.hasLabels == true) {
+                            MapFilterRow("Подписи помещений", showRoomNumbers) {
+                                showRoomNumbers = it
+                                saveMapFilters()
+                                controller.toggleLayer("labels", it)
+                            }
                         }
                     }
                 }
@@ -381,10 +341,11 @@ fun MapScreen(
                 shadowElevation = 8.dp,
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .padding(end = 16.dp)
+                    .statusBarsPadding().navigationBarsPadding()
+                    .padding(top = 72.dp, bottom = 72.dp, end = 16.dp)
             ) {
                 Column(
-                    modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
+                    modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = 8.dp, horizontal = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -398,7 +359,7 @@ fun MapScreen(
                                 .background(
                                     if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
                                 )
-                                .clickable {
+                                .selectable(selected = isSelected, role = Role.RadioButton) {
                                     selectedFloor = floor
                                 },
                             contentAlignment = Alignment.Center
@@ -639,24 +600,16 @@ private fun Int.toHexByte(): String {
 private const val KEY_MAP_LAST_CAMPUS = "krasava_map_last_campus"
 private const val KEY_MAP_FILTERS = "krasava_map_filters"
 
+private class FloorDocument(val html: String, val hasLabels: Boolean)
+
 private data class MapFilterSettings(
     val showStairs: Boolean = true,
-    val showRoomNumbers: Boolean = true,
-    val showWaterCoolers: Boolean = false,
-    val showAtms: Boolean = false,
-    val showVending: Boolean = false,
-    val showCopiers: Boolean = false,
-    val showChillZones: Boolean = false
+    val showRoomNumbers: Boolean = true
 ) {
     fun encoded(): String {
         val enabled = mutableListOf<String>()
         if (showStairs) enabled += "stairs"
         if (showRoomNumbers) enabled += "room-numbers"
-        if (showWaterCoolers) enabled += "water-coolers"
-        if (showAtms) enabled += "atms"
-        if (showVending) enabled += "vending"
-        if (showCopiers) enabled += "copiers"
-        if (showChillZones) enabled += "chill-zones"
         return enabled.joinToString(",")
     }
 }
@@ -666,11 +619,6 @@ private fun loadMapFilterSettings(platformStorage: PlatformStorage): MapFilterSe
     val enabled = raw.split(',').toSet()
     return MapFilterSettings(
         showStairs = "stairs" in enabled,
-        showRoomNumbers = "room-numbers" in enabled,
-        showWaterCoolers = "water-coolers" in enabled,
-        showAtms = "atms" in enabled,
-        showVending = "vending" in enabled,
-        showCopiers = "copiers" in enabled,
-        showChillZones = "chill-zones" in enabled
+        showRoomNumbers = "room-numbers" in enabled
     )
 }

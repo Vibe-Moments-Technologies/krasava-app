@@ -38,32 +38,25 @@ actual fun CampusMapView(
 
     DisposableEffect(Unit) {
         val center = NSNotificationCenter.defaultCenter
-        // WKWebView не имеет публичного pause/resume, как Android WebView.
-        // В фоне останавливаем загрузку и скрываем view — iOS сворачивает JS
-        // невидимых WebView, а перед returning в фон сбрасываем анимацию RAF.
-        center.addObserverForName(
+        // A local document may still be loading when the app is suspended.
+        val backgroundObserver = center.addObserverForName(
             name = UIApplicationDidEnterBackgroundNotification,
             `object` = null,
             queue = null
         ) { _ ->
             webViewRef?.evaluateJavaScript("window.cancelMapAnimation && window.cancelMapAnimation();", null)
-            webViewRef?.stopLoading()
             webViewRef?.hidden = true
         }
-        center.addObserverForName(
+        val foregroundObserver = center.addObserverForName(
             name = UIApplicationWillEnterForegroundNotification,
             `object` = null,
             queue = null
         ) { _ ->
             webViewRef?.hidden = false
-            webViewRef?.evaluateJavaScript("window.resumeMapAnimation && window.resumeMapAnimation();", null)
         }
         onDispose {
-            // Токены наблюдателей в этой версии Kotlin/Native не имеют
-            // экспортируемого типа; как и в PlatformPowerManager, observers
-            // живут до конца процесса. Разрываем полезную нагрузку: ссылки
-            // на WebView в колбэках контроллера, иначе он
-            // удерживает уничтоженный view после onDispose.
+            center.removeObserver(backgroundObserver)
+            center.removeObserver(foregroundObserver)
             controller?.apply {
                 onZoomIn = null
                 onZoomOut = null
@@ -88,18 +81,6 @@ actual fun CampusMapView(
                 scrollView.scrollEnabled = false
                 scrollView.bounces = false
 
-                controller?.let { ctrl ->
-                    ctrl.onZoomIn = { evaluateJavaScript("window.zoomIn && window.zoomIn();", null) }
-                    ctrl.onZoomOut = { evaluateJavaScript("window.zoomOut && window.zoomOut();", null) }
-                    ctrl.onResetView = { evaluateJavaScript("window.resetView && window.resetView();", null) }
-                    ctrl.onToggleLayer = { section, show ->
-                        evaluateJavaScript("window.setLayerVisibility && window.setLayerVisibility('$section', $show);", null)
-                    }
-                    ctrl.onSetCoordinatePlane = { show ->
-                        evaluateJavaScript("window.setCoordinatePlane && window.setCoordinatePlane($show);", null)
-                    }
-                    ctrl.onSetTheme = { json -> evaluateJavaScript("window.setThemePalette && window.setThemePalette($json);", null) }
-                }
                 webViewRef = this
             }
         },

@@ -3,11 +3,14 @@ package com.jetbrains.kmpapp.screens.map
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import kmp_app_template.shared.generated.resources.Res
 
 object MapRepository {
-    private val svgCache = mutableMapOf<String, String>()
+    private val svgCache = linkedMapOf<String, String>()
+    private val cacheLock = Mutex()
     private var allObjects: List<MapObject>? = null
 
     private val json = Json {
@@ -17,7 +20,12 @@ object MapRepository {
 
     suspend fun loadFloorSvg(campusId: String, floor: Int): String? = withContext(Dispatchers.IO) {
         val cacheKey = "$campusId-$floor"
-        svgCache[cacheKey]?.let { return@withContext it }
+        cacheLock.withLock {
+            svgCache.remove(cacheKey)?.let {
+                svgCache[cacheKey] = it
+                return@withContext it
+            }
+        }
 
         val path = floorPath(campusId, floor)
         if (path.isEmpty()) return@withContext null
@@ -25,7 +33,10 @@ object MapRepository {
         try {
             val bytes = Res.readBytes(path)
             val content = bytes.decodeToString()
-            svgCache[cacheKey] = content
+            cacheLock.withLock {
+                svgCache[cacheKey] = content
+                if (svgCache.size > 4) svgCache.remove(svgCache.keys.first())
+            }
             content
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
@@ -48,28 +59,8 @@ object MapRepository {
         }
     }
 
-    suspend fun searchRooms(query: String): List<RoomSearchResult> {
-        val trimmed = query.trim()
-        if (trimmed.length < 2) return emptyList()
-
-        val objects = loadObjects()
-        val queryLower = trimmed.lowercase()
-
-        return objects
-            .filter { it.type == "room" && it.name.lowercase().contains(queryLower) }
-            .take(15)
-            .map { obj ->
-                val (campusId, campusName, floor) = guessCampusAndFloor(obj.name)
-                RoomSearchResult(
-                    id = obj.id,
-                    name = obj.name,
-                    type = obj.type,
-                    campusId = campusId,
-                    campusName = campusName,
-                    floor = floor
-                )
-            }
-    }
+    suspend fun findRooms(rooms: List<String>): Map<String, List<RoomDestination>> =
+        withContext(Dispatchers.Default) { rooms.associateWith(RoomIndex::find) }
 
     /**
      * Реальный объём векторных карт в байтах.
@@ -82,7 +73,6 @@ object MapRepository {
     suspend fun mapsSizeBytes(): Long = withContext(Dispatchers.IO) {
         cachedMapsSize?.let { return@withContext it }
         var total = 0L
-        // Обе съёмки МП-1 лежат в приложении, поэтому обе и учитываем.
         val paths = buildList {
             add("files/maps/objects.json")
             CAMPUSES.forEach { campus ->
@@ -106,24 +96,5 @@ object MapRepository {
         "v-86" -> "files/maps/v-86/floor_$floor.svg"
         "mp-1" -> "files/maps/mp-1-new/floor_${if (floor == -1) 0 else floor}.svg"
         else -> ""
-    }
-
-    private fun guessCampusAndFloor(name: String): Triple<String, String, Int> {
-        val trimmed = name.trim()
-        // Check V-78 style: letter + hyphen + digits, e.g. "Г-302", "А-438", "В-201"
-        val v78Match = Regex("^[А-ЯA-Z]-([0-9])").find(trimmed)
-        if (v78Match != null) {
-            val floor = v78Match.groupValues[1].toIntOrNull() ?: 1
-            return Triple("v-78", "Вернадского 78", floor)
-        }
-
-        // Check 3-digit room, e.g. "127", "234", "315" -> likely S-20 or MP-1
-        val numMatch = Regex("^([0-9])").find(trimmed)
-        if (numMatch != null) {
-            val floor = numMatch.groupValues[1].toIntOrNull() ?: 1
-            return Triple("s-20", "Стромынка 20", floor)
-        }
-
-        return Triple("s-20", "Стромынка 20", 1)
     }
 }

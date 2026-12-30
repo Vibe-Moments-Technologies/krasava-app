@@ -44,6 +44,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,6 +53,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -92,14 +96,11 @@ val AppTab.isService: Boolean
     get() = isEnabled && !isFixed && this != AppTab.SERVICES
 
 @Composable
-fun FloatingDock(
+internal fun FloatingDock(
     currentTab: AppTab,
     onTabSelected: (AppTab) -> Unit,
-    onTabReselected: ((AppTab) -> Unit)? = null,
-    tabs: List<AppTab> = AppTab.entries.filter { it.isEnabled },
-    // Вкладка с открытой подстраницей: иконка превращается в стрелку «назад»,
-    // тап по ней = возврат на один уровень (через onTabReselected).
-    backModeTab: AppTab? = null,
+    activeLayer: BackLayer,
+    tabs: List<AppTab>,
     modifier: Modifier = Modifier
 ) {
     val powerManager: PlatformPowerManager = koinInject()
@@ -142,6 +143,7 @@ fun FloatingDock(
             ) {
                 displayedTabs.forEach { tab ->
                     val isSelected = tab == currentTab
+                    val arrow = isSelected && activeLayer.child != null
                     val backgroundColor by animateColorAsState(
                         if (isSelected) MaterialTheme.colorScheme.primaryContainer
                         else MaterialTheme.colorScheme.surfaceContainerHigh
@@ -168,43 +170,48 @@ fun FloatingDock(
                             .clip(RoundedCornerShape(22.dp))
                             .drawBehind { drawRect(backgroundColor) }
                             .clickable(
+                                role = if (arrow) Role.Button else Role.Tab,
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null
                             ) {
                                 if (isSelected) {
-                                    onTabReselected?.invoke(tab)
+                                    activeLayer.pop()
                                 } else {
                                     onTabSelected(tab)
+                                }
+                            }
+                            .semantics {
+                                if (arrow) contentDescription = "Назад"
+                                else {
+                                    contentDescription = tab.title
+                                    selected = isSelected
                                 }
                             }
                             .padding(horizontal = itemHorizontalPadding, vertical = itemVerticalPadding),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (halloween && tab != backModeTab) {
+                        if (halloween && !arrow) {
                             androidx.compose.material3.Text(
                                 text = tab.halloweenEmoji,
                                 modifier = Modifier
                                     .graphicsLayer { scaleX = scale; scaleY = scale }
-                                    // Эмодзи не даёт текста для скринридера — возвращаем
-                                    // название вкладки для TalkBack/VoiceOver.
-                                    .semantics { contentDescription = tab.title },
+                                    .clearAndSetSemantics {},
                                 fontSize = 22.sp
                             )
                         } else {
-                            Icon(
-                                painter = androidx.compose.ui.graphics.vector.rememberVectorPainter(if (tab == backModeTab) {
-                                    Icons.AutoMirrored.Filled.ArrowBack
-                                } else if (isSelected) {
-                                    tab.selectedIcon
-                                } else {
-                                    tab.unselectedIcon
-                                }),
-                                contentDescription = if (tab == backModeTab) "Назад" else tab.title,
-                                tint = { contentColor.value },
-                                modifier = Modifier
-                                    .size(24.dp)
-                                    .graphicsLayer { scaleX = scale; scaleY = scale }
-                            )
+                            key(arrow, isSelected) {
+                                val image = when {
+                                    arrow -> Icons.AutoMirrored.Filled.ArrowBack
+                                    isSelected -> tab.selectedIcon
+                                    else -> tab.unselectedIcon
+                                }
+                                Icon(
+                                    painter = androidx.compose.ui.graphics.vector.rememberVectorPainter(image),
+                                    contentDescription = null,
+                                    tint = { contentColor.value },
+                                    modifier = Modifier.size(24.dp).graphicsLayer { scaleX = scale; scaleY = scale }
+                                )
+                            }
                         }
                     }
                 }

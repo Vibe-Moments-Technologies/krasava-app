@@ -45,7 +45,7 @@ import kotlinx.serialization.json.Json
 import org.koin.compose.koinInject
 
 @Composable
-internal fun BannerCarousel(active: Boolean) {
+internal fun BannerCarousel() {
     val power = koinInject<PlatformPowerManager>()
     val lowPower by power.isLowPowerMode.collectAsState()
     if (lowPower) {
@@ -56,7 +56,7 @@ internal fun BannerCarousel(active: Boolean) {
     val foreground by power.isAppInForeground.collectAsState()
     val cards by feed.banners.collectAsState()
     val ready by feed.ready.collectAsState()
-    val running = active && foreground && LocalBackHandlerEnabled.current
+    val running = foreground && LocalBackHandlerEnabled.current
     if (cards.isEmpty()) {
         val unavailable by feed.unavailable.collectAsState()
         when {

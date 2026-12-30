@@ -43,6 +43,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
+import com.jetbrains.kmpapp.data.widget.isScheduleWidgetPinningSupported
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,6 +76,10 @@ fun OtherScreen(
     modifier: Modifier = Modifier
 ) {
     val activeSubScreen by viewModel.activeSubScreen.collectAsState()
+    // The launcher capability check uses IPC on Android. Keep it off the Settings transition.
+    val widgetsSupported by produceState(false) {
+        value = withContext(Dispatchers.IO) { isScheduleWidgetPinningSupported() }
+    }
     val updateResult by viewModel.updateResult.collectAsState()
     val errorThemeSeen by gamesViewModel.errorThemeSeen.collectAsState()
     val uriHandler = LocalUriHandler.current
@@ -110,6 +119,7 @@ fun OtherScreen(
                     SettingsScreen(
                         viewModel = viewModel,
                         onBack = back,
+                        widgetsSupported = widgetsSupported,
                         onOpenScheduleSettings = { viewModel.navigateToSubScreen(OtherSubScreen.SCHEDULE_SETTINGS) },
                         onOpenNotificationSettings = { viewModel.navigateToSubScreen(OtherSubScreen.NOTIFICATION_SETTINGS) },
                         onOpenInterfaceSettings = { viewModel.navigateToSubScreen(OtherSubScreen.INTERFACE_SETTINGS) },
@@ -253,7 +263,6 @@ private fun OtherMainContent(
     modifier: Modifier = Modifier
 ) {
     val savedTargets by viewModel.savedTargets.collectAsState()
-    val page by viewModel.activeSubScreen.collectAsState()
     val isCheckingUpdate by viewModel.isCheckingUpdate.collectAsState()
     val updateResult by viewModel.updateResult.collectAsState()
     val dockTabs by viewModel.dockTabs.collectAsState()
@@ -383,7 +392,7 @@ private fun OtherMainContent(
                 onClick = { onNavigate(OtherSubScreen.ABOUT) }
             )
 
-            BannerCarousel(active = page == OtherSubScreen.ROOT)
+            BannerCarousel()
             ProjectSocialLinks()
         }
     }

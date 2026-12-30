@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import com.jetbrains.kmpapp.data.ScheduleRepository
 import com.jetbrains.kmpapp.data.share.ScheduleShareInbox
@@ -132,7 +133,7 @@ private val BARE_URL = Regex("""https?://\S+""")
 
 @OptIn(androidx.compose.animation.ExperimentalAnimationApi::class)
 @Composable
-fun App() {
+fun App(onSystemBarBackground: (Boolean) -> Unit = {}) {
     val repository: ScheduleRepository = koinInject()
     val seasonalOffer by repository.seasonalThemeOffer.collectAsState()
     var pendingSeasonalOffer by remember { mutableStateOf<ThemeOverlay?>(null) }
@@ -254,6 +255,10 @@ fun App() {
 
     LaunchedEffect(colors, themeMode, lessonTypeColors) {
         com.jetbrains.kmpapp.data.widget.WidgetBridge.themeListener?.themeChanged()
+    }
+
+    LaunchedEffect(colors.background) {
+        onSystemBarBackground(colors.background.luminance() > 0.18f)
     }
 
     MaterialTheme(
@@ -708,9 +713,6 @@ fun App() {
                 )
 
                 if (!isImeVisible) {
-                    // Стрелка «назад» в доке: у вкладки с открытым сервисом
-                    // иконка раздела меняется на «назад» (тап = возврат).
-                    val backModeTab = currentTab.takeIf { layers.getValue(it).child != null }
                     FloatingDock(
                         currentTab = currentTab,
                         onTabSelected = {
@@ -719,11 +721,8 @@ fun App() {
                             if (it != AppTab.QR_SCANNER) qrFromSchedule = false
                             openTab(it)
                         },
-                        onTabReselected = { tab ->
-                            layers.getValue(tab).pop()
-                        },
+                        activeLayer = layers.getValue(currentTab),
                         tabs = dockTabs,
-                        backModeTab = backModeTab,
                         modifier = Modifier.align(Alignment.BottomCenter)
                     )
                 }

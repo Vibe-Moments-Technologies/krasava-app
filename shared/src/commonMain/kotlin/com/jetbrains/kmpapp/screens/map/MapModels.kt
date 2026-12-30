@@ -46,13 +46,10 @@ data class MapThemePalette(
     val secondary: String
 )
 
-data class RoomSearchResult(
-    val id: String,
-    val name: String,
-    val type: String,
-    val campusId: String,
-    val campusName: String,
-    val floor: Int
+data class RoomDestination(
+    val campus: Campus,
+    val floor: Int,
+    val labelIndices: List<Int>
 )
 
 val CAMPUSES = listOf(

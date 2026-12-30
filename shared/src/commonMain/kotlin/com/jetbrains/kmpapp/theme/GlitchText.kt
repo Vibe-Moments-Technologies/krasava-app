@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.luminance
@@ -160,26 +161,24 @@ fun GlitchText(
     Box(modifier = modifier) {
         Text(
             text = text,
-            modifier = Modifier.offset((-2).dp, if (halloween) 2.dp else 1.dp),
+            modifier = Modifier.clearAndSetSemantics {}.offset((-2).dp, if (halloween) 2.dp else 1.dp),
             color = if (halloween) BloodDark else GhostCyan,
             textAlign = textAlign,
             overflow = overflow,
             softWrap = softWrap,
             maxLines = maxLines,
             minLines = minLines,
-            onTextLayout = onTextLayout,
             style = merged
         )
         Text(
             text = text,
-            modifier = Modifier.offset(2.dp, if (halloween) 3.dp else (-1).dp),
+            modifier = Modifier.clearAndSetSemantics {}.offset(2.dp, if (halloween) 3.dp else (-1).dp),
             color = if (halloween) BloodRed else GhostRed,
             textAlign = textAlign,
             overflow = overflow,
             softWrap = softWrap,
             maxLines = maxLines,
             minLines = minLines,
-            onTextLayout = onTextLayout,
             style = merged
         )
         Text(

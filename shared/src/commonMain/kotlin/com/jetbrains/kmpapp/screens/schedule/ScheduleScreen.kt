@@ -73,6 +73,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jetbrains.kmpapp.screens.components.LayeredNavHost
+import com.jetbrains.kmpapp.screens.map.MapScreen
+import com.jetbrains.kmpapp.screens.map.RoomDestination
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
@@ -128,15 +130,31 @@ fun ScheduleScreen(
         screenContent = { screen, back ->
             val selection = screen as ScheduleViewModel.LessonSelection
             var search by remember(selection) { mutableStateOf<Pair<String, ScheduleTargetType>?>(null) }
-            LessonDetailScreen(
-                onSearch = { query, type -> search = query to type },
-                lesson = selection.lesson,
-                targetId = selection.targetId,
-                owner = selection.owner,
-                onBack = back,
-                onDeleteUserLesson = { lessonToDelete, scope ->
-                    viewModel.deleteUserLesson(lessonToDelete, scope)
-                    back()
+            var destination by remember(selection) { mutableStateOf<RoomDestination?>(null) }
+            LayeredNavHost(
+                screen = destination,
+                parentScreen = null,
+                onBackToParent = { destination = null },
+                swipeGestureEnabled = { false },
+                rootContent = {
+                    LessonDetailScreen(
+                        onShowMap = { destination = it },
+                        onSearch = { query, type -> search = query to type },
+                        lesson = selection.lesson,
+                        targetId = selection.targetId,
+                        owner = selection.owner,
+                        onBack = back,
+                        onDeleteUserLesson = { lessonToDelete, scope ->
+                            viewModel.deleteUserLesson(lessonToDelete, scope)
+                            back()
+                        }
+                    )
+                },
+                screenContent = { room, closeMap ->
+                    if (visible) {
+                        PlatformBackHandler(onBack = closeMap)
+                        MapScreen(destination = room as RoomDestination, onBack = closeMap)
+                    }
                 }
             )
             search?.let { (query, type) ->
