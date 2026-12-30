@@ -205,7 +205,11 @@ class WidgetSelectionEngine(
             ?: return WidgetState.empty(WidgetEmptyReason.NO_TARGET, payload.generatedAt)
 
         val lessons = target.lessons.sortedWith(lessonOrder)
-        val staleHours = staleHours(payload.generatedAt, now, staleAfterHours)
+        val staleHours = when (val checkedAt = target.checkedAt) {
+            -1L -> null
+            0L -> 0
+            else -> staleHours(checkedAt ?: payload.generatedAt, now, staleAfterHours)
+        }
 
         if (lessons.isEmpty()) {
             return WidgetState.empty(WidgetEmptyReason.NO_LESSONS, payload.generatedAt, target.title)

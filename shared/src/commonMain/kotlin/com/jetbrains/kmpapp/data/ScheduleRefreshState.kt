@@ -26,6 +26,9 @@ internal class ScheduleRefreshState(
     private val running = MutableStateFlow<Map<Job, ScheduleTarget>>(emptyMap())
     val active = running.asStateFlow()
 
+    fun lastAttemptFailed(target: ScheduleTarget): Boolean =
+        completions.value[target.id]?.let { it.target === target && it.status is RefreshStatus.Error } == true
+
     // Cancel only the selected request, never the long-lived collector or another group.
     fun cancel(target: ScheduleTarget) {
         running.value.forEach { (job, owner) -> if (owner === target) job.cancel() }

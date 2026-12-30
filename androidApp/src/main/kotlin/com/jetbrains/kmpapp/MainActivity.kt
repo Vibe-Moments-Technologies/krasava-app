@@ -16,7 +16,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.NotificationManagerCompat
-import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.lifecycleScope
 import com.jetbrains.kmpapp.data.share.ScheduleShareInbox
 import com.jetbrains.kmpapp.notifications.AndroidNotificationsEngine
@@ -80,11 +79,6 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             App()
-            // App() при композиции подключает WidgetBridge к репозиторию —
-            // после этого можно отдать снапшот виджету (аналог iOS WidgetSync).
-            LaunchedEffect(Unit) {
-                ScheduleWidgetStore.publish(this@MainActivity)
-            }
         }
     }
 
@@ -108,6 +102,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        NotificationsManager.recheck()
         // SYSTEM-тема могла измениться, пока приложение было закрыто: только
         // пересчитываем желаемую иконку, переключение останется в onStop.
         syncAppIconWanted()

@@ -56,6 +56,7 @@ final class NotificationsEngine: NotificationsManagerNotificationEngine {
             let granted = settings.authorizationStatus == .authorized ||
                 settings.authorizationStatus == .provisional
             UserDefaults.standard.set(granted, forKey: authorizedKey)
+            NotificationsManager.shared.recheck()
         }
     }
 
@@ -100,7 +101,11 @@ final class NotificationsEngine: NotificationsManagerNotificationEngine {
                 UserDefaults.standard.set(Array(scheduledLessonIds), forKey: scheduledIdsKey)
             }
             UNUserNotificationCenter.current().add(
-                UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+                UNNotificationRequest(identifier: id, content: content, trigger: trigger)) { error in
+                    if error != nil && id.hasPrefix("lesson-") {
+                        NotificationsManager.shared.invalidatePlan()
+                    }
+                }
         }
     }
 
@@ -127,19 +132,9 @@ final class NotificationsEngine: NotificationsManagerNotificationEngine {
     func areExactAlarmsEnabled() -> Bool { true }
     func requestExactAlarmPermission() {}
 
-    /// Разовая уборка при старте: снимает партию занятий, оставшуюся с
-    /// прошлого запуска (её id в памяти не сохранились). Вызывается до
-    /// первого планирования, поэтому гонки с новой партией не создаёт.
+    // Keep known reminders until a replacement is ready, including during cache recovery.
     func sweepStaleLessonReminders() {
         let center = UNUserNotificationCenter.current()
-        queue.sync {
-            let stale = Array(scheduledLessonIds)
-            scheduledLessonIds.removeAll()
-            UserDefaults.standard.removeObject(forKey: scheduledIdsKey)
-            if !stale.isEmpty {
-                center.removePendingNotificationRequests(withIdentifiers: stale)
-            }
-        }
         center.getPendingNotificationRequests { [weak self] requests in
             guard let self = self else { return }
             self.queue.sync {

@@ -140,7 +140,14 @@ struct ScheduleSelectionEngine {
         }
 
         let lessons = ordered(target.lessons)
-        let fresh = freshness(generatedAt: generatedAt, now: now, staleAfterHours: staleAfterHours)
+        let fresh: DataFreshness
+        switch target.checkedAt {
+        case -1: fresh = .fresh // Local schedules have no remote source.
+        case 0: fresh = .stale(hours: 0)
+        default:
+            let verified = target.checkedAt.map { Date(timeIntervalSince1970: Double($0) / 1000) }
+            fresh = freshness(generatedAt: verified ?? generatedAt, now: now, staleAfterHours: staleAfterHours)
+        }
 
         guard !lessons.isEmpty else {
             return WidgetPresentationState(

@@ -30,6 +30,29 @@ class WidgetSelectionEngineTest {
     // 23.10.2026, 10:00 по Москве (UTC+3).
     private val now = Instant.parse("2026-10-23T07:00:00Z")
 
+    @Test
+    fun offlineOpenKeepsSourceAgeAndSkipsIdenticalSnapshot() {
+        val group = ScheduleTarget(1, "Group", "Group")
+        val local = group.copy(id = 2, isLocal = true)
+        val older = group.copy(id = 3)
+        val combo = group.copy(id = 4, isCombo = true, comboSourceIds = listOf(1, 2, 3))
+        val targets = listOf(group, local, older, combo)
+        val times = targets.associate { target ->
+            target.id to target.widgetCheckedAt(targets) { now.toEpochMilliseconds() - it * 24 * 3600000L }
+        }
+        fun snapshot(at: Instant, previous: String? = null, selected: Int = 1) =
+            assertNotNull(WidgetSnapshotBuilder.build(targets, emptyMap(), selected, checkedAt = times,
+                now = at, previous = previous))
+        val first = snapshot(now)
+        val payload = WidgetPayloadCodec.decode(first)
+        assertNull(engine.makeState(payload, 1, now).staleHours)
+        assertNull(engine.makeState(payload, 2, now).staleHours)
+        assertEquals(72, engine.makeState(payload, 4, now).staleHours)
+        assertEquals(first, snapshot(Instant.parse("2026-10-23T12:00:00Z"), first))
+        assertTrue(first != snapshot(now, first, 3))
+        assertTrue(first != snapshot(Instant.parse("2026-10-23T21:00:00Z"), first))
+    }
+
     private fun lesson(
         id: String,
         date: String = "2026-10-23",

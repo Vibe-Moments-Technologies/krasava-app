@@ -12,6 +12,9 @@ import com.jetbrains.kmpapp.data.notifications.NotificationsManager
 import com.jetbrains.kmpapp.data.storage.AndroidContextProvider
 import com.jetbrains.kmpapp.data.widget.AndroidAppRuntimeInfo
 import com.jetbrains.kmpapp.data.widget.AppRuntimeInfo
+import com.jetbrains.kmpapp.data.widget.WidgetBridge
+import com.jetbrains.kmpapp.data.widget.WidgetThemeListener
+import com.jetbrains.kmpapp.widget.ScheduleWidgetStore
 import com.jetbrains.kmpapp.di.initKoin
 import com.jetbrains.kmpapp.notifications.AndroidNotificationsEngine
 import kotlinx.coroutines.CoroutineScope
@@ -24,6 +27,9 @@ class ScheduleApp : Application() {
         AndroidContextProvider.context = this
         // Android starts parsing the XML asynchronously. Overlap it with Koin setup.
         getSharedPreferences(com.jetbrains.kmpapp.data.storage.SCHEDULE_PREFS, MODE_PRIVATE)
+        CoroutineScope(Dispatchers.IO).launch {
+            com.jetbrains.kmpapp.data.storage.migrateScheduleFallback(this@ScheduleApp)
+        }
         // Реальная Activity нужна платформенным вызовам (скрытие клавиатуры и т.п.).
         com.jetbrains.kmpapp.screens.components.AndroidActivityHolder.install(this)
         initKoin()
@@ -41,6 +47,12 @@ class ScheduleApp : Application() {
         // где движок зарегистрирован (Android и iOS симметричны).
         NotificationsManager.setEngine(AndroidNotificationsEngine)
         repository = org.koin.core.context.GlobalContext.get().get()
+        WidgetBridge.themeListener = object : WidgetThemeListener {
+            override fun themeChanged() = scheduleChanged()
+            override fun scheduleChanged() {
+                CoroutineScope(Dispatchers.IO).launch { ScheduleWidgetStore.publish(this@ScheduleApp) }
+            }
+        }
 
         // Pre-warm Android InputMethodManager and Compose text classes on main thread idle
         android.os.Looper.myQueue().addIdleHandler {

@@ -8,11 +8,11 @@ import kotlinx.coroutines.flow.callbackFlow
 import platform.Network.*
 import platform.darwin.dispatch_get_main_queue
 
-internal actual fun networkAvailable(): Flow<Boolean> = callbackFlow {
+internal actual fun networkAvailable(): Flow<ScheduleNetwork> = callbackFlow {
     val monitor = nw_path_monitor_create()
     nw_path_monitor_set_queue(monitor, dispatch_get_main_queue())
     nw_path_monitor_set_update_handler(monitor) { path ->
-        trySend(nw_path_get_status(path) == nw_path_status_satisfied)
+        trySend(ScheduleNetwork(nw_path_get_status(path) == nw_path_status_satisfied, detectVpnActive()))
     }
     nw_path_monitor_start(monitor)
     awaitClose { nw_path_monitor_cancel(monitor) }

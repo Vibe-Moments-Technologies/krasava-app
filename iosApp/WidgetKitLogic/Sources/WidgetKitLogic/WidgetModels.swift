@@ -110,12 +110,13 @@ struct WTarget: Decodable, Equatable {
     let title: String
     let typeName: String  // «Группа» / «Преподаватель» / «Аудитория»
     let lessons: [WLesson]
+    var checkedAt: Int64? = nil
 }
 
 extension WTarget {
     // В старых данных Kotlin пропускает lessons, когда на неделю нет занятий.
     private enum CodingKeys: String, CodingKey {
-        case id, title, typeName, lessons
+        case id, title, typeName, lessons, checkedAt
     }
 
     init(from decoder: Decoder) throws {
@@ -124,6 +125,7 @@ extension WTarget {
         title = try c.decode(String.self, forKey: .title)
         typeName = try c.decode(String.self, forKey: .typeName)
         lessons = try c.decodeIfPresent([WLesson].self, forKey: .lessons) ?? []
+        checkedAt = try c.decodeIfPresent(Int64.self, forKey: .checkedAt)
     }
 }
 

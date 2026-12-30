@@ -26,6 +26,17 @@ class ScheduleRefreshStateTest {
     }
 
     @Test
+    fun recoveryRetriesOnlyFailedSourcesAndRespectsPowerSaving() = runBlocking {
+        val state = ScheduleRefreshState(Mutex(), { listOf(group) }, { null })
+        state.refresh(group) { RefreshStatus.Error(com.jetbrains.kmpapp.data.model.AppErrorCode.ERR_NO_NETWORK) }
+        assertEquals(true, needsScheduleFetch(true, 100, true, state.lastAttemptFailed(group)))
+        assertEquals(false, needsScheduleFetch(true, 100, false, state.lastAttemptFailed(group)))
+        assertEquals(false, state.lastAttemptFailed(group.copy()))
+        state.refresh(group) { RefreshStatus.Success() }
+        assertEquals(false, needsScheduleFetch(true, 100, true, state.lastAttemptFailed(group)))
+    }
+
+    @Test
     fun cancellingSelectedLoadLeavesOtherSourcesAndFutureLoadsAlone() = runBlocking {
         val other = group.copy(id = 2)
         val state = ScheduleRefreshState(Mutex(), { listOf(group, other) }, { null })

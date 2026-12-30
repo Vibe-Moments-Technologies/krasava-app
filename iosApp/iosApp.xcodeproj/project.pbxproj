@@ -547,7 +547,6 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = KrasavaWidget/KrasavaWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 32;
 				DEVELOPMENT_TEAM = "${TEAM_ID}";
 				INFOPLIST_FILE = KrasavaWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.3;
@@ -556,7 +555,6 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 26.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "${BUNDLE_ID}.widget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -572,7 +570,6 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = KrasavaWidget/KrasavaWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 32;
 				DEVELOPMENT_TEAM = "${TEAM_ID}";
 				INFOPLIST_FILE = KrasavaWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.3;
@@ -581,7 +578,6 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 26.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "${BUNDLE_ID}.widget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;

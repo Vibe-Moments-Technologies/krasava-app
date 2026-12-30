@@ -11,6 +11,9 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.datetime.TimeZone
 
 /**
  * Локальные напоминания о ближайшем занятии выбранного расписания.
@@ -67,8 +70,29 @@ object NotificationsManager {
     /** true только там, где платформа умеет показывать локальные уведомления. */
     val supportsNotifications: Boolean get() = engine != null
 
-    fun setEngine(newEngine: NotificationEngine) {
+    private data class Reminder(val id: String, val title: String, val body: String, val at: Long)
+    private data class Plan(
+        val day: kotlinx.datetime.LocalDate,
+        val zone: String,
+        val authorized: Boolean,
+        val exact: Boolean,
+        val reminders: List<Reminder>
+    )
+
+    private val lastPlan = MutableStateFlow<Plan?>(null)
+    internal val checks = MutableStateFlow(0)
+
+    fun setEngine(newEngine: NotificationEngine?) {
         engine = newEngine
+        invalidatePlan()
+        recheck()
+    }
+
+    fun recheck() = checks.update { it + 1 }
+
+    // Scheduling on iOS may fail asynchronously, after the batch has been submitted.
+    fun invalidatePlan() {
+        lastPlan.value = null
     }
 
     private var authorizationResult: ((Boolean) -> Unit)? = null
@@ -86,6 +110,7 @@ object NotificationsManager {
 
     /** Platform permission callbacks deliver the final status on the main thread. */
     fun completeAuthorization() {
+        recheck()
         val callback = authorizationResult
         authorizationResult = null
         callback?.invoke(isAuthorized())
@@ -154,41 +179,39 @@ object NotificationsManager {
      */
     fun reschedule(lessons: List<Lesson>, minutesBefore: Int) {
         val eng = engine ?: return
-        eng.cancelAll()
-        if (minutesBefore <= 0) return
-
-        val nowLocal = Clock.System.now().toLocalDateTime(scheduleTimeZone())
-        val horizonDate = nowLocal.date.plus(DatePeriod(days = DAYS_AHEAD))
-
-        var scheduled = 0
-        lessons.asSequence()
-            .filter { it.date >= nowLocal.date && it.date <= horizonDate }
+        val zone = scheduleTimeZone()
+        val now = Clock.System.now().toLocalDateTime(zone)
+        val horizon = now.date.plus(DatePeriod(days = DAYS_AHEAD))
+        val authorized = eng.isAuthorized()
+        val reminders = if (!authorized || minutesBefore <= 0) emptyList() else lessons.asSequence()
+            .filter { it.date >= now.date && it.date <= horizon }
             .sortedWith(compareBy({ it.date }, { it.bellNumber }))
-            .forEach { lesson ->
-                if (scheduled >= 60) return@forEach // ponytail: потолок 64 iOS-запросов
-                val fireAt = lessonStartMinus(lesson, minutesBefore) ?: return@forEach
-                if (fireAt <= nowLocal) return@forEach // время показа уже прошло
-                eng.schedule(
-                    id = "lesson-${lesson.date}-${lesson.bellNumber}",
-                    // Заголовок = «Через N мин» (репорт владельца): смысл
-                    // сразу при взгляде; детали — в тексте ниже.
-                    title = "Через $minutesBefore мин",
-                    subtitle = "",
-                    body = lesson.reminderText(),
-                    dateEpochMillis = fireAt.toInstant(scheduleTimeZone())
-                        .toEpochMilliseconds()
-                )
-                scheduled++
+            .mapNotNull { lesson ->
+                val fireAt = lessonStartMinus(lesson, minutesBefore) ?: return@mapNotNull null
+                if (fireAt <= now) return@mapNotNull null
+                Reminder("lesson-${lesson.date}-${lesson.bellNumber}", "Через $minutesBefore мин",
+                    lesson.reminderText(), fireAt.toInstant(zone).toEpochMilliseconds())
             }
+            .take(60)
+            .toList()
+        val plan = Plan(now.date, TimeZone.currentSystemDefault().id, authorized,
+            eng.areExactAlarmsEnabled(), reminders)
+        if (lastPlan.value == plan) return
+        lastPlan.value = plan
+        try {
+            eng.cancelAll()
+            for (item in reminders) eng.schedule(item.id, item.title, "", item.body, item.at)
+        } catch (_: Exception) {
+            invalidatePlan()
+        }
     }
 
-    /** Время показа уведомления = начало пары минус [minusMinutes]. */
     private fun lessonStartMinus(lesson: Lesson, minusMinutes: Int): LocalDateTime? {
         val parts = lesson.startTime.split(':')
         val hour = parts.getOrNull(0)?.toIntOrNull() ?: return null
         val minute = parts.getOrNull(1)?.toIntOrNull() ?: return null
         val total = hour * 60 + minute - minusMinutes
-        if (total < 0) return null // уведомление должно было уйти до полуночи
+        if (hour !in 0..23 || minute !in 0..59 || total < 0) return null // уведомление должно было уйти до полуночи
         return LocalDateTime(lesson.date, LocalTime(total / 60, total % 60))
     }
 }

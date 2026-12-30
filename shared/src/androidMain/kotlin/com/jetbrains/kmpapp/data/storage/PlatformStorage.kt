@@ -6,92 +6,93 @@ import java.io.File
 
 const val SCHEDULE_PREFS = "krasava_schedule_cache"
 
+private val fallbackLock = Any()
+private val invalidKey = Regex("[^a-zA-Z0-9._-]")
+private val temporaryDir by lazy { File(System.getProperty("java.io.tmpdir") ?: ".", "krasava_cache") }
+
+private fun fallbackDirs(context: Context?): List<File> =
+    if (context == null) listOf(temporaryDir)
+    else listOf(File(context.filesDir, "krasava_cache"), temporaryDir).distinct()
+
+@Volatile private var migrationComplete = false
+
+/** Called on IO at startup. A failed transfer is retried on the next launch. */
+fun migrateScheduleFallback(context: Context) {
+    val prefs = context.getSharedPreferences(SCHEDULE_PREFS, Context.MODE_PRIVATE)
+    val candidates = fallbackDirs(context).flatMap { it.listFiles().orEmpty().toList() }
+        .filter { it.isFile && !invalidKey.containsMatchIn(it.name) }
+        .mapNotNull { file -> file.readFallback()?.let { file to it } }
+    if (candidates.isNotEmpty()) synchronized(fallbackLock) {
+        val editor = prefs.edit()
+        val accepted = mutableMapOf<String, String>()
+        for ((file, value) in candidates) {
+            val key = file.name
+            // A concurrent remove/clear wins, as does a newer preference.
+            if (!file.isFile || key in accepted) continue
+            if (prefs.contains(key) && prefs.all[key] != value) continue
+            accepted[key] = value
+            editor.putString(key, value)
+        }
+        if (accepted.isNotEmpty() && editor.commit()) {
+            for ((file, value) in candidates) {
+                if (accepted[file.name] == value) file.delete()
+            }
+        }
+    }
+    migrationComplete = true
+}
+
+private fun File.readFallback(): String? = try {
+    readBytes().decodeToString(throwOnInvalidSequence = true)
+} catch (_: Exception) {
+    null
+}
+
 actual class PlatformStorage actual constructor() {
     private val prefs: SharedPreferences?
         get() = AndroidContextProvider.context?.getSharedPreferences(SCHEDULE_PREFS, Context.MODE_PRIVATE)
-            ?.also(::migrateFallbackToPrefs)
-
-    private val fallbackDir: File by lazy {
-        val baseDir = AndroidContextProvider.context?.filesDir ?: File(System.getProperty("java.io.tmpdir") ?: ".")
-        File(baseDir, "krasava_cache").apply { mkdirs() }
-    }
 
     actual fun saveString(key: String, value: String) {
-        val p = prefs
-        if (p != null) {
-            p.edit().putString(key, value).apply()
-            deleteFallbackFile(key)
-        } else {
-            try {
-                File(fallbackDir, sanitizeKey(key)).writeText(value)
-            } catch (_: Exception) {}
+        synchronized(fallbackLock) {
+            val p = prefs
+            if (p != null) {
+                p.edit().putString(key, value).apply()
+            } else {
+                runCatching {
+                    temporaryDir.mkdirs()
+                    File(temporaryDir, sanitizeKey(key)).writeText(value)
+                }
+            }
         }
     }
 
     actual fun getString(key: String): String? {
         val p = prefs
-        if (p != null) {
-            return p.getString(key, null)
-        }
-        return try {
-            val file = File(fallbackDir, sanitizeKey(key))
-            if (file.exists()) file.readText() else null
-        } catch (_: Exception) {
-            null
+        if (p != null && migrationComplete) return p.getString(key, null)
+        p?.getString(key, null)?.let { return it }
+        return synchronized(fallbackLock) {
+            prefs?.getString(key, null) ?: fallbackDirs(AndroidContextProvider.context).firstNotNullOfOrNull { dir ->
+                val file = File(dir, sanitizeKey(key))
+                if (file.isFile) file.readFallback() else null
+            }
         }
     }
 
     actual fun remove(key: String) {
-        val p = prefs
-        if (p != null) {
-            p.edit().remove(key).apply()
-            deleteFallbackFile(key)
-        } else {
-            deleteFallbackFile(key)
+        synchronized(fallbackLock) {
+            fallbackDirs(AndroidContextProvider.context).forEach { File(it, sanitizeKey(key)).delete() }
+            prefs?.edit()?.remove(key)?.apply()
         }
     }
 
     actual fun clearAll() {
-        prefs?.edit()?.clear()?.apply()
-        try {
-            fallbackDir.listFiles()?.forEach { it.delete() }
-        } catch (_: Exception) {}
-    }
-
-    /**
-     * Fallback-файлы писались до появления контекста (например, из виджета).
-     * Как только SharedPreferences доступны, переносим их туда и удаляем файлы,
-     * иначе значения останутся «запертыми» в krasava_cache.
-     */
-    private fun migrateFallbackToPrefs(prefs: SharedPreferences) {
-        val files = try {
-            fallbackDir.listFiles()?.filter { it.isFile }.orEmpty()
-        } catch (_: Exception) {
-            return
-        }
-        if (files.isEmpty()) return
-        val editor = prefs.edit()
-        var changed = false
-        files.forEach { file ->
-            val key = file.name
-            // sanitizeKey сохраняет обычные ключи как есть; для мутированных
-            // имён неизвестно исходное название — не угадываем.
-            if (sanitizeKey(key) == key && !prefs.contains(key)) {
-                try {
-                    editor.putString(key, file.readText())
-                    changed = true
-                } catch (_: Exception) {}
+        synchronized(fallbackLock) {
+            fallbackDirs(AndroidContextProvider.context).forEach { dir ->
+                dir.listFiles()?.forEach { it.delete() }
             }
-            try { file.delete() } catch (_: Exception) {}
+            prefs?.edit()?.clear()?.apply()
         }
-        if (changed) editor.apply()
     }
 
-    private fun deleteFallbackFile(key: String) {
-        try {
-            File(fallbackDir, sanitizeKey(key)).delete()
-        } catch (_: Exception) {}
-    }
-
-    private fun sanitizeKey(key: String): String = key.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+    private fun sanitizeKey(key: String): String = key.replace(invalidKey, "_")
 }

@@ -63,7 +63,9 @@ data class WidgetTarget(
     // Старые версии виджета iOS требуют массив даже на неделе без занятий.
     @OptIn(ExperimentalSerializationApi::class)
     @EncodeDefault(EncodeDefault.Mode.ALWAYS)
-    val lessons: List<WidgetLesson> = emptyList()
+    val lessons: List<WidgetLesson> = emptyList(),
+    // null = old snapshot, -1 = local only, 0 = source never verified.
+    val checkedAt: Long? = null
 )
 
 /**
@@ -102,6 +104,14 @@ data class WidgetPayload(
     val typeColorOverrides: Map<String, WidgetTypeColor> = emptyMap()
 )
 
+internal fun ScheduleTarget.widgetCheckedAt(targets: List<ScheduleTarget>, checked: (Int) -> Long): Long =
+    when {
+        isCombo -> targets.filter { it.id in comboSourceIds && !it.isLocal }
+            .minOfOrNull { checked(it.id) } ?: -1L
+        isLocal -> -1L
+        else -> checked(id)
+    }
+
 object WidgetSnapshotBuilder {
     /** На сколько дней вперёд пишем пары. Неделя — с запасом на «Только сегодня». */
     const val DAYS_AHEAD = 7
@@ -112,24 +122,35 @@ object WidgetSnapshotBuilder {
         lessonsByTarget: Map<Int, List<Lesson>>,
         notificationsTargetId: Int?,
         typeColorOverrides: Map<LessonType, LessonColor> = emptyMap(),
-        hiddenLessonIdsByTarget: Map<Int, Set<String>> = emptyMap()
+        hiddenLessonIdsByTarget: Map<Int, Set<String>> = emptyMap(),
+        checkedAt: Map<Int, Long> = emptyMap(),
+        previous: String? = null,
+        unavailableIds: Set<Int> = emptySet(),
+        now: kotlin.time.Instant = kotlin.time.Clock.System.now()
     ): String? {
         if (targets.isEmpty()) return null
-        val today = kotlin.time.Clock.System.now()
-            .toLocalDateTime(scheduleTimeZone()).date
+        val zone = scheduleTimeZone()
+        val today = now.toLocalDateTime(zone).date
         val lastDay = today + DatePeriod(days = DAYS_AHEAD - 1)
 
+        val old = WidgetPayloadCodec.decode(previous)
         val payload = WidgetPayload(
-            generatedAt = kotlin.time.Clock.System.now().toEpochMilliseconds(),
+            generatedAt = now.toEpochMilliseconds(),
             defaultTargetId = notificationsTargetId
                 ?.takeIf { id -> targets.any { it.id == id } }
                 ?: targets.first().id,
             targets = targets.map { target ->
+                if (target.id in unavailableIds) {
+                    old?.targets?.firstOrNull { it.id == target.id }?.let {
+                        return@map it.copy(checkedAt = it.checkedAt ?: old.generatedAt)
+                    }
+                }
                 val hiddenIds = hiddenLessonIdsByTarget[target.id].orEmpty()
                 WidgetTarget(
                     id = target.id,
                     title = target.targetTitle,
                     typeName = target.displayTypeName,
+                    checkedAt = checkedAt[target.id],
                     lessons = lessonsByTarget[target.id]
                         ?.filter { it.date >= today && it.date <= lastDay }
                         ?.orderedForDisplay(hiddenIds)
@@ -148,6 +169,9 @@ object WidgetSnapshotBuilder {
                 )
             }
         )
+        if (old != null && kotlin.time.Instant.fromEpochMilliseconds(old.generatedAt).toLocalDateTime(zone).date == today &&
+            old.copy(generatedAt = payload.generatedAt) == payload
+        ) return previous
         return Json.encodeToString(payload)
     }
 
@@ -182,13 +206,21 @@ object WidgetBridge {
         repository?.awaitScheduleCache()
     }
 
-    fun payloadJson(): String? {
+    /** null keeps the previous snapshot, an empty string explicitly removes it. */
+    fun payloadJson(previous: String?): String? {
         val repo = repository ?: return null
         if (!repo.isScheduleCacheReady) return null
+        val targets = repo.savedTargets.value
+        if (targets.isEmpty()) return ""
+        val lessons = repo.displayLessonsByTarget.value
+        if (targets.any { it.id !in lessons }) return null
         return try {
             WidgetSnapshotBuilder.build(
-                targets = repo.savedTargets.value,
-                lessonsByTarget = repo.displayLessonsByTarget.value,
+                targets = targets,
+                lessonsByTarget = lessons,
+                previous = previous,
+                unavailableIds = targets.filter(repo::hasUnreadableCache).mapTo(mutableSetOf()) { it.id },
+                checkedAt = targets.associate { it.id to it.widgetCheckedAt(targets, repo::checkedAt) },
                 notificationsTargetId = repo.notificationsTargetId.value,
                 typeColorOverrides = repo.lessonTypeColors.value,
                 hiddenLessonIdsByTarget = repo.hiddenLessonsByTarget.value
@@ -236,6 +268,7 @@ internal data class IosWidgetTheme(
 
 interface WidgetThemeListener {
     fun themeChanged()
+    fun scheduleChanged()
 }
 
 internal fun forcedWidgetDark(mode: ThemeMode): Boolean? = when (mode) {

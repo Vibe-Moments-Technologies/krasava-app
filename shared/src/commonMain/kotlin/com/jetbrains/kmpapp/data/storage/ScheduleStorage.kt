@@ -247,7 +247,7 @@ class ScheduleStorage(
      * [kotlinx.coroutines.flow.distinctUntilChanged] гасит повторы, так что
      * дальше уходит только реальная смена суток.
      */
-    private val todayFlow: StateFlow<kotlinx.datetime.LocalDate> =
+    internal val todayFlow: StateFlow<kotlinx.datetime.LocalDate> =
         flow {
             while (true) {
                 emit(DateUtils.today())
@@ -419,7 +419,13 @@ class ScheduleStorage(
     private var remainingCacheRestore: Job? = null
     private var cacheGeneration = 0
 
+    internal var targetsReadFailed = false
+        private set
+    private val failedCache = MutableStateFlow<Set<Int>>(emptySet())
+    internal fun cacheReadFailed(id: Int) = id in failedCache.value && getLessons(id) == null
+
     private val lastSyncTimes = MutableStateFlow<Map<Int, Long>>(emptyMap())
+    internal val syncTimes = lastSyncTimes.asStateFlow()
 
     init {
         loadPersistedState()
@@ -634,12 +640,9 @@ class ScheduleStorage(
         // Restore saved targets
         val targets: List<ScheduleTarget> = try {
             val targetsJson = platformStorage.getString(KEY_SAVED_TARGETS)
-            if (!targetsJson.isNullOrBlank()) {
-                try { json.decodeFromString(targetsJson) } catch (_: Throwable) { emptyList() }
-            } else {
-                emptyList()
-            }
-        } catch (_: Throwable) {
+            if (targetsJson == null) emptyList() else json.decodeFromString(targetsJson)
+        } catch (_: Exception) {
+            targetsReadFailed = true
             emptyList()
         }
         val restoredTargets = targets.map { target ->
@@ -661,7 +664,7 @@ class ScheduleStorage(
         // среди сохранённых расписаний. Иначе отключаем уведомления и просим
         // выбрать цель вручную — вместо тихой работы с несуществующим targetId.
         val notificationTarget = _notificationsTargetId.value
-        if (_notificationsEnabled.value &&
+        if (!targetsReadFailed && _notificationsEnabled.value &&
             notificationTarget != null &&
             restoredTargets.none { it.id == notificationTarget }
         ) {
@@ -714,9 +717,9 @@ class ScheduleStorage(
         for (target in targets) {
             try {
                 val data = platformStorage.getString(KEY_LESSONS_PREFIX + target.id)
-                if (!data.isNullOrBlank()) put(target.id, json.decodeFromString<List<Lesson>>(data))
+                if (data != null) put(target.id, json.decodeFromString<List<Lesson>>(data))
             } catch (_: Exception) {
-                // A damaged entry must not prevent other schedules from loading.
+                failedCache.update { it + target.id }
             }
         }
     }
@@ -1738,6 +1741,7 @@ class ScheduleStorage(
             if (list.any { it.id == target.id }) list
             else list + target
         }
+        targetsReadFailed = false
         selectTarget(target)
         if (_notificationsEnabled.value && _notificationsTargetId.value == null) {
             _notificationsTargetId.value = target.id
@@ -1850,6 +1854,7 @@ class ScheduleStorage(
             _notificationsTargetId.value = fallback
             persistNotificationsTargetId(fallback)
         }
+        failedCache.update { it - idsToRemove }
         idsToRemove.forEach { id ->
             lastSyncTimes.update { it - id }
             platformStorage.remove(KEY_LESSONS_PREFIX + id)
@@ -2090,6 +2095,7 @@ class ScheduleStorage(
     }
 
     fun clearCache() {
+        failedCache.value = emptySet()
         cacheGeneration++
         _cachedLessons.value = emptyMap()
         lastSyncTimes.value = emptyMap()
@@ -2102,6 +2108,8 @@ class ScheduleStorage(
     }
 
     fun resetAllData() {
+        targetsReadFailed = false
+        failedCache.value = emptySet()
         cacheGeneration++
         val cheatsAgreedBefore = _cheatsAgreed.value
         val cheatsBlockedBefore = _cheatsBlocked.value

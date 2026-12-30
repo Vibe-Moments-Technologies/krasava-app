@@ -112,17 +112,15 @@ class ScheduleViewModel internal constructor(
     private val _currentMinutes = MutableStateFlow(DateUtils.currentTimeMinutes())
     val currentMinutes: StateFlow<Int> = _currentMinutes.asStateFlow()
 
-    // VPN ломает доступ к серверам МИРЭА (только с IP России) —
-    // обновляется существующим 30-секундным тиком, UI показывает плашку.
-    private val _isVpnActive = MutableStateFlow(false)
-    val isVpnActive: StateFlow<Boolean> = _isVpnActive.asStateFlow()
+    val isVpnActive = repository.vpnActive.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     private val visible = MutableStateFlow(false)
     fun setVisible(value: Boolean) { visible.value = value }
 
     init {
         viewModelScope.launch {
-            vpnWarningEnabled.collectLatest { if (!it) _vpnDismissed.value = false }
+            combine(isVpnActive, vpnWarningEnabled) { active, enabled -> active && enabled }
+                .collectLatest { if (!it) _vpnDismissed.value = false }
         }
         viewModelScope.launch {
             priorityHistory = historyStore.load()
@@ -139,13 +137,12 @@ class ScheduleViewModel internal constructor(
         }
 
         viewModelScope.launch {
-            combine(repository.appForeground, visible, vpnWarningEnabled) { fg, shown, warn -> (fg && shown) to warn }.collectLatest { (foreground, warn) ->
+            combine(repository.appForeground, visible) { fg, shown -> fg && shown }.collectLatest { foreground ->
                 while (foreground) {
                     val lowPower = repository.isLowPowerMode.value
                     _today.value = DateUtils.today()
                     _currentMinutes.value = DateUtils.currentTimeMinutes()
-                    _isVpnActive.value = warn && com.jetbrains.kmpapp.data.network.detectVpnActive()
-                    if (!_isVpnActive.value || !vpnWarningEnabled.value) _vpnDismissed.value = false
+                    repository.checkVpn()
                     val interval = if (lowPower) 60_000L else 30_000L
                     val sleepTime = interval - kotlin.time.Clock.System.now().toEpochMilliseconds() % interval
                     kotlinx.coroutines.delay(sleepTime)

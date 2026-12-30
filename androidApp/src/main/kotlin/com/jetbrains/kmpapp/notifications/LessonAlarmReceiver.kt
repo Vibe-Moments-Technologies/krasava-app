@@ -11,6 +11,11 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.jetbrains.kmpapp.R
+import com.jetbrains.kmpapp.ScheduleApp
+import com.jetbrains.kmpapp.data.notifications.NotificationsManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 /** Срабатывание будильника: показывает уведомление о ближайшей паре. */
 class LessonAlarmReceiver : BroadcastReceiver() {
@@ -58,5 +63,19 @@ class LessonAlarmReceiver : BroadcastReceiver() {
         const val EXTRA_TITLE = "title"
         const val EXTRA_BODY = "body"
         private const val CHANNEL_ID = "lesson_reminders"
+    }
+}
+
+class RestoreRemindersReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val pending = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                NotificationsManager.invalidatePlan()
+                ScheduleApp.repository.reconcileReminders()
+            } finally {
+                pending.finish()
+            }
+        }
     }
 }

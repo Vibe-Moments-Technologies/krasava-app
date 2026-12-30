@@ -21,6 +21,8 @@ import com.jetbrains.kmpapp.data.model.forComboSource
 import com.jetbrains.kmpapp.data.model.orderedForDisplay
 import com.jetbrains.kmpapp.data.model.withoutHiddenLessons
 import com.jetbrains.kmpapp.data.network.networkAvailable
+import com.jetbrains.kmpapp.data.network.ScheduleNetwork
+import com.jetbrains.kmpapp.data.network.detectVpnActive
 import kotlinx.coroutines.flow.distinctUntilChanged
 import com.jetbrains.kmpapp.data.share.ScheduleShareCodec
 import com.jetbrains.kmpapp.data.share.SharedSchedule
@@ -61,6 +63,14 @@ class ScheduleRepository(
     private val refreshState = ScheduleRefreshState(
         storage.scheduleMutationMutex, { savedTargets.value }, storage::getLessons
     )
+    private val network = MutableStateFlow<ScheduleNetwork?>(null)
+    internal val vpnActive = network.map { it?.vpn == true }.distinctUntilChanged()
+
+    internal fun checkVpn() {
+        val vpn = detectVpnActive()
+        network.update { it?.copy(vpn = vpn) }
+    }
+
     private val notificationRescheduleMutex = Mutex()
 
     internal val appForeground = powerManager.isAppInForeground
@@ -291,95 +301,58 @@ class ScheduleRepository(
         }
     }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
-    internal val isScheduleCacheReady: Boolean get() = storage.isScheduleCacheReady
+    internal val widgetChanges = combine(
+        displayLessonsByTarget, hiddenLessonsByTarget, notificationsTargetId, lessonTypeColors, storage.syncTimes
+    ) { _, _, _, _, _ -> Unit }
+
+    internal val isScheduleCacheReady: Boolean get() = storage.isScheduleCacheReady && !storage.targetsReadFailed
+    internal fun checkedAt(id: Int) = storage.getLastSyncTime(id)
+    internal fun hasUnreadableCache(target: ScheduleTarget) =
+        storage.cacheReadFailed(target.id) || target.comboSourceIds.any(storage::cacheReadFailed)
 
     internal suspend fun awaitScheduleCache() = storage.awaitScheduleCache()
 
+    private var scheduledTargetId: Int? = null
+
     init {
-        // Единая точка перепланирования напоминаний: кэш расписания, выбранная
-        // цель, тумблер или минуты — любое изменение (и старт приложения)
-        // пересчитывают партию уведомлений. Лишние пересчёты дешёвые: движок
-        // начинает с cancelAll.
         scope.launch {
-            var scheduledTargetId: Int? = null
-            var notificationStateInitialized = false
-            // combine принимает максимум 5 потоков — настройки свёрнуты в тройку.
-            val notifSettings = combine(
-                storage.notificationsEnabled,
-                storage.notifyMinutesBefore,
-                storage.hideAdditionalLessons
-            ) { enabled, minutes, hideAdditional -> Triple(enabled, minutes, hideAdditional) }
-            combine(
-                displayLessonsByTarget,
-                storage.selectedTarget,
-                storage.notificationsTargetId,
-                notifSettings,
-                storage.hiddenLessons
-            ) { lessons, activeTarget, notificationTargetId, (enabled, minutes, hideAdditional), hidden ->
-                NotificationsPayload(
-                    lessons,
-                    activeTarget,
-                    enabled,
-                    minutes,
-                    notificationTargetId,
-                    hideAdditional,
-                    hidden
-                )
-            }.collect { p ->
-                notificationRescheduleMutex.withLock {
-                    val target = p.notificationTargetId?.let { id ->
-                        p.activeTarget?.takeIf { it.id == id }
-                            ?: storage.savedTargets.value.firstOrNull { it.id == id }
-                    } ?: p.activeTarget?.also {
-                        // Миграция старых установок: раньше отдельной цели не было,
-                        // берём активное расписание и фиксируем его явно.
-                        storage.setNotificationsTargetId(it.id)
-                    }
-                    val hiddenIds = target?.let { storage.hiddenLessonIdsFor(it, p.hiddenLessons) }.orEmpty()
-                    val targetLessons = target?.let { p.lessons[it.id] }
-                        ?.let { list ->
-                            val filtered = if (p.hideAdditionalLessons) {
-                                list.filter { lesson -> lesson.lessonType != LessonType.ADDITIONAL }
-                            } else {
-                                list
-                            }
-                            filtered.withoutHiddenLessons(hiddenIds).orderedForDisplay(hiddenIds)
-                                .distinctBy { lesson -> lesson.date to lesson.bellNumber }
-                        }
-                    when {
-                        !p.enabled || target == null -> {
-                            NotificationsManager.reschedule(emptyList(), p.minutes) // снимает всё
-                            scheduledTargetId = null
-                        }
-                        targetLessons != null -> {
-                            NotificationsManager.reschedule(targetLessons, p.minutes)
-                            scheduledTargetId = target.id
-                        }
-                        scheduledTargetId != target.id -> {
-                            // Кэш ещё не загружен: не сносить рабочую партию при
-                            // временной ошибке. При смене цели после инициализации
-                            // убираем старые напоминания, чтобы не оставить чужую цель.
-                            if (notificationStateInitialized) {
-                                NotificationsManager.reschedule(emptyList(), p.minutes)
-                            }
-                            scheduledTargetId = target.id
-                        }
-                    }
-                    notificationStateInitialized = true
-                }
-            }
+            val settings = combine(storage.notificationsEnabled, storage.notifyMinutesBefore,
+                storage.notificationsTargetId, storage.hideAdditionalLessons) { _, _, _, _ -> Unit }
+            val clock = combine(storage.todayFlow, appForeground, NotificationsManager.checks) { _, _, _ -> Unit }
+            combine(displayLessonsByTarget, storage.savedTargets, settings, storage.hiddenLessons, clock) {
+                _, _, _, _, _ -> Unit
+            }.collect { reconcileReminders() }
         }
     }
 
-    private data class NotificationsPayload(
-        val lessons: Map<Int, List<Lesson>>,
-        val activeTarget: com.jetbrains.kmpapp.data.model.ScheduleTarget?,
-        val enabled: Boolean,
-        val minutes: Int,
-        val notificationTargetId: Int?,
-        val hideAdditionalLessons: Boolean,
-        val hiddenLessons: Map<String, Set<String>>
-    )
+    // Also called from the Android receiver after a reboot or a system scheduler change.
+    suspend fun reconcileReminders() = notificationRescheduleMutex.withLock {
+        if (storage.targetsReadFailed) return@withLock
+        val targets = savedTargets.value
+        val target = targets.firstOrNull { it.id == notificationsTargetId.value }
+        val minutes = storage.notifyMinutesBefore.value
+        if (!notificationsEnabled.value || target == null) {
+            NotificationsManager.reschedule(emptyList(), minutes)
+            scheduledTargetId = null
+            return@withLock
+        }
+        if (!target.isLocal || target.isCombo) {
+            for (source in remoteSources(target)) storage.awaitCachedLessons(source.id)
+        }
+        if (hasUnreadableCache(target)) {
+            if (scheduledTargetId != null && scheduledTargetId != target.id) {
+                NotificationsManager.reschedule(emptyList(), minutes)
+            }
+            return@withLock
+        }
+        val hidden = storage.hiddenLessonIdsFor(target)
+        val lessons = lessonsForTarget(target, targets, storage.cachedLessons.value,
+            storage.hideAdditionalLessons.value, storage.userLessons.value, storage.userLessonsEnabled.value)
+            .withoutHiddenLessons(hidden).orderedForDisplay(hidden)
+            .distinctBy { it.date to it.bellNumber }
+        NotificationsManager.reschedule(lessons, minutes)
+        scheduledTargetId = target.id
+    }
 
     fun setThemeOverlay(overlay: ThemeOverlay) = storage.setThemeOverlay(overlay)
     fun setMatrixTheme(enabled: Boolean) = storage.setMatrixTheme(enabled)
@@ -463,24 +436,28 @@ class ScheduleRepository(
 
     init {
         scope.launch {
+            appForeground.collectLatest { visible ->
+                if (visible) networkAvailable().collect { network.value = it }
+                else network.value = null
+            }
+        }
+        scope.launch {
             storage.selectedTarget.collectLatest { target ->
                 _errorMessage.value = null
                 _refreshStatus.value = null
                 if (target == null || target.isLocal && !target.isCombo) return@collectLatest
-                appForeground.collectLatest { visible ->
-                    if (visible) {
-                        combine(networkAvailable(), isLowPowerMode, DebugConfig.isOfflineSimulated) { online, saving, simulated ->
-                            (online && !simulated) to saving
-                        }.distinctUntilChanged().collect { (online, _) ->
-                            if (online) {
-                                refreshSchedule(target, automatic = true)
-                            } else {
-                                val sources = remoteSources(target)
-                                sources.forEach { storage.awaitCachedLessons(it.id) }
-                                if (sources.isNotEmpty() && sources.all { storage.getLessons(it.id).isNullOrEmpty() }) {
-                                    _errorMessage.value = "Проверь подключение к интернету и попробуй снова."
-                                }
-                            }
+                combine(network, isLowPowerMode, DebugConfig.isOfflineSimulated) { path, saving, simulated ->
+                    (if (simulated && path != null) ScheduleNetwork(false) else path) to saving
+                }.distinctUntilChanged().collectLatest pathChanged@{ (path, _) ->
+                    if (path == null) return@pathChanged
+                    if (path.online) {
+                        if (!path.validated) kotlinx.coroutines.delay(500)
+                        refreshSchedule(target, automatic = true)
+                    } else {
+                        val sources = remoteSources(target)
+                        sources.forEach { storage.awaitCachedLessons(it.id) }
+                        if (sources.isNotEmpty() && sources.all { storage.getLessons(it.id).isNullOrEmpty() }) {
+                            _errorMessage.value = "Проверь подключение к интернету и попробуй снова."
                         }
                     }
                 }
@@ -582,7 +559,8 @@ class ScheduleRepository(
             !automatic || needsScheduleFetch(
                 hasCache = !storage.getLessons(source.id).isNullOrEmpty(),
                 ageMs = Clock.System.now().toEpochMilliseconds() - storage.getLastSyncTime(source.id),
-                backgroundSyncAllowed = powerManager.isAppInForeground.value && !powerManager.isLowPowerMode.value
+                backgroundSyncAllowed = powerManager.isAppInForeground.value && !powerManager.isLowPowerMode.value,
+                retryFailure = refreshState.lastAttemptFailed(source)
             )
         }
         if (requested.isEmpty()) return
@@ -807,8 +785,9 @@ internal fun expandUserLessons(rules: List<UserLesson>, today: LocalDate = DateU
     return result.sortedWith(compareBy({ it.date }, { it.bellNumber }))
 }
 
-internal fun needsScheduleFetch(hasCache: Boolean, ageMs: Long, backgroundSyncAllowed: Boolean): Boolean =
-    !hasCache || (backgroundSyncAllowed && ageMs !in 0L until 30 * 60 * 1000L)
+internal fun needsScheduleFetch(
+    hasCache: Boolean, ageMs: Long, backgroundSyncAllowed: Boolean, retryFailure: Boolean = false
+): Boolean = !hasCache || (backgroundSyncAllowed && (retryFailure || ageMs !in 0L until 30 * 60 * 1000L))
 
 internal fun mergeRefreshedLessons(
     old: List<Lesson>?, fresh: List<Lesson>, today: LocalDate,

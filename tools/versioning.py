@@ -20,7 +20,7 @@ github.run_id (~34e9) НЕ подходит — превышает Int32 и ло
 
 Команды:
   resolve — вычислить версию и вывести в $GITHUB_OUTPUT (файлы не трогает)
-  prepare — resolve + патч AppVersion.kt / androidApp/build.gradle.kts / Info.plist
+  prepare — resolve + патч AppVersion.kt / androidApp/build.gradle.kts / Config.xcconfig
 
 Версия в репозитории живёт ТОЛЬКО в AppVersion.RELEASE_VERSION (линия
 разработки, YY.X). Полные версии с суффиксами в репо не коммитятся — их
@@ -38,7 +38,7 @@ from pathlib import Path
 
 APP_VERSION_FILE = "shared/src/commonMain/kotlin/com/jetbrains/kmpapp/data/model/AppVersion.kt"
 GRADLE_FILE = "androidApp/build.gradle.kts"
-PLIST_FILE = "iosApp/iosApp/Info.plist"
+XCCONFIG_FILE = "iosApp/Configuration/Config.xcconfig"
 
 # v26.10 | v26.10.1 | v26.10-beta.1 | v26.10-rc.2
 TAG_RE = re.compile(r"^v(\d+\.\d+(?:\.\d+)?)(?:-(beta|rc)\.(\d+))?$")
@@ -155,15 +155,19 @@ def patch_files(info):
     path.write_text(g, encoding="utf-8")
     print(f"patched {GRADLE_FILE}")
 
-    # 3) Info.plist: числовая база версии + числовой код сборки
-    path = Path(PLIST_FILE)
-    p = path.read_text(encoding="utf-8")
-    p = re.sub(r'(<key>CFBundleShortVersionString</key>\s*<string>)[^<]+(</string>)',
-               rf'\g<1>{numeric_core(info["version"])}\g<2>', p)
-    p = re.sub(r'(<key>CFBundleVersion</key>\s*<string>)[^<]+(</string>)',
-               rf'\g<1>{info["build_id"]}\g<2>', p)
-    path.write_text(p, encoding="utf-8")
-    print(f"patched {PLIST_FILE}")
+    # 3) Общие настройки Xcode для приложения и расширения WidgetKit.
+    path = Path(XCCONFIG_FILE)
+    config = path.read_text(encoding="utf-8")
+    for key, value in (
+        ("MARKETING_VERSION", numeric_core(info["version"])),
+        ("CURRENT_PROJECT_VERSION", info["build_id"]),
+    ):
+        config, count = re.subn(rf"^[ \t]*{key}[ \t]*=.*$", f"{key}={value}",
+                                config, flags=re.MULTILINE)
+        if count != 1:
+            sys.exit(f"В {path} ожидалась одна строка {key}, найдено: {count}")
+    path.write_text(config, encoding="utf-8")
+    print(f"patched {path}")
 
 
 def emit(info):

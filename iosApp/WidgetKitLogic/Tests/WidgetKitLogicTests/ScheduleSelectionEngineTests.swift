@@ -413,6 +413,15 @@ final class ScheduleSelectionEngineTests: XCTestCase {
         XCTAssertNotNil(s.primaryLesson)
     }
 
+    func testOfflineSnapshotUsesSourceAge() {
+        let now = moment("2026-10-21 15:00")
+        var saved = target(twoDays)
+        saved.checkedAt = Int64(now.addingTimeInterval(-48 * 3600).timeIntervalSince1970 * 1000)
+        XCTAssertEqual(engine.makeState(target: saved, now: now, generatedAt: now).freshness, .stale(hours: 48))
+        saved.checkedAt = -1
+        XCTAssertEqual(engine.makeState(target: saved, now: now, generatedAt: now).freshness, .fresh)
+    }
+
     func testFreshDataIsNotMarked() {
         let s = state(twoDays, at: "2026-10-21 15:00", generatedAt: "2026-10-21 14:00")
         XCTAssertEqual(s.freshness, .fresh)

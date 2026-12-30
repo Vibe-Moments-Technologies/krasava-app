@@ -425,7 +425,7 @@ private fun LargeContent(
         val staleHours = state.staleHours
         if (staleHours != null) {
             Spacer(modifier = GlanceModifier.height(6.dp))
-            Label("Данные устарели · $staleHours ч", palette.mutedText, 9)
+            Label(if (staleHours == 0) "Нет даты обновления" else "Данные устарели · $staleHours ч", palette.mutedText, 9)
         }
     }
 }

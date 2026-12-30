@@ -31,6 +31,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -238,6 +239,16 @@ fun App() {
             ThemeOverlay.NEW_YEAR -> if (isDark) NewYearDarkColors else NewYearLightColors
             ThemeOverlay.COFFEE -> if (isDark) CoffeeDarkColors else CoffeeLightColors
             ThemeOverlay.NONE -> if (isDark) DarkColors else LightColors
+        }
+    }
+
+    LaunchedEffect(repository) {
+        val bridge = com.jetbrains.kmpapp.data.widget.WidgetBridge
+        bridge.attach(repository)
+        repository.awaitScheduleCache()
+        repository.widgetChanges.collectLatest {
+            kotlinx.coroutines.delay(200)
+            bridge.themeListener?.scheduleChanged()
         }
     }
 
@@ -576,8 +587,6 @@ fun App() {
             }
 
             LaunchedEffect(Unit) {
-                // Мост для виджетов: платформенный код забирает снапшот через него.
-                com.jetbrains.kmpapp.data.widget.WidgetBridge.attach(repository)
                 // Запуск приложения: счётчик для просьбы о звезде/отзыве
                 // (показывается на 8-м запуске, см. ReviewPromptPolicy).
                 repository.registerAppLaunch()
