@@ -29,8 +29,11 @@ data class ScheduleTarget(
     val type: ScheduleTargetType
         get() = ScheduleTargetType.fromId(scheduleTarget)
 
+    val isDemo: Boolean get() = isLocal && id == DemoSchedule.ID
+
     val displayTypeName: String
         get() = when {
+            isDemo -> "Демо"
             isCombo -> "Комбо"
             isImported -> "Импорт"
             isLocal -> "Своё"

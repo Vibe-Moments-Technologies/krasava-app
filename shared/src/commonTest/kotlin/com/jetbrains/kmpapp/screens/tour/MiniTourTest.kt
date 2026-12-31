@@ -1,16 +1,36 @@
 package com.jetbrains.kmpapp.screens.tour
 
 import androidx.compose.ui.geometry.Rect
+import com.jetbrains.kmpapp.data.model.Lesson
+import com.jetbrains.kmpapp.data.model.LessonType
+import com.jetbrains.kmpapp.data.model.ScheduleSlot
 import com.jetbrains.kmpapp.screens.other.OtherTours
+import com.jetbrains.kmpapp.screens.schedule.firstShownLesson
 import com.jetbrains.kmpapp.screens.schedule.lessonTour
 import com.jetbrains.kmpapp.screens.schedule.scheduleTour
 import com.jetbrains.kmpapp.screens.services.ServiceTours
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class MiniTourTest {
+    @Test
+    fun lessonStepSkipsGapsHiddenLessonsAndCardsOutsideTheViewport() {
+        val gap = ScheduleSlot.Empty(1, "09:00", "10:30")
+        val lesson = Lesson("a", "Test", LessonType.LECTURE, emptyList(), emptyList(), 2,
+            "10:40", "12:10", LocalDate(2026, 12, 21))
+        val card = ScheduleSlot.Active(2, lesson.startTime, lesson.endTime, listOf(lesson))
+        val parallel = card.copy(lessons = listOf(lesson, lesson.copy(id = "b")))
+        val hidden = setOf("a")
+        assertNull(listOf(gap).firstShownLesson(emptySet()) { true })
+        assertNull(listOf(gap, card).firstShownLesson(hidden) { true })
+        assertNull(listOf(card).firstShownLesson(emptySet()) { false })
+        assertEquals(card, listOf(gap, card).firstShownLesson(emptySet()) { true })
+        assertEquals(parallel, listOf(parallel).firstShownLesson(hidden) { true })
+    }
+
     @Test
     fun disablingKeepsHistoryAndResetPreservesTheSwitch() {
         assertEquals(TourPreferences(), TourPreferences.decode(null))

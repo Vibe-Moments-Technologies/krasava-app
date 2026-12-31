@@ -397,15 +397,16 @@ fun NotificationSettingsPage(
     }
 
     if (showTargetDialog) {
+        val reminderTargets = savedTargets.filterNot { it.isDemo }
         AppAlertDialog(
             onDismissRequest = { showTargetDialog = false },
             title = { GlitchText("Расписание для уведомлений") },
             text = {
-                if (savedTargets.isEmpty()) {
-                    GlitchText("Сначала добавьте хотя бы одно расписание.")
+                if (reminderTargets.isEmpty()) {
+                    GlitchText("Добавьте расписание для уведомлений. Для демогруппы напоминания отключены.")
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        savedTargets.forEach { target ->
+                        reminderTargets.forEach { target ->
                             PickerOption(target.fullTitle.ifBlank { target.targetTitle }, target.id == notificationsTargetId,
                                 target.displayTypeName) {
                                 viewModel.setNotificationsTargetId(target.id)

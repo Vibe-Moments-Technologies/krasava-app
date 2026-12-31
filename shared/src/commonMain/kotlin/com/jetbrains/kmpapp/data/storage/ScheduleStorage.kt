@@ -660,6 +660,7 @@ class ScheduleStorage(
         }
         val restoredTargets = targets.map { target ->
             if (target.isLocal &&
+                !target.isDemo &&
                 !target.isCombo &&
                 !target.isImported &&
                 !target.targetTitle.contains('*') &&
@@ -1746,7 +1747,7 @@ class ScheduleStorage(
         }
         if (!targetWritesBlocked) targetsReadFailed = false
         selectTarget(target)
-        if (_notificationsEnabled.value && _notificationsTargetId.value == null) {
+        if (!target.isDemo && _notificationsEnabled.value && _notificationsTargetId.value == null) {
             _notificationsTargetId.value = target.id
             persistNotificationsTargetId(target.id)
         }
@@ -1852,7 +1853,7 @@ class ScheduleStorage(
         _cachedLessons.update { map -> map.filterKeys { it !in idsToRemove } }
         val notificationTargetId = _notificationsTargetId.value
         if (notificationTargetId != null && notificationTargetId in idsToRemove) {
-            val fallback = _savedTargets.value.firstOrNull()?.id
+            val fallback = _savedTargets.value.firstOrNull { !it.isDemo }?.id
             _notificationsTargetId.value = fallback
             persistNotificationsTargetId(fallback)
         }

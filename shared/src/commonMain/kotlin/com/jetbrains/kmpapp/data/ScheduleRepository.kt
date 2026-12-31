@@ -4,6 +4,7 @@ import com.jetbrains.kmpapp.data.api.MireaScheduleApi
 import com.jetbrains.kmpapp.data.model.CalendarExpandState
 import com.jetbrains.kmpapp.data.model.QrButtonPosition
 import com.jetbrains.kmpapp.data.model.DateUtils
+import com.jetbrains.kmpapp.data.model.DemoSchedule
 import com.jetbrains.kmpapp.data.model.RefreshStatus
 import com.jetbrains.kmpapp.data.model.Lesson
 import com.jetbrains.kmpapp.data.model.LessonNoteIndex
@@ -86,15 +87,20 @@ class ScheduleRepository(
     val selectedTarget: StateFlow<ScheduleTarget?> = storage.selectedTarget
     internal val lessonNotes = lessonNotesStorage.notes.map(::LessonNoteIndex)
         .stateIn(scope, SharingStarted.Eagerly, LessonNoteIndex(emptyList()))
+    // Generated lessons are display data only. Reminder scheduling reads the real cache.
+    private val displaySources = combine(savedTargets, storage.cachedLessons, storage.todayFlow) { targets, cache, today ->
+        val lessons = if (targets.any { it.isDemo }) cache + (DemoSchedule.ID to DemoSchedule.lessons(today)) else cache
+        targets to lessons
+    }
+
     // Единая точка скрытия ДОП-пар: отсюда читают экран расписания,
     // сравнение расписаний и все производные StateFlow.
     val cachedLessons: StateFlow<Map<Int, List<Lesson>>> = combine(
-        storage.savedTargets,
-        storage.cachedLessons,
+        displaySources,
         storage.hideAdditionalLessons,
         storage.userLessons,
         storage.userLessonsEnabled
-    ) { targets, cache, hideAdditional, userLessons, userLessonsOn ->
+    ) { (targets, cache), hideAdditional, userLessons, userLessonsOn ->
         val base = if (hideAdditional) {
             cache.mapValues { (_, lessons) -> lessons.filter { it.lessonType != LessonType.ADDITIONAL } }
         } else {
@@ -291,12 +297,11 @@ class ScheduleRepository(
     }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
     val displayLessonsByTarget: StateFlow<Map<Int, List<Lesson>>> = combine(
-        storage.savedTargets,
-        storage.cachedLessons,
+        displaySources,
         storage.hideAdditionalLessons,
         storage.userLessons,
         storage.userLessonsEnabled
-    ) { targets, cache, hideAdditional, userLessons, userLessonsOn ->
+    ) { (targets, cache), hideAdditional, userLessons, userLessonsOn ->
         targets.associate { target ->
             target.id to lessonsForTarget(
                 target = target,
@@ -467,6 +472,7 @@ class ScheduleRepository(
     }
 
     suspend fun search(query: String): List<ScheduleTarget> {
+        if (DemoSchedule.matches(query)) return listOf(DemoSchedule.target)
         val mainResult = try {
             api.search(query)
         } catch (e: Exception) {
@@ -492,7 +498,7 @@ class ScheduleRepository(
         storage.createComboTarget(name, sourceIds)
 
     fun createShareLink(target: ScheduleTarget): String? {
-        if (!target.isLocal || target.isCombo) return null
+        if (!target.isLocal || target.isCombo || target.isDemo) return null
         return runCatching {
             ScheduleShareCodec.encode(
                 SharedSchedule(

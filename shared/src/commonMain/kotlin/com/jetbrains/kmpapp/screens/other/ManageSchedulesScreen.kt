@@ -399,7 +399,7 @@ fun ManageSchedulesScreen(
                                             }
                                         }
 
-                                        if (target.isLocal && !target.isCombo) {
+                                        if (target.isLocal && !target.isCombo && !target.isDemo) {
                                             IconButton(
                                                 onClick = {
                                                     val link = viewModel.createShareLink(target)

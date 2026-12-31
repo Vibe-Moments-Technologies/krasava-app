@@ -27,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -40,15 +41,29 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jetbrains.kmpapp.data.model.Lesson
 import com.jetbrains.kmpapp.data.model.ScheduleSlot
+import com.jetbrains.kmpapp.screens.tour.tourTarget
 import kotlinx.datetime.LocalDate
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
+private val ScheduleSlot.Active.listKey get() = "active_${bellNumber}_${lessons.firstOrNull()?.id}"
+
+internal fun List<ScheduleSlot>.firstShownLesson(
+    hiddenIds: Set<String>,
+    inView: (String) -> Boolean
+): ScheduleSlot.Active? {
+    for (slot in this) {
+        if (slot is ScheduleSlot.Active && slot.lessons.any { it.id !in hiddenIds } && inView(slot.listKey)) return slot
+    }
+    return null
+}
+
 @Composable
 internal fun DaySchedulePage(
     date: LocalDate,
+    touring: Boolean,
     isToday: Boolean,
     slots: List<ScheduleSlot>,
     listState: LazyListState,
@@ -171,6 +186,15 @@ internal fun DaySchedulePage(
         return
     }
 
+    val tourSlot = if (touring && hasLessons) {
+        remember(listState, slots, hiddenLessonIds) {
+            derivedStateOf {
+                val visible = listState.layoutInfo.visibleItemsInfo
+                slots.firstShownLesson(hiddenLessonIds) { key -> visible.any { it.key == key } }
+            }
+        }.value
+    } else null
+
     LazyColumn(
         state = listState,
         modifier = modifier,
@@ -196,12 +220,13 @@ internal fun DaySchedulePage(
                 }
             }
             val slotKey = when (slot) {
-                is ScheduleSlot.Active -> "active_${slot.bellNumber}_${slot.lessons.firstOrNull()?.id}"
+                is ScheduleSlot.Active -> slot.listKey
                 is ScheduleSlot.Empty -> "empty_${slot.bellNumber}"
             }
             item(key = slotKey, contentType = slot::class) {
                 ScheduleSlotCard(
                     slot = slot,
+                    modifier = if (slot == tourSlot) Modifier.tourTarget("schedule.day") else Modifier,
                     onLessonClick = onLessonClick,
                     hiddenLessonIds = hiddenLessonIds,
                     onHideLesson = onHideLesson,

@@ -37,6 +37,8 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Surface
 import com.jetbrains.kmpapp.data.model.CalendarExpandState
+import com.jetbrains.kmpapp.data.model.DemoSchedule
+import com.jetbrains.kmpapp.data.model.LessonNoteIndex
 import com.jetbrains.kmpapp.data.model.HeaderButton
 import com.jetbrains.kmpapp.data.model.availableHeaderButtons
 import com.jetbrains.kmpapp.data.model.bubbleHeaderButtons
@@ -78,6 +80,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jetbrains.kmpapp.screens.components.LayeredNavHost
 import com.jetbrains.kmpapp.screens.tour.PageTour
+import com.jetbrains.kmpapp.screens.tour.LocalTours
 import com.jetbrains.kmpapp.screens.tour.tourTarget
 import com.jetbrains.kmpapp.screens.map.MapScreen
 import com.jetbrains.kmpapp.screens.map.RoomDestination
@@ -195,7 +198,7 @@ private fun ScheduleMainContent(
     onOpenQrScanner: (() -> Unit)? = null
 ) {
     val savedTargets by viewModel.savedTargets.collectAsState()
-    val selectedTarget by viewModel.selectedTarget.collectAsState()
+    val actualTarget by viewModel.selectedTarget.collectAsState()
     val basePage = 1000
     val anchor = remember { com.jetbrains.kmpapp.data.model.DateUtils.today() }
     val pagerState = rememberPagerState(
@@ -207,7 +210,14 @@ private fun ScheduleMainContent(
         derivedStateOf { dateForSchedulePage(anchor, basePage, pagerState.currentPage) }
     }
     val days by viewModel.days.collectAsState()
-    val currentDays = days.takeIf { it.targetId == selectedTarget?.id } ?: ScheduleDays.Empty
+    val actualDays = days.takeIf { it.targetId == actualTarget?.id } ?: ScheduleDays.Empty
+    val session = LocalTours.current?.session
+    // Snapshot the choice on Start. A background refresh must not replace the tour's cards mid-step.
+    val preview = if (session?.tour === scheduleTour && session.step != null) {
+        remember(session) { actualDays.demoIfEmpty(selectedDate) }
+    } else null
+    val selectedTarget = if (preview != null) DemoSchedule.target else actualTarget
+    val currentDays = preview ?: actualDays
     val showEmptyLessons by viewModel.showEmptyLessons.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
@@ -229,7 +239,9 @@ private fun ScheduleMainContent(
         LessonPresenter(selectedTarget, cardSize, showAbbreviatedNames,
             if (selectedTarget?.isCombo == true) savedTargets.associateBy { it.id } else emptyMap())
     }
-    val cards = remember(presenter, notes) { ScheduleCards(presenter, notes) }
+    val cards = remember(presenter, notes, preview) {
+        ScheduleCards(presenter, if (preview == null) notes else LessonNoteIndex(emptyList()))
+    }
     val today by viewModel.today.collectAsState()
     // Значение НЕ читаем здесь: тик раз в 30 секунд не должен пересобирать
     // всё дерево расписания. State уходит вниз и читается только в карточках
@@ -331,7 +343,8 @@ private fun ScheduleMainContent(
                 modifier = if (hasTarget && calendarCollapsed && calendarSwipeCollapse && unobstructed) {
                     Modifier.calendarExpandGesture(onSwipeDown = ::openCalendar, onSwipeUp = {})
                 } else Modifier,
-                selectorModifier = Modifier.tourTarget("schedule.selector").onGloballyPositioned { selectorAnchor = it.boundsInRoot() },
+                selectorModifier = Modifier.tourTarget(if (preview == null) "schedule.selector" else "schedule.demo")
+                    .onGloballyPositioned { selectorAnchor = it.boundsInRoot() },
                 activeDiff = activeDiff,
                 onSelectorClick = {
                     headerMenuOpen = false
@@ -461,9 +474,9 @@ private fun ScheduleMainContent(
                 }
 
                 PullToRefreshBox(
-                    isRefreshing = isLoading && !currentDays.isEmpty,
+                    isRefreshing = preview == null && isLoading && !currentDays.isEmpty,
                     onRefresh = { viewModel.refresh() },
-                    modifier = Modifier.fillMaxSize().tourTarget("schedule.day")
+                    modifier = Modifier.fillMaxSize()
                 ) {
                     val standardFling = PagerDefaults.flingBehavior(
                         state = pagerState,
@@ -486,21 +499,22 @@ private fun ScheduleMainContent(
                         val pageSlots = remember(pageDate, currentDays, showGaps) {
                             currentDays.slots(pageDate, showGaps)
                         }
-                        key(pageDate) {
+                        key(pageDate, preview) {
                             // Стартуем с сохранённой позиции дня и пишем её
                             // обратно: открытие подстраницы больше не сбрасывает
                             // день к первой паре.
                             val ownerId = selectedTarget?.id
                             val pageListState = remember(pageDate, ownerId) {
-                                val (index, offset) = viewModel.scrollPositionFor(pageDate, ownerId)
+                                val (index, offset) = if (preview == null) viewModel.scrollPositionFor(pageDate, ownerId) else 0 to 0
                                 LazyListState(index, offset)
                             }
-                            LaunchedEffect(pageListState) {
+                            if (preview == null) LaunchedEffect(pageListState) {
                                 snapshotFlow { pageListState.firstVisibleItemIndex to pageListState.firstVisibleItemScrollOffset }
                                     .collect { viewModel.saveScrollPosition(pageDate, ownerId, it) }
                             }
                             DaySchedulePage(
                                 date = pageDate,
+                                touring = touring && page == pagerState.settledPage,
                                 isToday = pageDate == today,
                                 slots = pageSlots,
                                 listState = pageListState,
@@ -512,7 +526,7 @@ private fun ScheduleMainContent(
                                 showEmptyLessonProgress = showEmptyLessonProgress,
                                 showBreakProgress = showBreakProgress,
                                 cards = cards,
-                                autoScrollToCurrentLesson = autoScrollToCurrentLesson,
+                                autoScrollToCurrentLesson = preview == null && autoScrollToCurrentLesson,
                                 canAutoScroll = { viewModel.canAutoScroll(it, selectedTarget?.id) },
                                 markAutoScrolled = { viewModel.markAutoScrolled(it, selectedTarget?.id) },
                                 onRetry = { viewModel.refresh() },
@@ -530,7 +544,7 @@ private fun ScheduleMainContent(
 
         // Floating update badge overlay (appears OVER the calendar and cards without shifting anything)
         androidx.compose.animation.AnimatedVisibility(
-            visible = refreshStatus != null && errorMessage == null,
+            visible = preview == null && refreshStatus != null && errorMessage == null,
             enter = slideInVertically { -it } + androidx.compose.animation.fadeIn(),
             exit = slideOutVertically { -it } + androidx.compose.animation.fadeOut(),
             modifier = Modifier
@@ -634,7 +648,7 @@ private fun ScheduleMainContent(
             exit = headerMenuExit,
             modifier = Modifier.align(Alignment.TopStart)
                 .padding(start = 16.dp, end = 16.dp, bottom = 100.dp)
-                .width(selectorWidth.coerceAtLeast(224.dp))
+                .width(selectorWidth.coerceAtLeast(168.dp))
                 .onGloballyPositioned { selectorBounds = it.boundsInRoot() }
         ) {
             ScheduleSelector(

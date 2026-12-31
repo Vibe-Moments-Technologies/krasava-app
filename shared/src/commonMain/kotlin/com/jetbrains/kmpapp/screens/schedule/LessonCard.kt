@@ -179,9 +179,10 @@ private fun LessonCard(
     val progress = now?.let { DateUtils.getLessonProgress(lesson.startTime, lesson.endTime, it) }
 
     Card(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = horizontalMargin, vertical = if (compact) 3.dp else 6.dp),
+            .padding(horizontal = horizontalMargin, vertical = if (compact) 3.dp else 6.dp)
+            .then(modifier),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (progress != null) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
@@ -526,7 +527,7 @@ private fun MultiLessonCard(
     // Gallery of full lesson blocks: each pair is its own card, the next peeks from the right
     HorizontalPager(
         state = pagerState,
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = 16.dp),
         pageSpacing = 4.dp,
         // Соседние карточки участвуют в расчёте высоты галереи при разной длине названий.
@@ -547,6 +548,7 @@ private fun MultiLessonCard(
         } else {
             LessonCard(
                 lesson = lesson,
+                modifier = if (page == pagerState.currentPage) modifier else Modifier,
                 onClick = { onLessonClick(lesson) },
                 onHide = { onHideLesson(lesson) },
                 isToday = isToday,
