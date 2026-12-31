@@ -40,18 +40,18 @@
     {
       "name": "Красава! (Dev)",
       "developerName": "Vibe Moments Technologies",
-      "localizedDescription": "Расписание пар, поиск свободных аудиторий, интерактивные карты корпусов, задачи и офлайн-кеш.\n\nКанал: preview\nСборка: 26.5.1-dev.51\nОбновлено: 2026-12-31 01:27 UTC",
+      "localizedDescription": "Расписание пар, поиск свободных аудиторий, интерактивные карты корпусов, задачи и офлайн-кеш.\n\nКанал: preview\nСборка: 26.5.1-dev.52\nОбновлено: 2026-12-31 11:40 UTC",
       "iconURL": "https://raw.githubusercontent.com/Vibe-Moments-Technologies/krasava-app/main/shared/src/commonMain/composeResources/drawable/appicon_new_light.png",
-      "version": "26.5.1-dev.51",
-      "versionDate": "2026-12-31T01:27:08.173858+00:00",
+      "version": "26.5.1-dev.52",
+      "versionDate": "2026-12-31T11:40:27.940020+00:00",
       "downloadURL": "https://github.com/Vibe-Moments-Technologies/krasava-app/releases/download/preview/Krasava-preview.apk",
       "tintColor": "4F46E5",
       "channel": "preview",
       "packageName": "ru.vibemoments.krasava",
-      "versionCode": 1798678854,
-      "sha256": "b8595232438d2f396a57fc3c31ea671210e6a079743ca090460cb5a232478762",
+      "versionCode": 1798715608,
+      "sha256": "f1ba96add6a5bb65e1e90b50d7d83dbfaa181c2429485663e459b161c0a51506",
       "size": 36552112,
-      "commitSHA": "a14dbeb"
+      "commitSHA": "185ca82"
     }
   ]
 }
