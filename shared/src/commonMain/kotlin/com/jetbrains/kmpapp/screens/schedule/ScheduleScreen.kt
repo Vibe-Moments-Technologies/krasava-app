@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Surface
 import com.jetbrains.kmpapp.data.model.CalendarExpandState
+import com.jetbrains.kmpapp.data.model.DateUtils
 import com.jetbrains.kmpapp.data.model.DemoSchedule
 import com.jetbrains.kmpapp.data.model.LessonNoteIndex
 import com.jetbrains.kmpapp.data.model.HeaderButton
@@ -200,24 +201,29 @@ private fun ScheduleMainContent(
     val savedTargets by viewModel.savedTargets.collectAsState()
     val actualTarget by viewModel.selectedTarget.collectAsState()
     val basePage = 1000
-    val anchor = remember { com.jetbrains.kmpapp.data.model.DateUtils.today() }
+    val anchor = remember { DateUtils.today() }
     val pagerState = rememberPagerState(
         initialPage = basePage + anchor.daysUntil(viewModel.selectedDate.value),
         pageCount = { 2001 }
     )
-    // Изменение страницы обновляет подписанные на дату шапку и календарь, не весь экран.
-    val selectedDate by remember(pagerState, anchor) {
-        derivedStateOf { dateForSchedulePage(anchor, basePage, pagerState.currentPage) }
-    }
+    fun pageDate(page: Int) = dateForSchedulePage(anchor, basePage, page)
+    val today by viewModel.today.collectAsState()
     val days by viewModel.days.collectAsState()
     val actualDays = days.takeIf { it.targetId == actualTarget?.id } ?: ScheduleDays.Empty
     val session = LocalTours.current?.session
     // Snapshot the choice on Start. A background refresh must not replace the tour's cards mid-step.
     val preview = if (session?.tour === scheduleTour && session.step != null) {
-        remember(session) { actualDays.demoIfEmpty(selectedDate) }
+        remember(session, today) { actualDays.demoIfEmpty(pageDate(pagerState.currentPage), today) }
     } else null
+    // В туре подменяем только отображение, сохраняя исходную дату в пейджере.
+    fun displayDate(page: Int) = if (preview == null) pageDate(page)
+        else dateForSchedulePage(preview.date, pagerState.currentPage, page)
+    // Изменение страницы обновляет подписанные на дату шапку и календарь, не весь экран.
+    val selectedDate by remember(pagerState, preview) {
+        derivedStateOf { displayDate(pagerState.currentPage) }
+    }
     val selectedTarget = if (preview != null) DemoSchedule.target else actualTarget
-    val currentDays = preview ?: actualDays
+    val currentDays = preview?.days ?: actualDays
     val showEmptyLessons by viewModel.showEmptyLessons.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
@@ -242,7 +248,6 @@ private fun ScheduleMainContent(
     val cards = remember(presenter, notes, preview) {
         ScheduleCards(presenter, if (preview == null) notes else LessonNoteIndex(emptyList()))
     }
-    val today by viewModel.today.collectAsState()
     // Значение НЕ читаем здесь: тик раз в 30 секунд не должен пересобирать
     // всё дерево расписания. State уходит вниз и читается только в карточках
     // «сегодня» (см. LessonCard).
@@ -299,7 +304,12 @@ private fun ScheduleMainContent(
 
     LaunchedEffect(pagerState, viewModel) {
         snapshotFlow { pagerState.settledPage }.collect { page ->
-            viewModel.selectDate(dateForSchedulePage(anchor, basePage, page))
+            viewModel.selectDate(pageDate(page))
+        }
+    }
+    LaunchedEffect(actualTarget?.id, today) {
+        if (actualTarget?.isDemo == true && pageDate(pagerState.currentPage) !in DateUtils.getWeekDates(today)) {
+            openDate(today)
         }
     }
 
@@ -343,7 +353,7 @@ private fun ScheduleMainContent(
                 modifier = if (hasTarget && calendarCollapsed && calendarSwipeCollapse && unobstructed) {
                     Modifier.calendarExpandGesture(onSwipeDown = ::openCalendar, onSwipeUp = {})
                 } else Modifier,
-                selectorModifier = Modifier.tourTarget(if (preview == null) "schedule.selector" else "schedule.demo")
+                selectorModifier = Modifier.tourTarget("schedule.selector")
                     .onGloballyPositioned { selectorAnchor = it.boundsInRoot() },
                 activeDiff = activeDiff,
                 onSelectorClick = {
@@ -494,7 +504,7 @@ private fun ScheduleMainContent(
                             }
                         }
                     ) { page ->
-                        val pageDate = dateForSchedulePage(anchor, basePage, page)
+                        val pageDate = displayDate(page)
                         val showGaps = showEmptyLessons && !(currentDays.isEmpty && (isLoading || errorMessage != null))
                         val pageSlots = remember(pageDate, currentDays, showGaps) {
                             currentDays.slots(pageDate, showGaps)
