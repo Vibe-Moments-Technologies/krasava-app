@@ -5,9 +5,10 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import com.jetbrains.kmpapp.screens.components.calendarExpandGesture
+import com.jetbrains.kmpapp.screens.components.LocalAppMotion
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,13 +33,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,9 +52,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
 
 private const val BASE_PAGE = 1000
-
-/** Порог вертикального свайпа-ступени, dp→px (issue #3: жест раскрытия). */
-private const val EXPAND_SWIPE_THRESHOLD_PX = 44f
 
 @Composable
 fun WeekCalendarStrip(
@@ -133,50 +127,20 @@ fun WeekCalendarStrip(
     val monthTitle = DateUtils.formatMonthTitle(headerDate.month)
     val year = headerDate.year
 
-    // Состояние и колбэки жеста обязаны читаться через rememberUpdatedState:
-    // pointerInput запускается ОДИН раз, а состояние меняется (неделя → две
-    // недели). Без этого жест навсегда запоминает значения первой композиции —
-    // после раскрытия пересчитывает те же ступени и «перестаёт реагировать»
-    // (баг с устройства владельца: оживает только после пересоздания экрана).
-    // Лямбды ниже читают эти делегаты, поэтому pointerInput всегда видит
-    // актуальные значения, хотя сам блок перезапускаться не должен.
-    val currentOnCollapse by rememberUpdatedState(onCollapse)
-    val currentSwipeCollapseEnabled by rememberUpdatedState(swipeCollapseEnabled)
-    val currentExpandState by rememberUpdatedState(expandState)
-    val currentOnExpandStateChange by rememberUpdatedState(onExpandStateChange)
-
     Column(
         modifier = modifier
             .fillMaxWidth()
-            // Жест раскрытия/сворачивания живёт на всей области календарика
-            // (issue #3, решение владельца). Полоса-делитель 14dp удалена:
-            // она занимала место ради одного жеста, теперь он распределён
-            // по всей ленте.
-            //
-            // Условия бесконтекстности (требование владельца: «всё остальное
-            // нужно пропускать»):
-            // — тапы не затрагиваются: жест реагирует только на смещение
-            //   больше порога, короткое нажатие до порога — не наш случай,
-            //   событие уходит кликабельным детям;
-            // — горизонтальный пейджер не затрагивается: порог направления
-            //   требует вертикального доминирования (|dy| > 1.5|dx|), иначе
-            //   жест отменяется и события не потребляются вовсе;
-            // — событие потребляется только когда жест признан нашим, после
-            //   чего клики/пейджер его уже не увидят.
             .calendarExpandGesture(
                 onSwipeDown = {
-                    val next = currentExpandState.onSwipeDown()
-                    if (next != currentExpandState) currentOnExpandStateChange(next)
+                    val next = expandState.onSwipeDown()
+                    if (next != expandState) onExpandStateChange(next)
                 },
                 onSwipeUp = {
-                    val next = currentExpandState.onSwipeUp()
-                    if (next != currentExpandState) {
-                        currentOnExpandStateChange(next)
-                    } else if (currentExpandState == CalendarExpandState.WEEK && currentSwipeCollapseEnabled) {
-                        // Дальше сворачивать некуда: в WEEK свайп вверх
-                        // сворачивает ленту целиком — как раньше делала
-                        // 14dp-полоса, только с большей области захвата.
-                        currentOnCollapse()
+                    val next = expandState.onSwipeUp()
+                    if (next != expandState) {
+                        onExpandStateChange(next)
+                    } else if (expandState == CalendarExpandState.WEEK && swipeCollapseEnabled) {
+                        onCollapse()
                     }
                 }
             )
@@ -206,13 +170,17 @@ fun WeekCalendarStrip(
                 )
             }
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.weight(1f),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 GlitchText(
                     text = "$monthTitle $year • ${weekInfo.weekNumber} неделя",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier
+                    modifier = Modifier.weight(1f, fill = false)
                         .clip(RoundedCornerShape(10.dp))
                         .clickable { onTitleClick() }
                         .padding(horizontal = 6.dp, vertical = 2.dp)
@@ -264,7 +232,10 @@ fun WeekCalendarStrip(
         // Week Days Pager
         HorizontalPager(
             state = pagerState,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().then(
+                if (LocalAppMotion.current.effectsAllowed) Modifier.animateContentSize(tween(190))
+                else Modifier
+            )
         ) { page ->
             val pageMonday = baseMonday.plus(DatePeriod(days = (page - BASE_PAGE) * 7))
             val weekDates = (0..6).map { pageMonday.plus(DatePeriod(days = it)) }
@@ -452,65 +423,6 @@ private fun WeekRow(
                     }
                 }
             }
-        }
-    }
-}
-
-/**
- * Модификатор жеста раскрытия/сворачивания календарика (issue #3).
- *
- * Требование владельца: область захвата — весь календарик, сама область
- * не красится (модификатор не рисует ничего), а все чужие клики и жесты
- * должны продолжать работать.
- *
- * Как достигается:
- * 1. Первое нажатие наблюдается, но НЕ потребляется: клики по дням,
- *    «Сегодня», стрелкам и заголовку работают как раньше.
- * 2. Дальше отслеживается движение. Жест признаётся нашим только если
- *    вертикальное смещение превысило порог И вертикаль доминирует над
- *    горизонталью (иначе это горизонтальный свайп пейджера недели — не ours).
- * 3. До признания события не потребляются вообще: пейджер скроллится,
- *    тап-детекторы ждут своего. После признания — последующие события
- *    потребляются, чтобы список под лентой не дёрнулся.
- * 4. Один жест — одна ступень: порог сбрасывается после срабатывания,
- *    продолжение движения без отрыва пальца ничего не меняет.
- */
-private fun Modifier.calendarExpandGesture(
-    onSwipeDown: () -> Unit,
-    onSwipeUp: () -> Unit
-): Modifier = this.pointerInput(Unit) {
-    awaitEachGesture {
-        val down = awaitFirstDown(requireUnconsumed = false)
-        var handled = false
-        var done = false
-        var dy = 0f
-        var dx = 0f
-        while (!done) {
-            val event = awaitPointerEvent()
-            if (event.changes.any { it.isConsumed }) {
-                // Чужой жест уже в работе (например, пейджер недели
-                // перехватил горизонтальный свайп): выходим, не мешаем.
-                done = true
-                continue
-            }
-            val change = event.changes.firstOrNull { it.id == down.id } ?: continue
-            dx += change.positionChange().x
-            dy += change.positionChange().y
-            if (!handled) {
-                val verticalDominates = kotlin.math.abs(dy) > kotlin.math.abs(dx) * 1.5f
-                if (verticalDominates && kotlin.math.abs(dy) > EXPAND_SWIPE_THRESHOLD_PX) {
-                    // Ось Y в Compose растёт вниз: dy > 0 — свайп вниз
-                    // (раскрытие), dy < 0 — вверх (сворачивание).
-                    if (dy > 0) onSwipeDown() else onSwipeUp()
-                    handled = true
-                }
-            }
-            if (handled) {
-                // Наш жест: после срабатывания потребляем перемещения,
-                // чтобы ниже лежащие слои (список пар) не скроллились.
-                event.changes.forEach { it.consume() }
-            }
-            if (event.changes.all { !it.pressed }) done = true
         }
     }
 }

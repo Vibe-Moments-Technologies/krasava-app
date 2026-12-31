@@ -146,7 +146,7 @@ fun ScheduleSettingsPage(
         SettingsGroup(title = "Календарь") {
             SettingsSwitchRow(
                 title = "Сворачивание свайпом",
-                subtitle = "Свайп вверх по ленте календаря скрывает её над расписанием",
+                subtitle = "Смахни неделю вверх, чтобы скрыть календарь. Потяни шапку вниз, чтобы вернуть его.",
                 checked = calendarSwipeCollapse,
                 onCheckedChange = viewModel::setCalendarSwipeCollapse
             )

@@ -16,13 +16,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jetbrains.kmpapp.theme.GlitchText
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+
+@Composable
+internal fun compactSheetInput(): Boolean {
+    val density = LocalDensity.current
+    val keyboard = WindowInsets.ime.getBottom(density)
+    return keyboard > 0 && LocalWindowInfo.current.containerSize.height - keyboard < with(density) { 300.dp.toPx() }
+}
 
 @Composable
 internal fun SheetHeading(title: String, onClose: () -> Unit, done: Boolean = false) {
@@ -54,8 +64,9 @@ internal fun ScheduleField(
     TextField(
         state = state,
         modifier = modifier.fillMaxWidth(),
-        label = label?.let { { GlitchText(it) } },
-        placeholder = { GlitchText(hint, style = MaterialTheme.typography.bodyMedium) },
+        label = label?.let { { GlitchText(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
+        placeholder = { GlitchText(hint, style = MaterialTheme.typography.bodyMedium, maxLines = if (multiline) 3 else 1,
+            overflow = TextOverflow.Ellipsis) },
         leadingIcon = icon?.let { { Icon(it, null, tint = colors.primary) } },
         trailingIcon = trailing,
         shape = RoundedCornerShape(18.dp),

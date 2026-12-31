@@ -62,7 +62,8 @@ internal fun UserLessonBottomSheet(
     ModalBottomSheet(onDismissRequest = ::close, sheetState = sheetState, modifier = modifier,
         containerColor = colors.surfaceContainerLow) {
         Column(Modifier.fillMaxWidth().imePadding().padding(horizontal = 18.dp)) {
-            SheetHeading("Своя пара", ::close)
+            val typing = compactSheetInput()
+            if (!typing) SheetHeading("Своя пара", ::close)
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 GlitchText("В расписание · $targetTitle", style = MaterialTheme.typography.labelLarge, color = colors.primary)
@@ -111,7 +112,7 @@ internal fun UserLessonBottomSheet(
                     ScheduleField(form.groups, "Через запятую", Icons.Default.Groups, "Группы")
                 }
             }
-            Button(onClick = { focus.clearFocus(); onSubmit() }, enabled = form.isValid,
+            if (!typing) Button(onClick = { focus.clearFocus(); onSubmit() }, enabled = form.isValid,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp).heightIn(min = 52.dp),
                 shape = RoundedCornerShape(16.dp)) {
                 GlitchText(when {

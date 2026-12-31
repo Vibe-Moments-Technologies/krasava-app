@@ -214,6 +214,7 @@ internal fun TaskEditModalSheet(
     ) {
         if (picking) {
             MonthPickerOverlay(
+                aboveDock = false,
                 initialDate = due?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: DateUtils.today(),
                 onDatePicked = { due = it.toString(); picking = false },
                 onDismiss = { picking = false }

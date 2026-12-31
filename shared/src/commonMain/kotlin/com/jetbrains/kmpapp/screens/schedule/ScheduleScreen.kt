@@ -1,6 +1,7 @@
 package com.jetbrains.kmpapp.screens.schedule
 import androidx.compose.ui.platform.LocalDensity
 import com.jetbrains.kmpapp.screens.components.PlatformBackHandler
+import com.jetbrains.kmpapp.screens.components.calendarExpandGesture
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.foundation.layout.Arrangement
@@ -122,11 +123,13 @@ fun ScheduleScreen(
         initiallyRevealed = remember { selectedLessonForDetail != null },
         rootContent = {
             BoxWithConstraints(Modifier.fillMaxSize()) {
+                // Keep the first lesson above the dock when the week title wraps.
+                val minCalendarHeight = if (LocalDensity.current.fontScale > 1.2f) 500.dp else 420.dp
                 ScheduleMainContent(
                     viewModel = viewModel,
                     tabVisible = visible,
                     overlayAllowed = overlayAllowed && selectedLessonForDetail == null,
-                    shortWindow = maxHeight < 420.dp,
+                    shortWindow = maxHeight < minCalendarHeight,
                     onOpenQrScanner = onOpenQrScanner
                 )
             }
@@ -240,10 +243,6 @@ private fun ScheduleMainContent(
     var selectorOpen by remember { mutableStateOf(false) }
     var selectorAnchor by remember { mutableStateOf(Rect.Zero) }
     var selectorBounds by remember { mutableStateOf(Rect.Zero) }
-    PlatformBackHandler(enabled = selectorOpen || headerMenuOpen) {
-        selectorOpen = false
-        headerMenuOpen = false
-    }
     var menuBounds by remember { mutableStateOf(Rect.Zero) }
     var bubbleBounds by remember { mutableStateOf(Rect.Zero) }
     var origin by remember { mutableStateOf(Offset.Zero) }
@@ -304,7 +303,8 @@ private fun ScheduleMainContent(
         visible to bubbleHeaderButtons(visible, available)
     }
     fun openCalendar() {
-        if (shortWindow) showMonthPicker = true else viewModel.setCalendarCollapsed(false)
+        showMonthPicker = shortWindow
+        if (!shortWindow) viewModel.setCalendarCollapsed(false)
     }
     fun onHeaderAction(button: HeaderButton) {
         selectorOpen = false
@@ -326,6 +326,11 @@ private fun ScheduleMainContent(
         topBar = {
             ScheduleTopBar(
                 selectedTarget = selectedTarget,
+                menuExpanded = headerMenuOpen,
+                selectorExpanded = selectorOpen,
+                modifier = if (hasTarget && calendarCollapsed && calendarSwipeCollapse && unobstructed) {
+                    Modifier.calendarExpandGesture(onSwipeDown = ::openCalendar, onSwipeUp = {})
+                } else Modifier,
                 selectorModifier = Modifier.tourTarget("schedule.selector").onGloballyPositioned { selectorAnchor = it.boundsInRoot() },
                 activeDiff = activeDiff,
                 onSelectorClick = {
@@ -336,7 +341,11 @@ private fun ScheduleMainContent(
                 visibleButtons = visibleButtons,
                 onButtonClick = ::onHeaderAction,
                 calendarBadgeDay = if (hasTarget && calendarCollapsed) selectedDate.day else null,
-                onCalendarBadgeLongClick = { showMonthPicker = true },
+                onCalendarBadgeLongClick = {
+                    selectorOpen = false
+                    headerMenuOpen = false
+                    showMonthPicker = true
+                },
                 menuModifier = Modifier.onGloballyPositioned { menuBounds = it.boundsInRoot() }
             )
         },
@@ -581,7 +590,8 @@ private fun ScheduleMainContent(
                 initialDate = selectedDate,
                 lessonSummaries = dayLessonSummaries,
                 onDatePicked = ::openDate,
-                onDismiss = { showMonthPicker = false }
+                onDismiss = { showMonthPicker = false },
+                dismissEnabled = !selectorOpen && !headerMenuOpen
             )
         }
 
@@ -599,15 +609,19 @@ private fun ScheduleMainContent(
             )
         }
 
+        PlatformBackHandler(enabled = selectorOpen || headerMenuOpen) {
+            selectorOpen = false
+            headerMenuOpen = false
+        }
         // Keep header actions above the expanded calendar, like the schedule selector.
         HeaderButtonBubble(
             buttons = bubbleButtons,
             visible = headerMenuOpen && HeaderButton.MENU in visibleButtons,
-            calendarBadgeDay = if (calendarCollapsed) selectedDate.day else null,
             onButtonClick = ::onHeaderAction,
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(top = 6.dp, start = 16.dp, end = 16.dp)
+                .padding(top = 4.dp, start = 12.dp, end = 16.dp + 48.dp * visibleButtons
+                    .asReversed().indexOf(HeaderButton.MENU).coerceAtLeast(0))
                 .onGloballyPositioned { bubbleBounds = it.boundsInRoot() }
         )
 
@@ -620,7 +634,7 @@ private fun ScheduleMainContent(
             exit = headerMenuExit,
             modifier = Modifier.align(Alignment.TopStart)
                 .padding(start = 16.dp, end = 16.dp, bottom = 100.dp)
-                .width(selectorWidth.coerceAtLeast(168.dp))
+                .width(selectorWidth.coerceAtLeast(224.dp))
                 .onGloballyPositioned { selectorBounds = it.boundsInRoot() }
         ) {
             ScheduleSelector(

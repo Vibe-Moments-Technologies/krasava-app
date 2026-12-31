@@ -14,21 +14,25 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.rotate
+import androidx.compose.animation.core.animateFloatAsState
+import com.jetbrains.kmpapp.screens.components.LocalAppMotion
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -42,11 +46,11 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -79,9 +83,6 @@ internal fun HeaderButton.icon(): ImageVector = when (this) {
 
 /**
  * Кнопка шапки: иконка либо (для кружка дня) число в кружке.
- *
- * Одним композаблом пользуются и слот, и пузырёк — вид кнопки не разъезжается
- * между местами.
  */
 @Composable
 internal fun HeaderActionButton(
@@ -89,22 +90,21 @@ internal fun HeaderActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     dayNumber: Int? = null,
+    expanded: Boolean = false,
     onLongClick: (() -> Unit)? = null
 ) {
     val boxModifier = modifier.size(40.dp)
     if (button == HeaderButton.DAY_BADGE) {
-        val gestures = if (onLongClick != null) {
-            Modifier.pointerInput(button) {
-                detectTapGestures(onTap = { onClick() }, onLongPress = { onLongClick() })
-            }
-        } else {
-            Modifier.clickable(onClick = onClick)
-        }
         Box(
             modifier = boxModifier
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primary)
-                .then(gestures),
+                .combinedClickable(
+                    onClickLabel = "Раскрыть календарь",
+                    onLongClickLabel = "Выбрать дату",
+                    onLongClick = onLongClick,
+                    onClick = onClick
+                ),
             contentAlignment = Alignment.Center
         ) {
             GlitchText(
@@ -118,7 +118,7 @@ internal fun HeaderActionButton(
         FilledTonalIconButton(
             onClick = onClick,
             modifier = boxModifier,
-            colors = if (button == HeaderButton.ADD) IconButtonDefaults.filledIconButtonColors()
+            colors = if (button == HeaderButton.ADD || expanded) IconButtonDefaults.filledIconButtonColors()
                 else IconButtonDefaults.filledTonalIconButtonColors()
         ) {
             Icon(
@@ -142,6 +142,8 @@ fun ScheduleTopBar(
     modifier: Modifier = Modifier,
     calendarBadgeDay: Int? = null,
     onCalendarBadgeLongClick: () -> Unit = {},
+    menuExpanded: Boolean,
+    selectorExpanded: Boolean,
     menuModifier: Modifier = Modifier
 ) {
     Row(
@@ -169,6 +171,7 @@ fun ScheduleTopBar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     GlitchText(
+                        modifier = Modifier.weight(1f, fill = false),
                         text = selectedTarget?.targetTitle ?: "Выберите расписание",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
@@ -177,7 +180,11 @@ fun ScheduleTopBar(
                         overflow = TextOverflow.Ellipsis
                     )
                     Spacer(modifier = Modifier.width(6.dp))
+                    val rotation by animateFloatAsState(
+                        if (selectorExpanded) 180f else 0f, tween(if (LocalAppMotion.current.effectsAllowed) 160 else 0)
+                    )
                     Icon(
+                        modifier = Modifier.rotate(rotation),
                         imageVector = Icons.Default.ArrowDropDown,
                         contentDescription = "Выбрать расписание",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -225,6 +232,7 @@ fun ScheduleTopBar(
                     button = button,
                     modifier = if (button == HeaderButton.MENU) menuModifier else Modifier.tourTarget("schedule.${button.id}"),
                     dayNumber = calendarBadgeDay,
+                    expanded = button == HeaderButton.MENU && menuExpanded,
                     onLongClick = if (button == HeaderButton.DAY_BADGE) onCalendarBadgeLongClick else null,
                     onClick = { onButtonClick(button) }
                 )
@@ -233,37 +241,12 @@ fun ScheduleTopBar(
     }
 }
 
-/** Носик пузырька: перевёрнутый треугольник, смотрит вниз к кнопке меню. */
-private val BubbleTailShape = GenericShape { size, _ ->
-    moveTo(0f, 0f)
-    lineTo(size.width, 0f)
-    lineTo(size.width / 2f, size.height)
-    close()
-}
-
-/**
- * Отступ носика от правого края пузырька — чтобы он смотрел на центр кнопки
- * меню. Вывод: padding шапки 16dp + половина кнопки 40dp = 36dp от края
- * экрана; пузырёк сдвинут на те же 16dp → 20dp внутри; минус половина
- * носика (8dp) = 12dp.
- */
-private val BubbleTailEndPadding = 12.dp
-
-/**
- * Пузырёк с кнопками — НАД областью «Ноябрь 2026 • 12 неделя» (решение
- * владельца: «строкой в виде пузырька сообщения»).
- *
- * Вызывается как оверлей поверх контента, поэтому пузырёк накрывает заголовок
- * календаря и не сдвигает ни ленту, ни список. Носик смотрит вниз к кнопке
- * меню, из которой пузырёк раскрылся. Пустой список не рисуется вовсе.
- */
 @Composable
-fun HeaderButtonBubble(
+internal fun HeaderButtonBubble(
     buttons: List<HeaderButton>,
     onButtonClick: (HeaderButton) -> Unit,
-    modifier: Modifier = Modifier,
-    visible: Boolean = true,
-    calendarBadgeDay: Int? = null
+    modifier: Modifier,
+    visible: Boolean
 ) {
     AnimatedVisibility(
         visible = visible && buttons.isNotEmpty(),
@@ -271,53 +254,33 @@ fun HeaderButtonBubble(
         exit = headerMenuExit,
         modifier = modifier
     ) {
-        Column(horizontalAlignment = Alignment.End) {
-            Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                shadowElevation = 6.dp,
-                tonalElevation = 4.dp
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    buttons.forEach { button ->
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.width(58.dp)
-                        ) {
-                            HeaderActionButton(
-                                button = button,
-                                dayNumber = calendarBadgeDay,
-                                onClick = { onButtonClick(button) }
-                            )
-                            Spacer(modifier = Modifier.height(3.dp))
-                            GlitchText(
-                                text = button.title(),
-                                fontSize = 9.sp,
-                                maxLines = 2,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+        Surface(
+            shape = PickerShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shadowElevation = 6.dp
+        ) {
+            Column(Modifier.width(208.dp).verticalScroll(rememberScrollState()).padding(4.dp)) {
+                buttons.forEach { button ->
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                            .clickable { onButtonClick(button) }
+                            .heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(button.icon(), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
+                        GlitchText(
+                            when (button) {
+                                HeaderButton.DAY_BADGE -> "Календарь"
+                                HeaderButton.ADD -> "Добавить расписание"
+                                else -> button.title()
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
                     }
                 }
             }
-            // Носик смотрит точно на центр кнопки меню, а не «примерно вправо».
-            //
-            // Считаем от правого края экрана: у шапки padding 16dp, кнопка
-            // меню 40dp и она последняя → её центр в 16 + 40/2 = 36dp от края.
-            // Пузырёк выровнен по правому краю с тем же padding 16dp, значит
-            // внутри пузырька центр кнопки в 36 − 16 = 20dp от его правого края.
-            // Носик шириной 16dp → отступ end = 20 − 16/2 = 12dp.
-            Box(
-                modifier = Modifier
-                    .padding(end = BubbleTailEndPadding)
-                    .size(width = 16.dp, height = 7.dp)
-                    .clip(BubbleTailShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            )
         }
     }
 }
@@ -335,7 +298,10 @@ internal fun ScheduleSelector(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = 6.dp
     ) {
-        LazyColumn(Modifier.heightIn(max = 360.dp).padding(4.dp)) {
+        val state = rememberLazyListState(
+            initialFirstVisibleItemIndex = (targets.indexOfFirst { it.id == selected?.id } - 1).coerceAtLeast(0)
+        )
+        LazyColumn(Modifier.heightIn(max = 360.dp).padding(4.dp), state = state) {
             items(targets, key = { it.id }) { target ->
                 PickerOption(target.targetTitle, target.id == selected?.id, target.displayTypeName) {
                     onSelect(target)

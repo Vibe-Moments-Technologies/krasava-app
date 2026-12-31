@@ -2,6 +2,14 @@ package com.jetbrains.kmpapp.screens.components
 import com.jetbrains.kmpapp.theme.GlitchText
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import kotlin.math.abs
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -11,7 +19,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -67,8 +75,12 @@ fun MonthPickerOverlay(
     initialDate: LocalDate,
     onDatePicked: (LocalDate) -> Unit,
     onDismiss: () -> Unit,
-    lessonSummaries: Map<LocalDate, DayLessonSummary> = emptyMap()
+    lessonSummaries: Map<LocalDate, DayLessonSummary> = emptyMap(),
+    dismissEnabled: Boolean = true,
+    aboveDock: Boolean = true
 ) {
+    PlatformBackHandler(enabled = dismissEnabled, onBack = onDismiss)
+    val scroll = rememberScrollState()
     val today = remember { DateUtils.today() }
     var displayedYear by remember { mutableStateOf(initialDate.year) }
     var displayedMonth by remember { mutableStateOf(initialDate.month.ordinal + 1) }
@@ -103,16 +115,21 @@ fun MonthPickerOverlay(
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             tonalElevation = 6.dp,
             modifier = Modifier
-                // Немного крупнее (запрос владельца): ячейки растут
-                // автоматически — сетка держит aspectRatio(1).
                 .width(352.dp)
+                .padding(bottom = if (aboveDock) 96.dp else 0.dp)
                 // Тап по карточке не должен закрывать календарь.
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null
                 ) {}
         ) {
-            Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+            Column(
+                Modifier.verticalScroll(scroll)
+                    .then(if (dismissEnabled && scroll.maxValue == 0) {
+                        Modifier.calendarExpandGesture(onSwipeDown = {}, onSwipeUp = onDismiss)
+                    } else Modifier)
+                    .padding(horizontal = 16.dp, vertical = 14.dp)
+            ) {
                 // Заголовок: стрелки + «Месяц Год» + «Сегодня» (пилюля как в
                 // ленточном календаре; видна только когда выбран не сегодня).
                 Row(
@@ -137,8 +154,13 @@ fun MonthPickerOverlay(
                         )
                     }
 
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         GlitchText(
+                            modifier = Modifier.weight(1f, fill = false),
                             text = "${DateUtils.formatMonthTitle(Month.entries[displayedMonth - 1])} $displayedYear",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
@@ -201,8 +223,8 @@ fun MonthPickerOverlay(
                     }
                 }
 
-                // Сетка: всегда 6 строк по 7 ячеек-Box (статичное дерево,
-                // постоянная высота).
+                // Reserve room for two rows of dots even when the day number grows.
+                val dayHeight = with(LocalDensity.current) { maxOf(44.dp, 20.sp.toDp() + 22.dp) }
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
@@ -221,7 +243,7 @@ fun MonthPickerOverlay(
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .aspectRatio(1f)
+                                        .height(dayHeight)
                                         .padding(1.dp)
                                         .clip(CircleShape)
                                         .background(
@@ -344,3 +366,40 @@ fun MonthPickerOverlay(
 @Composable
 internal fun getLessonDotColor(type: LessonType, isDark: Boolean): Color =
     resolvedLessonColor(type, LocalLessonTypeOverrides.current).color(isDark)
+
+internal fun calendarSwipe(dX: Float, dY: Float, threshold: Float): Int = when {
+    abs(dY) < threshold || abs(dY) <= abs(dX) * 1.5f -> 0
+    dY > 0 -> 1
+    else -> -1
+}
+
+// Decide once on release so a reversed drag cannot advance the calendar twice.
+@Composable
+internal fun Modifier.calendarExpandGesture(onSwipeDown: () -> Unit, onSwipeUp: () -> Unit): Modifier {
+    val downAction by rememberUpdatedState(onSwipeDown)
+    val upAction by rememberUpdatedState(onSwipeUp)
+    return pointerInput(Unit) {
+        val threshold = maxOf(24.dp.toPx(), viewConfiguration.touchSlop * 2)
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            var vertical = false
+            while (true) {
+                val change = awaitPointerEvent(PointerEventPass.Initial).changes.singleOrNull() ?: break
+                if (change.id != down.id || change.isConsumed) break
+                val delta = change.position - down.position
+                if (!vertical) {
+                    if (abs(delta.x) >= viewConfiguration.touchSlop && abs(delta.x) >= abs(delta.y)) break
+                    vertical = calendarSwipe(delta.x, delta.y, viewConfiguration.touchSlop) != 0
+                }
+                if (vertical) change.consume()
+                if (!change.pressed) {
+                    if (vertical) when (calendarSwipe(delta.x, delta.y, threshold)) {
+                        1 -> downAction()
+                        -1 -> upAction()
+                    }
+                    break
+                }
+            }
+        }
+    }
+}

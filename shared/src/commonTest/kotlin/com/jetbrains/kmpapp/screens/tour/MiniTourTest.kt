@@ -54,6 +54,14 @@ class MiniTourTest {
     }
 
     @Test
+    fun shortWindowOnlyShowsAnArrowWhenTheCardFitsBesideItsTarget() {
+        val safe = Rect(0f, 20f, 310f, 300f)
+        assertNull(tourFocus(Rect(100f, 140f, 160f, 180f), safe, 4f, minSpace = 162f))
+        assertEquals(Rect(96f, 20f, 164f, 64f),
+            tourFocus(Rect(100f, 20f, 160f, 60f), safe, 4f, minSpace = 162f))
+    }
+
+    @Test
     fun spotlightRespectsInsetsAndLeavesSpaceForTheCard() {
         val safe = Rect(0f, 20f, 360f, 700f)
         assertNull(tourFocus(Rect.Zero, safe, 4f))

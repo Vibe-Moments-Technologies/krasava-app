@@ -61,7 +61,7 @@ import com.jetbrains.kmpapp.screens.tour.PageTour
 import com.jetbrains.kmpapp.screens.tour.tourTarget
 
 /**
- * Раздел «Игры»: корневое меню со списком игр («Сапер», «Тетрис»).
+ * Раздел «Игры»: корневое меню со списком игр («Сапёр», «Тетрис»).
  * Игра открывается послойно: игры → меню/партия, назад — свайп,
  * системная кнопка или стрелка.
  */
@@ -142,7 +142,7 @@ private enum class GameSettingsDestination {
     TETRIS
 }
 
-/** Корневое меню игр: сюда добавляются новые игры, сейчас внутри — «Сапер». */
+/** Корневое меню игр: сюда добавляются новые игры, сейчас внутри — «Сапёр». */
 @Composable
 private fun GamesHome(
     viewModel: GamesViewModel,
@@ -185,7 +185,7 @@ private fun GamesHome(
 
         Spacer(modifier = Modifier.height(6.dp))
         GlitchText(
-            text = "Раздел игр: «Сапер» и «Тетрис». Играйте и ставьте новые рекорды!",
+            text = "Раздел игр: «Сапёр» и «Тетрис». Играйте и ставьте новые рекорды!",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -194,7 +194,7 @@ private fun GamesHome(
 
         GameCard(
             modifier = Modifier.tourTarget("games.saper"),
-            title = "Сапер",
+            title = "Сапёр",
             subtitle = "Варианты поля от детского сада до пенсионера, у каждого свой рекорд",
             recordText = null,
             recordPlaceholder = null,
@@ -229,7 +229,7 @@ private fun GamesHome(
 }
 
 /**
- * Меню вариантов «Сапера». Тема Error включена, пока существует хоть один
+ * Меню вариантов «Сапёра». Тема Error включена, пока существует хоть один
  * «сломанный» рекорд (0 с) в любом из вариантов. Это не состояние партии,
  * а глобальное состояние приложения: вернувшись из игры в меню выбора
  * сложности, тема не сбрасывается, а остаётся на всём экране. Снимается только
@@ -266,7 +266,7 @@ private fun SaperMenu(
                 )
             }
             MonoTitle(
-                text = "Сапер",
+                text = "Сапёр",
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 glitch = errorActive

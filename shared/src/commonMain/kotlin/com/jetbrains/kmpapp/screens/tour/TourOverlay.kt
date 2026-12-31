@@ -14,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -30,11 +31,13 @@ import com.jetbrains.kmpapp.screens.components.PlatformBackHandler
 import kotlin.math.roundToInt
 
 // Limit the spotlight for large areas such as a timetable or map. Small controls stay fully visible.
-internal fun tourFocus(bounds: Rect, safe: Rect, padding: Float): Rect? {
+internal fun tourFocus(bounds: Rect, safe: Rect, padding: Float, minSpace: Float = 0f): Rect? {
     val part = bounds.inflate(padding).intersect(safe)
     if (bounds.isEmpty || part.isEmpty) return null
     val height = minOf(part.height, safe.height * .32f)
     val top = if (part.center.y > safe.center.y) part.bottom - height else part.top
+    // Center the card without an arrow when neither side can fit its controls.
+    if (maxOf(top - safe.top, safe.bottom - top - height) < minSpace) return null
     return Rect(part.left, top, part.right, top + height)
 }
 
@@ -75,7 +78,9 @@ internal fun TourOverlay(session: TourSession, advance: (TourStep?) -> Unit) {
             constraints.maxHeight - inset.getBottom(density).toFloat()
         )
         if (safe.isEmpty) return@BoxWithConstraints
-        val focus = anchor?.let { tourFocus(it.bounds, safe, margin / 3) }
+        val focus = anchor?.let {
+            tourFocus(it.bounds, safe, margin / 3, gap + margin + with(density) { 120.dp.toPx() })
+        }
         val below = focus != null && focus.center.y <= safe.center.y
         val room = when {
             focus == null -> safe.height - margin * 2
@@ -115,7 +120,8 @@ internal fun TourOverlay(session: TourSession, advance: (TourStep?) -> Unit) {
                 drawPath(arrow, accent, style = Stroke(3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
         }
-        val cardHeight = room.coerceAtLeast(with(density) { 112.dp.toPx() }).coerceAtMost(safe.height)
+        val compact = room < with(density) { 250.dp.toPx() } || density.fontScale > 1.2f
+        val cardHeight = room.coerceIn(1f, safe.height.coerceAtLeast(1f))
         var height by remember { mutableIntStateOf(0) }
         val enter = remember(step) { Animatable(if (motion) 0f else 1f) }
         LaunchedEffect(enter, motion) {
@@ -145,30 +151,44 @@ internal fun TourOverlay(session: TourSession, advance: (TourStep?) -> Unit) {
                 }
         ) {
             key(step) {
-                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Outlined.Explore, null, tint = accent, modifier = Modifier.size(22.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            if (step == null) "Мини-тур" else "Шаг ${index + 1} из ${steps.size}",
-                            color = accent, style = MaterialTheme.typography.labelLarge,
-                            modifier = Modifier.weight(1f)
-                        )
-                        if (step != null) {
-                            IconButton(onClick = { advance(null) }, modifier = Modifier.size(36.dp)) {
-                                Icon(Icons.Default.Close, "Завершить тур", modifier = Modifier.size(19.dp))
+                val scroll = rememberScrollState()
+                val singleScroll = cardHeight < with(density) { 170.dp.toPx() }
+                val scrollable = Modifier.drawWithContent {
+                    drawContent()
+                    if (scroll.maxValue > 0 && size.height > 0) {
+                        val scale = size.height / (size.height + scroll.maxValue)
+                        val x = size.width + 4.dp.toPx()
+                        val y = scroll.value * scale
+                        drawLine(accent, Offset(x, y), Offset(x, y + size.height * scale), 2.dp.toPx(), StrokeCap.Round)
+                    }
+                }.verticalScroll(scroll)
+                Column(Modifier.fillMaxWidth().padding(if (compact) 10.dp else 18.dp)
+                    .then(if (singleScroll) scrollable else Modifier)) {
+                    Column(if (singleScroll) Modifier else Modifier.weight(1f, fill = false).then(scrollable)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Outlined.Explore, null, tint = accent, modifier = Modifier.size(22.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                if (step == null) "Мини-тур" else "Шаг ${index + 1} из ${steps.size}",
+                                color = accent, style = MaterialTheme.typography.labelLarge,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (step != null) {
+                                IconButton(onClick = { advance(null) }, modifier = Modifier.size(36.dp)) {
+                                    Icon(Icons.Default.Close, "Завершить тур", modifier = Modifier.size(19.dp))
+                                }
                             }
                         }
+                        Spacer(Modifier.height(8.dp))
+                        Text(step?.title ?: tour.title, style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            step?.text ?: "Показать, как здесь всё устроено?",
+                            style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant
+                        )
                     }
-                    Spacer(Modifier.height(8.dp))
-                    Text(step?.title ?: tour.title, style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        step?.text ?: "Показать, как здесь всё устроено?",
-                        style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(if (compact) 4.dp else 16.dp))
                     FlowRow(Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                         TextButton(onClick = ::back) { Text(if (step == null) "Пропустить" else "Назад") }

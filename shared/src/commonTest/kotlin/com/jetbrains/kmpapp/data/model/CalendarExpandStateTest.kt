@@ -1,5 +1,6 @@
 package com.jetbrains.kmpapp.data.model
 
+import com.jetbrains.kmpapp.screens.components.calendarSwipe
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -15,6 +16,17 @@ import kotlin.test.assertTrue
  * опираются и жест, и экран расписания (MONTH открывает оверлей).
  */
 class CalendarExpandStateTest {
+    @Test
+    fun onlyDecisiveVerticalDragsChangeTheCalendar() {
+        for (scale in listOf(1f, 2.625f, 3f)) {
+            fun swipe(x: Int, y: Int) = calendarSwipe(x * scale, y * scale, 24 * scale)
+            assertEquals(1, swipe(3, 25))
+            assertEquals(-1, swipe(0, -26))
+            assertEquals(0, swipe(1, 21))
+            assertEquals(0, swipe(90, 34))
+            assertEquals(0, swipe(25, -30))
+        }
+    }
 
     @Test
     fun swipeDownWalksUpTheChain() {

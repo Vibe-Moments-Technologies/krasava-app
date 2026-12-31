@@ -113,9 +113,10 @@ fun AddScheduleBottomSheet(
 
     ModalBottomSheet(onDismissRequest = ::close, sheetState = sheetState, modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(Modifier.fillMaxWidth().fillMaxHeight(0.86f).imePadding().padding(horizontal = 18.dp),
+        val typing = compactSheetInput()
+        Column(Modifier.fillMaxWidth().fillMaxHeight(if (typing) 1f else 0.86f).imePadding().padding(horizontal = 18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SheetHeading("Добавить расписание", ::close)
+            if (!typing) SheetHeading("Добавить расписание", ::close)
             ScheduleField(
                 input, filter?.hint ?: "Группа, фамилия или аудитория", Icons.Default.Search,
                 action = ImeAction.Search, modifier = Modifier.focusRequester(requester),
@@ -135,7 +136,7 @@ fun AddScheduleBottomSheet(
                     }
                 }
             } else {
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (!typing) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     (listOf(null) + ScheduleTargetType.entries).forEach { type ->
                         FilterChip(selected = filter == type, onClick = { filter = type },
                             label = { GlitchText(type?.displayName ?: "Все") }, shape = ChoiceShape)

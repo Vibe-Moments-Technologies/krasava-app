@@ -172,9 +172,14 @@ private fun NoteEditorSheet(
     }
 
     ModalBottomSheet(onDismissRequest = ::close, sheetState = sheetState,
+        dragHandle = {
+            if (compactSheetInput()) {
+                TextButton(onClick = ::close) { GlitchText("Готово") }
+            } else androidx.compose.material3.BottomSheetDefaults.DragHandle()
+        },
         containerColor = colors.surfaceContainerLow) {
         Column(Modifier.fillMaxWidth().imePadding().padding(horizontal = 18.dp)) {
-            Box(Modifier.sheetDragDismiss { scope.launch { sheetState.hide(); close() } }) {
+            if (!compactSheetInput()) Box(Modifier.sheetDragDismiss { scope.launch { sheetState.hide(); close() } }) {
                 SheetHeading("Пометка", ::close, done = true)
             }
             Column(Modifier.verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 16.dp),
